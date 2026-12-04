@@ -412,4 +412,59 @@ footer .copyright {
   .about-section h2 {
     font-size: 29px;
   }
+  /* Album format filters */
+
+.format-filters {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0 30px;
+}
+
+.format-filter-button {
+  background: #111;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 25px;
+  padding: 10px 22px;
+  font-family: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.format-filter-button:hover {
+  border-color: #a51d29;
+  background: #25080c;
+}
+
+.format-filter-button.active {
+  background: #a51d29;
+  border-color: #a51d29;
+  color: white;
+}
+
+#edition-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+#edition-list .category-card {
+  text-decoration: none;
+  color: white;
+}
+
+@media (max-width: 900px) {
+  #edition-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  #edition-list {
+    grid-template-columns: 1fr;
+  }
+}
 }
