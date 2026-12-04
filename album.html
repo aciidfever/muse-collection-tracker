@@ -24,31 +24,48 @@
   </script>
 
   <style>
+    /* Edition grid */
+    #edition-list .category-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    /* Edition cards */
     .edition-preview-card {
       display: flex;
       flex-direction: column;
+      min-height: 0;
+      padding: 20px;
     }
 
+    /* Edition preview images */
     .edition-preview-image {
       width: 100%;
-      height: 200px;
+      height: 130px;
       object-fit: contain;
       display: block;
-      margin-bottom: 15px;
+      margin-bottom: 10px;
       border-radius: 8px;
     }
 
+    /* Card headings */
     .edition-preview-card h3 {
+      margin-top: 0;
       margin-bottom: 8px;
     }
 
+    /* Card information */
     .edition-preview-card p {
-      margin-bottom: 8px;
+      margin-top: 0;
+      margin-bottom: 6px;
     }
 
+    /* Edition details link */
     .edition-details-link {
       display: inline-block;
-      margin-top: 15px;
+      margin-top: 10px;
       color: #8b6f5a;
       font-weight: 600;
       text-decoration: none;
@@ -58,16 +75,29 @@
       text-decoration: underline;
     }
 
+    /* Ownership checkbox */
     .edition-preview-card .edition-ownership {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-top: 15px;
+      margin-top: 12px;
     }
 
     .edition-preview-card .ownership-status {
       display: block;
-      margin-top: 8px;
+      margin-top: 6px;
+    }
+
+    /* Smaller screens */
+    @media (max-width: 700px) {
+      #edition-list .category-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+      }
+
+      .edition-preview-image {
+        height: 150px;
+      }
     }
   </style>
 </head>
@@ -391,18 +421,25 @@
         const card = document.createElement("article");
         card.className = "category-card edition-preview-card";
 
-        // Edition preview image
+        // First image, ordered by sort_order from the API
         const image = document.createElement("img");
         image.className = "edition-preview-image";
 
-        const firstImage = (edition.images || [])[0];
+        const images = [...(edition.images || [])].sort((a, b) =>
+          Number(a.sort_order || 0) - Number(b.sort_order || 0)
+        );
 
-        if (firstImage) {
+        const firstImage = images[0];
+
+        if (firstImage?.image_path) {
           image.src = firstImage.image_path;
           image.alt = `${edition.edition_name || "Edition"} preview`;
+
+          image.onerror = () => {
+            image.style.display = "none";
+          };
         } else {
-          image.src = "images/placeholder.png";
-          image.alt = "No edition image available";
+          image.style.display = "none";
         }
 
         const title = document.createElement("h3");
