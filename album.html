@@ -23,83 +23,76 @@
     type="text/javascript">
   </script>
 
-  <style>
-    /* Edition grid */
+  
+<style>
+  /* Match the Promo page card layout */
+  #edition-list .category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+  }
+
+  /* Use the same card styling as Promo */
+  .edition-preview-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  /* Match Promo image dimensions */
+  .edition-preview-image {
+    width: 100%;
+    height: 200px;
+    object-fit: contain;
+    display: block;
+    margin-bottom: 15px;
+  }
+
+  .edition-preview-card h3 {
+    margin-bottom: 8px;
+  }
+
+  .edition-preview-card p {
+    margin-bottom: 8px;
+  }
+
+  .edition-details-link {
+    display: inline-block;
+    margin-top: 15px;
+    color: #8b6f5a;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .edition-details-link:hover {
+    text-decoration: underline;
+  }
+
+  .edition-preview-card .edition-ownership {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 15px;
+  }
+
+  .edition-preview-card .ownership-status {
+    display: block;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 900px) {
     #edition-list .category-grid {
-      display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-      align-items: stretch;
     }
+  }
 
-    /* Edition cards */
-    .edition-preview-card {
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      padding: 20px;
+  @media (max-width: 600px) {
+    #edition-list .category-grid {
+      grid-template-columns: 1fr;
     }
+  }
+</style>
 
-    /* Edition preview images */
-    .edition-preview-image {
-      width: 100%;
-      height: 130px;
-      object-fit: contain;
-      display: block;
-      margin-bottom: 10px;
-      border-radius: 8px;
-    }
-
-    /* Card headings */
-    .edition-preview-card h3 {
-      margin-top: 0;
-      margin-bottom: 8px;
-    }
-
-    /* Card information */
-    .edition-preview-card p {
-      margin-top: 0;
-      margin-bottom: 6px;
-    }
-
-    /* Edition details link */
-    .edition-details-link {
-      display: inline-block;
-      margin-top: 10px;
-      color: #8b6f5a;
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    .edition-details-link:hover {
-      text-decoration: underline;
-    }
-
-    /* Ownership checkbox */
-    .edition-preview-card .edition-ownership {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .edition-preview-card .ownership-status {
-      display: block;
-      margin-top: 6px;
-    }
-
-    /* Smaller screens */
-    @media (max-width: 700px) {
-      #edition-list .category-grid {
-        grid-template-columns: 1fr;
-        gap: 15px;
-      }
-
-      .edition-preview-image {
-        height: 150px;
-      }
-    }
-  </style>
 </head>
 
 <body>
