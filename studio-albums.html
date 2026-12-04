@@ -54,7 +54,11 @@
     ${albums.map(album => `
       <a href="album.html?id=${encodeURIComponent(album.id)}"
          class="category-card">
-        <span class="category-icon">💿</span>
+        <img
+  src="images/${album.id}.jpg"
+  alt="${album.title} album cover"
+  class="album-cover"
+>
         <h3>${album.title}</h3>
         <p>${album.release_date || "Release date unavailable"}</p>
         <span class="category-arrow">↗</span>
