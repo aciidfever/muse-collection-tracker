@@ -466,5 +466,29 @@ footer .copyright {
   #edition-list {
     grid-template-columns: 1fr;
   }
+/* Improve edition card readability */
+
+#edition-list .category-card {
+  background: #171717;
+  border: 1px solid #666;
+  border-radius: 15px;
+  padding: 24px;
+  line-height: 1.6;
 }
+
+#edition-list .category-card h3 {
+  color: #fff;
+  font-size: 23px;
+  margin: 0 0 14px;
+}
+
+#edition-list .category-card p {
+  color: #ddd;
+  font-size: 17px;
+  margin: 8px 0;
+}
+
+#edition-list .category-card:hover {
+  border-color: #a51d29;
+  background: #201214;
 }
