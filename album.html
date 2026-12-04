@@ -360,8 +360,13 @@
         format.textContent = `Format: ${edition.format || "Not specified"}`;
 
         const subcategory = document.createElement("p");
-        subcategory.textContent =
-          `Edition type: ${edition.subcategory || "Other"}`;
+
+const subcategoryNames = (edition.subcategories || [])
+  .map(item => item.name);
+
+subcategory.textContent = subcategoryNames.length
+  ? `Edition types: ${subcategoryNames.join(", ")}`
+  : `Edition type: ${edition.subcategory || "Other"}`;
 
         const region = document.createElement("p");
         region.textContent =
