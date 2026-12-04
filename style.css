@@ -488,25 +488,18 @@ footer .copyright {
   #edition-list {
     grid-template-columns: 1fr;
   }
-  .album-cover {
-  width: 75px;
-  max-width: 75px;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  border-radius: 6px;
-  display: block;
-  margin: 0 auto 10px;
-    }
+}
 
-/* STUDIO ALBUM COVERS */
+/* STUDIO ALBUM COVER SIZE */
 
-.category-card .album-cover {
-  width: 75px;
-  height: 75px;
-  max-width: 75px;
+#album-list .category-card img.album-cover {
+  display: block !important;
+  width: 55px !important;
+  height: 55px !important;
+  max-width: 55px !important;
+  min-width: 55px !important;
   object-fit: cover;
-  border-radius: 6px;
-  display: block;
   margin: 10px auto 12px;
+  border-radius: 6px;
 }
 
