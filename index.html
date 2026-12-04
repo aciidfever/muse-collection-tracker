@@ -1,18 +1,11 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>Muse Collection Tracker</title>
-
+  <title>Album | Muse Archive</title>
   <link rel="stylesheet" href="style.css">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
   <!-- Clerk authentication -->
   <script
@@ -29,223 +22,227 @@
     src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
     type="text/javascript">
   </script>
-
-  <script src="script.js" defer></script>
 </head>
-
 <body>
 
-  <!-- NAVIGATION -->
-
-  <header class="navbar">
-    <a href="index.html" class="logo">
-      MUSE<span>ARCHIVE</span>
-    </a>
-
-    <nav>
-      <a href="#home">Home</a>
-      <a href="#categories">Collections</a>
-      <a href="#about">About</a>
-    </nav>
-
-    <div class="nav-account">
-      <a href="#account" class="login-button">Log in</a>
-      <a href="#account" class="signup-button">Create account</a>
-    </div>
+  <header>
+    <h1>MUSE ARCHIVE</h1>
+    <p>Your Muse Collection</p>
+    <a href="studio-albums.html">← Back to Studio Albums</a>
   </header>
 
-
-  <!-- HERO SECTION -->
-
   <main>
-
-    <section class="hero" id="home">
-
-      <div class="hero-content">
-
-        <p class="eyebrow">THE ULTIMATE MUSE COLLECTOR'S SPACE</p>
-
-        <h1>
-          Every release.<br>
-          Every edition.<br>
-          <span>One collection.</span>
-        </h1>
-
-        <p class="hero-description">
-          Keep track of your Muse collection, discover releases
-          and build your own personal archive.
-        </p>
-
-        <a href="#categories" class="primary-button">
-          Explore collections →
-        </a>
-
-      </div>
-
-      <div class="hero-decoration">
-        <div class="decoration-circle circle-one"></div>
-        <div class="decoration-circle circle-two"></div>
-
-        <div class="hero-card">
-          <span class="card-label">YOUR PERSONAL ARCHIVE</span>
-          <div class="vinyl">
-            <div class="vinyl-center"></div>
-          </div>
-          <p>MUSE COLLECTION TRACKER</p>
-          <span class="card-small">EST. 1994</span>
-        </div>
-      </div>
-
-    </section>
-
-
-    <!-- INTRODUCTION -->
-
-    <section class="intro-section">
-
-      <p class="eyebrow">BUILT FOR COLLECTORS</p>
-
-      <h2>Your collection, organised.</h2>
-
-      <p>
-        From studio albums and rare singles to vinyl pressings
-        and special editions, keep everything in one place.
-      </p>
-
-    </section>
-
-
-    <!-- COLLECTION CATEGORIES -->
-
-    <section class="categories-section" id="categories">
+    <section class="categories-section">
 
       <div class="section-heading">
         <div>
-          <p class="eyebrow">EXPLORE THE ARCHIVE</p>
-          <h2>Browse collections</h2>
+          <p class="eyebrow">YOUR COLLECTION</p>
+          <h2 id="album-title">Loading album...</h2>
+          <p id="album-date"></p>
+
+          <img
+            id="album-cover"
+            class="album-page-cover"
+            src=""
+            alt="Album cover"
+          >
         </div>
       </div>
 
-      <div class="category-grid">
+      <h3>Browse by Format</h3>
+      <div id="format-filters" class="format-filters"></div>
 
-        <a href="studio-albums.html" class="category-card">
-          <span class="category-number">01</span>
-          <span class="category-icon">💿</span>
-          <h3>Studio Albums</h3>
-          <p>Explore the studio discography.</p>
-          <span class="category-arrow">↗</span>
-        </a>
+      <h3>Search by Edition</h3>
+      <input
+        type="search"
+        id="edition-search"
+        class="edition-search"
+        placeholder="Search for an edition..."
+        aria-label="Search editions"
+      >
 
-        <a href="studio-albums.html" class="category-card">
-          <span class="category-number">02</span>
-          <span class="category-icon">🎤</span>
-          <h3>Live Albums</h3>
-          <p>Concert recordings and live releases.</p>
-          <span class="category-arrow">↗</span>
-        </a>
-
-        <a href="#account" class="category-card">
-          <span class="category-number">03</span>
-          <span class="category-icon">📀</span>
-          <h3>Singles & EPs</h3>
-          <p>Singles, EPs and their editions.</p>
-          <span class="category-arrow">↗</span>
-        </a>
-
-        <a href="#account" class="category-card">
-          <span class="category-number">04</span>
-          <span class="category-icon">🎵</span>
-          <h3>Vinyl</h3>
-          <p>Explore vinyl releases and pressings.</p>
-          <span class="category-arrow">↗</span>
-        </a>
-
-        <a href="#account" class="category-card">
-          <span class="category-number">05</span>
-          <span class="category-icon">📦</span>
-          <h3>Box Sets & Special Editions</h3>
-          <p>Limited editions and collector sets.</p>
-          <span class="category-arrow">↗</span>
-        </a>
-
-        <a href="#account" class="category-card">
-          <span class="category-number">06</span>
-          <span class="category-icon">🎬</span>
-          <h3>DVDs & Blu-rays</h3>
-          <p>Films, concerts and documentaries.</p>
-          <span class="category-arrow">↗</span>
-        </a>
-
-        <a href="#account" class="category-card">
-          <span class="category-number">07</span>
-          <span class="category-icon">👕</span>
-          <h3>Merchandise</h3>
-          <p>Clothing, posters and memorabilia.</p>
-          <span class="category-arrow">↗</span>
-        </a>
-
-        <a href="#account" class="category-card">
-          <span class="category-number">08</span>
-          <span class="category-icon">⭐</span>
-          <h3>Promotional & Rarities</h3>
-          <p>Promotional releases and rarer finds.</p>
-          <span class="category-arrow">↗</span>
-        </a>
-
+      <div id="edition-list">
+        Loading editions...
       </div>
 
     </section>
-
-
-    <!-- ACCOUNT SECTION -->
-
-    <section class="account-section" id="account">
-
-      <p class="eyebrow">START YOUR ARCHIVE</p>
-
-      <h2>Your collection deserves a home.</h2>
-
-      <p>
-        Create an account to keep your collection organised
-        and accessible across your devices.
-      </p>
-
-      <a href="#account" class="primary-button">
-        Account registration coming soon
-      </a>
-
-    </section>
-
-
-    <!-- ABOUT -->
-
-    <section class="about-section" id="about">
-
-      <h2>Made for Muse collectors.</h2>
-
-      <p>
-        A personal space to document, organise and celebrate
-        your Muse collection.
-      </p>
-
-    </section>
-
   </main>
 
+  <script>
+    const albumTitle = document.getElementById("album-title");
+    const albumDate = document.getElementById("album-date");
+    const albumCover = document.getElementById("album-cover");
+    const editionList = document.getElementById("edition-list");
+    const formatFilters = document.getElementById("format-filters");
+    const editionSearch = document.getElementById("edition-search");
 
-  <!-- FOOTER -->
+    let allEditions = [];
+    let selectedFormat = "All editions";
 
-  <footer>
-    <div class="logo">
-      MUSE<span>ARCHIVE</span>
-    </div>
+    async function loadAlbum() {
+      const params = new URLSearchParams(window.location.search);
+      const albumId = params.get("id");
 
-    <p>A fan-made collection tracker.</p>
+      if (!albumId) {
+        albumTitle.textContent = "Album not found";
+        editionList.textContent = "No album was selected.";
+        return;
+      }
 
-    <p class="copyright">
-      © 2026 Muse Archive
-    </p>
-  </footer>
+      try {
+        const response = await fetch(
+          `/api/editions?release_id=${encodeURIComponent(albumId)}`
+        );
+
+        if (!response.ok) {
+          throw new Error("Could not load editions.");
+        }
+
+        const data = await response.json();
+
+        albumTitle.textContent = data.album?.title || "Album";
+        albumDate.textContent = data.album?.release_date || "";
+
+        const coverName = albumId === "will-of-the-people"
+          ? "wotp"
+          : albumId;
+
+        albumCover.src = `images/${coverName}.jpg`;
+        albumCover.alt = `${data.album?.title || "Album"} album cover`;
+
+        allEditions = data.editions || [];
+
+        if (!allEditions.length) {
+          formatFilters.replaceChildren();
+          editionList.textContent = "No editions have been added yet.";
+          return;
+        }
+
+        renderFormatFilters();
+        renderEditions();
+
+      } catch (error) {
+        albumTitle.textContent = "Album";
+        editionList.textContent =
+          "The editions catalogue couldn't be loaded. Please try again.";
+      }
+    }
+
+    function getFormatCategory(format) {
+      const value = (format || "").toLowerCase();
+
+      if (value.includes("cd")) return "CD";
+      if (value.includes("vinyl") || value.includes("lp")) return "Vinyl";
+      if (value.includes("cassette")) return "Cassette";
+
+      if (
+        value.includes("dvd") ||
+        value.includes("blu-ray") ||
+        value.includes("bluray")
+      ) {
+        return "DVD / Blu-ray";
+      }
+
+      if (
+        value.includes("box set") ||
+        value.includes("boxset")
+      ) {
+        return "Box sets";
+      }
+
+      return "Other formats";
+    }
+
+    function getVisibleEditions() {
+      return allEditions.filter(edition =>
+        selectedFormat === "All editions" ||
+        getFormatCategory(edition.format) === selectedFormat
+      );
+    }
+
+    function renderFormatFilters() {
+      formatFilters.replaceChildren();
+
+      const categories = [
+        "All editions",
+        ...new Set(allEditions.map(edition =>
+          getFormatCategory(edition.format)
+        ))
+      ];
+
+      categories.forEach(category => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = category;
+        button.className = "format-filter-button";
+
+        if (category === selectedFormat) {
+          button.classList.add("active");
+        }
+
+        button.addEventListener("click", () => {
+          selectedFormat = category;
+          renderFormatFilters();
+          renderEditions();
+        });
+
+        formatFilters.appendChild(button);
+      });
+    }
+
+    function renderEditions() {
+      editionList.replaceChildren();
+
+      const searchTerm = editionSearch.value.trim().toLowerCase();
+
+      const filteredEditions = getVisibleEditions().filter(edition => {
+        const editionName = (edition.edition_name || "").toLowerCase();
+        return editionName.includes(searchTerm);
+      });
+
+      if (!filteredEditions.length) {
+        editionList.textContent = "No editions found.";
+        return;
+      }
+
+      filteredEditions.forEach(edition => {
+        const card = document.createElement("article");
+        card.className = "category-card";
+
+        const title = document.createElement("h3");
+        title.textContent = edition.edition_name;
+
+        const format = document.createElement("p");
+        format.textContent = `Format: ${edition.format}`;
+
+        const subcategory = document.createElement("p");
+        subcategory.textContent =
+          `Edition type: ${edition.subcategory || "Other"}`;
+
+        const region = document.createElement("p");
+        region.textContent =
+          `Region: ${edition.region || "Not specified"}`;
+
+        const catalog = document.createElement("p");
+        catalog.textContent =
+          `Catalogue number: ${edition.catalog_number || "Not available"}`;
+
+        card.append(
+          title,
+          format,
+          subcategory,
+          region,
+          catalog
+        );
+
+        editionList.appendChild(card);
+      });
+    }
+
+    editionSearch.addEventListener("input", renderEditions);
+
+    loadAlbum();
+  </script>
 
 </body>
 </html>
