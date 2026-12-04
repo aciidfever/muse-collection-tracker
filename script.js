@@ -84,9 +84,12 @@ window.addEventListener("load", async () => {
     clerk.addListener(updateAccount);
     updateAccount();
 
-    // Test the secure collection API
+
+    // Test authentication and database connection
     if (clerk.isSignedIn) {
       try {
+        statusBox.textContent = "Checking your database...";
+
         const token = await clerk.session.getToken();
 
         const response = await fetch("/api/collection", {
@@ -98,17 +101,26 @@ window.addEventListener("load", async () => {
         const result = await response.json();
 
         if (response.ok && result.authenticated) {
-          statusBox.textContent = "Success! Your account is verified.";
+          const count = Array.isArray(result.collection)
+            ? result.collection.length
+            : 0;
+
+          statusBox.textContent =
+            `Success! Database connected. Your collection has ${count} items.`;
         } else {
           statusBox.textContent =
-            "API test failed: " + (result.error || "Unknown error");
+            "Database test failed: " +
+            (result.error || "Unknown error");
         }
+
       } catch (error) {
-        statusBox.textContent = "API test failed. Please try again.";
-        console.error("Collection API test failed:", error);
+        statusBox.textContent =
+          "Could not connect to your database.";
+        console.error("Database test failed:", error);
       }
     } else {
-      statusBox.textContent = "Please sign in to test your account.";
+      statusBox.textContent =
+        "Please sign in to test your database.";
     }
 
   } catch (error) {
