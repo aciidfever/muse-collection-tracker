@@ -15,6 +15,7 @@ export async function onRequestGet({ request, env }) {
           editions.format,
           editions.edition_name,
           editions.subcategory,
+          editions.label,
           editions.region,
           editions.catalog_number,
           editions.notes,
@@ -36,18 +37,18 @@ export async function onRequestGet({ request, env }) {
       }
 
       const imagesResult = await env.DB.prepare(`
-  SELECT id, image_path, caption, sort_order
-  FROM edition_images
-  WHERE edition_id = ?
-  ORDER BY sort_order, id
-`)
-  .bind(editionId)
-  .all();
+        SELECT id, image_path, caption, sort_order
+        FROM edition_images
+        WHERE edition_id = ?
+        ORDER BY sort_order, id
+      `)
+        .bind(editionId)
+        .all();
 
-return Response.json({
-  edition,
-  images: imagesResult.results || []
-});
+      return Response.json({
+        edition,
+        images: imagesResult.results || []
+      });
     }
 
     // Load all editions belonging to an album
@@ -74,6 +75,7 @@ return Response.json({
           format,
           edition_name,
           subcategory,
+          label,
           region,
           catalog_number,
           notes
