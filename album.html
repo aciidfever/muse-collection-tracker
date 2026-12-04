@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Album | Muse Archive</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>MUSE ARCHIVE</h1>
+    <p>Your Muse Collection</p>
+    <a href="studio-albums.html">← Back to Studio Albums</a>
+  </header>
+
+  <main>
+    <section class="categories-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR COLLECTION</p>
+          <h2 id="album-title">Loading album...</h2>
+          <p id="album-date"></p>
+        </div>
+      </div>
+
+      <h3>Available Editions</h3>
+
+      <div id="edition-list">
+        Loading editions...
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const albumTitle = document.getElementById("album-title");
+    const albumDate = document.getElementById("album-date");
+    const editionList = document.getElementById("edition-list");
+
+    async function loadAlbum() {
+      const params = new URLSearchParams(window.location.search);
+      const albumId = params.get("id");
+
+      if (!albumId) {
+        albumTitle.textContent = "Album not found";
+        editionList.textContent = "No album was selected.";
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          `/api/editions?release_id=${encodeURIComponent(albumId)}`
+        );
+
+        if (!response.ok) {
+          throw new Error("Could not load editions.");
+        }
+
+        const data = await response.json();
+
+        albumTitle.textContent = data.album?.title || "Album";
+        albumDate.textContent = data.album?.release_date || "";
+
+        editionList.replaceChildren();
+
+        if (!data.editions.length) {
+          editionList.textContent = "No editions have been added yet.";
+          return;
+        }
+
+        data.editions.forEach(edition => {
+          const card = document.createElement("article");
+          card.className = "category-card";
+
+          const title = document.createElement("h3");
+          title.textContent = edition.edition_name;
+
+          const format = document.createElement("p");
+          format.textContent = `Format: ${edition.format}`;
+
+          const region = document.createElement("p");
+          region.textContent = `Region: ${edition.region || "Not specified"}`;
+
+          const catalog = document.createElement("p");
+          catalog.textContent = `Catalogue number: ${edition.catalog_number || "Not available"}`;
+
+          card.append(title, format, region, catalog);
+          editionList.appendChild(card);
+        });
+
+      } catch (error) {
+        albumTitle.textContent = "Album";
+        editionList.textContent =
+          "The editions catalogue isn't connected yet. We'll set that up next.";
+      }
+    }
+
+    loadAlbum();
+  </script>
+
+</body>
+</html>
