@@ -115,11 +115,8 @@
     }
 
     .collection-info p {
-      color: #999;
-      font-size: 13px;
-      line-height: 1.6;
-      margin: 0 0 15px;
-    }
+  display: none;
+}
 
     .collection-footer {
       display: flex;
@@ -502,10 +499,6 @@
       const title = document.createElement("h3");
       title.textContent = collection.title;
 
-      const description = document.createElement("p");
-      description.textContent =
-        collection.description || "Explore this photo collection.";
-
       const footer = document.createElement("div");
       footer.className = "collection-footer";
 
@@ -526,7 +519,7 @@
       arrow.textContent = "VIEW COLLECTION ↗";
 
       footer.append(count, arrow);
-      info.append(title, description, footer);
+      info.append(title, footer);
       card.appendChild(info);
 
       card.addEventListener("click", () => openCollection(collection));
