@@ -501,5 +501,15 @@ footer .copyright {
   object-fit: cover;
   margin: 10px auto 12px;
   border-radius: 6px;
+  
+/* INDIVIDUAL ALBUM PAGE COVER */
+
+.album-page-cover {
+  display: block;
+  width: 200px;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin: 25px 0;
 }
 
