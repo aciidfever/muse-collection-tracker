@@ -22,6 +22,13 @@
           <p class="eyebrow">YOUR COLLECTION</p>
           <h2 id="album-title">Loading album...</h2>
           <p id="album-date"></p>
+
+          <img
+            id="album-cover"
+            class="album-page-cover"
+            src=""
+            alt="Album cover"
+          >
         </div>
       </div>
 
@@ -42,6 +49,7 @@
   <script>
     const albumTitle = document.getElementById("album-title");
     const albumDate = document.getElementById("album-date");
+    const albumCover = document.getElementById("album-cover");
     const editionList = document.getElementById("edition-list");
     const formatFilters = document.getElementById("format-filters");
     const subcategorySection = document.getElementById("subcategory-section");
@@ -74,6 +82,13 @@
 
         albumTitle.textContent = data.album?.title || "Album";
         albumDate.textContent = data.album?.release_date || "";
+
+        const coverName = albumId === "will-of-the-people"
+          ? "wotp"
+          : albumId;
+
+        albumCover.src = `images/${coverName}.jpg`;
+        albumCover.alt = `${data.album?.title || "Album"} album cover`;
 
         allEditions = data.editions || [];
 
@@ -235,3 +250,4 @@
 
 </body>
 </html>
+
