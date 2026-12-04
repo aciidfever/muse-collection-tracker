@@ -5,13 +5,14 @@ export async function onRequestGet({ request, env }) {
     const category = url.searchParams.get("category");
     const collectionId = url.searchParams.get("collection_id");
 
-    // Load all collections and their first photo
+    // Load all collections, including their parent IDs
     const collectionsResult = await env.DB.prepare(`
       SELECT
         gallery_collections.id,
         gallery_collections.title,
         gallery_collections.description,
         gallery_collections.sort_order,
+        gallery_collections.parent_id,
         (
           SELECT gallery_photos.image_url
           FROM gallery_photos
