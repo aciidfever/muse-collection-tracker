@@ -24,6 +24,28 @@
   </script>
 
   <style>
+    .edition-preview-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .edition-preview-image {
+      width: 100%;
+      height: 200px;
+      object-fit: contain;
+      display: block;
+      margin-bottom: 15px;
+      border-radius: 8px;
+    }
+
+    .edition-preview-card h3 {
+      margin-bottom: 8px;
+    }
+
+    .edition-preview-card p {
+      margin-bottom: 8px;
+    }
+
     .edition-details-link {
       display: inline-block;
       margin-top: 15px;
@@ -35,8 +57,21 @@
     .edition-details-link:hover {
       text-decoration: underline;
     }
+
+    .edition-preview-card .edition-ownership {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .edition-preview-card .ownership-status {
+      display: block;
+      margin-top: 8px;
+    }
   </style>
 </head>
+
 <body>
 
   <header class="navbar">
@@ -349,9 +384,26 @@
         return;
       }
 
+      const grid = document.createElement("div");
+      grid.className = "category-grid";
+
       filteredEditions.forEach(edition => {
         const card = document.createElement("article");
-        card.className = "category-card";
+        card.className = "category-card edition-preview-card";
+
+        // Edition preview image
+        const image = document.createElement("img");
+        image.className = "edition-preview-image";
+
+        const firstImage = (edition.images || [])[0];
+
+        if (firstImage) {
+          image.src = firstImage.image_path;
+          image.alt = `${edition.edition_name || "Edition"} preview`;
+        } else {
+          image.src = "images/placeholder.png";
+          image.alt = "No edition image available";
+        }
 
         const title = document.createElement("h3");
         title.textContent = edition.edition_name || edition.format || "Edition";
@@ -361,12 +413,12 @@
 
         const subcategory = document.createElement("p");
 
-const subcategoryNames = (edition.subcategories || [])
-  .map(item => item.name);
+        const subcategoryNames = (edition.subcategories || [])
+          .map(item => item.name);
 
-subcategory.textContent = subcategoryNames.length
-  ? `Edition types: ${subcategoryNames.join(", ")}`
-  : `Edition type: ${edition.subcategory || "Other"}`;
+        subcategory.textContent = subcategoryNames.length
+          ? `Edition types: ${subcategoryNames.join(", ")}`
+          : `Edition type: ${edition.subcategory || "Other"}`;
 
         const region = document.createElement("p");
         region.textContent =
@@ -376,13 +428,14 @@ subcategory.textContent = subcategoryNames.length
         catalog.textContent =
           `Catalogue number: ${edition.catalog_number || "Not available"}`;
 
-        // Link to the individual edition page
+        // Link to individual edition page
         const detailsLink = document.createElement("a");
         detailsLink.className = "edition-details-link";
         detailsLink.href =
           `edition.html?id=${encodeURIComponent(edition.id)}`;
         detailsLink.textContent = "View edition details →";
 
+        // Individual edition ownership checkbox
         const ownershipLabel = document.createElement("label");
         ownershipLabel.className = "edition-ownership";
 
@@ -413,6 +466,7 @@ subcategory.textContent = subcategoryNames.length
         });
 
         card.append(
+          image,
           title,
           format,
           subcategory,
@@ -423,8 +477,10 @@ subcategory.textContent = subcategoryNames.length
           saveStatus
         );
 
-        editionList.appendChild(card);
+        grid.appendChild(card);
       });
+
+      editionList.appendChild(grid);
     }
 
     editionSearch.addEventListener("input", renderEditions);
