@@ -35,7 +35,19 @@ export async function onRequestGet({ request, env }) {
         );
       }
 
-      return Response.json({ edition });
+      const imagesResult = await env.DB.prepare(`
+  SELECT id, image_path, caption, sort_order
+  FROM edition_images
+  WHERE edition_id = ?
+  ORDER BY sort_order, id
+`)
+  .bind(editionId)
+  .all();
+
+return Response.json({
+  edition,
+  images: imagesResult.results || []
+});
     }
 
     // Load all editions belonging to an album
