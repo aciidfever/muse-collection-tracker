@@ -369,15 +369,17 @@
       return "Other formats";
     }
 
-    // Check whether an edition is a promotional release
+    // Detect promotional editions using their subcategory information
     function isPromoEdition(edition) {
-      const subcategories = (edition.subcategories || [])
-        .map(item => (item.name || "").toLowerCase());
+      const subcategories = edition.subcategories || [];
 
-      return (
-        subcategories.includes("promo") ||
-        (edition.subcategory || "").toLowerCase() === "promo"
-      );
+      return subcategories.some(item =>
+        (item.id || "").toLowerCase() === "promo" ||
+        (item.name || "").toLowerCase() === "promo" ||
+        (item.category || "").toLowerCase() === "promotional releases"
+      ) ||
+      (edition.subcategory || "").toLowerCase() === "promo" ||
+      (edition.edition_name || "").toLowerCase().includes("promo");
     }
 
     function getVisibleEditions() {
@@ -404,7 +406,7 @@
         ))
       ];
 
-      // Add Promo only when this album has promotional editions
+      // Add Promo when the album has promotional editions
       if (allEditions.some(isPromoEdition)) {
         categories.push("Promo");
       }
