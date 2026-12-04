@@ -7,6 +7,26 @@ window.addEventListener("load", async () => {
     return;
   }
 
+  // Create a temporary status message on the page
+  const statusBox = document.createElement("div");
+  statusBox.id = "api-test-status";
+  statusBox.style.cssText = `
+    position: fixed;
+    bottom: 15px;
+    right: 15px;
+    z-index: 9999;
+    background: #111;
+    color: white;
+    border: 1px solid #a51d29;
+    border-radius: 12px;
+    padding: 14px 18px;
+    max-width: 320px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+  `;
+  statusBox.textContent = "Checking account...";
+  document.body.appendChild(statusBox);
+
   try {
     await clerk.load({
       ui: {
@@ -22,12 +42,12 @@ window.addEventListener("load", async () => {
 
     function updateAccount() {
       if (clerk.isSignedIn) {
-        loginButton.style.display = "none";
-        signupButton.style.display = "none";
+        if (loginButton) loginButton.style.display = "none";
+        if (signupButton) signupButton.style.display = "none";
 
         let userButton = document.getElementById("clerk-user-button");
 
-        if (!userButton) {
+        if (!userButton && accountArea) {
           userButton = document.createElement("div");
           userButton.id = "clerk-user-button";
           accountArea.appendChild(userButton);
@@ -35,8 +55,8 @@ window.addEventListener("load", async () => {
           clerk.mountUserButton(userButton);
         }
       } else {
-        loginButton.style.display = "";
-        signupButton.style.display = "";
+        if (loginButton) loginButton.style.display = "";
+        if (signupButton) signupButton.style.display = "";
 
         const userButton = document.getElementById("clerk-user-button");
 
@@ -47,15 +67,19 @@ window.addEventListener("load", async () => {
       }
     }
 
-    loginButton.addEventListener("click", (event) => {
-      event.preventDefault();
-      clerk.openSignIn();
-    });
+    if (loginButton) {
+      loginButton.addEventListener("click", (event) => {
+        event.preventDefault();
+        clerk.openSignIn();
+      });
+    }
 
-    signupButton.addEventListener("click", (event) => {
-      event.preventDefault();
-      clerk.openSignUp();
-    });
+    if (signupButton) {
+      signupButton.addEventListener("click", (event) => {
+        event.preventDefault();
+        clerk.openSignUp();
+      });
+    }
 
     clerk.addListener(updateAccount);
     updateAccount();
@@ -73,13 +97,22 @@ window.addEventListener("load", async () => {
 
         const result = await response.json();
 
-        console.log("Collection API test:", result);
+        if (response.ok && result.authenticated) {
+          statusBox.textContent = "Success! Your account is verified.";
+        } else {
+          statusBox.textContent =
+            "API test failed: " + (result.error || "Unknown error");
+        }
       } catch (error) {
+        statusBox.textContent = "API test failed. Please try again.";
         console.error("Collection API test failed:", error);
       }
+    } else {
+      statusBox.textContent = "Please sign in to test your account.";
     }
 
   } catch (error) {
+    statusBox.textContent = "Clerk could not initialize.";
     console.error("Clerk initialization error:", error);
   }
 });
