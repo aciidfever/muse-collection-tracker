@@ -5,6 +5,7 @@ export async function onRequestGet({ request, env }) {
 
     const editionId = url.searchParams.get("edition_id");
     const releaseId = url.searchParams.get("release_id");
+    const subcategoryId = url.searchParams.get("subcategory_id");
 
     // Load subcategories belonging to one edition
     async function getEditionSubcategories(id) {
@@ -18,6 +19,20 @@ export async function onRequestGet({ request, env }) {
           ON edition_subcategories.subcategory_id = subcategories.id
         WHERE edition_subcategories.edition_id = ?
         ORDER BY subcategories.category, subcategories.name
+      `)
+        .bind(id)
+        .all();
+
+      return result.results || [];
+    }
+
+    // Load images belonging to one edition
+    async function getEditionImages(id) {
+      const result = await env.DB.prepare(`
+        SELECT id, image_path, caption, sort_order
+        FROM edition_images
+        WHERE edition_id = ?
+        ORDER BY sort_order, id
       `)
         .bind(id)
         .all();
@@ -55,20 +70,14 @@ export async function onRequestGet({ request, env }) {
         );
       }
 
-      const imagesResult = await env.DB.prepare(`
-        SELECT id, image_path, caption, sort_order
-        FROM edition_images
-        WHERE edition_id = ?
-        ORDER BY sort_order, id
-      `)
-        .bind(editionId)
-        .all();
+      edition.subcategories =
+        await getEditionSubcategories(editionId);
 
-      edition.subcategories = await getEditionSubcategories(editionId);
+      const images = await getEditionImages(editionId);
 
       return Response.json({
         edition,
-        images: imagesResult.results || []
+        images
       });
     }
 
@@ -110,7 +119,8 @@ export async function onRequestGet({ request, env }) {
       const editions = await Promise.all(
         (result.results || []).map(async (edition) => ({
           ...edition,
-          subcategories: await getEditionSubcategories(edition.id)
+          subcategories:
+            await getEditionSubcategories(edition.id)
         }))
       );
 
@@ -120,8 +130,55 @@ export async function onRequestGet({ request, env }) {
       });
     }
 
+    // Load all editions belonging to a subcategory
+    if (subcategoryId) {
+      const result = await env.DB.prepare(`
+        SELECT
+          editions.id,
+          editions.release_id,
+          editions.format,
+          editions.edition_name,
+          editions.subcategory,
+          editions.label,
+          editions.region,
+          editions.catalog_number,
+          editions.notes,
+          releases.title AS album_title,
+          releases.release_date AS album_release_date
+        FROM editions
+        JOIN releases
+          ON editions.release_id = releases.id
+        WHERE EXISTS (
+          SELECT 1
+          FROM edition_subcategories
+          WHERE edition_subcategories.edition_id = editions.id
+            AND edition_subcategories.subcategory_id = ?
+        )
+        ORDER BY releases.title, editions.format, editions.region
+      `)
+        .bind(subcategoryId)
+        .all();
+
+      const editions = await Promise.all(
+        (result.results || []).map(async (edition) => ({
+          ...edition,
+          subcategories:
+            await getEditionSubcategories(edition.id),
+          images:
+            await getEditionImages(edition.id)
+        }))
+      );
+
+      return Response.json({
+        subcategory: subcategoryId,
+        editions
+      });
+    }
+
     return Response.json(
-      { error: "An edition ID or album ID is required." },
+      {
+        error: "An edition ID, album ID or subcategory ID is required."
+      },
       { status: 400 }
     );
 
