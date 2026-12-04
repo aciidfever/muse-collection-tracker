@@ -50,11 +50,13 @@
         }
 
         albumList.innerHTML = albums.map(album => `
-          <article class="category-card">
-            <h3>${album.title}</h3>
-            <p>${album.release_date || "Release date unavailable"}</p>
-          </article>
-        `).join("");
+  <a href="album.html?id=${encodeURIComponent(album.id)}"
+     class="category-card">
+    <h3>${album.title}</h3>
+    <p>${album.release_date || "Release date unavailable"}</p>
+    <span class="category-arrow">↗</span>
+  </a>
+`).join("");
 
       } catch (error) {
         albumList.textContent =
