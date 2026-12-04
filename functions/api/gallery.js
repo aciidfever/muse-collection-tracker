@@ -3,7 +3,32 @@ export async function onRequestGet({ request, env }) {
   try {
     const url = new URL(request.url);
     const category = url.searchParams.get("category");
+    const collectionId = url.searchParams.get("collection_id");
 
+    // Load all collections and their first photo
+    const collectionsResult = await env.DB.prepare(`
+      SELECT
+        gallery_collections.id,
+        gallery_collections.title,
+        gallery_collections.description,
+        gallery_collections.sort_order,
+        (
+          SELECT gallery_photos.image_url
+          FROM gallery_photos
+          WHERE gallery_photos.collection_id = gallery_collections.id
+          ORDER BY gallery_photos.sort_order, gallery_photos.id
+          LIMIT 1
+        ) AS cover_image,
+        (
+          SELECT COUNT(*)
+          FROM gallery_photos
+          WHERE gallery_photos.collection_id = gallery_collections.id
+        ) AS photo_count
+      FROM gallery_collections
+      ORDER BY gallery_collections.sort_order, gallery_collections.id
+    `).all();
+
+    // Load photos
     let query = `
       SELECT
         id,
@@ -11,36 +36,48 @@ export async function onRequestGet({ request, env }) {
         caption,
         category,
         photo_date,
-        sort_order
+        sort_order,
+        collection_id
       FROM gallery_photos
     `;
 
-    let statement;
+    const conditions = [];
+    const values = [];
 
-    if (category && category !== "All") {
-      query += `
-        WHERE category = ?
-      `;
-      statement = env.DB.prepare(
-        query + " ORDER BY sort_order, photo_date DESC, id DESC"
-      ).bind(category);
-    } else {
-      statement = env.DB.prepare(
-        query + " ORDER BY sort_order, photo_date DESC, id DESC"
-      );
+    if (collectionId) {
+      conditions.push("collection_id = ?");
+      values.push(collectionId);
     }
 
-    const result = await statement.all();
+    if (category && category !== "All") {
+      conditions.push("category = ?");
+      values.push(category);
+    }
+
+    if (conditions.length) {
+      query += " WHERE " + conditions.join(" AND ");
+    }
+
+    query += " ORDER BY sort_order, photo_date DESC, id DESC";
+
+    let statement = env.DB.prepare(query);
+
+    if (values.length) {
+      statement = statement.bind(...values);
+    }
+
+    const photosResult = await statement.all();
 
     return Response.json({
-      photos: result.results || []
+      collections: collectionsResult.results || [],
+      photos: photosResult.results || []
     });
 
   } catch (error) {
     console.error("Could not load gallery:", error);
 
     return Response.json(
-      { error: "Could not load gallery photos." },
+      { error: "Could not load gallery." },
       { status: 500 }
     );
   }
