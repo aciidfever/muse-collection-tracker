@@ -49,14 +49,19 @@
           return;
         }
 
-        albumList.innerHTML = albums.map(album => `
-  <a href="album.html?id=${encodeURIComponent(album.id)}"
-     class="category-card">
-    <h3>${album.title}</h3>
-    <p>${album.release_date || "Release date unavailable"}</p>
-    <span class="category-arrow">↗</span>
-  </a>
-`).join("");
+        albumList.innerHTML = `
+  <div class="category-grid">
+    ${albums.map(album => `
+      <a href="album.html?id=${encodeURIComponent(album.id)}"
+         class="category-card">
+        <span class="category-icon">💿</span>
+        <h3>${album.title}</h3>
+        <p>${album.release_date || "Release date unavailable"}</p>
+        <span class="category-arrow">↗</span>
+      </a>
+    `).join("")}
+  </div>
+`;
 
       } catch (error) {
         albumList.textContent =
