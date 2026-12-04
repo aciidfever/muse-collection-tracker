@@ -6,6 +6,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Album | Muse Archive</title>
   <link rel="stylesheet" href="style.css">
+
+  <!-- Clerk authentication -->
+  <script
+    defer
+    crossorigin="anonymous"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+    type="text/javascript">
+  </script>
+
+  <script
+    defer
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+    type="text/javascript">
+  </script>
 </head>
 <body>
 
@@ -45,6 +61,8 @@
         aria-label="Search editions"
       >
 
+      <div id="collection-status" aria-live="polite"></div>
+
       <div id="edition-list">
         Loading editions...
       </div>
@@ -59,9 +77,129 @@
     const editionList = document.getElementById("edition-list");
     const formatFilters = document.getElementById("format-filters");
     const editionSearch = document.getElementById("edition-search");
+    const collectionStatus = document.getElementById("collection-status");
 
     let allEditions = [];
     let selectedFormat = "All editions";
+    let ownedEditionIds = new Set();
+    let accountReady = false;
+    let clerk = null;
+
+    function showStatus(message) {
+      collectionStatus.textContent = message;
+    }
+
+    async function getAuthToken() {
+      if (!clerk || !clerk.isSignedIn || !clerk.session) {
+        return null;
+      }
+
+      return await clerk.session.getToken();
+    }
+
+    async function initializeAccount() {
+      clerk = window.Clerk;
+
+      if (!clerk) {
+        showStatus("Account services could not load. Please refresh the page.");
+        return;
+      }
+
+      try {
+        await clerk.load({
+          ui: {
+            ClerkUI: window.__internal_ClerkUICtor
+          }
+        });
+
+        if (!clerk.isSignedIn) {
+          showStatus(
+            "Please sign in to your account to track which editions you own."
+          );
+          return;
+        }
+
+        const token = await getAuthToken();
+
+        const response = await fetch("/api/collection", {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.authenticated) {
+          throw new Error(result.error || "Could not load your collection.");
+        }
+
+        ownedEditionIds = new Set(
+          (result.collection || []).map(item => String(item.edition_id))
+        );
+
+        accountReady = true;
+        showStatus("Your collection is loaded.");
+
+      } catch (error) {
+        console.error("Account loading error:", error);
+        showStatus("Your collection couldn't be loaded. Please refresh the page.");
+      }
+    }
+
+    async function updateOwnership(editionId, isOwned, checkbox, status) {
+      checkbox.disabled = true;
+      status.textContent = "Saving...";
+
+      try {
+        const token = await getAuthToken();
+
+        if (!token) {
+          throw new Error("Please sign in again.");
+        }
+
+        const response = await fetch("/api/collection", {
+          method: isOwned ? "POST" : "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify(
+            isOwned
+              ? {
+                  edition_id: String(editionId),
+                  quantity: 1,
+                  notes: ""
+                }
+              : {
+                  edition_id: String(editionId)
+                }
+          )
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.error || "Could not update your collection.");
+        }
+
+        if (isOwned) {
+          ownedEditionIds.add(String(editionId));
+          status.textContent = "Saved to your collection.";
+        } else {
+          ownedEditionIds.delete(String(editionId));
+          status.textContent = "Removed from your collection.";
+        }
+
+      } catch (error) {
+        console.error("Ownership update error:", error);
+
+        checkbox.checked = !isOwned;
+        status.textContent = error.message || "Could not save your changes.";
+
+      } finally {
+        checkbox.disabled = false;
+      }
+    }
 
     async function loadAlbum() {
       const params = new URLSearchParams(window.location.search);
@@ -106,6 +244,7 @@
         renderEditions();
 
       } catch (error) {
+        console.error(error);
         albumTitle.textContent = "Album";
         editionList.textContent =
           "The editions catalogue couldn't be loaded. Please try again.";
@@ -181,7 +320,6 @@
 
       const filteredEditions = getVisibleEditions().filter(edition => {
         const editionName = (edition.edition_name || "").toLowerCase();
-
         return editionName.includes(searchTerm);
       });
 
@@ -212,12 +350,43 @@
         catalog.textContent =
           `Catalogue number: ${edition.catalog_number || "Not available"}`;
 
+        const ownershipLabel = document.createElement("label");
+        ownershipLabel.className = "edition-ownership";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = ownedEditionIds.has(String(edition.id));
+        checkbox.disabled = !accountReady;
+
+        const ownershipText = document.createElement("span");
+        ownershipText.textContent = "I own this edition";
+
+        const saveStatus = document.createElement("small");
+        saveStatus.className = "ownership-status";
+
+        ownershipLabel.append(checkbox, ownershipText);
+
+        if (!accountReady) {
+          saveStatus.textContent = "Sign in to track ownership.";
+        }
+
+        checkbox.addEventListener("change", () => {
+          updateOwnership(
+            edition.id,
+            checkbox.checked,
+            checkbox,
+            saveStatus
+          );
+        });
+
         card.append(
           title,
           format,
           subcategory,
           region,
-          catalog
+          catalog,
+          ownershipLabel,
+          saveStatus
         );
 
         editionList.appendChild(card);
@@ -226,7 +395,10 @@
 
     editionSearch.addEventListener("input", renderEditions);
 
-    loadAlbum();
+    window.addEventListener("load", async () => {
+      await initializeAccount();
+      await loadAlbum();
+    });
   </script>
 
 </body>
