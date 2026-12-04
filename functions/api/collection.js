@@ -188,3 +188,55 @@ export async function onRequestPost({ request, env }) {
   }
 }
 
+// REMOVE AN ITEM FROM THE SIGNED-IN USER'S COLLECTION
+export async function onRequestDelete({ request, env }) {
+  const token = request.headers
+    .get("Authorization")
+    ?.replace(/^Bearer\s+/i, "");
+
+  if (!token) {
+    return Response.json(
+      { error: "Please sign in first." },
+      { status: 401 }
+    );
+  }
+
+  try {
+    const userId = await verifyClerkToken(
+      token,
+      new URL(request.url).origin
+    );
+
+    const body = await request.json();
+    const editionId = body.edition_id;
+
+    if (
+      typeof editionId !== "string" ||
+      !editionId.trim() ||
+      editionId.length > 100
+    ) {
+      return Response.json(
+        { error: "Invalid edition." },
+        { status: 400 }
+      );
+    }
+
+    await env.DB.prepare(`
+      DELETE FROM user_collection
+      WHERE user_id = ? AND edition_id = ?
+    `).bind(userId, editionId).run();
+
+    return Response.json({
+      success: true,
+      message: "Item removed from your collection."
+    });
+
+  } catch (error) {
+    console.error("Collection removal error:", error);
+
+    return Response.json(
+      { error: "Could not remove this item." },
+      { status: 500 }
+    );
+  }
+}
