@@ -148,8 +148,9 @@ export async function onRequestPost({ request, env }) {
     const notes = body.notes ?? "";
 
     if (
-      !Number.isInteger(editionId) ||
-      editionId <= 0 ||
+      typeof editionId !== "string" ||
+      !editionId.trim() ||
+      editionId.length > 100 ||
       !Number.isInteger(quantity) ||
       quantity < 1 ||
       quantity > 999 ||
@@ -186,3 +187,4 @@ export async function onRequestPost({ request, env }) {
     );
   }
 }
+
