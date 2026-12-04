@@ -494,10 +494,10 @@ footer .copyright {
 
 #album-list .category-card img.album-cover {
   display: block !important;
-  width: 85px !important;
-  height: 85px !important;
-  max-width: 85px !important;
-  min-width: 85px !important;
+  width: 120px !important;
+  height: 120px !important;
+  max-width: 120px !important;
+  min-width: 120px !important;
   object-fit: cover;
   margin: 10px auto 12px;
   border-radius: 6px;
