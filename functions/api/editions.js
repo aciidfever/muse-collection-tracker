@@ -32,6 +32,7 @@ export async function onRequestGet({ request, env }) {
         release_id,
         format,
         edition_name,
+        subcategory,
         region,
         catalog_number,
         notes
