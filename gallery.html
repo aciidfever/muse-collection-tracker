@@ -645,46 +645,35 @@
     }
 
     function createPhotoCard(photo) {
-      const card = document.createElement("article");
-      card.className = "gallery-photo";
-      card.tabIndex = 0;
+  const card = document.createElement("article");
+  card.className = "gallery-photo";
+  card.tabIndex = 0;
 
-      const image = document.createElement("img");
-      image.src = photo.image_url;
-      image.alt = photo.caption || "Muse photograph";
-      image.loading = "lazy";
+  const image = document.createElement("img");
+  image.src = photo.image_url;
+  image.alt = photo.caption || "Muse photograph";
+  image.loading = "lazy";
 
-      const info = document.createElement("div");
-      info.className = "gallery-photo-info";
+  const info = document.createElement("div");
+  info.className = "gallery-photo-info";
 
-      const caption = document.createElement("h3");
-      caption.textContent = photo.caption || "Muse photograph";
+  const caption = document.createElement("h3");
+  caption.textContent = photo.caption || "Muse photograph";
 
-      const meta = document.createElement("div");
-      meta.className = "gallery-photo-meta";
+  info.appendChild(caption);
+  card.append(image, info);
 
-      const category = document.createElement("span");
-      category.className = "gallery-category";
-      category.textContent = photo.category || "Other";
+  card.addEventListener("click", () => openPhoto(photo));
 
-      const date = document.createElement("span");
-      date.textContent = formatPhotoDate(photo.photo_date);
-
-      meta.append(category, date);
-      info.append(caption, meta);
-      card.append(image, info);
-
-      card.addEventListener("click", () => openPhoto(photo));
-
-      card.addEventListener("keydown", event => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          openPhoto(photo);
-        }
-      });
-
-      return card;
+  card.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      openPhoto(photo);
     }
+  });
+
+  return card;
+}
 
     function renderPhotos(container, photos) {
       container.innerHTML = "";
@@ -700,21 +689,17 @@
     }
 
     function openPhoto(photo) {
-      modalImage.src = photo.image_url;
-      modalImage.alt = photo.caption || "Muse photograph";
+  modalImage.src = photo.image_url;
+  modalImage.alt = photo.caption || "Muse photograph";
 
-      modalCaption.textContent = photo.caption || "Muse photograph";
+  modalCaption.textContent = photo.caption || "Muse photograph";
+  modalDate.textContent = "";
 
-      modalDate.textContent = [
-        photo.category,
-        formatPhotoDate(photo.photo_date)
-      ].filter(Boolean).join(" · ");
+  galleryModal.classList.add("open");
+  document.body.style.overflow = "hidden";
 
-      galleryModal.classList.add("open");
-      document.body.style.overflow = "hidden";
-
-      document.getElementById("closeGalleryModal").focus();
-    }
+  document.getElementById("closeGalleryModal").focus();
+}
 
     function closePhoto() {
       galleryModal.classList.remove("open");
