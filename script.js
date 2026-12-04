@@ -1,3 +1,4 @@
+
 window.addEventListener("load", async () => {
   const clerk = window.Clerk;
 
@@ -58,6 +59,25 @@ window.addEventListener("load", async () => {
 
     clerk.addListener(updateAccount);
     updateAccount();
+
+    // Test the secure collection API
+    if (clerk.isSignedIn) {
+      try {
+        const token = await clerk.session.getToken();
+
+        const response = await fetch("/api/collection", {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        const result = await response.json();
+
+        console.log("Collection API test:", result);
+      } catch (error) {
+        console.error("Collection API test failed:", error);
+      }
+    }
 
   } catch (error) {
     console.error("Clerk initialization error:", error);
