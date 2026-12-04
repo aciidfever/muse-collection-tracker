@@ -118,9 +118,11 @@ export async function onRequestGet({ request, env }) {
 
       const editions = await Promise.all(
         (result.results || []).map(async (edition) => ({
-          ...edition,
+        ...edition,
           subcategories:
-            await getEditionSubcategories(edition.id)
+            await getEditionSubcategories(edition.id),
+          images:
+            await getEditionImages(edition.id)
         }))
       );
 
