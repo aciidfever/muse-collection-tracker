@@ -26,8 +26,12 @@
       </div>
 
       <h3>Browse by Format</h3>
-
       <div id="format-filters" class="format-filters"></div>
+
+      <div id="subcategory-section" hidden>
+        <h3>Browse by Edition</h3>
+        <div id="subcategory-filters" class="format-filters"></div>
+      </div>
 
       <div id="edition-list">
         Loading editions...
@@ -40,9 +44,12 @@
     const albumDate = document.getElementById("album-date");
     const editionList = document.getElementById("edition-list");
     const formatFilters = document.getElementById("format-filters");
+    const subcategorySection = document.getElementById("subcategory-section");
+    const subcategoryFilters = document.getElementById("subcategory-filters");
 
     let allEditions = [];
     let selectedFormat = "All editions";
+    let selectedSubcategory = "All subcategories";
 
     async function loadAlbum() {
       const params = new URLSearchParams(window.location.search);
@@ -77,6 +84,7 @@
         }
 
         renderFormatFilters();
+        renderSubcategoryFilters();
         renderEditions();
 
       } catch (error) {
@@ -87,7 +95,7 @@
     }
 
     function getFormatCategory(format) {
-      const value = format.toLowerCase();
+      const value = (format || "").toLowerCase();
 
       if (value.includes("cd")) return "CD";
       if (value.includes("vinyl") || value.includes("lp")) return "Vinyl";
@@ -100,6 +108,13 @@
       }
 
       return "Other formats";
+    }
+
+    function getVisibleEditions() {
+      return allEditions.filter(edition =>
+        selectedFormat === "All editions" ||
+        getFormatCategory(edition.format) === selectedFormat
+      );
     }
 
     function renderFormatFilters() {
@@ -124,7 +139,10 @@
 
         button.addEventListener("click", () => {
           selectedFormat = category;
+          selectedSubcategory = "All subcategories";
+
           renderFormatFilters();
+          renderSubcategoryFilters();
           renderEditions();
         });
 
@@ -132,17 +150,57 @@
       });
     }
 
+    function renderSubcategoryFilters() {
+      subcategoryFilters.replaceChildren();
+
+      const visibleEditions = getVisibleEditions();
+
+      const categories = [
+        "All subcategories",
+        ...new Set(
+          visibleEditions
+            .map(edition => edition.subcategory)
+            .filter(Boolean)
+        )
+      ];
+
+      if (categories.length <= 1) {
+        subcategorySection.hidden = true;
+        return;
+      }
+
+      subcategorySection.hidden = false;
+
+      categories.forEach(category => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = category;
+        button.className = "format-filter-button";
+
+        if (category === selectedSubcategory) {
+          button.classList.add("active");
+        }
+
+        button.addEventListener("click", () => {
+          selectedSubcategory = category;
+          renderSubcategoryFilters();
+          renderEditions();
+        });
+
+        subcategoryFilters.appendChild(button);
+      });
+    }
+
     function renderEditions() {
       editionList.replaceChildren();
 
-      const filteredEditions = selectedFormat === "All editions"
-        ? allEditions
-        : allEditions.filter(edition =>
-            getFormatCategory(edition.format) === selectedFormat
-          );
+      const filteredEditions = getVisibleEditions().filter(edition =>
+        selectedSubcategory === "All subcategories" ||
+        edition.subcategory === selectedSubcategory
+      );
 
       if (!filteredEditions.length) {
-        editionList.textContent = "No editions available in this format.";
+        editionList.textContent = "No editions available in this category.";
         return;
       }
 
@@ -156,6 +214,10 @@
         const format = document.createElement("p");
         format.textContent = `Format: ${edition.format}`;
 
+        const subcategory = document.createElement("p");
+        subcategory.textContent =
+          `Edition type: ${edition.subcategory || "Other"}`;
+
         const region = document.createElement("p");
         region.textContent = `Region: ${edition.region || "Not specified"}`;
 
@@ -163,7 +225,7 @@
         catalog.textContent =
           `Catalogue number: ${edition.catalog_number || "Not available"}`;
 
-        card.append(title, format, region, catalog);
+        card.append(title, format, subcategory, region, catalog);
         editionList.appendChild(card);
       });
     }
@@ -173,4 +235,3 @@
 
 </body>
 </html>
-
