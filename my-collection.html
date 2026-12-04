@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>My Collection | Muse Archive</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <script
+    defer
+    crossorigin="anonymous"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+    type="text/javascript">
+  </script>
+
+  <script
+    defer
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+    type="text/javascript">
+  </script>
+
+</head>
+
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="logo">
+      MUSE<span>ARCHIVE</span>
+    </a>
+
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="studio-albums.html">Collections</a>
+      <a href="index.html#about">About</a>
+    </nav>
+  </header>
+
+  <main class="my-collection-page">
+
+    <section class="intro-section">
+      <p class="eyebrow">YOUR PERSONAL ARCHIVE</p>
+      <h1>My Collection</h1>
+      <p>Everything you've added to your Muse collection, all in one place.</p>
+    </section>
+
+    <div id="collection-status" role="status">
+      Loading your collection...
+    </div>
+
+    <div id="collection-content"></div>
+
+  </main>
+
+  <script>
+    let clerk;
+
+    window.addEventListener("load", async () => {
+      const status = document.getElementById("collection-status");
+      const content = document.getElementById("collection-content");
+
+      try {
+        clerk = window.Clerk;
+
+        if (!clerk) {
+          throw new Error("Authentication could not load.");
+        }
+
+        await clerk.load({
+          ui: {
+            ClerkUI: window.__internal_ClerkUICtor
+          }
+        });
+
+        if (!clerk.user) {
+          status.textContent = "Please sign in to view your collection.";
+          return;
+        }
+
+        await loadCollection();
+
+      } catch (error) {
+        console.error(error);
+        status.textContent = "Could not load your collection. Please refresh the page.";
+      }
+    });
+
+    async function loadCollection() {
+      const status = document.getElementById("collection-status");
+      const content = document.getElementById("collection-content");
+
+      status.textContent = "Loading your collection...";
+      content.innerHTML = "";
+
+      const token = await clerk.session.getToken();
+
+      const response = await fetch("/api/collection", {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Could not load collection.");
+      }
+
+      const collection = result.collection || [];
+
+      status.textContent = `${collection.length} ${collection.length === 1 ? "edition" : "editions"} in your collection`;
+
+      if (collection.length === 0) {
+        content.innerHTML = `
+          <div class="empty-collection">
+            <h2>Your collection is empty.</h2>
+            <p>Start exploring Muse releases and mark the editions you own.</p>
+            <a href="studio-albums.html" class="primary-button">
+              Explore Studio Albums →
+            </a>
+          </div>
+        `;
+        return;
+      }
+
+      collection.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "collection-item";
+
+        const title = document.createElement("h3");
+        title.textContent = item.release_title || item.release_name || item.title || "Muse release";
+
+        const details = document.createElement("div");
+        details.className = "collection-details";
+
+        [
+          ["Format", item.format],
+          ["Edition", item.edition_name],
+          ["Region", item.region],
+          ["Catalogue number", item.catalog_number],
+          ["Quantity", item.quantity]
+        ].forEach(([label, value]) => {
+          if (value !== null && value !== undefined && value !== "") {
+            const line = document.createElement("p");
+            const strong = document.createElement("strong");
+            strong.textContent = `${label}: `;
+            line.append(strong, document.createTextNode(String(value)));
+            details.appendChild(line);
+          }
+        });
+
+        const removeButton = document.createElement("button");
+        removeButton.className = "remove-collection-button";
+        removeButton.textContent = "Remove from collection";
+
+        removeButton.addEventListener("click", async () => {
+          if (!confirm("Remove this edition from your collection?")) {
+            return;
+          }
+
+          removeButton.disabled = true;
+          removeButton.textContent = "Removing...";
+
+          try {
+            const deleteResponse = await fetch("/api/collection", {
+              method: "DELETE",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+              },
+              body: JSON.stringify({
+                edition_id: String(item.edition_id)
+              })
+            });
+
+            const deleteResult = await deleteResponse.json();
+
+            if (!deleteResponse.ok) {
+              throw new Error(deleteResult.error || "Could not remove edition.");
+            }
+
+            await loadCollection();
+
+          } catch (error) {
+            console.error(error);
+            removeButton.disabled = false;
+            removeButton.textContent = "Remove from collection";
+            alert(error.message);
+          }
+        });
+
+        card.append(title, details, removeButton);
+        content.appendChild(card);
+      });
+    }
+  </script>
+
+</body>
+</html>
