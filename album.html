@@ -17,6 +17,7 @@
 
   <main>
     <section class="categories-section">
+
       <div class="section-heading">
         <div>
           <p class="eyebrow">YOUR COLLECTION</p>
@@ -35,14 +36,19 @@
       <h3>Browse by Format</h3>
       <div id="format-filters" class="format-filters"></div>
 
-      <div id="subcategory-section" hidden>
-        <h3>Browse by Edition</h3>
-        <div id="subcategory-filters" class="format-filters"></div>
-      </div>
+      <h3>Search by Edition</h3>
+      <input
+        type="search"
+        id="edition-search"
+        class="edition-search"
+        placeholder="Search for an edition..."
+        aria-label="Search editions"
+      >
 
       <div id="edition-list">
         Loading editions...
       </div>
+
     </section>
   </main>
 
@@ -52,12 +58,10 @@
     const albumCover = document.getElementById("album-cover");
     const editionList = document.getElementById("edition-list");
     const formatFilters = document.getElementById("format-filters");
-    const subcategorySection = document.getElementById("subcategory-section");
-    const subcategoryFilters = document.getElementById("subcategory-filters");
+    const editionSearch = document.getElementById("edition-search");
 
     let allEditions = [];
     let selectedFormat = "All editions";
-    let selectedSubcategory = "All subcategories";
 
     async function loadAlbum() {
       const params = new URLSearchParams(window.location.search);
@@ -99,7 +103,6 @@
         }
 
         renderFormatFilters();
-        renderSubcategoryFilters();
         renderEditions();
 
       } catch (error) {
@@ -115,10 +118,19 @@
       if (value.includes("cd")) return "CD";
       if (value.includes("vinyl") || value.includes("lp")) return "Vinyl";
       if (value.includes("cassette")) return "Cassette";
-      if (value.includes("dvd") || value.includes("blu-ray") || value.includes("bluray")) {
+
+      if (
+        value.includes("dvd") ||
+        value.includes("blu-ray") ||
+        value.includes("bluray")
+      ) {
         return "DVD / Blu-ray";
       }
-      if (value.includes("box set") || value.includes("boxset")) {
+
+      if (
+        value.includes("box set") ||
+        value.includes("boxset")
+      ) {
         return "Box sets";
       }
 
@@ -154,10 +166,7 @@
 
         button.addEventListener("click", () => {
           selectedFormat = category;
-          selectedSubcategory = "All subcategories";
-
           renderFormatFilters();
-          renderSubcategoryFilters();
           renderEditions();
         });
 
@@ -165,57 +174,19 @@
       });
     }
 
-    function renderSubcategoryFilters() {
-      subcategoryFilters.replaceChildren();
-
-      const visibleEditions = getVisibleEditions();
-
-      const categories = [
-        "All subcategories",
-        ...new Set(
-          visibleEditions
-            .map(edition => edition.subcategory)
-            .filter(Boolean)
-        )
-      ];
-
-      if (categories.length <= 1) {
-        subcategorySection.hidden = true;
-        return;
-      }
-
-      subcategorySection.hidden = false;
-
-      categories.forEach(category => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = category;
-        button.className = "format-filter-button";
-
-        if (category === selectedSubcategory) {
-          button.classList.add("active");
-        }
-
-        button.addEventListener("click", () => {
-          selectedSubcategory = category;
-          renderSubcategoryFilters();
-          renderEditions();
-        });
-
-        subcategoryFilters.appendChild(button);
-      });
-    }
-
     function renderEditions() {
       editionList.replaceChildren();
 
-      const filteredEditions = getVisibleEditions().filter(edition =>
-        selectedSubcategory === "All subcategories" ||
-        edition.subcategory === selectedSubcategory
-      );
+      const searchTerm = editionSearch.value.trim().toLowerCase();
+
+      const filteredEditions = getVisibleEditions().filter(edition => {
+        const editionName = (edition.edition_name || "").toLowerCase();
+
+        return editionName.includes(searchTerm);
+      });
 
       if (!filteredEditions.length) {
-        editionList.textContent = "No editions available in this category.";
+        editionList.textContent = "No editions found.";
         return;
       }
 
@@ -234,20 +205,29 @@
           `Edition type: ${edition.subcategory || "Other"}`;
 
         const region = document.createElement("p");
-        region.textContent = `Region: ${edition.region || "Not specified"}`;
+        region.textContent =
+          `Region: ${edition.region || "Not specified"}`;
 
         const catalog = document.createElement("p");
         catalog.textContent =
           `Catalogue number: ${edition.catalog_number || "Not available"}`;
 
-        card.append(title, format, subcategory, region, catalog);
+        card.append(
+          title,
+          format,
+          subcategory,
+          region,
+          catalog
+        );
+
         editionList.appendChild(card);
       });
     }
+
+    editionSearch.addEventListener("input", renderEditions);
 
     loadAlbum();
   </script>
 
 </body>
 </html>
-
