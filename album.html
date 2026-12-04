@@ -22,21 +22,35 @@
     src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
     type="text/javascript">
   </script>
+
+  <style>
+    .edition-details-link {
+      display: inline-block;
+      margin-top: 15px;
+      color: #8b6f5a;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .edition-details-link:hover {
+      text-decoration: underline;
+    }
+  </style>
 </head>
 <body>
 
   <header class="navbar">
-  <a href="index.html" class="logo">
-    MUSE<span>ARCHIVE</span>
-  </a>
+    <a href="index.html" class="logo">
+      MUSE<span>ARCHIVE</span>
+    </a>
 
-  <nav>
-    <a href="index.html#home">Home</a>
-    <a href="index.html#categories">Collections</a>
-    <a href="my-collection.html">My Collection</a>
-    <a href="index.html#about">About</a>
-  </nav>
-</header>
+    <nav>
+      <a href="index.html#home">Home</a>
+      <a href="index.html#categories">Collections</a>
+      <a href="my-collection.html">My Collection</a>
+      <a href="index.html#about">About</a>
+    </nav>
+  </header>
 
   <main>
     <section class="categories-section">
@@ -340,10 +354,10 @@
         card.className = "category-card";
 
         const title = document.createElement("h3");
-        title.textContent = edition.edition_name;
+        title.textContent = edition.edition_name || edition.format || "Edition";
 
         const format = document.createElement("p");
-        format.textContent = `Format: ${edition.format}`;
+        format.textContent = `Format: ${edition.format || "Not specified"}`;
 
         const subcategory = document.createElement("p");
         subcategory.textContent =
@@ -356,6 +370,13 @@
         const catalog = document.createElement("p");
         catalog.textContent =
           `Catalogue number: ${edition.catalog_number || "Not available"}`;
+
+        // Link to the individual edition page
+        const detailsLink = document.createElement("a");
+        detailsLink.className = "edition-details-link";
+        detailsLink.href =
+          `edition.html?id=${encodeURIComponent(edition.id)}`;
+        detailsLink.textContent = "View edition details →";
 
         const ownershipLabel = document.createElement("label");
         ownershipLabel.className = "edition-ownership";
@@ -392,6 +413,7 @@
           subcategory,
           region,
           catalog,
+          detailsLink,
           ownershipLabel,
           saveStatus
         );
