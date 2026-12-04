@@ -488,5 +488,13 @@ footer .copyright {
   #edition-list {
     grid-template-columns: 1fr;
   }
+  .album-cover {
+  width: 100%;
+  max-width: 220px;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+  margin: 0 auto 18px;
 }
 
