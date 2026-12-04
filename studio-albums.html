@@ -4,26 +4,50 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Studio Albums | Muse Archive</title>
+
   <link rel="stylesheet" href="style.css">
+
+  <style>
+    .album-preview-image {
+      width: 100%;
+      height: 220px;
+      object-fit: contain;
+      display: block;
+      margin-bottom: 15px;
+      border-radius: 8px;
+    }
+
+    .album-preview-card h3 {
+      margin-bottom: 8px;
+    }
+
+    .album-preview-card p {
+      margin-bottom: 0;
+    }
+  </style>
 </head>
+
 <body>
 
   <header class="navbar">
-  <a href="index.html" class="logo">
-    MUSE<span>ARCHIVE</span>
-  </a>
+    <a href="index.html" class="logo">
+      MUSE<span>ARCHIVE</span>
+    </a>
 
-  <nav>
-    <a href="index.html#home">Home</a>
-    <a href="index.html#categories">Collections</a>
-    <a href="my-collection.html">My Collection</a>
-    <a href="index.html#about">About</a>
-  </nav>
-</header>
+    <nav>
+      <a href="index.html#home">Home</a>
+      <a href="index.html#categories">Collections</a>
+      <a href="my-collection.html">My Collection</a>
+      <a href="index.html#about">About</a>
+    </nav>
+  </header>
 
   <main>
+
     <section class="categories-section">
+
       <div class="section-heading">
         <div>
           <p class="eyebrow">YOUR COLLECTION</p>
@@ -35,7 +59,9 @@
       <div id="album-list">
         Loading studio albums...
       </div>
+
     </section>
+
   </main>
 
   <script>
@@ -43,7 +69,9 @@
       const albumList = document.getElementById("album-list");
 
       try {
-        const response = await fetch("/api/releases?category=Studio%20albums");
+        const response = await fetch(
+          "/api/releases?category=Studio%20albums"
+        );
 
         if (!response.ok) {
           throw new Error("Could not load albums.");
@@ -57,26 +85,42 @@
         }
 
         albumList.innerHTML = `
-  <div class="category-grid">
-    ${albums.map(album => `
-      <a href="album.html?id=${encodeURIComponent(album.id)}"
-         class="category-card">
-        <img
-  src="images/${album.id === 'will-of-the-people' ? 'wotp' : album.id}.jpg"
-  alt="${album.title} album cover"
-  class="album-cover"
->
-        <h3>${album.title}</h3>
-        <p>${album.release_date || "Release date unavailable"}</p>
-        <span class="category-arrow">↗</span>
-      </a>
-    `).join("")}
-  </div>
-`;
+          <div class="category-grid">
+            ${albums.map(album => {
+              const coverName =
+                album.id === "will-of-the-people"
+                  ? "wotp"
+                  : album.id;
+
+              return `
+                <a
+                  href="album.html?id=${encodeURIComponent(album.id)}"
+                  class="category-card album-preview-card"
+                >
+                  <img
+                    src="images/${coverName}.jpg"
+                    alt="${album.title} album cover"
+                    class="album-preview-image"
+                  >
+
+                  <h3>${album.title}</h3>
+
+                  <p>
+                    ${album.release_date || "Release date unavailable"}
+                  </p>
+
+                  <span class="category-arrow">↗</span>
+                </a>
+              `;
+            }).join("")}
+          </div>
+        `;
 
       } catch (error) {
+        console.error(error);
+
         albumList.textContent =
-          "The album catalogue isn't connected yet. We'll set that up next.";
+          "The album catalogue couldn't be loaded. Please try again.";
       }
     }
 
