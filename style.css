@@ -503,6 +503,7 @@ footer .copyright {
   border-radius: 6px;
 }
 
+
 /* INDIVIDUAL ALBUM PAGE COVER */
 
 #album-cover {
@@ -514,8 +515,9 @@ footer .copyright {
   object-fit: cover;
   border-radius: 8px;
   margin: 25px auto !important;
-  
-  /* EDITION SEARCH */
+}
+
+/* EDITION SEARCH */
 
 .edition-search {
   display: block;
@@ -540,33 +542,105 @@ footer .copyright {
 
 .edition-search::placeholder {
   color: #999;
-  
-/* EDITION OWNERSHIP */
+}
 
-.edition-ownership {
+/* EDITION GRID */
+
+#edition-list {
+  width: 100%;
+}
+
+#edition-list .category-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+  align-items: stretch;
+}
+
+#edition-list .category-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: #171717;
+  color: #fff;
+  border: 1px solid #666;
+  border-radius: 15px;
+  padding: 16px;
+  line-height: 1.5;
+}
+
+#edition-list .category-card h3 {
+  color: #fff;
+  font-size: 19px;
+  margin: 0 0 8px;
+}
+
+#edition-list .category-card p {
+  color: #ddd;
+  font-size: 14px;
+  margin: 5px 0;
+  overflow-wrap: anywhere;
+}
+
+#edition-list .category-card:hover {
+  border-color: #a51d29;
+  background: #201214;
+}
+
+#edition-list .edition-preview-image {
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+  display: block;
+  margin-bottom: 10px;
+  border-radius: 8px;
+}
+
+#edition-list .edition-details-link {
+  margin-top: 8px;
+  color: #c58b91;
+}
+
+#edition-list .edition-ownership {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 18px;
+  margin-top: 12px;
   cursor: pointer;
-  font-size: 14px;
-  color: #282421;
+  font-size: 13px;
+  color: #fff;
 }
 
-.edition-ownership input {
+#edition-list .edition-ownership input {
   width: 17px;
   height: 17px;
-  accent-color: #8b6f5a;
+  accent-color: #a51d29;
   cursor: pointer;
 }
 
-.edition-ownership input:disabled {
+#edition-list .edition-ownership input:disabled {
   cursor: not-allowed;
 }
 
-.ownership-status {
+#edition-list .ownership-status {
   display: block;
   margin-top: 7px;
-  color: #8b6f5a;
+  color: #c58b91;
   font-size: 12px;
+}
+
+/* RESPONSIVE EDITION GRID */
+
+@media (max-width: 1000px) {
+  #edition-list .category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  #edition-list .category-grid {
+    grid-template-columns: 1fr;
+  }
 }
