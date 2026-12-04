@@ -501,15 +501,17 @@ footer .copyright {
   object-fit: cover;
   margin: 10px auto 12px;
   border-radius: 6px;
-  
-/* INDIVIDUAL ALBUM PAGE COVER */
-
-.album-page-cover {
-  display: block;
-  width: 120px;
-  height: 120px;
-  object-fit: cover;
-  border-radius: 8px;
-  margin: 25px auto;
 }
 
+/* INDIVIDUAL ALBUM PAGE COVER */
+
+#album-cover {
+  display: block !important;
+  width: 120px !important;
+  height: 120px !important;
+  max-width: 120px !important;
+  min-width: 120px !important;
+  object-fit: cover;
+  border-radius: 8px;
+  margin: 25px auto !important;
+}
