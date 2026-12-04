@@ -358,41 +358,27 @@
       </p>
     </section>
 
-    <!-- MINI COLLECTIONS -->
+    <!-- COLLECTION BROWSER -->
 
     <section class="gallery-section" id="collectionsSection">
 
+      <div class="gallery-toolbar">
+        <button class="back-button" id="backButton" hidden>
+          ← Back
+        </button>
+      </div>
+
       <div class="gallery-section-heading">
-        <p class="eyebrow">EXPLORE PHOTOGRAPHS</p>
-        <h2>Photo collections</h2>
-        <p>Browse photographs organised into collections.</p>
+        <p class="eyebrow" id="collectionEyebrow">EXPLORE PHOTOGRAPHS</p>
+        <h2 id="collectionHeading">Photo collections</h2>
+        <p id="collectionDescription">
+          Browse photographs organised into collections.
+        </p>
       </div>
 
       <div class="collection-grid" id="collectionGrid">
         <div class="gallery-message">Loading collections...</div>
       </div>
-
-    </section>
-
-    <!-- SELECTED COLLECTION -->
-
-    <section class="gallery-section" id="collectionPhotosSection" hidden>
-
-      <div class="gallery-toolbar">
-        <button class="back-button" id="backButton">
-          ← All collections
-        </button>
-      </div>
-
-      <div class="gallery-section-heading">
-        <p class="eyebrow">PHOTO COLLECTION</p>
-        <h2 id="selectedCollectionTitle"></h2>
-        <p id="selectedCollectionDescription"></p>
-      </div>
-
-      <div class="gallery-filters" id="galleryFilters"></div>
-
-      <div class="gallery-grid" id="collectionPhotoGrid"></div>
 
     </section>
 
@@ -409,6 +395,22 @@
       <div class="gallery-grid" id="unassignedGrid">
         <div class="gallery-message">Loading photos...</div>
       </div>
+
+    </section>
+
+    <!-- PHOTOS INSIDE A MINI ALBUM -->
+
+    <section class="gallery-section" id="collectionPhotosSection" hidden>
+
+      <div class="gallery-section-heading">
+        <p class="eyebrow">PHOTO COLLECTION</p>
+        <h2 id="selectedCollectionTitle"></h2>
+        <p id="selectedCollectionDescription"></p>
+      </div>
+
+      <div class="gallery-filters" id="galleryFilters"></div>
+
+      <div class="gallery-grid" id="collectionPhotoGrid"></div>
 
     </section>
 
@@ -453,6 +455,11 @@
     const unassignedSection = document.getElementById("unassignedSection");
 
     const galleryFilters = document.getElementById("galleryFilters");
+    const backButton = document.getElementById("backButton");
+
+    const collectionHeading = document.getElementById("collectionHeading");
+    const collectionDescription = document.getElementById("collectionDescription");
+    const collectionEyebrow = document.getElementById("collectionEyebrow");
 
     const galleryModal = document.getElementById("galleryModal");
     const modalImage = document.getElementById("modalImage");
@@ -461,7 +468,9 @@
 
     let allCollections = [];
     let allPhotos = [];
-    let selectedCollection = null;
+
+    let currentCollection = null;
+    let collectionHistory = [];
 
     function formatPhotoDate(date) {
       if (!date) return "";
@@ -482,6 +491,17 @@
       element.className = "gallery-message";
       element.textContent = message;
       container.replaceChildren(element);
+    }
+
+    function getChildCollections(parentId) {
+      return allCollections.filter(collection => {
+        if (parentId === null) {
+          return collection.parent_id === null ||
+            collection.parent_id === undefined;
+        }
+
+        return Number(collection.parent_id) === Number(parentId);
+      });
     }
 
     function createCollectionCard(collection) {
@@ -517,8 +537,18 @@
       footer.className = "collection-footer";
 
       const count = document.createElement("span");
+
       const photoCount = Number(collection.photo_count) || 0;
-      count.textContent = photoCount + (photoCount === 1 ? " PHOTO" : " PHOTOS");
+
+      const children = getChildCollections(collection.id);
+
+      if (children.length) {
+        count.textContent = children.length +
+          (children.length === 1 ? " MINI ALBUM" : " MINI ALBUMS");
+      } else {
+        count.textContent = photoCount +
+          (photoCount === 1 ? " PHOTO" : " PHOTOS");
+      }
 
       const arrow = document.createElement("span");
       arrow.textContent = "VIEW COLLECTION ↗";
@@ -532,17 +562,118 @@
       return card;
     }
 
-    function renderCollections() {
+    function renderCollections(parentId = null) {
       collectionGrid.innerHTML = "";
 
-      if (!allCollections.length) {
-        showMessage(collectionGrid, "No photo collections have been created yet.");
+      const collections = getChildCollections(parentId);
+
+      if (!collections.length) {
+        showMessage(
+          collectionGrid,
+          "No mini albums have been added to this collection yet."
+        );
         return;
       }
 
-      allCollections.forEach(collection => {
+      collections.forEach(collection => {
         collectionGrid.appendChild(createCollectionCard(collection));
       });
+    }
+
+    function openCollection(collection) {
+      collectionHistory.push(currentCollection);
+      currentCollection = collection;
+
+      collectionPhotosSection.hidden = true;
+      collectionsSection.hidden = false;
+      unassignedSection.hidden = true;
+
+      backButton.hidden = false;
+
+      collectionHeading.textContent = collection.title;
+      collectionDescription.textContent =
+        collection.description || "Browse this photo collection.";
+
+      collectionEyebrow.textContent =
+        collectionHistory.length === 1
+          ? "PHOTO COLLECTION"
+          : "MINI ALBUMS";
+
+      renderCollections(collection.id);
+
+      const children = getChildCollections(collection.id);
+
+      // If this collection has no children, display its photos.
+      if (!children.length) {
+        collectionsSection.hidden = true;
+        collectionPhotosSection.hidden = false;
+
+        document.getElementById("selectedCollectionTitle").textContent =
+          collection.title;
+
+        document.getElementById("selectedCollectionDescription").textContent =
+          collection.description || "";
+
+        const photos = allPhotos.filter(photo =>
+          Number(photo.collection_id) === Number(collection.id)
+        );
+
+        createCategoryFilters(photos);
+        renderPhotos(collectionPhotoGrid, photos);
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goBack() {
+      currentCollection = collectionHistory.pop() ?? null;
+
+      collectionPhotosSection.hidden = true;
+      collectionsSection.hidden = false;
+
+      backButton.hidden = currentCollection === null;
+
+      if (currentCollection === null) {
+        collectionHeading.textContent = "Photo collections";
+        collectionDescription.textContent =
+          "Browse photographs organised into collections.";
+        collectionEyebrow.textContent = "EXPLORE PHOTOGRAPHS";
+
+        renderCollections(null);
+
+        unassignedSection.hidden = false;
+      } else {
+        collectionHeading.textContent = currentCollection.title;
+        collectionDescription.textContent =
+          currentCollection.description || "Browse this photo collection.";
+
+        collectionEyebrow.textContent = "PHOTO COLLECTION";
+
+        renderCollections(currentCollection.id);
+
+        const children = getChildCollections(currentCollection.id);
+
+        // If the parent has no child collections, return to its photos.
+        if (!children.length) {
+          collectionsSection.hidden = true;
+          collectionPhotosSection.hidden = false;
+
+          document.getElementById("selectedCollectionTitle").textContent =
+            currentCollection.title;
+
+          document.getElementById("selectedCollectionDescription").textContent =
+            currentCollection.description || "";
+
+          const photos = allPhotos.filter(photo =>
+            Number(photo.collection_id) === Number(currentCollection.id)
+          );
+
+          createCategoryFilters(photos);
+          renderPhotos(collectionPhotoGrid, photos);
+        }
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function createPhotoCard(photo) {
@@ -598,39 +729,6 @@
       photos.forEach(photo => {
         container.appendChild(createPhotoCard(photo));
       });
-    }
-
-    function openCollection(collection) {
-      selectedCollection = collection;
-
-      collectionsSection.hidden = true;
-      unassignedSection.hidden = true;
-      collectionPhotosSection.hidden = false;
-
-      document.getElementById("selectedCollectionTitle").textContent =
-        collection.title;
-
-      document.getElementById("selectedCollectionDescription").textContent =
-        collection.description || "";
-
-      const photos = allPhotos.filter(photo =>
-        Number(photo.collection_id) === Number(collection.id)
-      );
-
-      createCategoryFilters(photos);
-      renderPhotos(collectionPhotoGrid, photos);
-
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function closeCollection() {
-      selectedCollection = null;
-
-      collectionPhotosSection.hidden = true;
-      collectionsSection.hidden = false;
-      unassignedSection.hidden = false;
-
-      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function createCategoryFilters(photos) {
@@ -690,7 +788,7 @@
       modalImage.src = "";
     }
 
-    document.getElementById("backButton").addEventListener("click", closeCollection);
+    backButton.addEventListener("click", goBack);
 
     document.getElementById("closeGalleryModal")
       .addEventListener("click", closePhoto);
@@ -716,7 +814,7 @@
         allCollections = data.collections || [];
         allPhotos = data.photos || [];
 
-        renderCollections();
+        renderCollections(null);
 
         const unassignedPhotos = allPhotos.filter(photo =>
           photo.collection_id === null ||
