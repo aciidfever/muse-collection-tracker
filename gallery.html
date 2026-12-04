@@ -17,34 +17,141 @@
     .gallery-page {
       max-width: 1400px;
       width: 100%;
-      margin: 0 auto;
-      padding: 80px 6%;
+      margin: auto;
+      padding: 75px 6%;
     }
 
     .gallery-intro {
       text-align: center;
-      margin-bottom: 45px;
-    }
-
-    .gallery-intro .eyebrow {
-      margin-bottom: 14px;
+      margin-bottom: 55px;
     }
 
     .gallery-intro h1 {
       font-family: "Playfair Display", serif;
       font-size: clamp(38px, 6vw, 64px);
-      margin: 0 0 16px;
+      margin: 12px 0;
     }
 
     .gallery-intro h1 span {
       color: #a51d29;
     }
 
-    .gallery-intro p {
+    .gallery-intro > p:last-child {
       max-width: 650px;
-      margin: 0 auto;
+      margin: auto;
       line-height: 1.8;
       opacity: .75;
+    }
+
+    .gallery-section {
+      margin-bottom: 65px;
+    }
+
+    .gallery-section-heading {
+      margin-bottom: 25px;
+    }
+
+    .gallery-section-heading h2 {
+      font-family: "Playfair Display", serif;
+      font-size: 30px;
+      margin: 5px 0;
+    }
+
+    .gallery-section-heading p {
+      color: #999;
+      font-size: 14px;
+    }
+
+    .collection-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .collection-card {
+      display: block;
+      text-align: left;
+      padding: 0;
+      border: 1px solid #292929;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #111;
+      color: white;
+      cursor: pointer;
+      transition: .25s ease;
+      font: inherit;
+    }
+
+    .collection-card:hover {
+      transform: translateY(-5px);
+      border-color: #a51d29;
+    }
+
+    .collection-cover {
+      width: 100%;
+      height: 230px;
+      display: block;
+      object-fit: cover;
+      background: #1b1b1b;
+    }
+
+    .collection-placeholder {
+      height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #191919, #360a10);
+      color: #aaa;
+      font-size: 42px;
+    }
+
+    .collection-info {
+      padding: 19px;
+    }
+
+    .collection-info h3 {
+      font-size: 18px;
+      margin: 0 0 8px;
+    }
+
+    .collection-info p {
+      color: #999;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 0 0 15px;
+    }
+
+    .collection-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #d66b73;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .gallery-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .back-button {
+      background: transparent;
+      border: 1px solid #555;
+      color: white;
+      padding: 10px 17px;
+      border-radius: 25px;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .back-button:hover {
+      border-color: #a51d29;
+      background: #a51d29;
     }
 
     .gallery-filters {
@@ -52,25 +159,23 @@
       justify-content: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin: 35px 0 40px;
+      margin: 25px 0 30px;
     }
 
     .gallery-filter {
-      padding: 10px 20px;
+      padding: 9px 19px;
       border: 1px solid #444;
       border-radius: 30px;
       background: transparent;
-      color: inherit;
+      color: white;
       font: inherit;
       cursor: pointer;
-      transition: .2s ease;
     }
 
     .gallery-filter:hover,
     .gallery-filter.active {
       background: #a51d29;
       border-color: #a51d29;
-      color: white;
     }
 
     .gallery-grid {
@@ -86,7 +191,7 @@
       border-radius: 14px;
       overflow: hidden;
       cursor: pointer;
-      transition: transform .25s ease, border-color .25s ease;
+      transition: .25s ease;
     }
 
     .gallery-photo:hover {
@@ -108,8 +213,7 @@
 
     .gallery-photo-info h3 {
       font-size: 16px;
-      margin: 0 0 9px;
-      font-weight: 700;
+      margin: 0 0 10px;
     }
 
     .gallery-photo-meta {
@@ -132,12 +236,10 @@
     .gallery-message {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 65px 20px;
-      color: #aaa;
-      line-height: 1.7;
+      padding: 55px 20px;
+      color: #999;
+      line-height: 1.8;
     }
-
-    /* IMAGE VIEWER */
 
     .gallery-modal {
       position: fixed;
@@ -147,7 +249,7 @@
       align-items: center;
       justify-content: center;
       padding: 25px;
-      background: rgba(0, 0, 0, .94);
+      background: rgba(0, 0, 0, .95);
     }
 
     .gallery-modal.open {
@@ -194,6 +296,7 @@
     }
 
     @media (max-width: 900px) {
+      .collection-grid,
       .gallery-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -201,24 +304,26 @@
 
     @media (max-width: 600px) {
       .gallery-page {
-        padding: 55px 5%;
+        padding: 50px 5%;
       }
 
+      .collection-grid,
       .gallery-grid {
         grid-template-columns: 1fr;
-        gap: 18px;
       }
 
       .gallery-photo img {
         height: 250px;
+      }
+
+      .gallery-toolbar {
+        align-items: flex-start;
       }
     }
   </style>
 </head>
 
 <body>
-
-  <!-- NAVIGATION -->
 
   <header class="navbar">
     <a href="index.html" class="logo">
@@ -241,8 +346,6 @@
 
   <main class="gallery-page">
 
-    <!-- INTRODUCTION -->
-
     <section class="gallery-intro">
       <p class="eyebrow">EXPLORE THE ARCHIVE</p>
 
@@ -255,40 +358,70 @@
       </p>
     </section>
 
-    <!-- CATEGORY FILTERS -->
+    <!-- MINI COLLECTIONS -->
 
-    <div class="gallery-filters" id="galleryFilters">
-      <button class="gallery-filter active" data-category="All">
-        All photos
-      </button>
-    </div>
+    <section class="gallery-section" id="collectionsSection">
 
-    <!-- PHOTO GRID -->
-
-    <section class="gallery-grid" id="galleryGrid">
-      <div class="gallery-message">
-        Loading gallery...
+      <div class="gallery-section-heading">
+        <p class="eyebrow">EXPLORE PHOTOGRAPHS</p>
+        <h2>Photo collections</h2>
+        <p>Browse photographs organised into collections.</p>
       </div>
+
+      <div class="collection-grid" id="collectionGrid">
+        <div class="gallery-message">Loading collections...</div>
+      </div>
+
+    </section>
+
+    <!-- SELECTED COLLECTION -->
+
+    <section class="gallery-section" id="collectionPhotosSection" hidden>
+
+      <div class="gallery-toolbar">
+        <button class="back-button" id="backButton">
+          ← All collections
+        </button>
+      </div>
+
+      <div class="gallery-section-heading">
+        <p class="eyebrow">PHOTO COLLECTION</p>
+        <h2 id="selectedCollectionTitle"></h2>
+        <p id="selectedCollectionDescription"></p>
+      </div>
+
+      <div class="gallery-filters" id="galleryFilters"></div>
+
+      <div class="gallery-grid" id="collectionPhotoGrid"></div>
+
+    </section>
+
+    <!-- PHOTOS WITHOUT A COLLECTION -->
+
+    <section class="gallery-section" id="unassignedSection">
+
+      <div class="gallery-section-heading">
+        <p class="eyebrow">MORE PHOTOGRAPHS</p>
+        <h2>Other photos</h2>
+        <p>Photographs that aren't part of a mini collection.</p>
+      </div>
+
+      <div class="gallery-grid" id="unassignedGrid">
+        <div class="gallery-message">Loading photos...</div>
+      </div>
+
     </section>
 
   </main>
 
   <!-- IMAGE VIEWER -->
 
-  <div
-    class="gallery-modal"
-    id="galleryModal"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Photo viewer"
-  >
+  <div class="gallery-modal" id="galleryModal" role="dialog" aria-modal="true" aria-label="Photo viewer">
     <div class="gallery-modal-content">
 
-      <button
-        class="gallery-modal-close"
-        id="closeGalleryModal"
-        aria-label="Close photo"
-      >&times;</button>
+      <button class="gallery-modal-close" id="closeGalleryModal" aria-label="Close photo">
+        &times;
+      </button>
 
       <img id="modalImage" src="" alt="">
 
@@ -300,8 +433,6 @@
     </div>
   </div>
 
-  <!-- FOOTER -->
-
   <footer>
     <div class="logo">
       MUSE<span>ARCHIVE</span>
@@ -309,13 +440,18 @@
 
     <p>A fan-made collection tracker.</p>
 
-    <p class="copyright">
-      © 2026 Muse Archive
-    </p>
+    <p class="copyright">© 2026 Muse Archive</p>
   </footer>
 
   <script>
-    const galleryGrid = document.getElementById("galleryGrid");
+    const collectionGrid = document.getElementById("collectionGrid");
+    const unassignedGrid = document.getElementById("unassignedGrid");
+    const collectionPhotoGrid = document.getElementById("collectionPhotoGrid");
+
+    const collectionsSection = document.getElementById("collectionsSection");
+    const collectionPhotosSection = document.getElementById("collectionPhotosSection");
+    const unassignedSection = document.getElementById("unassignedSection");
+
     const galleryFilters = document.getElementById("galleryFilters");
 
     const galleryModal = document.getElementById("galleryModal");
@@ -323,16 +459,16 @@
     const modalCaption = document.getElementById("modalCaption");
     const modalDate = document.getElementById("modalDate");
 
-    let galleryPhotos = [];
+    let allCollections = [];
+    let allPhotos = [];
+    let selectedCollection = null;
 
     function formatPhotoDate(date) {
       if (!date) return "";
 
       const parsed = new Date(date + "T00:00:00");
 
-      if (Number.isNaN(parsed.getTime())) {
-        return date;
-      }
+      if (Number.isNaN(parsed.getTime())) return date;
 
       return parsed.toLocaleDateString("en-GB", {
         day: "numeric",
@@ -341,117 +477,202 @@
       });
     }
 
-    function createFilterButtons(photos) {
-      const categories = [
-        ...new Set(
-          photos
-            .map(photo => photo.category)
-            .filter(Boolean)
-        )
-      ].sort();
+    function showMessage(container, message) {
+      const element = document.createElement("div");
+      element.className = "gallery-message";
+      element.textContent = message;
+      container.replaceChildren(element);
+    }
 
+    function createCollectionCard(collection) {
+      const card = document.createElement("button");
+      card.className = "collection-card";
+      card.type = "button";
+
+      if (collection.cover_image) {
+        const image = document.createElement("img");
+        image.className = "collection-cover";
+        image.src = collection.cover_image;
+        image.alt = collection.title;
+        image.loading = "lazy";
+        card.appendChild(image);
+      } else {
+        const placeholder = document.createElement("div");
+        placeholder.className = "collection-placeholder";
+        placeholder.textContent = "♪";
+        card.appendChild(placeholder);
+      }
+
+      const info = document.createElement("div");
+      info.className = "collection-info";
+
+      const title = document.createElement("h3");
+      title.textContent = collection.title;
+
+      const description = document.createElement("p");
+      description.textContent =
+        collection.description || "Explore this photo collection.";
+
+      const footer = document.createElement("div");
+      footer.className = "collection-footer";
+
+      const count = document.createElement("span");
+      const photoCount = Number(collection.photo_count) || 0;
+      count.textContent = photoCount + (photoCount === 1 ? " PHOTO" : " PHOTOS");
+
+      const arrow = document.createElement("span");
+      arrow.textContent = "VIEW COLLECTION ↗";
+
+      footer.append(count, arrow);
+      info.append(title, description, footer);
+      card.appendChild(info);
+
+      card.addEventListener("click", () => openCollection(collection));
+
+      return card;
+    }
+
+    function renderCollections() {
+      collectionGrid.innerHTML = "";
+
+      if (!allCollections.length) {
+        showMessage(collectionGrid, "No photo collections have been created yet.");
+        return;
+      }
+
+      allCollections.forEach(collection => {
+        collectionGrid.appendChild(createCollectionCard(collection));
+      });
+    }
+
+    function createPhotoCard(photo) {
+      const card = document.createElement("article");
+      card.className = "gallery-photo";
+      card.tabIndex = 0;
+
+      const image = document.createElement("img");
+      image.src = photo.image_url;
+      image.alt = photo.caption || "Muse photograph";
+      image.loading = "lazy";
+
+      const info = document.createElement("div");
+      info.className = "gallery-photo-info";
+
+      const caption = document.createElement("h3");
+      caption.textContent = photo.caption || "Muse photograph";
+
+      const meta = document.createElement("div");
+      meta.className = "gallery-photo-meta";
+
+      const category = document.createElement("span");
+      category.className = "gallery-category";
+      category.textContent = photo.category || "Other";
+
+      const date = document.createElement("span");
+      date.textContent = formatPhotoDate(photo.photo_date);
+
+      meta.append(category, date);
+      info.append(caption, meta);
+      card.append(image, info);
+
+      card.addEventListener("click", () => openPhoto(photo));
+
+      card.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openPhoto(photo);
+        }
+      });
+
+      return card;
+    }
+
+    function renderPhotos(container, photos) {
+      container.innerHTML = "";
+
+      if (!photos.length) {
+        showMessage(container, "No photos have been added here yet.");
+        return;
+      }
+
+      photos.forEach(photo => {
+        container.appendChild(createPhotoCard(photo));
+      });
+    }
+
+    function openCollection(collection) {
+      selectedCollection = collection;
+
+      collectionsSection.hidden = true;
+      unassignedSection.hidden = true;
+      collectionPhotosSection.hidden = false;
+
+      document.getElementById("selectedCollectionTitle").textContent =
+        collection.title;
+
+      document.getElementById("selectedCollectionDescription").textContent =
+        collection.description || "";
+
+      const photos = allPhotos.filter(photo =>
+        Number(photo.collection_id) === Number(collection.id)
+      );
+
+      createCategoryFilters(photos);
+      renderPhotos(collectionPhotoGrid, photos);
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function closeCollection() {
+      selectedCollection = null;
+
+      collectionPhotosSection.hidden = true;
+      collectionsSection.hidden = false;
+      unassignedSection.hidden = false;
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function createCategoryFilters(photos) {
       galleryFilters.innerHTML = "";
 
-      const allButton = document.createElement("button");
-      allButton.className = "gallery-filter active";
-      allButton.textContent = "All photos";
-      allButton.dataset.category = "All";
-      allButton.addEventListener("click", () => filterGallery("All"));
-
-      galleryFilters.appendChild(allButton);
+      const categories = [
+        "All",
+        ...new Set(photos.map(photo => photo.category).filter(Boolean))
+      ];
 
       categories.forEach(category => {
         const button = document.createElement("button");
 
-        button.className = "gallery-filter";
-        button.textContent = category;
-        button.dataset.category = category;
+        button.className =
+          "gallery-filter" + (category === "All" ? " active" : "");
+
+        button.textContent = category === "All" ? "All photos" : category;
 
         button.addEventListener("click", () => {
-          filterGallery(category);
+          galleryFilters.querySelectorAll("button").forEach(item => {
+            item.classList.remove("active");
+          });
+
+          button.classList.add("active");
+
+          const filtered = category === "All"
+            ? photos
+            : photos.filter(photo => photo.category === category);
+
+          renderPhotos(collectionPhotoGrid, filtered);
         });
 
         galleryFilters.appendChild(button);
       });
     }
 
-    function filterGallery(category) {
-      document.querySelectorAll(".gallery-filter").forEach(button => {
-        button.classList.toggle(
-          "active",
-          button.dataset.category === category
-        );
-      });
-
-      const filteredPhotos = category === "All"
-        ? galleryPhotos
-        : galleryPhotos.filter(photo => photo.category === category);
-
-      renderGallery(filteredPhotos);
-    }
-
-    function renderGallery(photos) {
-      galleryGrid.innerHTML = "";
-
-      if (!photos.length) {
-        const message = document.createElement("div");
-        message.className = "gallery-message";
-        message.textContent = "No photos have been added to this category yet.";
-        galleryGrid.appendChild(message);
-        return;
-      }
-
-      photos.forEach(photo => {
-        const card = document.createElement("article");
-        card.className = "gallery-photo";
-        card.tabIndex = 0;
-
-        const image = document.createElement("img");
-        image.src = photo.image_url;
-        image.alt = photo.caption || "Muse photograph";
-        image.loading = "lazy";
-
-        image.addEventListener("error", () => {
-          image.alt = "Photo could not be loaded";
-        });
-
-        const info = document.createElement("div");
-        info.className = "gallery-photo-info";
-
-        const caption = document.createElement("h3");
-        caption.textContent = photo.caption || "Muse photograph";
-
-        const meta = document.createElement("div");
-        meta.className = "gallery-photo-meta";
-
-        const category = document.createElement("span");
-        category.className = "gallery-category";
-        category.textContent = photo.category || "Other";
-
-        const date = document.createElement("span");
-        date.textContent = formatPhotoDate(photo.photo_date);
-
-        meta.append(category, date);
-        info.append(caption, meta);
-        card.append(image, info);
-
-        card.addEventListener("click", () => openPhoto(photo));
-
-        card.addEventListener("keydown", event => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            openPhoto(photo);
-          }
-        });
-
-        galleryGrid.appendChild(card);
-      });
-    }
-
     function openPhoto(photo) {
       modalImage.src = photo.image_url;
       modalImage.alt = photo.caption || "Muse photograph";
+
       modalCaption.textContent = photo.caption || "Muse photograph";
+
       modalDate.textContent = [
         photo.category,
         formatPhotoDate(photo.photo_date)
@@ -459,6 +680,7 @@
 
       galleryModal.classList.add("open");
       document.body.style.overflow = "hidden";
+
       document.getElementById("closeGalleryModal").focus();
     }
 
@@ -468,19 +690,17 @@
       modalImage.src = "";
     }
 
+    document.getElementById("backButton").addEventListener("click", closeCollection);
+
     document.getElementById("closeGalleryModal")
       .addEventListener("click", closePhoto);
 
     galleryModal.addEventListener("click", event => {
-      if (event.target === galleryModal) {
-        closePhoto();
-      }
+      if (event.target === galleryModal) closePhoto();
     });
 
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape") {
-        closePhoto();
-      }
+      if (event.key === "Escape") closePhoto();
     });
 
     async function loadGallery() {
@@ -493,20 +713,27 @@
 
         const data = await response.json();
 
-        galleryPhotos = data.photos || [];
+        allCollections = data.collections || [];
+        allPhotos = data.photos || [];
 
-        createFilterButtons(galleryPhotos);
-        renderGallery(galleryPhotos);
+        renderCollections();
+
+        const unassignedPhotos = allPhotos.filter(photo =>
+          photo.collection_id === null ||
+          photo.collection_id === undefined
+        );
+
+        renderPhotos(unassignedGrid, unassignedPhotos);
+
+        if (!unassignedPhotos.length) {
+          unassignedSection.hidden = true;
+        }
 
       } catch (error) {
         console.error("Could not load gallery:", error);
 
-        galleryGrid.innerHTML = `
-          <div class="gallery-message">
-            The gallery could not be loaded.<br>
-            Please try again later.
-          </div>
-        `;
+        showMessage(collectionGrid, "The gallery collections could not be loaded.");
+        showMessage(unassignedGrid, "The gallery photos could not be loaded.");
       }
     }
 
