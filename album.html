@@ -369,11 +369,29 @@
       return "Other formats";
     }
 
-    function getVisibleEditions() {
-      return allEditions.filter(edition =>
-        selectedFormat === "All editions" ||
-        getFormatCategory(edition.format) === selectedFormat
+    // Check whether an edition is a promotional release
+    function isPromoEdition(edition) {
+      const subcategories = (edition.subcategories || [])
+        .map(item => (item.name || "").toLowerCase());
+
+      return (
+        subcategories.includes("promo") ||
+        (edition.subcategory || "").toLowerCase() === "promo"
       );
+    }
+
+    function getVisibleEditions() {
+      return allEditions.filter(edition => {
+        if (selectedFormat === "All editions") {
+          return true;
+        }
+
+        if (selectedFormat === "Promo") {
+          return isPromoEdition(edition);
+        }
+
+        return getFormatCategory(edition.format) === selectedFormat;
+      });
     }
 
     function renderFormatFilters() {
@@ -385,6 +403,11 @@
           getFormatCategory(edition.format)
         ))
       ];
+
+      // Add Promo only when this album has promotional editions
+      if (allEditions.some(isPromoEdition)) {
+        categories.push("Promo");
+      }
 
       categories.forEach(category => {
         const button = document.createElement("button");
