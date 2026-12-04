@@ -436,40 +436,33 @@ footer .copyright {
 /* EDITION GRID */
 
 #edition-list {
+  width: 100%;
+}
+
+/* Same grid dimensions as Studio Albums */
+
+#edition-list .category-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
   width: 100%;
-  align-items: stretch;
 }
+
+/* Same card padding, shape and minimum height */
 
 #edition-list .category-card {
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  min-height: 300px;
   background: #171717;
   color: #fff;
   border: 1px solid #666;
   border-radius: 8px;
   padding: 25px;
-  line-height: 1.6;
+  min-height: 210px;
+  min-width: 0;
   position: relative;
   transition: 0.25s;
-}
-
-#edition-list .category-card h3 {
-  color: #fff;
-  font-size: 19px;
-  margin: 0 0 8px;
-}
-
-#edition-list .category-card p {
-  color: #ddd;
-  font-size: 13px;
   line-height: 1.7;
-  margin: 5px 0;
-  overflow-wrap: anywhere;
 }
 
 #edition-list .category-card:hover {
@@ -478,27 +471,50 @@ footer .copyright {
   background: #201214;
 }
 
+/* Same image height as Studio Albums */
+
 #edition-list .edition-preview-image {
-  display: block;
   width: 100%;
-  height: 160px;
+  height: 220px;
   object-fit: contain;
-  margin: 0 auto 15px;
-  border-radius: 6px;
+  display: block;
+  margin-bottom: 15px;
+  border-radius: 8px;
 }
+
+/* TITLES */
+
+#edition-list .category-card h3 {
+  color: #fff;
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+/* DETAILS */
+
+#edition-list .category-card p {
+  color: #ddd;
+  font-size: 11px;
+  line-height: 1.7;
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+/* DETAILS LINK */
 
 #edition-list .edition-details-link {
   display: inline-block;
-  margin-top: 10px;
   color: #c58b91;
+  margin-top: 10px;
 }
+
+/* OWNERSHIP */
 
 #edition-list .edition-ownership {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: auto;
-  padding-top: 15px;
+  margin-top: 15px;
   cursor: pointer;
   font-size: 13px;
   color: #fff;
@@ -537,7 +553,7 @@ footer .copyright {
     padding: 0 5%;
   }
 
-  #edition-list {
+  #edition-list .category-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -593,7 +609,7 @@ footer .copyright {
     font-size: 29px;
   }
 
-  #edition-list {
+  #edition-list .category-grid {
     grid-template-columns: 1fr;
   }
 }
