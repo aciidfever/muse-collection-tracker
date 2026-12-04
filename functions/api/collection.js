@@ -67,6 +67,7 @@ async function verifyClerkToken(token, expectedOrigin) {
   return claims.sub;
 }
 
+// LOAD THE SIGNED-IN USER'S COLLECTION
 export async function onRequestGet({ request, env }) {
   const token = request.headers
     .get("Authorization")
@@ -116,6 +117,71 @@ export async function onRequestGet({ request, env }) {
 
     return Response.json(
       { error: "Could not load your collection." },
+      { status: 500 }
+    );
+  }
+}
+
+// SAVE AN ITEM TO THE SIGNED-IN USER'S COLLECTION
+export async function onRequestPost({ request, env }) {
+  const token = request.headers
+    .get("Authorization")
+    ?.replace(/^Bearer\s+/i, "");
+
+  if (!token) {
+    return Response.json(
+      { error: "Please sign in first." },
+      { status: 401 }
+    );
+  }
+
+  try {
+    const userId = await verifyClerkToken(
+      token,
+      new URL(request.url).origin
+    );
+
+    const body = await request.json();
+
+    const editionId = body.edition_id;
+    const quantity = body.quantity;
+    const notes = body.notes ?? "";
+
+    if (
+      !Number.isInteger(editionId) ||
+      editionId <= 0 ||
+      !Number.isInteger(quantity) ||
+      quantity < 1 ||
+      quantity > 999 ||
+      typeof notes !== "string" ||
+      notes.length > 1000
+    ) {
+      return Response.json(
+        { error: "Please check your item details." },
+        { status: 400 }
+      );
+    }
+
+    await env.DB.prepare(`
+      INSERT INTO user_collection
+        (user_id, edition_id, quantity, notes)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(user_id, edition_id)
+      DO UPDATE SET
+        quantity = excluded.quantity,
+        notes = excluded.notes
+    `).bind(userId, editionId, quantity, notes).run();
+
+    return Response.json({
+      success: true,
+      message: "Item saved to your collection."
+    });
+
+  } catch (error) {
+    console.error("Collection save error:", error);
+
+    return Response.json(
+      { error: "Could not save this item." },
       { status: 500 }
     );
   }
