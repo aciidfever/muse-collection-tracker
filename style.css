@@ -514,4 +514,30 @@ footer .copyright {
   object-fit: cover;
   border-radius: 8px;
   margin: 25px auto !important;
+  
+  /* EDITION SEARCH */
+
+.edition-search {
+  display: block;
+  width: 100%;
+  max-width: 450px;
+  padding: 13px 20px;
+  margin: 15px 0 25px;
+  border: 1px solid #d8d0c5;
+  border-radius: 30px;
+  background: #fff;
+  color: #282421;
+  font-family: "DM Sans", sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.edition-search:focus {
+  border-color: #8b6f5a;
+  box-shadow: 0 0 0 3px rgba(139, 111, 90, 0.12);
+}
+
+.edition-search::placeholder {
+  color: #999;
 }
