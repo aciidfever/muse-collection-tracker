@@ -1,0 +1,517 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Photo Gallery | Muse Archive</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    .gallery-page {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 80px 6%;
+    }
+
+    .gallery-intro {
+      text-align: center;
+      margin-bottom: 45px;
+    }
+
+    .gallery-intro .eyebrow {
+      margin-bottom: 14px;
+    }
+
+    .gallery-intro h1 {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(38px, 6vw, 64px);
+      margin: 0 0 16px;
+    }
+
+    .gallery-intro h1 span {
+      color: #a51d29;
+    }
+
+    .gallery-intro p {
+      max-width: 650px;
+      margin: 0 auto;
+      line-height: 1.8;
+      opacity: .75;
+    }
+
+    .gallery-filters {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 35px 0 40px;
+    }
+
+    .gallery-filter {
+      padding: 10px 20px;
+      border: 1px solid #444;
+      border-radius: 30px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .gallery-filter:hover,
+    .gallery-filter.active {
+      background: #a51d29;
+      border-color: #a51d29;
+      color: white;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .gallery-photo {
+      min-width: 0;
+      background: #111;
+      border: 1px solid #292929;
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform .25s ease, border-color .25s ease;
+    }
+
+    .gallery-photo:hover {
+      transform: translateY(-5px);
+      border-color: #a51d29;
+    }
+
+    .gallery-photo img {
+      width: 100%;
+      height: 270px;
+      display: block;
+      object-fit: cover;
+      background: #181818;
+    }
+
+    .gallery-photo-info {
+      padding: 17px;
+    }
+
+    .gallery-photo-info h3 {
+      font-size: 16px;
+      margin: 0 0 9px;
+      font-weight: 700;
+    }
+
+    .gallery-photo-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      color: #999;
+      font-size: 12px;
+    }
+
+    .gallery-category {
+      color: #d66b73;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .gallery-message {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 65px 20px;
+      color: #aaa;
+      line-height: 1.7;
+    }
+
+    /* IMAGE VIEWER */
+
+    .gallery-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 25px;
+      background: rgba(0, 0, 0, .94);
+    }
+
+    .gallery-modal.open {
+      display: flex;
+    }
+
+    .gallery-modal-content {
+      max-width: 1050px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .gallery-modal img {
+      max-width: 100%;
+      max-height: 75vh;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .gallery-modal-caption {
+      color: white;
+      text-align: center;
+      margin-top: 18px;
+    }
+
+    .gallery-modal-caption p {
+      color: #aaa;
+      font-size: 13px;
+    }
+
+    .gallery-modal-close {
+      position: absolute;
+      top: -42px;
+      right: 0;
+      border: 0;
+      background: transparent;
+      color: white;
+      font-size: 32px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      .gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .gallery-page {
+        padding: 55px 5%;
+      }
+
+      .gallery-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .gallery-photo img {
+        height: 250px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVIGATION -->
+
+  <header class="navbar">
+    <a href="index.html" class="logo">
+      MUSE<span>ARCHIVE</span>
+    </a>
+
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="index.html#categories">Collections</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="my-collection.html">My Collection</a>
+      <a href="index.html#about">About</a>
+    </nav>
+
+    <div class="nav-account">
+      <a href="index.html#account" class="login-button">Log in</a>
+      <a href="index.html#account" class="signup-button">Create account</a>
+    </div>
+  </header>
+
+  <main class="gallery-page">
+
+    <!-- INTRODUCTION -->
+
+    <section class="gallery-intro">
+      <p class="eyebrow">EXPLORE THE ARCHIVE</p>
+
+      <h1>Muse <span>Photo Gallery</span></h1>
+
+      <p>
+        A collection of photographs documenting Muse,
+        their performances, promotional appearances and
+        moments behind the scenes.
+      </p>
+    </section>
+
+    <!-- CATEGORY FILTERS -->
+
+    <div class="gallery-filters" id="galleryFilters">
+      <button class="gallery-filter active" data-category="All">
+        All photos
+      </button>
+    </div>
+
+    <!-- PHOTO GRID -->
+
+    <section class="gallery-grid" id="galleryGrid">
+      <div class="gallery-message">
+        Loading gallery...
+      </div>
+    </section>
+
+  </main>
+
+  <!-- IMAGE VIEWER -->
+
+  <div
+    class="gallery-modal"
+    id="galleryModal"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Photo viewer"
+  >
+    <div class="gallery-modal-content">
+
+      <button
+        class="gallery-modal-close"
+        id="closeGalleryModal"
+        aria-label="Close photo"
+      >&times;</button>
+
+      <img id="modalImage" src="" alt="">
+
+      <div class="gallery-modal-caption">
+        <h3 id="modalCaption"></h3>
+        <p id="modalDate"></p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+
+  <footer>
+    <div class="logo">
+      MUSE<span>ARCHIVE</span>
+    </div>
+
+    <p>A fan-made collection tracker.</p>
+
+    <p class="copyright">
+      © 2026 Muse Archive
+    </p>
+  </footer>
+
+  <script>
+    const galleryGrid = document.getElementById("galleryGrid");
+    const galleryFilters = document.getElementById("galleryFilters");
+
+    const galleryModal = document.getElementById("galleryModal");
+    const modalImage = document.getElementById("modalImage");
+    const modalCaption = document.getElementById("modalCaption");
+    const modalDate = document.getElementById("modalDate");
+
+    let galleryPhotos = [];
+
+    function formatPhotoDate(date) {
+      if (!date) return "";
+
+      const parsed = new Date(date + "T00:00:00");
+
+      if (Number.isNaN(parsed.getTime())) {
+        return date;
+      }
+
+      return parsed.toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+    }
+
+    function createFilterButtons(photos) {
+      const categories = [
+        ...new Set(
+          photos
+            .map(photo => photo.category)
+            .filter(Boolean)
+        )
+      ].sort();
+
+      galleryFilters.innerHTML = "";
+
+      const allButton = document.createElement("button");
+      allButton.className = "gallery-filter active";
+      allButton.textContent = "All photos";
+      allButton.dataset.category = "All";
+      allButton.addEventListener("click", () => filterGallery("All"));
+
+      galleryFilters.appendChild(allButton);
+
+      categories.forEach(category => {
+        const button = document.createElement("button");
+
+        button.className = "gallery-filter";
+        button.textContent = category;
+        button.dataset.category = category;
+
+        button.addEventListener("click", () => {
+          filterGallery(category);
+        });
+
+        galleryFilters.appendChild(button);
+      });
+    }
+
+    function filterGallery(category) {
+      document.querySelectorAll(".gallery-filter").forEach(button => {
+        button.classList.toggle(
+          "active",
+          button.dataset.category === category
+        );
+      });
+
+      const filteredPhotos = category === "All"
+        ? galleryPhotos
+        : galleryPhotos.filter(photo => photo.category === category);
+
+      renderGallery(filteredPhotos);
+    }
+
+    function renderGallery(photos) {
+      galleryGrid.innerHTML = "";
+
+      if (!photos.length) {
+        const message = document.createElement("div");
+        message.className = "gallery-message";
+        message.textContent = "No photos have been added to this category yet.";
+        galleryGrid.appendChild(message);
+        return;
+      }
+
+      photos.forEach(photo => {
+        const card = document.createElement("article");
+        card.className = "gallery-photo";
+        card.tabIndex = 0;
+
+        const image = document.createElement("img");
+        image.src = photo.image_url;
+        image.alt = photo.caption || "Muse photograph";
+        image.loading = "lazy";
+
+        image.addEventListener("error", () => {
+          image.alt = "Photo could not be loaded";
+        });
+
+        const info = document.createElement("div");
+        info.className = "gallery-photo-info";
+
+        const caption = document.createElement("h3");
+        caption.textContent = photo.caption || "Muse photograph";
+
+        const meta = document.createElement("div");
+        meta.className = "gallery-photo-meta";
+
+        const category = document.createElement("span");
+        category.className = "gallery-category";
+        category.textContent = photo.category || "Other";
+
+        const date = document.createElement("span");
+        date.textContent = formatPhotoDate(photo.photo_date);
+
+        meta.append(category, date);
+        info.append(caption, meta);
+        card.append(image, info);
+
+        card.addEventListener("click", () => openPhoto(photo));
+
+        card.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openPhoto(photo);
+          }
+        });
+
+        galleryGrid.appendChild(card);
+      });
+    }
+
+    function openPhoto(photo) {
+      modalImage.src = photo.image_url;
+      modalImage.alt = photo.caption || "Muse photograph";
+      modalCaption.textContent = photo.caption || "Muse photograph";
+      modalDate.textContent = [
+        photo.category,
+        formatPhotoDate(photo.photo_date)
+      ].filter(Boolean).join(" · ");
+
+      galleryModal.classList.add("open");
+      document.body.style.overflow = "hidden";
+      document.getElementById("closeGalleryModal").focus();
+    }
+
+    function closePhoto() {
+      galleryModal.classList.remove("open");
+      document.body.style.overflow = "";
+      modalImage.src = "";
+    }
+
+    document.getElementById("closeGalleryModal")
+      .addEventListener("click", closePhoto);
+
+    galleryModal.addEventListener("click", event => {
+      if (event.target === galleryModal) {
+        closePhoto();
+      }
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        closePhoto();
+      }
+    });
+
+    async function loadGallery() {
+      try {
+        const response = await fetch("/api/gallery");
+
+        if (!response.ok) {
+          throw new Error("Gallery API returned an error.");
+        }
+
+        const data = await response.json();
+
+        galleryPhotos = data.photos || [];
+
+        createFilterButtons(galleryPhotos);
+        renderGallery(galleryPhotos);
+
+      } catch (error) {
+        console.error("Could not load gallery:", error);
+
+        galleryGrid.innerHTML = `
+          <div class="gallery-message">
+            The gallery could not be loaded.<br>
+            Please try again later.
+          </div>
+        `;
+      }
+    }
+
+    loadGallery();
+  </script>
+
+</body>
+</html>
