@@ -55,7 +55,7 @@
       <a href="album.html?id=${encodeURIComponent(album.id)}"
          class="category-card">
         <img
-  src="images/${album.id}.jpg"
+  src="images/${album.id === 'will-of-the-people' ? 'wotp' : album.id}.jpg"
   alt="${album.title} album cover"
   class="album-cover"
 >
