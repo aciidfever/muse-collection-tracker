@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio Albums | Muse Archive</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>MUSE ARCHIVE</h1>
+    <p>Your Studio Album Collection</p>
+    <a href="index.html">← Back to Home</a>
+  </header>
+
+  <main>
+    <section class="categories-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR COLLECTION</p>
+          <h2>Studio Albums</h2>
+          <p>Explore the Muse studio discography.</p>
+        </div>
+      </div>
+
+      <div id="album-list">
+        Loading studio albums...
+      </div>
+    </section>
+  </main>
+
+  <script>
+    async function loadAlbums() {
+      const albumList = document.getElementById("album-list");
+
+      try {
+        const response = await fetch("/api/releases?category=Studio%20albums");
+
+        if (!response.ok) {
+          throw new Error("Could not load albums.");
+        }
+
+        const albums = await response.json();
+
+        if (!albums.length) {
+          albumList.textContent = "No studio albums found.";
+          return;
+        }
+
+        albumList.innerHTML = albums.map(album => `
+          <article class="category-card">
+            <h3>${album.title}</h3>
+            <p>${album.release_date || "Release date unavailable"}</p>
+          </article>
+        `).join("");
+
+      } catch (error) {
+        albumList.textContent =
+          "The album catalogue isn't connected yet. We'll set that up next.";
+      }
+    }
+
+    loadAlbums();
+  </script>
+
+</body>
+</html>
