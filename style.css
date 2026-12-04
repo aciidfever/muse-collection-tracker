@@ -506,10 +506,10 @@ footer .copyright {
 
 .album-page-cover {
   display: block;
-  width: 200px;
-  height: 200px;
+  width: 120px;
+  height: 120px;
   object-fit: cover;
   border-radius: 8px;
-  margin: 25px 0;
+  margin: 25px auto;
 }
 
