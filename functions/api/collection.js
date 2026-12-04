@@ -15,6 +15,7 @@ async function verifyClerkToken(token, expectedOrigin) {
   const header = JSON.parse(
     new TextDecoder().decode(decodeBase64Url(parts[0]))
   );
+
   const claims = JSON.parse(
     new TextDecoder().decode(decodeBase64Url(parts[1]))
   );
@@ -66,7 +67,7 @@ async function verifyClerkToken(token, expectedOrigin) {
   return claims.sub;
 }
 
-export async function onRequestGet({ request }) {
+export async function onRequestGet({ request, env }) {
   const token = request.headers
     .get("Authorization")
     ?.replace(/^Bearer\s+/i, "");
@@ -84,15 +85,38 @@ export async function onRequestGet({ request }) {
       new URL(request.url).origin
     );
 
+    const result = await env.DB.prepare(`
+      SELECT
+        uc.edition_id,
+        uc.quantity,
+        uc.notes,
+        uc.added_at,
+        e.release_id,
+        e.format,
+        e.edition_name,
+        e.region,
+        e.catalog_number,
+        r.title AS release_title,
+        r.category AS release_category,
+        r.release_date
+      FROM user_collection uc
+      JOIN editions e ON e.id = uc.edition_id
+      JOIN releases r ON r.id = e.release_id
+      WHERE uc.user_id = ?
+      ORDER BY r.title, e.edition_name
+    `).bind(userId).all();
+
     return Response.json({
       authenticated: true,
-      message: "Your account is verified.",
-      userId
+      collection: result.results || []
     });
-  } catch {
+
+  } catch (error) {
+    console.error("Collection loading error:", error);
+
     return Response.json(
-      { error: "Your sign-in could not be verified." },
-      { status: 401 }
+      { error: "Could not load your collection." },
+      { status: 500 }
     );
   }
 }
