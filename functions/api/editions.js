@@ -6,6 +6,25 @@ export async function onRequestGet({ request, env }) {
     const editionId = url.searchParams.get("edition_id");
     const releaseId = url.searchParams.get("release_id");
 
+    // Load subcategories belonging to one edition
+    async function getEditionSubcategories(id) {
+      const result = await env.DB.prepare(`
+        SELECT
+          subcategories.id,
+          subcategories.name,
+          subcategories.category
+        FROM edition_subcategories
+        JOIN subcategories
+          ON edition_subcategories.subcategory_id = subcategories.id
+        WHERE edition_subcategories.edition_id = ?
+        ORDER BY subcategories.category, subcategories.name
+      `)
+        .bind(id)
+        .all();
+
+      return result.results || [];
+    }
+
     // Load one specific edition
     if (editionId) {
       const edition = await env.DB.prepare(`
@@ -44,6 +63,8 @@ export async function onRequestGet({ request, env }) {
       `)
         .bind(editionId)
         .all();
+
+      edition.subcategories = await getEditionSubcategories(editionId);
 
       return Response.json({
         edition,
@@ -86,9 +107,16 @@ export async function onRequestGet({ request, env }) {
         .bind(releaseId)
         .all();
 
+      const editions = await Promise.all(
+        (result.results || []).map(async (edition) => ({
+          ...edition,
+          subcategories: await getEditionSubcategories(edition.id)
+        }))
+      );
+
       return Response.json({
         album,
-        editions: result.results || []
+        editions
       });
     }
 
