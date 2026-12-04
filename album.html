@@ -25,7 +25,9 @@
         </div>
       </div>
 
-      <h3>Available Editions</h3>
+      <h3>Browse by Format</h3>
+
+      <div id="format-filters" class="format-filters"></div>
 
       <div id="edition-list">
         Loading editions...
@@ -37,6 +39,10 @@
     const albumTitle = document.getElementById("album-title");
     const albumDate = document.getElementById("album-date");
     const editionList = document.getElementById("edition-list");
+    const formatFilters = document.getElementById("format-filters");
+
+    let allEditions = [];
+    let selectedFormat = "All editions";
 
     async function loadAlbum() {
       const params = new URLSearchParams(window.location.search);
@@ -62,38 +68,104 @@
         albumTitle.textContent = data.album?.title || "Album";
         albumDate.textContent = data.album?.release_date || "";
 
-        editionList.replaceChildren();
+        allEditions = data.editions || [];
 
-        if (!data.editions.length) {
+        if (!allEditions.length) {
+          formatFilters.replaceChildren();
           editionList.textContent = "No editions have been added yet.";
           return;
         }
 
-        data.editions.forEach(edition => {
-          const card = document.createElement("article");
-          card.className = "category-card";
-
-          const title = document.createElement("h3");
-          title.textContent = edition.edition_name;
-
-          const format = document.createElement("p");
-          format.textContent = `Format: ${edition.format}`;
-
-          const region = document.createElement("p");
-          region.textContent = `Region: ${edition.region || "Not specified"}`;
-
-          const catalog = document.createElement("p");
-          catalog.textContent = `Catalogue number: ${edition.catalog_number || "Not available"}`;
-
-          card.append(title, format, region, catalog);
-          editionList.appendChild(card);
-        });
+        renderFormatFilters();
+        renderEditions();
 
       } catch (error) {
         albumTitle.textContent = "Album";
         editionList.textContent =
-          "The editions catalogue isn't connected yet. We'll set that up next.";
+          "The editions catalogue couldn't be loaded. Please try again.";
       }
+    }
+
+    function getFormatCategory(format) {
+      const value = format.toLowerCase();
+
+      if (value.includes("cd")) return "CD";
+      if (value.includes("vinyl") || value.includes("lp")) return "Vinyl";
+      if (value.includes("cassette")) return "Cassette";
+      if (value.includes("dvd") || value.includes("blu-ray") || value.includes("bluray")) {
+        return "DVD / Blu-ray";
+      }
+      if (value.includes("box set") || value.includes("boxset")) {
+        return "Box sets";
+      }
+
+      return "Other formats";
+    }
+
+    function renderFormatFilters() {
+      formatFilters.replaceChildren();
+
+      const categories = [
+        "All editions",
+        ...new Set(allEditions.map(edition =>
+          getFormatCategory(edition.format)
+        ))
+      ];
+
+      categories.forEach(category => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = category;
+        button.className = "format-filter-button";
+
+        if (category === selectedFormat) {
+          button.classList.add("active");
+        }
+
+        button.addEventListener("click", () => {
+          selectedFormat = category;
+          renderFormatFilters();
+          renderEditions();
+        });
+
+        formatFilters.appendChild(button);
+      });
+    }
+
+    function renderEditions() {
+      editionList.replaceChildren();
+
+      const filteredEditions = selectedFormat === "All editions"
+        ? allEditions
+        : allEditions.filter(edition =>
+            getFormatCategory(edition.format) === selectedFormat
+          );
+
+      if (!filteredEditions.length) {
+        editionList.textContent = "No editions available in this format.";
+        return;
+      }
+
+      filteredEditions.forEach(edition => {
+        const card = document.createElement("article");
+        card.className = "category-card";
+
+        const title = document.createElement("h3");
+        title.textContent = edition.edition_name;
+
+        const format = document.createElement("p");
+        format.textContent = `Format: ${edition.format}`;
+
+        const region = document.createElement("p");
+        region.textContent = `Region: ${edition.region || "Not specified"}`;
+
+        const catalog = document.createElement("p");
+        catalog.textContent =
+          `Catalogue number: ${edition.catalog_number || "Not available"}`;
+
+        card.append(title, format, region, catalog);
+        editionList.appendChild(card);
+      });
     }
 
     loadAlbum();
@@ -101,3 +173,4 @@
 
 </body>
 </html>
+
