@@ -67,31 +67,29 @@ async function verifyClerkToken(token, expectedOrigin) {
   return claims.sub;
 }
 
-// LOAD THE SIGNED-IN USER'S COLLECTION
-export async function onRequestGet({ request, env }) {
+async function getUserId(request) {
   const token = request.headers
     .get("Authorization")
     ?.replace(/^Bearer\s+/i, "");
 
   if (!token) {
-    return Response.json(
-      { error: "Please sign in first." },
-      { status: 401 }
-    );
+    throw new Error("Please sign in first.");
   }
 
+  return verifyClerkToken(token, new URL(request.url).origin);
+}
+
+// LOAD THE SIGNED-IN USER'S COLLECTION
+export async function onRequestGet({ request, env }) {
   try {
-    const userId = await verifyClerkToken(
-      token,
-      new URL(request.url).origin
-    );
+    const userId = await getUserId(request);
 
     const result = await env.DB.prepare(`
       SELECT
         uc.edition_id,
         uc.quantity,
-        uc.copy_number,
         uc.notes,
+        uc.copy_number,
         uc.added_at,
         e.release_id,
         e.format,
@@ -119,37 +117,23 @@ export async function onRequestGet({ request, env }) {
     console.error("Collection loading error:", error);
 
     return Response.json(
-      { error: "Could not load your collection." },
-      { status: 500 }
+      { error: error.message === "Please sign in first."
+          ? error.message
+          : "Could not load your collection." },
+      { status: error.message === "Please sign in first." ? 401 : 500 }
     );
   }
 }
 
-// SAVE AN ITEM TO THE SIGNED-IN USER'S COLLECTION
+// ADD OR UPDATE AN ITEM IN THE COLLECTION
 export async function onRequestPost({ request, env }) {
-  const token = request.headers
-    .get("Authorization")
-    ?.replace(/^Bearer\s+/i, "");
-
-  if (!token) {
-    return Response.json(
-      { error: "Please sign in first." },
-      { status: 401 }
-    );
-  }
-
   try {
-    const userId = await verifyClerkToken(
-      token,
-      new URL(request.url).origin
-    );
-
+    const userId = await getUserId(request);
     const body = await request.json();
 
     const editionId = body.edition_id;
     const quantity = body.quantity;
     const notes = body.notes ?? "";
-    const copyNumber = body.copy_number ?? null;
 
     if (
       typeof editionId !== "string" ||
@@ -159,11 +143,7 @@ export async function onRequestPost({ request, env }) {
       quantity < 1 ||
       quantity > 999 ||
       typeof notes !== "string" ||
-      notes.length > 1000 ||
-      (
-        copyNumber !== null &&
-        (!Number.isInteger(copyNumber) || copyNumber < 1)
-      )
+      notes.length > 1000
     ) {
       return Response.json(
         { error: "Please check your item details." },
@@ -171,12 +151,57 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Check whether this edition is numbered
+    await env.DB.prepare(`
+      INSERT INTO user_collection
+        (user_id, edition_id, quantity, notes)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(user_id, edition_id)
+      DO UPDATE SET
+        quantity = excluded.quantity,
+        notes = excluded.notes
+    `).bind(userId, editionId, quantity, notes).run();
+
+    return Response.json({
+      success: true,
+      message: "Item saved to your collection."
+    });
+
+  } catch (error) {
+    console.error("Collection save error:", error);
+
+    return Response.json(
+      { error: error.message === "Please sign in first."
+          ? error.message
+          : "Could not save this item." },
+      { status: error.message === "Please sign in first." ? 401 : 500 }
+    );
+  }
+}
+
+// UPDATE ONLY THE PERSONAL COPY NUMBER
+export async function onRequestPatch({ request, env }) {
+  try {
+    const userId = await getUserId(request);
+    const body = await request.json();
+
+    const editionId = body.edition_id;
+    const copyNumber = body.copy_number;
+
+    if (
+      typeof editionId !== "string" ||
+      !editionId.trim() ||
+      editionId.length > 100 ||
+      (copyNumber !== null &&
+        (!Number.isInteger(copyNumber) || copyNumber < 1))
+    ) {
+      return Response.json(
+        { error: "Please enter a valid copy number." },
+        { status: 400 }
+      );
+    }
+
     const edition = await env.DB.prepare(`
-      SELECT
-        edition_name,
-        edition_description,
-        limited_quantity
+      SELECT edition_name, edition_description, limited_quantity
       FROM editions
       WHERE id = ?
     `).bind(editionId).first();
@@ -192,7 +217,7 @@ export async function onRequestPost({ request, env }) {
       /numbered/i.test(edition.edition_name || "") ||
       /numbered/i.test(edition.edition_description || "");
 
-    if (copyNumber !== null && !isNumbered) {
+    if (!isNumbered) {
       return Response.json(
         { error: "Copy numbers are only available for numbered editions." },
         { status: 400 }
@@ -202,65 +227,45 @@ export async function onRequestPost({ request, env }) {
     if (
       copyNumber !== null &&
       edition.limited_quantity !== null &&
+      edition.limited_quantity !== undefined &&
       copyNumber > edition.limited_quantity
     ) {
       return Response.json(
-        { error: "Your copy number exceeds the limited quantity." },
+        { error: `The copy number cannot exceed ${edition.limited_quantity}.` },
         { status: 400 }
       );
     }
 
     await env.DB.prepare(`
       INSERT INTO user_collection
-        (user_id, edition_id, quantity, copy_number, notes)
-      VALUES (?, ?, ?, ?, ?)
+        (user_id, edition_id, quantity, notes, copy_number)
+      VALUES (?, ?, 1, '', ?)
       ON CONFLICT(user_id, edition_id)
       DO UPDATE SET
-        quantity = excluded.quantity,
-        copy_number = excluded.copy_number,
-        notes = excluded.notes
-    `).bind(
-      userId,
-      editionId,
-      quantity,
-      copyNumber,
-      notes
-    ).run();
+        copy_number = excluded.copy_number
+    `).bind(userId, editionId, copyNumber).run();
 
     return Response.json({
       success: true,
-      message: "Item saved to your collection."
+      message: "Copy number saved."
     });
 
   } catch (error) {
-    console.error("Collection save error:", error);
+    console.error("Copy number update error:", error);
 
     return Response.json(
-      { error: "Could not save this item." },
-      { status: 500 }
+      { error: error.message === "Please sign in first."
+          ? error.message
+          : "Could not save the copy number." },
+      { status: error.message === "Please sign in first." ? 401 : 500 }
     );
   }
 }
 
 // REMOVE AN ITEM FROM THE SIGNED-IN USER'S COLLECTION
 export async function onRequestDelete({ request, env }) {
-  const token = request.headers
-    .get("Authorization")
-    ?.replace(/^Bearer\s+/i, "");
-
-  if (!token) {
-    return Response.json(
-      { error: "Please sign in first." },
-      { status: 401 }
-    );
-  }
-
   try {
-    const userId = await verifyClerkToken(
-      token,
-      new URL(request.url).origin
-    );
-
+    const userId = await getUserId(request);
     const body = await request.json();
     const editionId = body.edition_id;
 
@@ -289,8 +294,10 @@ export async function onRequestDelete({ request, env }) {
     console.error("Collection removal error:", error);
 
     return Response.json(
-      { error: "Could not remove this item." },
-      { status: 500 }
+      { error: error.message === "Please sign in first."
+          ? error.message
+          : "Could not remove this item." },
+      { status: error.message === "Please sign in first." ? 401 : 500 }
     );
   }
 }
