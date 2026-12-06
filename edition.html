@@ -98,21 +98,12 @@
       margin: 0 0 18px;
     }
 
-    .numbered-total {
-      margin-bottom: 22px;
-    }
-
-    .numbered-total strong,
     .copy-number-field label {
       display: block;
       margin-bottom: 6px;
       color: #8b6f5a;
       font-size: 13px;
       text-transform: uppercase;
-    }
-
-    .numbered-total span {
-      font-size: 20px;
     }
 
     .copy-number-field input {
@@ -318,6 +309,18 @@
           ["Album release date", edition.album_release_date]
         ];
 
+        // Show production limit in the main details grid
+        // whenever a limited quantity has been entered.
+        if (
+          edition.limited_quantity !== null &&
+          edition.limited_quantity !== undefined
+        ) {
+          details.push([
+            "Limited to",
+            `${Number(edition.limited_quantity).toLocaleString("en-US")} copies`
+          ]);
+        }
+
         content.innerHTML = `
           <section class="edition-header">
             <p class="edition-album">
@@ -345,14 +348,6 @@
           ${isNumbered ? `
             <section class="numbered-edition">
               <h2>Numbered edition</h2>
-
-              ${edition.limited_quantity !== null &&
-                edition.limited_quantity !== undefined ? `
-                <div class="numbered-total">
-                  <strong>Total produced</strong>
-                  <span>${Number(edition.limited_quantity).toLocaleString("en-US")}</span>
-                </div>
-              ` : ""}
 
               <div id="copy-number-area">
                 <p class="copy-number-help">
