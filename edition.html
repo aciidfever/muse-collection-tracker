@@ -309,8 +309,12 @@
           ["Album release date", edition.album_release_date]
         ];
 
-        // Show production limit in the main details grid
-        // whenever a limited quantity has been entered.
+        // Show exclusive retailer or location when specified.
+        if (edition.exclusive_to) {
+          details.push(["Exclusive to", edition.exclusive_to]);
+        }
+
+        // Show production limit when available.
         if (
           edition.limited_quantity !== null &&
           edition.limited_quantity !== undefined
