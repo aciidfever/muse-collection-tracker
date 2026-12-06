@@ -369,7 +369,47 @@
       return "Other formats";
     }
 
-    // Detect promotional editions using their subcategory information
+    // Extract the edition type from the edition description.
+    function getEditionType(edition) {
+      const description = (edition.edition_description || "")
+        .split(",")
+        .map(part => part.trim())
+        .filter(Boolean);
+
+      const excludedTerms = [
+        "CD",
+        "LP",
+        "Vinyl",
+        "Album",
+        "Stereo",
+        "Limited Edition",
+        "Special Edition",
+        "Unofficial Release"
+      ];
+
+      const types = description.filter(part =>
+        !excludedTerms.some(term =>
+          term.toLowerCase() === part.toLowerCase()
+        )
+      );
+
+      if (types.length) {
+        return types.join(", ");
+      }
+
+      // Fall back to existing subcategory data.
+      const subcategoryNames = (edition.subcategories || [])
+        .map(item => item.name)
+        .filter(Boolean);
+
+      if (subcategoryNames.length) {
+        return subcategoryNames.join(", ");
+      }
+
+      return edition.subcategory || "Other";
+    }
+
+    // Detect promotional editions using their subcategory information.
     function isPromoEdition(edition) {
       const subcategories = edition.subcategories || [];
 
@@ -406,7 +446,7 @@
         ))
       ];
 
-      // Add Promo when the album has promotional editions
+      // Add Promo when the album has promotional editions.
       if (allEditions.some(isPromoEdition)) {
         categories.push("Promo");
       }
@@ -438,7 +478,10 @@
 
       const filteredEditions = getVisibleEditions().filter(edition => {
         const editionName = (edition.edition_name || "").toLowerCase();
-        return editionName.includes(searchTerm);
+        const editionType = getEditionType(edition).toLowerCase();
+
+        return editionName.includes(searchTerm) ||
+          editionType.includes(searchTerm);
       });
 
       if (!filteredEditions.length) {
@@ -453,7 +496,7 @@
         const card = document.createElement("article");
         card.className = "category-card edition-preview-card";
 
-        // First image, ordered by sort_order from the API
+        // First image, ordered by sort_order from the API.
         const image = document.createElement("img");
         image.className = "edition-preview-image";
 
@@ -481,13 +524,7 @@
         format.textContent = `Format: ${edition.format || "Not specified"}`;
 
         const subcategory = document.createElement("p");
-
-        const subcategoryNames = (edition.subcategories || [])
-          .map(item => item.name);
-
-        subcategory.textContent = subcategoryNames.length
-          ? `Edition types: ${subcategoryNames.join(", ")}`
-          : `Edition type: ${edition.subcategory || "Other"}`;
+        subcategory.textContent = `Edition type: ${getEditionType(edition)}`;
 
         const region = document.createElement("p");
         region.textContent =
@@ -497,14 +534,14 @@
         catalog.textContent =
           `Catalogue number: ${edition.catalog_number || "Not available"}`;
 
-        // Link to individual edition page
+        // Link to individual edition page.
         const detailsLink = document.createElement("a");
         detailsLink.className = "edition-details-link";
         detailsLink.href =
           `edition.html?id=${encodeURIComponent(edition.id)}`;
         detailsLink.textContent = "View edition details →";
 
-        // Individual edition ownership checkbox
+        // Individual edition ownership checkbox.
         const ownershipLabel = document.createElement("label");
         ownershipLabel.className = "edition-ownership";
 
