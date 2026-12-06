@@ -48,6 +48,7 @@ export async function onRequestGet({ request, env }) {
           editions.release_id,
           editions.format,
           editions.edition_name,
+          editions.edition_description,
           editions.subcategory,
           editions.label,
           editions.region,
@@ -104,6 +105,7 @@ export async function onRequestGet({ request, env }) {
           release_id,
           format,
           edition_name,
+          edition_description,
           subcategory,
           label,
           region,
@@ -118,7 +120,7 @@ export async function onRequestGet({ request, env }) {
 
       const editions = await Promise.all(
         (result.results || []).map(async (edition) => ({
-        ...edition,
+          ...edition,
           subcategories:
             await getEditionSubcategories(edition.id),
           images:
@@ -140,6 +142,7 @@ export async function onRequestGet({ request, env }) {
           editions.release_id,
           editions.format,
           editions.edition_name,
+          editions.edition_description,
           editions.subcategory,
           editions.label,
           editions.region,
