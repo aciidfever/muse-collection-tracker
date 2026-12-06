@@ -269,6 +269,32 @@
       }
     }
 
+    function getEditionType(description, subcategory) {
+      const excludedTerms = [
+        "CD",
+        "LP",
+        "Vinyl",
+        "Album",
+        "Stereo",
+        "Limited Edition",
+        "Special Edition",
+        "Unofficial Release"
+      ];
+
+      const parts = (description || "")
+        .split(",")
+        .map(part => part.trim())
+        .filter(Boolean);
+
+      const typeParts = parts.filter(part =>
+        !excludedTerms.some(term =>
+          term.toLowerCase() === part.toLowerCase()
+        )
+      );
+
+      return typeParts.join(", ") || subcategory || "Other";
+    }
+
     async function loadEdition() {
       const params = new URLSearchParams(window.location.search);
       const editionId = params.get("id");
@@ -301,8 +327,14 @@
           /numbered/i.test(edition.edition_name || "") ||
           /numbered/i.test(edition.edition_description || "");
 
+        const editionType = getEditionType(
+          edition.edition_description,
+          edition.subcategory
+        );
+
         const details = [
           ["Format", edition.format],
+          ["Edition type", editionType],
           ["Label", edition.label],
           ["Region", edition.region],
           ["Catalogue number", edition.catalog_number]
