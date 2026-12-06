@@ -477,12 +477,14 @@
       const searchTerm = editionSearch.value.trim().toLowerCase();
 
       const filteredEditions = getVisibleEditions().filter(edition => {
-        const editionName = (edition.edition_name || "").toLowerCase();
-        const editionType = getEditionType(edition).toLowerCase();
+  const editionName = (edition.edition_name || "").toLowerCase();
+  const editionType = getEditionType(edition).toLowerCase();
+  const catalogueNumber = (edition.catalog_number || "").toLowerCase();
 
-        return editionName.includes(searchTerm) ||
-          editionType.includes(searchTerm);
-      });
+  return editionName.includes(searchTerm) ||
+    editionType.includes(searchTerm) ||
+    catalogueNumber.includes(searchTerm);
+});
 
       if (!filteredEditions.length) {
         editionList.textContent = "No editions found.";
