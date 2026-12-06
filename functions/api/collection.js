@@ -90,11 +90,14 @@ export async function onRequestGet({ request, env }) {
       SELECT
         uc.edition_id,
         uc.quantity,
+        uc.copy_number,
         uc.notes,
         uc.added_at,
         e.release_id,
         e.format,
         e.edition_name,
+        e.edition_description,
+        e.limited_quantity,
         e.region,
         e.catalog_number,
         r.title AS release_title,
@@ -146,6 +149,7 @@ export async function onRequestPost({ request, env }) {
     const editionId = body.edition_id;
     const quantity = body.quantity;
     const notes = body.notes ?? "";
+    const copyNumber = body.copy_number ?? null;
 
     if (
       typeof editionId !== "string" ||
@@ -155,7 +159,11 @@ export async function onRequestPost({ request, env }) {
       quantity < 1 ||
       quantity > 999 ||
       typeof notes !== "string" ||
-      notes.length > 1000
+      notes.length > 1000 ||
+      (
+        copyNumber !== null &&
+        (!Number.isInteger(copyNumber) || copyNumber < 1)
+      )
     ) {
       return Response.json(
         { error: "Please check your item details." },
@@ -163,15 +171,61 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
+    // Check whether this edition is numbered
+    const edition = await env.DB.prepare(`
+      SELECT
+        edition_name,
+        edition_description,
+        limited_quantity
+      FROM editions
+      WHERE id = ?
+    `).bind(editionId).first();
+
+    if (!edition) {
+      return Response.json(
+        { error: "Edition not found." },
+        { status: 404 }
+      );
+    }
+
+    const isNumbered =
+      /numbered/i.test(edition.edition_name || "") ||
+      /numbered/i.test(edition.edition_description || "");
+
+    if (copyNumber !== null && !isNumbered) {
+      return Response.json(
+        { error: "Copy numbers are only available for numbered editions." },
+        { status: 400 }
+      );
+    }
+
+    if (
+      copyNumber !== null &&
+      edition.limited_quantity !== null &&
+      copyNumber > edition.limited_quantity
+    ) {
+      return Response.json(
+        { error: "Your copy number exceeds the limited quantity." },
+        { status: 400 }
+      );
+    }
+
     await env.DB.prepare(`
       INSERT INTO user_collection
-        (user_id, edition_id, quantity, notes)
-      VALUES (?, ?, ?, ?)
+        (user_id, edition_id, quantity, copy_number, notes)
+      VALUES (?, ?, ?, ?, ?)
       ON CONFLICT(user_id, edition_id)
       DO UPDATE SET
         quantity = excluded.quantity,
+        copy_number = excluded.copy_number,
         notes = excluded.notes
-    `).bind(userId, editionId, quantity, notes).run();
+    `).bind(
+      userId,
+      editionId,
+      quantity,
+      copyNumber,
+      notes
+    ).run();
 
     return Response.json({
       success: true,
