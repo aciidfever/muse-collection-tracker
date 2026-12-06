@@ -28,6 +28,20 @@
     type="text/javascript">
   </script>
 
+  <style>
+    .collection-numbered-details {
+      margin-top: 12px;
+      padding: 14px 16px;
+      background: #f8f5f1;
+      border: 1px solid #e8e1d9;
+      border-radius: 10px;
+    }
+
+    .collection-numbered-details p {
+      margin: 5px 0;
+    }
+  </style>
+
 </head>
 
 <body>
@@ -63,10 +77,10 @@
 
   <script>
     let clerk;
+    let currentToken;
 
     window.addEventListener("load", async () => {
       const status = document.getElementById("collection-status");
-      const content = document.getElementById("collection-content");
 
       try {
         clerk = window.Clerk;
@@ -101,11 +115,11 @@
       status.textContent = "Loading your collection...";
       content.innerHTML = "";
 
-      const token = await clerk.session.getToken();
+      currentToken = await clerk.session.getToken();
 
       const response = await fetch("/api/collection", {
         headers: {
-          Authorization: `Bearer ${token}`
+          Authorization: `Bearer ${currentToken}`
         }
       });
 
@@ -158,6 +172,55 @@
           }
         });
 
+        const isNumbered =
+          /numbered/i.test(item.edition_name || "") ||
+          /numbered/i.test(item.edition_description || "");
+
+        if (isNumbered) {
+          const numberedDetails = document.createElement("div");
+          numberedDetails.className = "collection-numbered-details";
+
+          if (
+            item.copy_number !== null &&
+            item.copy_number !== undefined
+          ) {
+            const copyLine = document.createElement("p");
+            const copyLabel = document.createElement("strong");
+
+            copyLabel.textContent = "Your copy number: ";
+            copyLine.append(
+              copyLabel,
+              document.createTextNode(
+                Number(item.copy_number).toLocaleString("en-US")
+              )
+            );
+
+            numberedDetails.appendChild(copyLine);
+          }
+
+          if (
+            item.limited_quantity !== null &&
+            item.limited_quantity !== undefined
+          ) {
+            const totalLine = document.createElement("p");
+            const totalLabel = document.createElement("strong");
+
+            totalLabel.textContent = "Total produced: ";
+            totalLine.append(
+              totalLabel,
+              document.createTextNode(
+                Number(item.limited_quantity).toLocaleString("en-US")
+              )
+            );
+
+            numberedDetails.appendChild(totalLine);
+          }
+
+          if (numberedDetails.children.length > 0) {
+            details.appendChild(numberedDetails);
+          }
+        }
+
         const removeButton = document.createElement("button");
         removeButton.className = "remove-collection-button";
         removeButton.textContent = "Remove from collection";
@@ -175,7 +238,7 @@
               method: "DELETE",
               headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`
+                Authorization: `Bearer ${currentToken}`
               },
               body: JSON.stringify({
                 edition_id: String(item.edition_id)
