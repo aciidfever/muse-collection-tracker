@@ -78,8 +78,11 @@ export async function onRequestGet({ request, env }) {
     console.error("Could not load gallery:", error);
 
     return Response.json(
-      { error: "Could not load gallery." },
-      { status: 500 }
-    );
+  {
+    error: "Could not load gallery.",
+    details: error.message
+  },
+  { status: 500 }
+);
   }
 }
