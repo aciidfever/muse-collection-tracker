@@ -7,7 +7,6 @@ export async function onRequestGet({ request, env }) {
     const releaseId = url.searchParams.get("release_id");
     const subcategoryId = url.searchParams.get("subcategory_id");
 
-    // Load subcategories belonging to one edition
     async function getEditionSubcategories(id) {
       const result = await env.DB.prepare(`
         SELECT
@@ -26,7 +25,6 @@ export async function onRequestGet({ request, env }) {
       return result.results || [];
     }
 
-    // Load images belonging to one edition
     async function getEditionImages(id) {
       const result = await env.DB.prepare(`
         SELECT id, image_path, caption, sort_order
@@ -49,6 +47,7 @@ export async function onRequestGet({ request, env }) {
           editions.format,
           editions.edition_name,
           editions.edition_description,
+          editions.limited_quantity,
           editions.subcategory,
           editions.label,
           editions.region,
@@ -106,6 +105,7 @@ export async function onRequestGet({ request, env }) {
           format,
           edition_name,
           edition_description,
+          limited_quantity,
           subcategory,
           label,
           region,
@@ -143,6 +143,7 @@ export async function onRequestGet({ request, env }) {
           editions.format,
           editions.edition_name,
           editions.edition_description,
+          editions.limited_quantity,
           editions.subcategory,
           editions.label,
           editions.region,
