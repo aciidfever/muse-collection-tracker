@@ -85,12 +85,12 @@ export async function onRequestGet({ request, env }) {
     // Load all editions belonging to an album
     if (releaseId) {
       const album = await env.DB.prepare(`
-        SELECT id, title, release_date
-        FROM releases
-        WHERE id = ? AND category = ?
-      `)
-        .bind(releaseId, "Studio albums")
-        .first();
+  SELECT id, title, release_date
+  FROM releases
+  WHERE id = ?
+`)
+  .bind(releaseId)
+  .first();
 
       if (!album) {
         return Response.json(
