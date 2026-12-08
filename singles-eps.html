@@ -66,6 +66,10 @@
     async function loadSingles() {
       const singleList = document.getElementById("single-list");
 
+      const coverOverrides = {
+        "muscle-museum-single": "muscle-museum.jpg"
+      };
+
       try {
         const response = await fetch(
           "/api/releases?category=Singles%20and%20EPs"
@@ -90,7 +94,7 @@
                 class="category-card album-preview-card"
               >
                 <img
-                  src="images/${release.id}.jpg"
+                  src="images/${coverOverrides[release.id] || `${release.id}.jpg`}"
                   alt="${release.title} artwork"
                   class="album-preview-image"
                   onerror="this.style.display='none'"
