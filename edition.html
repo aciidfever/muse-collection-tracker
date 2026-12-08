@@ -327,10 +327,14 @@
           /numbered/i.test(edition.edition_name || "") ||
           /numbered/i.test(edition.edition_description || "");
 
-        const editionType = getEditionType(
-          edition.edition_description,
-          edition.subcategory
-        );
+        const editionType =
+  edition.subcategories?.find(
+    subcategory => subcategory.category === "Edition"
+  )?.name ||
+  getEditionType(
+    edition.edition_description,
+    edition.subcategory
+  );
 
         const details = [
           ["Format", edition.format],
