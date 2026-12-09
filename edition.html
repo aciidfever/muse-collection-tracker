@@ -337,12 +337,13 @@
   );
 
         const details = [
-          ["Format", edition.format],
-          ["Edition", editionType],
-          ["Label", edition.label],
-          ["Region", edition.region],
-          ["Barcode", edition.catalog_number]
-        ];
+  ["Format", edition.format],
+  ["Edition", editionType],
+  ["Label", edition.label],
+  ["Region", edition.region],
+  ["Barcode", edition.catalog_number],
+  ["Release Year", edition.release_year]
+];
 
         // Show exclusive retailer or location when specified.
         if (edition.exclusive_to) {
