@@ -55,7 +55,8 @@ export async function onRequestGet({ request, env }) {
           editions.catalog_number,
           editions.notes,
           releases.title AS album_title,
-          releases.release_date AS album_release_date
+          releases.release_date AS album_release_date,
+          releases.release_year AS release_year
         FROM editions
         JOIN releases
           ON editions.release_id = releases.id
