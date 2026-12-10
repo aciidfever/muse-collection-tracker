@@ -10,15 +10,21 @@
   <link rel="stylesheet" href="style.css">
 
   <style>
+    .merchandise-page {
+      width: 100%;
+      min-height: 70vh;
+      padding: 50px 25px 80px;
+    }
+
     .merchandise-heading {
       text-align: center;
-      padding: 65px 20px 35px;
+      padding: 25px 20px 35px;
     }
 
     .merchandise-heading h1 {
       font-family: "Playfair Display", serif;
       font-size: 42px;
-      margin-bottom: 12px;
+      margin: 10px 0 12px;
     }
 
     .merchandise-heading p {
@@ -31,7 +37,7 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 12px;
-      margin: 25px auto 40px;
+      margin: 20px auto 40px;
     }
 
     .merchandise-category {
@@ -53,14 +59,46 @@
     }
 
     #merchandise-list {
+      max-width: 1400px;
+      margin: 0 auto;
       text-align: center;
       color: #77706a;
-      padding: 40px 15px;
+      padding: 35px 15px;
+      min-height: 150px;
     }
 
-    @media (max-width: 650px) {
+    .merchandise-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 25px;
+      text-align: left;
+    }
+
+    .merchandise-card {
+      padding: 20px;
+      background: white;
+      border: 1px solid #e8e2dc;
+      border-radius: 6px;
+      color: #873b49;
+    }
+
+    @media (max-width: 900px) {
+      .merchandise-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .merchandise-page {
+        padding: 30px 15px 60px;
+      }
+
       .merchandise-heading h1 {
         font-size: 32px;
+      }
+
+      .merchandise-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -82,52 +120,31 @@
     </nav>
   </header>
 
-  <main>
+  <main class="merchandise-page">
 
-    <section class="categories-section">
+    <div class="merchandise-heading">
+      <p class="eyebrow">THE MUSE COLLECTION</p>
+      <h1>Merchandise</h1>
+      <p>Explore official and unofficial Muse merchandise.</p>
+    </div>
 
-      <div class="merchandise-heading">
-        <p class="eyebrow">THE MUSE COLLECTION</p>
-        <h1>Merchandise</h1>
-        <p>Explore official and unofficial Muse merchandise.</p>
-      </div>
+    <div class="merchandise-categories">
 
-      <div class="merchandise-categories">
+      <button class="merchandise-category active" data-category="All">All</button>
+      <button class="merchandise-category" data-category="Shirts">Shirts</button>
+      <button class="merchandise-category" data-category="Jackets">Jackets</button>
+      <button class="merchandise-category" data-category="Hats">Hats</button>
+      <button class="merchandise-category" data-category="Accessories">Accessories</button>
+      <button class="merchandise-category" data-category="Collectibles">Collectibles</button>
+      <button class="merchandise-category" data-category="Books & Magazines">Books & Magazines</button>
+      <button class="merchandise-category" data-category="Posters">Posters</button>
+      <button class="merchandise-category" data-category="Other">Other</button>
 
-        <button class="merchandise-category active"
-          data-category="All">All</button>
+    </div>
 
-        <button class="merchandise-category"
-          data-category="Shirts">Shirts</button>
-
-        <button class="merchandise-category"
-          data-category="Jackets">Jackets</button>
-
-        <button class="merchandise-category"
-          data-category="Hats">Hats</button>
-
-        <button class="merchandise-category"
-          data-category="Accessories">Accessories</button>
-
-        <button class="merchandise-category"
-          data-category="Collectibles">Collectibles</button>
-
-        <button class="merchandise-category"
-          data-category="Books & Magazines">Books & Magazines</button>
-
-        <button class="merchandise-category"
-          data-category="Posters">Posters</button>
-
-        <button class="merchandise-category"
-          data-category="Other">Other</button>
-
-      </div>
-
-      <div id="merchandise-list">
-        Merchandise items will appear here.
-      </div>
-
-    </section>
+    <div id="merchandise-list">
+      Loading merchandise...
+    </div>
 
   </main>
 
@@ -141,8 +158,70 @@
       ".merchandise-category"
     );
 
+    const merchandiseList = document.getElementById(
+      "merchandise-list"
+    );
+
+    let selectedCategory = "All";
+    let merchandiseItems = [];
+
+    async function loadMerchandise() {
+      merchandiseList.textContent = "Loading merchandise...";
+
+      try {
+        const response = await fetch("/api/merchandise");
+
+        if (!response.ok) {
+          throw new Error("Unable to load merchandise.");
+        }
+
+        merchandiseItems = await response.json();
+
+        renderMerchandise();
+
+      } catch (error) {
+        console.error("Merchandise loading error:", error);
+
+        merchandiseList.textContent =
+          "Unable to load merchandise. Please try again later.";
+      }
+    }
+
+    function renderMerchandise() {
+      const filteredItems = selectedCategory === "All"
+        ? merchandiseItems
+        : merchandiseItems.filter(item =>
+            item.category === selectedCategory
+          );
+
+      if (filteredItems.length === 0) {
+        merchandiseList.textContent =
+          "No merchandise has been added to this category yet.";
+        return;
+      }
+
+      merchandiseList.innerHTML = "";
+
+      const grid = document.createElement("div");
+      grid.className = "merchandise-grid";
+
+      filteredItems.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "merchandise-card";
+
+        const name = document.createElement("h3");
+        name.textContent = item.name;
+
+        card.appendChild(name);
+        grid.appendChild(card);
+      });
+
+      merchandiseList.appendChild(grid);
+    }
+
     categoryButtons.forEach(button => {
       button.addEventListener("click", () => {
+        selectedCategory = button.dataset.category;
 
         categoryButtons.forEach(item =>
           item.classList.remove("active")
@@ -150,11 +229,11 @@
 
         button.classList.add("active");
 
-        // Merchandise filtering will be connected
-        // to the database in a later step.
-
+        renderMerchandise();
       });
     });
+
+    loadMerchandise();
   </script>
 
 </body>
