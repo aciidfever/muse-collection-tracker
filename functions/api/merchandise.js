@@ -35,9 +35,29 @@ export async function onRequestGet({ request, env }) {
       .bind(...bindings)
       .all();
 
-    return Response.json(result.results);
+    const merchandise = await Promise.all(
+      (result.results || []).map(async item => {
+        const images = await env.DB.prepare(`
+          SELECT id, image_path, caption, sort_order
+          FROM merchandise_images
+          WHERE merchandise_id = ?
+          ORDER BY sort_order, id
+        `)
+          .bind(item.id)
+          .all();
+
+        return {
+          ...item,
+          images: images.results || []
+        };
+      })
+    );
+
+    return Response.json(merchandise);
 
   } catch (error) {
+    console.error("Could not load merchandise:", error);
+
     return Response.json(
       { error: "Unable to load merchandise." },
       { status: 500 }
