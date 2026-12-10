@@ -9,6 +9,10 @@
 
   <link rel="stylesheet" href="style.css">
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
   <style>
     .merchandise-page {
       width: 100%;
@@ -50,6 +54,7 @@
       cursor: pointer;
       font-size: 12px;
       font-weight: 600;
+      transition: 0.2s;
     }
 
     .merchandise-category.active,
@@ -75,11 +80,63 @@
     }
 
     .merchandise-card {
-      padding: 20px;
       background: white;
       border: 1px solid #e8e2dc;
       border-radius: 6px;
+      overflow: hidden;
+      padding-bottom: 20px;
+      transition: transform 0.2s;
+    }
+
+    .merchandise-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .merchandise-image {
+      display: block;
+      width: 100%;
+      height: 240px;
+      object-fit: contain;
+      background: #f7f5f1;
+      padding: 15px;
+    }
+
+    .merchandise-card h3 {
+      font-family: "Playfair Display", serif;
+      font-size: 17px;
       color: #873b49;
+      margin: 18px 18px 8px;
+    }
+
+    .merchandise-authenticity {
+      display: inline-block;
+      margin: 0 18px 8px;
+      padding: 5px 10px;
+      border-radius: 15px;
+      background: #f1e8e8;
+      color: #873b49;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .merchandise-association {
+      margin: 5px 18px 12px;
+      color: #77706a;
+      font-size: 12px;
+    }
+
+    .merchandise-details {
+      display: inline-block;
+      margin: 5px 18px 0;
+      color: #873b49;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .merchandise-details:hover {
+      text-decoration: underline;
     }
 
     @media (max-width: 900px) {
@@ -100,6 +157,10 @@
       .merchandise-grid {
         grid-template-columns: 1fr;
       }
+
+      .merchandise-image {
+        height: 260px;
+      }
     }
   </style>
 </head>
@@ -114,6 +175,7 @@
     <nav>
       <a href="index.html#home">Home</a>
       <a href="index.html#categories">Collections</a>
+      <a href="gallery.html">Gallery</a>
       <a href="merchandise.html">Merchandise</a>
       <a href="my-collection.html">My Collection</a>
       <a href="index.html#about">About</a>
@@ -130,15 +192,41 @@
 
     <div class="merchandise-categories">
 
-      <button class="merchandise-category active" data-category="All">All</button>
-      <button class="merchandise-category" data-category="Shirts">Shirts</button>
-      <button class="merchandise-category" data-category="Jackets">Jackets</button>
-      <button class="merchandise-category" data-category="Hats">Hats</button>
-      <button class="merchandise-category" data-category="Accessories">Accessories</button>
-      <button class="merchandise-category" data-category="Collectibles">Collectibles</button>
-      <button class="merchandise-category" data-category="Books & Magazines">Books & Magazines</button>
-      <button class="merchandise-category" data-category="Posters">Posters</button>
-      <button class="merchandise-category" data-category="Other">Other</button>
+      <button class="merchandise-category active" data-category="All">
+        All
+      </button>
+
+      <button class="merchandise-category" data-category="Shirts">
+        Shirts
+      </button>
+
+      <button class="merchandise-category" data-category="Jackets">
+        Jackets
+      </button>
+
+      <button class="merchandise-category" data-category="Hats">
+        Hats
+      </button>
+
+      <button class="merchandise-category" data-category="Accessories">
+        Accessories
+      </button>
+
+      <button class="merchandise-category" data-category="Collectibles">
+        Collectibles
+      </button>
+
+      <button class="merchandise-category" data-category="Books & Magazines">
+        Books & Magazines
+      </button>
+
+      <button class="merchandise-category" data-category="Posters">
+        Posters
+      </button>
+
+      <button class="merchandise-category" data-category="Other">
+        Other
+      </button>
 
     </div>
 
@@ -209,10 +297,44 @@
         const card = document.createElement("div");
         card.className = "merchandise-card";
 
+        const image = document.createElement("img");
+
+        image.src = item.images?.[0]?.image_path || "";
+        image.alt = item.name;
+        image.className = "merchandise-image";
+
+        image.onerror = () => {
+          image.style.display = "none";
+        };
+
         const name = document.createElement("h3");
         name.textContent = item.name;
 
+        const authenticity = document.createElement("p");
+        authenticity.className = "merchandise-authenticity";
+        authenticity.textContent = item.authenticity || "Official";
+
+        card.appendChild(image);
         card.appendChild(name);
+        card.appendChild(authenticity);
+
+        if (item.tour_or_album) {
+          const association = document.createElement("p");
+          association.className = "merchandise-association";
+          association.textContent = item.tour_or_album;
+
+          card.appendChild(association);
+        }
+
+        const details = document.createElement("a");
+
+        details.href =
+          `merchandise-item.html?id=${encodeURIComponent(item.id)}`;
+
+        details.textContent = "View Details →";
+        details.className = "merchandise-details";
+
+        card.appendChild(details);
         grid.appendChild(card);
       });
 
