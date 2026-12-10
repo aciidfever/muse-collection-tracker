@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Merchandise | Muse Archive</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .merchandise-heading {
+      text-align: center;
+      padding: 65px 20px 35px;
+    }
+
+    .merchandise-heading h1 {
+      font-family: "Playfair Display", serif;
+      font-size: 42px;
+      margin-bottom: 12px;
+    }
+
+    .merchandise-heading p {
+      color: #77706a;
+      font-size: 14px;
+    }
+
+    .merchandise-categories {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin: 25px auto 40px;
+    }
+
+    .merchandise-category {
+      padding: 11px 20px;
+      border: 1px solid #873b49;
+      border-radius: 25px;
+      color: #873b49;
+      background: white;
+      font-family: inherit;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .merchandise-category.active,
+    .merchandise-category:hover {
+      background: #873b49;
+      color: white;
+    }
+
+    #merchandise-list {
+      text-align: center;
+      color: #77706a;
+      padding: 40px 15px;
+    }
+
+    @media (max-width: 650px) {
+      .merchandise-heading h1 {
+        font-size: 32px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="logo">
+      MUSE<span>ARCHIVE</span>
+    </a>
+
+    <nav>
+      <a href="index.html#home">Home</a>
+      <a href="index.html#categories">Collections</a>
+      <a href="merchandise.html">Merchandise</a>
+      <a href="my-collection.html">My Collection</a>
+      <a href="index.html#about">About</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <section class="categories-section">
+
+      <div class="merchandise-heading">
+        <p class="eyebrow">THE MUSE COLLECTION</p>
+        <h1>Merchandise</h1>
+        <p>Explore official and unofficial Muse merchandise.</p>
+      </div>
+
+      <div class="merchandise-categories">
+
+        <button class="merchandise-category active"
+          data-category="All">All</button>
+
+        <button class="merchandise-category"
+          data-category="Shirts">Shirts</button>
+
+        <button class="merchandise-category"
+          data-category="Jackets">Jackets</button>
+
+        <button class="merchandise-category"
+          data-category="Hats">Hats</button>
+
+        <button class="merchandise-category"
+          data-category="Accessories">Accessories</button>
+
+        <button class="merchandise-category"
+          data-category="Collectibles">Collectibles</button>
+
+        <button class="merchandise-category"
+          data-category="Books & Magazines">Books & Magazines</button>
+
+        <button class="merchandise-category"
+          data-category="Posters">Posters</button>
+
+        <button class="merchandise-category"
+          data-category="Other">Other</button>
+
+      </div>
+
+      <div id="merchandise-list">
+        Merchandise items will appear here.
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer>
+    <h3>MUSE ARCHIVE</h3>
+    <p>Preserving the journey of Muse.</p>
+  </footer>
+
+  <script>
+    const categoryButtons = document.querySelectorAll(
+      ".merchandise-category"
+    );
+
+    categoryButtons.forEach(button => {
+      button.addEventListener("click", () => {
+
+        categoryButtons.forEach(item =>
+          item.classList.remove("active")
+        );
+
+        button.classList.add("active");
+
+        // Merchandise filtering will be connected
+        // to the database in a later step.
+
+      });
+    });
+  </script>
+
+</body>
+</html>
