@@ -1,229 +1,203 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+export async function onRequestGet({ request, env }) {
+  try {
+    const url = new URL(request.url);
 
-  <title>Merchandise | Muse Archive</title>
+    const editionId = url.searchParams.get("edition_id");
+    const releaseId = url.searchParams.get("release_id");
+    const subcategoryId = url.searchParams.get("subcategory_id");
 
-  <link rel="stylesheet" href="style.css">
+    async function getEditionSubcategories(id) {
+      const result = await env.DB.prepare(`
+        SELECT
+          subcategories.id,
+          subcategories.name,
+          subcategories.category
+        FROM edition_subcategories
+        JOIN subcategories
+          ON edition_subcategories.subcategory_id = subcategories.id
+        WHERE edition_subcategories.edition_id = ?
+        ORDER BY subcategories.category, subcategories.name
+      `)
+        .bind(id)
+        .all();
 
-  <style>
-    .merchandise-heading {
-      text-align: center;
-      padding: 65px 20px 35px;
+      return result.results || [];
     }
 
-    .merchandise-heading h1 {
-      font-family: "Playfair Display", serif;
-      font-size: 42px;
-      margin-bottom: 12px;
+    async function getEditionImages(id) {
+      const result = await env.DB.prepare(`
+        SELECT id, image_path, caption, sort_order
+        FROM edition_images
+        WHERE edition_id = ?
+        ORDER BY sort_order, id
+      `)
+        .bind(id)
+        .all();
+
+      return result.results || [];
     }
 
-    .merchandise-heading p {
-      color: #77706a;
-      font-size: 14px;
-    }
+    // Load one specific edition
+    if (editionId) {
+      const edition = await env.DB.prepare(`
+        SELECT
+          editions.id,
+          editions.release_id,
+          editions.format,
+          editions.edition_name,
+          editions.edition_description,
+          editions.limited_quantity,
+          editions.exclusive_to,
+          editions.subcategory,
+          editions.label,
+          editions.region,
+          editions.catalog_number,
+          editions.notes,
+          releases.title AS album_title,
+          releases.release_date AS album_release_date,
+          releases.release_year AS release_year
+        FROM editions
+        JOIN releases
+          ON editions.release_id = releases.id
+        WHERE editions.id = ?
+      `)
+        .bind(editionId)
+        .first();
 
-    .merchandise-categories {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-      margin: 25px auto 40px;
-      padding: 0 15px;
-    }
-
-    .merchandise-category {
-      padding: 11px 20px;
-      border: 1px solid #873b49;
-      border-radius: 25px;
-      color: #873b49;
-      background: white;
-      font-family: inherit;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .merchandise-category.active,
-    .merchandise-category:hover {
-      background: #873b49;
-      color: white;
-    }
-
-    #merchandise-list {
-      text-align: center;
-      color: #77706a;
-      padding: 40px 15px;
-      min-height: 150px;
-    }
-
-    .merchandise-card {
-      padding: 20px;
-      background: white;
-      border: 1px solid #e8e2dc;
-      border-radius: 6px;
-      color: #873b49;
-    }
-
-    @media (max-width: 650px) {
-      .merchandise-heading h1 {
-        font-size: 32px;
-      }
-    }
-  </style>
-</head>
-
-<body>
-
-  <header class="navbar">
-    <a href="index.html" class="logo">
-      MUSE<span>ARCHIVE</span>
-    </a>
-
-    <nav>
-      <a href="index.html#home">Home</a>
-      <a href="index.html#categories">Collections</a>
-      <a href="merchandise.html">Merchandise</a>
-      <a href="my-collection.html">My Collection</a>
-      <a href="index.html#about">About</a>
-    </nav>
-  </header>
-
-  <main>
-
-    <section class="categories-section">
-
-      <div class="merchandise-heading">
-        <p class="eyebrow">THE MUSE COLLECTION</p>
-        <h1>Merchandise</h1>
-        <p>Explore official and unofficial Muse merchandise.</p>
-      </div>
-
-      <div class="merchandise-categories">
-
-        <button class="merchandise-category active"
-          data-category="All">All</button>
-
-        <button class="merchandise-category"
-          data-category="Shirts">Shirts</button>
-
-        <button class="merchandise-category"
-          data-category="Jackets">Jackets</button>
-
-        <button class="merchandise-category"
-          data-category="Hats">Hats</button>
-
-        <button class="merchandise-category"
-          data-category="Accessories">Accessories</button>
-
-        <button class="merchandise-category"
-          data-category="Collectibles">Collectibles</button>
-
-        <button class="merchandise-category"
-          data-category="Books & Magazines">
-          Books & Magazines
-        </button>
-
-        <button class="merchandise-category"
-          data-category="Posters">Posters</button>
-
-        <button class="merchandise-category"
-          data-category="Other">Other</button>
-
-      </div>
-
-      <div id="merchandise-list">
-        Loading merchandise...
-      </div>
-
-    </section>
-
-  </main>
-
-  <footer>
-    <h3>MUSE ARCHIVE</h3>
-    <p>Preserving the journey of Muse.</p>
-  </footer>
-
-  <script>
-    const categoryButtons = document.querySelectorAll(
-      ".merchandise-category"
-    );
-
-    const merchandiseList = document.getElementById(
-      "merchandise-list"
-    );
-
-    let selectedCategory = "All";
-    let merchandiseItems = [];
-
-    async function loadMerchandise() {
-      merchandiseList.textContent = "Loading merchandise...";
-
-      try {
-        const response = await fetch("/api/merchandise");
-
-        if (!response.ok) {
-          throw new Error("Unable to load merchandise.");
-        }
-
-        merchandiseItems = await response.json();
-
-        renderMerchandise();
-
-      } catch (error) {
-        console.error("Merchandise loading error:", error);
-
-        merchandiseList.textContent =
-          "Unable to load merchandise. Please try again later.";
-      }
-    }
-
-    function renderMerchandise() {
-      const filteredItems = selectedCategory === "All"
-        ? merchandiseItems
-        : merchandiseItems.filter(item =>
-            item.category === selectedCategory
-          );
-
-      if (filteredItems.length === 0) {
-        merchandiseList.textContent =
-          "No merchandise has been added to this category yet.";
-        return;
-      }
-
-      merchandiseList.innerHTML = "";
-
-      filteredItems.forEach(item => {
-        const card = document.createElement("div");
-
-        card.className = "merchandise-card";
-        card.textContent = item.name;
-
-        merchandiseList.appendChild(card);
-      });
-    }
-
-    categoryButtons.forEach(button => {
-      button.addEventListener("click", () => {
-
-        selectedCategory = button.dataset.category;
-
-        categoryButtons.forEach(item =>
-          item.classList.remove("active")
+      if (!edition) {
+        return Response.json(
+          { error: "Edition not found." },
+          { status: 404 }
         );
+      }
 
-        button.classList.add("active");
+      edition.subcategories =
+        await getEditionSubcategories(editionId);
 
-        renderMerchandise();
+      const images = await getEditionImages(editionId);
+
+      return Response.json({
+        edition,
+        images
       });
-    });
+    }
 
-    loadMerchandise();
-  </script>
+    // Load all editions belonging to an album
+    if (releaseId) {
+      const album = await env.DB.prepare(`
+  SELECT id, title, release_date
+  FROM releases
+  WHERE id = ?
+`)
+  .bind(releaseId)
+  .first();
 
-</body>
-</html>
+      if (!album) {
+        return Response.json(
+          { error: "Album not found." },
+          { status: 404 }
+        );
+      }
+
+      const result = await env.DB.prepare(`
+        SELECT
+          id,
+          release_id,
+          format,
+          edition_name,
+          edition_description,
+          limited_quantity,
+          exclusive_to,
+          subcategory,
+          label,
+          region,
+          catalog_number,
+          notes
+        FROM editions
+        WHERE release_id = ?
+        ORDER BY format, edition_name, region
+      `)
+        .bind(releaseId)
+        .all();
+
+      const editions = await Promise.all(
+        (result.results || []).map(async (edition) => ({
+          ...edition,
+          subcategories:
+            await getEditionSubcategories(edition.id),
+          images:
+            await getEditionImages(edition.id)
+        }))
+      );
+
+      return Response.json({
+        album,
+        editions
+      });
+    }
+
+    // Load all editions belonging to a subcategory
+    if (subcategoryId) {
+      const result = await env.DB.prepare(`
+        SELECT
+          editions.id,
+          editions.release_id,
+          editions.format,
+          editions.edition_name,
+          editions.edition_description,
+          editions.limited_quantity,
+          editions.exclusive_to,
+          editions.subcategory,
+          editions.label,
+          editions.region,
+          editions.catalog_number,
+          editions.notes,
+          releases.title AS album_title,
+          releases.release_date AS album_release_date
+        FROM editions
+        JOIN releases
+          ON editions.release_id = releases.id
+        WHERE EXISTS (
+          SELECT 1
+          FROM edition_subcategories
+          WHERE edition_subcategories.edition_id = editions.id
+            AND edition_subcategories.subcategory_id = ?
+        )
+        ORDER BY releases.title, editions.format, editions.region
+      `)
+        .bind(subcategoryId)
+        .all();
+
+      const editions = await Promise.all(
+        (result.results || []).map(async (edition) => ({
+          ...edition,
+          subcategories:
+            await getEditionSubcategories(edition.id),
+          images:
+            await getEditionImages(edition.id)
+        }))
+      );
+
+      return Response.json({
+        subcategory: subcategoryId,
+        editions
+      });
+    }
+
+    return Response.json(
+      {
+        error: "An edition ID, album ID or subcategory ID is required."
+      },
+      { status: 400 }
+    );
+
+  } catch (error) {
+    console.error("Could not load editions:", error);
+
+    return Response.json(
+      { error: "Could not load editions." },
+      { status: 500 }
+    );
+  }
+}
