@@ -172,19 +172,6 @@
     const params = new URLSearchParams(window.location.search);
     const merchandiseId = params.get("id");
 
-    function addDetailRow(label, value) {
-      if (value === null || value === undefined || value === "") {
-        return "";
-      }
-
-      return `
-        <div class="merch-detail-row">
-          <div class="merch-detail-label">${escapeHTML(label)}</div>
-          <div class="merch-detail-value">${escapeHTML(value)}</div>
-        </div>
-      `;
-    }
-
     function escapeHTML(value) {
       return String(value).replace(/[&<>"']/g, character => ({
         "&": "&amp;",
@@ -195,10 +182,48 @@
       })[character]);
     }
 
+    function addDetailRow(label, value) {
+      if (
+        value === null ||
+        value === undefined ||
+        value === ""
+      ) {
+        return "";
+      }
+
+      return `
+        <div class="merch-detail-row">
+          <div class="merch-detail-label">
+            ${escapeHTML(label)}
+          </div>
+
+          <div class="merch-detail-value">
+            ${escapeHTML(value)}
+          </div>
+        </div>
+      `;
+    }
+
+    function changeMainImage(thumbnail) {
+      const mainImage =
+        document.getElementById("mainMerchImage");
+
+      if (!mainImage) return;
+
+      mainImage.src = thumbnail.dataset.image;
+
+      document.querySelectorAll(".merch-image-gallery img")
+        .forEach(image => image.classList.remove("active"));
+
+      thumbnail.classList.add("active");
+    }
+
     async function loadMerchandise() {
       if (!merchandiseId) {
         merchandiseContent.innerHTML = `
-          <p class="merch-error">No merchandise item was selected.</p>
+          <p class="merch-error">
+            No merchandise item was selected.
+          </p>
         `;
         return;
       }
@@ -210,13 +235,20 @@
           throw new Error("Could not load merchandise.");
         }
 
-        const items = await response.json();
+        const result = await response.json();
 
-        const item = items.find(entry => entry.id === merchandiseId);
+        // The API now returns an object instead of a plain array.
+        const items = result.merchandise || [];
+
+        const item = items.find(
+          entry => entry.id === merchandiseId
+        );
 
         if (!item) {
           merchandiseContent.innerHTML = `
-            <p class="merch-error">Merchandise item not found.</p>
+            <p class="merch-error">
+              Merchandise item not found.
+            </p>
           `;
           return;
         }
@@ -234,28 +266,42 @@
 
               ${
                 firstImage
-                  ? `<img
+                  ? `
+                    <img
                       id="mainMerchImage"
                       class="merch-main-image"
                       src="${escapeHTML(firstImage)}"
                       alt="${escapeHTML(item.name)}"
-                    >`
-                  : `<div class="merch-main-image"
-                       style="display:grid;place-items:center;min-height:300px;">
-                       No image available
-                     </div>`
+                    >
+                  `
+                  : `
+                    <div
+                      class="merch-main-image"
+                      style="display:grid;place-items:center;min-height:300px;"
+                    >
+                      No image available
+                    </div>
+                  `
               }
 
-              <div class="merch-image-gallery">
-                ${images.map((image, index) => `
-                  <img
-                    src="${escapeHTML(image.image_path)}"
-                    alt="${escapeHTML(image.caption || item.name)}"
-                    class="${index === 0 ? "active" : ""}"
-                    onclick="changeMainImage(this, '${escapeHTML(image.image_path)}')"
-                  >
-                `).join("")}
-              </div>
+              ${
+                images.length
+                  ? `
+                    <div class="merch-image-gallery">
+
+                      ${images.map((image, index) => `
+                        <img
+                          src="${escapeHTML(image.image_path)}"
+                          alt="${escapeHTML(image.caption || item.name)}"
+                          data-image="${escapeHTML(image.image_path)}"
+                          class="${index === 0 ? "active" : ""}"
+                        >
+                      `).join("")}
+
+                    </div>
+                  `
+                  : ""
+              }
 
             </div>
 
@@ -269,9 +315,11 @@
 
               ${
                 item.description
-                  ? `<div class="merch-description">
-                       ${escapeHTML(item.description)}
-                     </div>`
+                  ? `
+                    <div class="merch-description">
+                      ${escapeHTML(item.description)}
+                    </div>
+                  `
                   : ""
               }
 
@@ -283,6 +331,7 @@
                 ${addDetailRow("Album / Tour", item.tour_or_album)}
                 ${addDetailRow("Manufacturer", item.manufacturer)}
                 ${addDetailRow("Exclusive To", item.exclusive_to)}
+
                 ${addDetailRow(
                   "Limited Quantity",
                   item.limited_quantity
@@ -294,10 +343,12 @@
 
               ${
                 item.notes
-                  ? `<div class="merch-notes">
-                       <strong>Notes</strong><br>
-                       ${escapeHTML(item.notes)}
-                     </div>`
+                  ? `
+                    <div class="merch-notes">
+                      <strong>Notes</strong>
+                      <p>${escapeHTML(item.notes)}</p>
+                    </div>
+                  `
                   : ""
               }
 
@@ -306,8 +357,16 @@
           </div>
         `;
 
+        // Attach thumbnail click events.
+        document.querySelectorAll(".merch-image-gallery img")
+          .forEach(thumbnail => {
+            thumbnail.addEventListener("click", () => {
+              changeMainImage(thumbnail);
+            });
+          });
+
       } catch (error) {
-        console.error(error);
+        console.error("Could not load merchandise:", error);
 
         merchandiseContent.innerHTML = `
           <p class="merch-error">
@@ -315,19 +374,6 @@
           </p>
         `;
       }
-    }
-
-    function changeMainImage(thumbnail, imagePath) {
-      const mainImage = document.getElementById("mainMerchImage");
-
-      if (!mainImage) return;
-
-      mainImage.src = imagePath;
-
-      document.querySelectorAll(".merch-image-gallery img")
-        .forEach(image => image.classList.remove("active"));
-
-      thumbnail.classList.add("active");
     }
 
     loadMerchandise();
