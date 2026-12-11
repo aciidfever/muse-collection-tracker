@@ -2,8 +2,34 @@
 export async function onRequestGet({ request, env }) {
   try {
     const url = new URL(request.url);
-    const category = url.searchParams.get("category");
 
+    const category = url.searchParams.get("category");
+    const subcategory = url.searchParams.get("subcategory");
+
+    // GET MERCHANDISE SUBCATEGORIES
+    const subcategoryResult = await env.DB.prepare(`
+      SELECT
+        id,
+        name,
+        category
+      FROM merchandise_subcategories
+      WHERE category != 'Main'
+      ORDER BY
+        CASE category
+          WHEN 'Shirts' THEN 1
+          WHEN 'Jackets' THEN 2
+          WHEN 'Hats' THEN 3
+          WHEN 'Accessories' THEN 4
+          WHEN 'Collectibles' THEN 5
+          WHEN 'Books & Magazines' THEN 6
+          WHEN 'Posters' THEN 7
+          WHEN 'Other' THEN 8
+          ELSE 9
+        END,
+        name COLLATE NOCASE
+    `).all();
+
+    // GET MERCHANDISE ITEMS
     let query = `
       SELECT
         id,
@@ -21,11 +47,21 @@ export async function onRequestGet({ request, env }) {
       FROM merchandise
     `;
 
+    const conditions = [];
     const bindings = [];
 
     if (category && category !== "All") {
-      query += ` WHERE category = ?`;
+      conditions.push("category = ?");
       bindings.push(category);
+    }
+
+    if (subcategory && subcategory !== "All") {
+      conditions.push("subcategory = ?");
+      bindings.push(subcategory);
+    }
+
+    if (conditions.length > 0) {
+      query += ` WHERE ${conditions.join(" AND ")}`;
     }
 
     query += ` ORDER BY name COLLATE NOCASE`;
@@ -35,10 +71,15 @@ export async function onRequestGet({ request, env }) {
       .bind(...bindings)
       .all();
 
+    // GET IMAGES FOR EACH ITEM
     const merchandise = await Promise.all(
       (result.results || []).map(async item => {
         const images = await env.DB.prepare(`
-          SELECT id, image_path, caption, sort_order
+          SELECT
+            id,
+            image_path,
+            caption,
+            sort_order
           FROM merchandise_images
           WHERE merchandise_id = ?
           ORDER BY sort_order, id
@@ -53,7 +94,11 @@ export async function onRequestGet({ request, env }) {
       })
     );
 
-    return Response.json(merchandise);
+    // RETURN ITEMS AND SUBCATEGORIES
+    return Response.json({
+      merchandise,
+      subcategories: subcategoryResult.results || []
+    });
 
   } catch (error) {
     console.error("Could not load merchandise:", error);
