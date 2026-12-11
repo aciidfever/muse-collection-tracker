@@ -51,15 +51,26 @@
       font-size: 14px;
     }
 
-    .merchandise-categories {
+    .merchandise-categories,
+    .merchandise-subcategories {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 12px;
-      margin: 20px auto 40px;
+      margin: 20px auto;
     }
 
-    .merchandise-category {
+    .merchandise-categories {
+      margin-bottom: 18px;
+    }
+
+    .merchandise-subcategories {
+      max-width: 1100px;
+      margin-bottom: 40px;
+    }
+
+    .merchandise-category,
+    .merchandise-subcategory {
       padding: 11px 20px;
       border: 1px solid #873b49;
       border-radius: 25px;
@@ -73,9 +84,15 @@
     }
 
     .merchandise-category.active,
-    .merchandise-category:hover {
+    .merchandise-category:hover,
+    .merchandise-subcategory.active,
+    .merchandise-subcategory:hover {
       background: #873b49;
       color: white;
+    }
+
+    .merchandise-subcategories:empty {
+      display: none;
     }
 
     #merchandise-list {
@@ -272,6 +289,7 @@
       <p>Explore official and unofficial Muse merchandise.</p>
     </div>
 
+    <!-- MAIN CATEGORIES -->
     <div class="merchandise-categories">
 
       <button class="merchandise-category active" data-category="All">All</button>
@@ -284,6 +302,12 @@
       <button class="merchandise-category" data-category="Posters">Posters</button>
       <button class="merchandise-category" data-category="Other">Other</button>
 
+    </div>
+
+    <!-- SUBCATEGORY FILTERS -->
+    <div
+      id="merchandise-subcategories"
+      class="merchandise-subcategories">
     </div>
 
     <div id="merchandise-signin" class="merchandise-signin" hidden>
@@ -304,8 +328,12 @@
   <script>
     let clerk;
     let currentToken = null;
+
     let selectedCategory = "All";
+    let selectedSubcategory = "All";
+
     let merchandiseItems = [];
+    let merchandiseSubcategories = [];
     let ownership = {};
 
     const categoryButtons = document.querySelectorAll(
@@ -314,6 +342,10 @@
 
     const merchandiseList = document.getElementById(
       "merchandise-list"
+    );
+
+    const subcategoryContainer = document.getElementById(
+      "merchandise-subcategories"
     );
 
     const signinMessage = document.getElementById(
@@ -351,6 +383,7 @@
       }
     });
 
+    // LOAD OWNERSHIP
     async function loadOwnership() {
       const response = await fetch("/api/merchandise-collection", {
         headers: {
@@ -361,7 +394,9 @@
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || "Could not load merchandise ownership.");
+        throw new Error(
+          result.error || "Could not load merchandise ownership."
+        );
       }
 
       ownership = {};
@@ -371,6 +406,7 @@
       });
     }
 
+    // LOAD MERCHANDISE AND SUBCATEGORIES
     async function loadMerchandise() {
       merchandiseList.textContent = "Loading merchandise...";
 
@@ -380,25 +416,90 @@
         throw new Error("Unable to load merchandise.");
       }
 
-      merchandiseItems = await response.json();
+      const result = await response.json();
 
+      merchandiseItems = result.merchandise || [];
+      merchandiseSubcategories = result.subcategories || [];
+
+      renderSubcategories();
       renderMerchandise();
     }
 
+    // DISPLAY SUBCATEGORY FILTERS
+    function renderSubcategories() {
+      subcategoryContainer.innerHTML = "";
+
+      if (selectedCategory === "All") {
+        return;
+      }
+
+      const availableSubcategories = merchandiseSubcategories.filter(
+        item => item.category === selectedCategory
+      );
+
+      if (availableSubcategories.length === 0) {
+        return;
+      }
+
+      const allButton = document.createElement("button");
+
+      allButton.type = "button";
+      allButton.className =
+        "merchandise-subcategory" +
+        (selectedSubcategory === "All" ? " active" : "");
+
+      allButton.textContent = "All " + selectedCategory;
+      allButton.addEventListener("click", () => {
+        selectedSubcategory = "All";
+        renderSubcategories();
+        renderMerchandise();
+      });
+
+      subcategoryContainer.appendChild(allButton);
+
+      availableSubcategories.forEach(subcategory => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className =
+          "merchandise-subcategory" +
+          (selectedSubcategory === subcategory.name ? " active" : "");
+
+        button.textContent = subcategory.name;
+
+        button.addEventListener("click", () => {
+          selectedSubcategory = subcategory.name;
+          renderSubcategories();
+          renderMerchandise();
+        });
+
+        subcategoryContainer.appendChild(button);
+      });
+    }
+
+    // DISPLAY MERCHANDISE ITEMS
     function renderMerchandise() {
-      const filteredItems = selectedCategory === "All"
-        ? merchandiseItems
-        : merchandiseItems.filter(item =>
-            item.category === selectedCategory
-          );
+      let filteredItems = merchandiseItems;
+
+      if (selectedCategory !== "All") {
+        filteredItems = filteredItems.filter(item =>
+          item.category === selectedCategory
+        );
+      }
+
+      if (selectedSubcategory !== "All") {
+        filteredItems = filteredItems.filter(item =>
+          item.subcategory === selectedSubcategory
+        );
+      }
+
+      merchandiseList.innerHTML = "";
 
       if (filteredItems.length === 0) {
         merchandiseList.textContent =
           "No merchandise has been added to this category yet.";
         return;
       }
-
-      merchandiseList.innerHTML = "";
 
       const grid = document.createElement("div");
       grid.className = "merchandise-grid";
@@ -407,11 +508,12 @@
         const card = document.createElement("article");
         card.className = "merchandise-card";
 
-        if (item.images?.length) {
+        // ITEM IMAGE
+        if (item.images && item.images.length > 0) {
           const image = document.createElement("img");
 
           image.src = item.images[0].image_path;
-          image.alt = item.name;
+          image.alt = item.images[0].caption || item.name;
           image.className = "merchandise-image";
 
           image.onerror = () => {
@@ -421,15 +523,18 @@
           card.appendChild(image);
         }
 
+        // ITEM NAME
         const name = document.createElement("h3");
         name.textContent = item.name;
 
+        // AUTHENTICITY
         const authenticity = document.createElement("p");
         authenticity.className = "merchandise-authenticity";
         authenticity.textContent = item.authenticity || "Official";
 
         card.append(name, authenticity);
 
+        // ALBUM OR TOUR ASSOCIATION
         if (item.tour_or_album) {
           const association = document.createElement("p");
           association.className = "merchandise-association";
@@ -437,10 +542,12 @@
           card.appendChild(association);
         }
 
+        // OWNERSHIP CONTROLS
         if (currentToken) {
           card.appendChild(createOwnershipControls(item));
         }
 
+        // VIEW DETAILS
         const details = document.createElement("a");
 
         details.href =
@@ -456,6 +563,7 @@
       merchandiseList.appendChild(grid);
     }
 
+    // OWNERSHIP CONTROLS
     function createOwnershipControls(item) {
       const saved = ownership[item.id];
 
@@ -475,6 +583,7 @@
       label.append(checkbox, labelText);
 
       const quantityWrapper = document.createElement("div");
+
       quantityWrapper.className =
         "merchandise-quantity" + (saved ? " visible" : "");
 
@@ -525,14 +634,14 @@
           quantity > 999
         ) {
           status.textContent = "Enter a quantity from 1 to 999.";
-          quantityInput.value = saved?.quantity || 1;
+          quantityInput.value = ownership[item.id]?.quantity || 1;
           return;
         }
 
         await saveOwnership(
           item.id,
           quantity,
-          saved?.notes || "",
+          ownership[item.id]?.notes || "",
           checkbox,
           status
         );
@@ -543,6 +652,7 @@
       return box;
     }
 
+    // SAVE OWNERSHIP
     async function saveOwnership(
       merchandiseId,
       quantity,
@@ -570,7 +680,9 @@
         const result = await response.json();
 
         if (!response.ok) {
-          throw new Error(result.error || "Could not save ownership.");
+          throw new Error(
+            result.error || "Could not save ownership."
+          );
         }
 
         ownership[merchandiseId] = {
@@ -590,6 +702,7 @@
       }
     }
 
+    // REMOVE OWNERSHIP
     async function removeOwnership(
       merchandiseId,
       checkbox,
@@ -613,7 +726,9 @@
         const result = await response.json();
 
         if (!response.ok) {
-          throw new Error(result.error || "Could not remove ownership.");
+          throw new Error(
+            result.error || "Could not remove ownership."
+          );
         }
 
         delete ownership[merchandiseId];
@@ -629,9 +744,11 @@
       }
     }
 
+    // MAIN CATEGORY FILTERS
     categoryButtons.forEach(button => {
       button.addEventListener("click", () => {
         selectedCategory = button.dataset.category;
+        selectedSubcategory = "All";
 
         categoryButtons.forEach(item =>
           item.classList.remove("active")
@@ -639,6 +756,7 @@
 
         button.classList.add("active");
 
+        renderSubcategories();
         renderMerchandise();
       });
     });
