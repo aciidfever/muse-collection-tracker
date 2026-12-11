@@ -1,0 +1,337 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Merchandise Details | Muse Archive</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    .merch-detail-page {
+      max-width: 1200px;
+      margin: 50px auto;
+      padding: 0 24px;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 30px;
+      color: #873b49;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .merch-detail-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 50px;
+      align-items: start;
+    }
+
+    .merch-main-image {
+      width: 100%;
+      max-height: 600px;
+      object-fit: contain;
+      background: #eeeae4;
+      border-radius: 8px;
+    }
+
+    .merch-image-gallery {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    .merch-image-gallery img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      cursor: pointer;
+      border-radius: 5px;
+      border: 2px solid transparent;
+    }
+
+    .merch-image-gallery img.active {
+      border-color: #873b49;
+    }
+
+    .merch-detail-info h1 {
+      font-family: "Playfair Display", serif;
+      color: #873b49;
+      margin-top: 0;
+      font-size: 2.3rem;
+    }
+
+    .authenticity {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      background: #eee7e2;
+      color: #873b49;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .merch-description {
+      line-height: 1.7;
+      margin: 20px 0;
+    }
+
+    .merch-detail-list {
+      border-top: 1px solid #ddd5ce;
+      margin-top: 25px;
+    }
+
+    .merch-detail-row {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 15px;
+      padding: 14px 0;
+      border-bottom: 1px solid #ddd5ce;
+    }
+
+    .merch-detail-label {
+      font-weight: 700;
+      color: #873b49;
+    }
+
+    .merch-detail-value {
+      overflow-wrap: anywhere;
+    }
+
+    .merch-notes {
+      margin-top: 25px;
+      padding: 18px;
+      background: #eeeae4;
+      border-radius: 8px;
+      line-height: 1.6;
+    }
+
+    .merch-loading,
+    .merch-error {
+      padding: 40px 0;
+      text-align: center;
+    }
+
+    @media (max-width: 750px) {
+      .merch-detail-layout {
+        grid-template-columns: 1fr;
+        gap: 30px;
+      }
+
+      .merch-detail-info h1 {
+        font-size: 1.9rem;
+      }
+
+      .merch-detail-row {
+        grid-template-columns: 120px 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="navbar">
+    <div class="logo">MUSE ARCHIVE</div>
+
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="collections.html">Collections</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="merchandise.html">Merchandise</a>
+      <a href="my-collection.html">My Collection</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <main class="merch-detail-page">
+
+    <a href="merchandise.html" class="back-link">
+      ← Back to Merchandise
+    </a>
+
+    <div id="merchandiseContent">
+      <p class="merch-loading">Loading merchandise...</p>
+    </div>
+
+  </main>
+
+  <script>
+    const merchandiseContent =
+      document.getElementById("merchandiseContent");
+
+    const params = new URLSearchParams(window.location.search);
+    const merchandiseId = params.get("id");
+
+    function addDetailRow(label, value) {
+      if (value === null || value === undefined || value === "") {
+        return "";
+      }
+
+      return `
+        <div class="merch-detail-row">
+          <div class="merch-detail-label">${escapeHTML(label)}</div>
+          <div class="merch-detail-value">${escapeHTML(value)}</div>
+        </div>
+      `;
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[character]);
+    }
+
+    async function loadMerchandise() {
+      if (!merchandiseId) {
+        merchandiseContent.innerHTML = `
+          <p class="merch-error">No merchandise item was selected.</p>
+        `;
+        return;
+      }
+
+      try {
+        const response = await fetch("/api/merchandise");
+
+        if (!response.ok) {
+          throw new Error("Could not load merchandise.");
+        }
+
+        const items = await response.json();
+
+        const item = items.find(entry => entry.id === merchandiseId);
+
+        if (!item) {
+          merchandiseContent.innerHTML = `
+            <p class="merch-error">Merchandise item not found.</p>
+          `;
+          return;
+        }
+
+        const images = item.images || [];
+
+        const firstImage = images.length
+          ? images[0].image_path
+          : "";
+
+        merchandiseContent.innerHTML = `
+          <div class="merch-detail-layout">
+
+            <div class="merch-detail-images">
+
+              ${
+                firstImage
+                  ? `<img
+                      id="mainMerchImage"
+                      class="merch-main-image"
+                      src="${escapeHTML(firstImage)}"
+                      alt="${escapeHTML(item.name)}"
+                    >`
+                  : `<div class="merch-main-image"
+                       style="display:grid;place-items:center;min-height:300px;">
+                       No image available
+                     </div>`
+              }
+
+              <div class="merch-image-gallery">
+                ${images.map((image, index) => `
+                  <img
+                    src="${escapeHTML(image.image_path)}"
+                    alt="${escapeHTML(image.caption || item.name)}"
+                    class="${index === 0 ? "active" : ""}"
+                    onclick="changeMainImage(this, '${escapeHTML(image.image_path)}')"
+                  >
+                `).join("")}
+              </div>
+
+            </div>
+
+            <div class="merch-detail-info">
+
+              <span class="authenticity">
+                ${escapeHTML(item.authenticity || "Official")}
+              </span>
+
+              <h1>${escapeHTML(item.name)}</h1>
+
+              ${
+                item.description
+                  ? `<div class="merch-description">
+                       ${escapeHTML(item.description)}
+                     </div>`
+                  : ""
+              }
+
+              <div class="merch-detail-list">
+
+                ${addDetailRow("Category", item.category)}
+                ${addDetailRow("Subcategory", item.subcategory)}
+                ${addDetailRow("Release Year", item.release_year)}
+                ${addDetailRow("Album / Tour", item.tour_or_album)}
+                ${addDetailRow("Manufacturer", item.manufacturer)}
+                ${addDetailRow("Exclusive To", item.exclusive_to)}
+                ${addDetailRow(
+                  "Limited Quantity",
+                  item.limited_quantity
+                    ? `Limited to ${item.limited_quantity} copies`
+                    : ""
+                )}
+
+              </div>
+
+              ${
+                item.notes
+                  ? `<div class="merch-notes">
+                       <strong>Notes</strong><br>
+                       ${escapeHTML(item.notes)}
+                     </div>`
+                  : ""
+              }
+
+            </div>
+
+          </div>
+        `;
+
+      } catch (error) {
+        console.error(error);
+
+        merchandiseContent.innerHTML = `
+          <p class="merch-error">
+            Unable to load this merchandise item.
+          </p>
+        `;
+      }
+    }
+
+    function changeMainImage(thumbnail, imagePath) {
+      const mainImage = document.getElementById("mainMerchImage");
+
+      if (!mainImage) return;
+
+      mainImage.src = imagePath;
+
+      document.querySelectorAll(".merch-image-gallery img")
+        .forEach(image => image.classList.remove("active"));
+
+      thumbnail.classList.add("active");
+    }
+
+    loadMerchandise();
+  </script>
+
+</body>
+</html>
