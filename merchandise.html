@@ -13,6 +13,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
+  <script
+    defer
+    crossorigin="anonymous"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+    type="text/javascript">
+  </script>
+
+  <script
+    defer
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+    type="text/javascript">
+  </script>
+
   <style>
     .merchandise-page {
       width: 100%;
@@ -139,6 +154,73 @@
       text-decoration: underline;
     }
 
+    .merchandise-ownership {
+      margin: 14px 18px;
+      padding: 13px;
+      background: #f8f5f1;
+      border: 1px solid #e8e1d9;
+      border-radius: 8px;
+    }
+
+    .merchandise-owned-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #873b49;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .merchandise-owned-label input {
+      width: 17px;
+      height: 17px;
+      accent-color: #873b49;
+      cursor: pointer;
+    }
+
+    .merchandise-quantity {
+      display: none;
+      margin-top: 12px;
+    }
+
+    .merchandise-quantity.visible {
+      display: block;
+    }
+
+    .merchandise-quantity label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: #77706a;
+    }
+
+    .merchandise-quantity input {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid #d8cec5;
+      border-radius: 5px;
+      font: inherit;
+    }
+
+    .merchandise-save-status {
+      min-height: 16px;
+      margin-top: 7px;
+      font-size: 11px;
+      color: #77706a;
+    }
+
+    .merchandise-signin {
+      max-width: 600px;
+      margin: 20px auto;
+      padding: 15px;
+      text-align: center;
+      background: #f8f5f1;
+      border-radius: 8px;
+      color: #873b49;
+      font-size: 13px;
+    }
+
     @media (max-width: 900px) {
       .merchandise-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -192,42 +274,20 @@
 
     <div class="merchandise-categories">
 
-      <button class="merchandise-category active" data-category="All">
-        All
-      </button>
+      <button class="merchandise-category active" data-category="All">All</button>
+      <button class="merchandise-category" data-category="Shirts">Shirts</button>
+      <button class="merchandise-category" data-category="Jackets">Jackets</button>
+      <button class="merchandise-category" data-category="Hats">Hats</button>
+      <button class="merchandise-category" data-category="Accessories">Accessories</button>
+      <button class="merchandise-category" data-category="Collectibles">Collectibles</button>
+      <button class="merchandise-category" data-category="Books & Magazines">Books & Magazines</button>
+      <button class="merchandise-category" data-category="Posters">Posters</button>
+      <button class="merchandise-category" data-category="Other">Other</button>
 
-      <button class="merchandise-category" data-category="Shirts">
-        Shirts
-      </button>
+    </div>
 
-      <button class="merchandise-category" data-category="Jackets">
-        Jackets
-      </button>
-
-      <button class="merchandise-category" data-category="Hats">
-        Hats
-      </button>
-
-      <button class="merchandise-category" data-category="Accessories">
-        Accessories
-      </button>
-
-      <button class="merchandise-category" data-category="Collectibles">
-        Collectibles
-      </button>
-
-      <button class="merchandise-category" data-category="Books & Magazines">
-        Books & Magazines
-      </button>
-
-      <button class="merchandise-category" data-category="Posters">
-        Posters
-      </button>
-
-      <button class="merchandise-category" data-category="Other">
-        Other
-      </button>
-
+    <div id="merchandise-signin" class="merchandise-signin" hidden>
+      Sign in to track which merchandise items you own.
     </div>
 
     <div id="merchandise-list">
@@ -242,6 +302,12 @@
   </footer>
 
   <script>
+    let clerk;
+    let currentToken = null;
+    let selectedCategory = "All";
+    let merchandiseItems = [];
+    let ownership = {};
+
     const categoryButtons = document.querySelectorAll(
       ".merchandise-category"
     );
@@ -250,29 +316,73 @@
       "merchandise-list"
     );
 
-    let selectedCategory = "All";
-    let merchandiseItems = [];
+    const signinMessage = document.getElementById(
+      "merchandise-signin"
+    );
+
+    window.addEventListener("load", async () => {
+      try {
+        clerk = window.Clerk;
+
+        if (!clerk) {
+          throw new Error("Authentication could not load.");
+        }
+
+        await clerk.load({
+          ui: {
+            ClerkUI: window.__internal_ClerkUICtor
+          }
+        });
+
+        if (clerk.user) {
+          currentToken = await clerk.session.getToken();
+          await loadOwnership();
+        } else {
+          signinMessage.hidden = false;
+        }
+
+        await loadMerchandise();
+
+      } catch (error) {
+        console.error("Merchandise page error:", error);
+
+        merchandiseList.textContent =
+          "Unable to load merchandise. Please refresh the page.";
+      }
+    });
+
+    async function loadOwnership() {
+      const response = await fetch("/api/merchandise-collection", {
+        headers: {
+          Authorization: `Bearer ${currentToken}`
+        }
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Could not load merchandise ownership.");
+      }
+
+      ownership = {};
+
+      (result.collection || []).forEach(item => {
+        ownership[item.merchandise_id] = item;
+      });
+    }
 
     async function loadMerchandise() {
       merchandiseList.textContent = "Loading merchandise...";
 
-      try {
-        const response = await fetch("/api/merchandise");
+      const response = await fetch("/api/merchandise");
 
-        if (!response.ok) {
-          throw new Error("Unable to load merchandise.");
-        }
-
-        merchandiseItems = await response.json();
-
-        renderMerchandise();
-
-      } catch (error) {
-        console.error("Merchandise loading error:", error);
-
-        merchandiseList.textContent =
-          "Unable to load merchandise. Please try again later.";
+      if (!response.ok) {
+        throw new Error("Unable to load merchandise.");
       }
+
+      merchandiseItems = await response.json();
+
+      renderMerchandise();
     }
 
     function renderMerchandise() {
@@ -294,18 +404,22 @@
       grid.className = "merchandise-grid";
 
       filteredItems.forEach(item => {
-        const card = document.createElement("div");
+        const card = document.createElement("article");
         card.className = "merchandise-card";
 
-        const image = document.createElement("img");
+        if (item.images?.length) {
+          const image = document.createElement("img");
 
-        image.src = item.images?.[0]?.image_path || "";
-        image.alt = item.name;
-        image.className = "merchandise-image";
+          image.src = item.images[0].image_path;
+          image.alt = item.name;
+          image.className = "merchandise-image";
 
-        image.onerror = () => {
-          image.style.display = "none";
-        };
+          image.onerror = () => {
+            image.style.display = "none";
+          };
+
+          card.appendChild(image);
+        }
 
         const name = document.createElement("h3");
         name.textContent = item.name;
@@ -314,16 +428,17 @@
         authenticity.className = "merchandise-authenticity";
         authenticity.textContent = item.authenticity || "Official";
 
-        card.appendChild(image);
-        card.appendChild(name);
-        card.appendChild(authenticity);
+        card.append(name, authenticity);
 
         if (item.tour_or_album) {
           const association = document.createElement("p");
           association.className = "merchandise-association";
           association.textContent = item.tour_or_album;
-
           card.appendChild(association);
+        }
+
+        if (currentToken) {
+          card.appendChild(createOwnershipControls(item));
         }
 
         const details = document.createElement("a");
@@ -341,6 +456,179 @@
       merchandiseList.appendChild(grid);
     }
 
+    function createOwnershipControls(item) {
+      const saved = ownership[item.id];
+
+      const box = document.createElement("div");
+      box.className = "merchandise-ownership";
+
+      const label = document.createElement("label");
+      label.className = "merchandise-owned-label";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = Boolean(saved);
+
+      const labelText = document.createElement("span");
+      labelText.textContent = "I own this item";
+
+      label.append(checkbox, labelText);
+
+      const quantityWrapper = document.createElement("div");
+      quantityWrapper.className =
+        "merchandise-quantity" + (saved ? " visible" : "");
+
+      const quantityLabel = document.createElement("label");
+      quantityLabel.textContent = "Quantity owned";
+
+      const quantityInput = document.createElement("input");
+      quantityInput.type = "number";
+      quantityInput.min = "1";
+      quantityInput.max = "999";
+      quantityInput.step = "1";
+      quantityInput.value = saved ? saved.quantity : 1;
+
+      quantityWrapper.append(quantityLabel, quantityInput);
+
+      const status = document.createElement("p");
+      status.className = "merchandise-save-status";
+
+      checkbox.addEventListener("change", async () => {
+        if (checkbox.checked) {
+          quantityWrapper.classList.add("visible");
+          quantityInput.value = "1";
+
+          await saveOwnership(
+            item.id,
+            1,
+            "",
+            checkbox,
+            status
+          );
+        } else {
+          quantityWrapper.classList.remove("visible");
+
+          await removeOwnership(
+            item.id,
+            checkbox,
+            status
+          );
+        }
+      });
+
+      quantityInput.addEventListener("change", async () => {
+        const quantity = Number(quantityInput.value);
+
+        if (
+          !Number.isInteger(quantity) ||
+          quantity < 1 ||
+          quantity > 999
+        ) {
+          status.textContent = "Enter a quantity from 1 to 999.";
+          quantityInput.value = saved?.quantity || 1;
+          return;
+        }
+
+        await saveOwnership(
+          item.id,
+          quantity,
+          saved?.notes || "",
+          checkbox,
+          status
+        );
+      });
+
+      box.append(label, quantityWrapper, status);
+
+      return box;
+    }
+
+    async function saveOwnership(
+      merchandiseId,
+      quantity,
+      notes,
+      checkbox,
+      status
+    ) {
+      checkbox.disabled = true;
+      status.textContent = "Saving...";
+
+      try {
+        const response = await fetch("/api/merchandise-collection", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${currentToken}`
+          },
+          body: JSON.stringify({
+            merchandise_id: merchandiseId,
+            quantity,
+            notes
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || "Could not save ownership.");
+        }
+
+        ownership[merchandiseId] = {
+          merchandise_id: merchandiseId,
+          quantity,
+          notes
+        };
+
+        status.textContent = "Saved to your collection.";
+
+      } catch (error) {
+        console.error(error);
+        status.textContent = error.message;
+        checkbox.checked = Boolean(ownership[merchandiseId]);
+      } finally {
+        checkbox.disabled = false;
+      }
+    }
+
+    async function removeOwnership(
+      merchandiseId,
+      checkbox,
+      status
+    ) {
+      checkbox.disabled = true;
+      status.textContent = "Removing...";
+
+      try {
+        const response = await fetch("/api/merchandise-collection", {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${currentToken}`
+          },
+          body: JSON.stringify({
+            merchandise_id: merchandiseId
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || "Could not remove ownership.");
+        }
+
+        delete ownership[merchandiseId];
+
+        status.textContent = "Removed from your collection.";
+
+      } catch (error) {
+        console.error(error);
+        status.textContent = error.message;
+        checkbox.checked = true;
+      } finally {
+        checkbox.disabled = false;
+      }
+    }
+
     categoryButtons.forEach(button => {
       button.addEventListener("click", () => {
         selectedCategory = button.dataset.category;
@@ -354,8 +642,6 @@
         renderMerchandise();
       });
     });
-
-    loadMerchandise();
   </script>
 
 </body>
