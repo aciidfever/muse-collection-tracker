@@ -670,9 +670,7 @@
         }
 
         // OWNERSHIP CONTROLS
-        if (currentToken) {
-          card.appendChild(createOwnershipControls(item));
-        }
+        card.appendChild(createOwnershipControls(item));
 
         // VIEW DETAILS
         const details = document.createElement("a");
@@ -692,7 +690,14 @@
 
     // OWNERSHIP CONTROLS
     function createOwnershipControls(item) {
-      const saved = ownership[item.id];
+  const saved = ownership[item.id];
+
+  if (!currentToken) {
+    const signinBox = document.createElement("div");
+    signinBox.className = "merchandise-ownership";
+    signinBox.textContent = "Sign in to track ownership.";
+    return signinBox;
+  }
 
       const box = document.createElement("div");
       box.className = "merchandise-ownership";
