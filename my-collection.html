@@ -38,7 +38,7 @@
     }
 
     .collection-item {
-      margin-bottom: 20px;
+      margin-bottom: 25px;
     }
 
     .collection-numbered-details {
@@ -76,6 +76,16 @@
     .collection-summary {
       margin-top: 12px;
       color: #666;
+    }
+
+    .merchandise-collection-image {
+      width: 100%;
+      max-width: 220px;
+      height: 220px;
+      object-fit: contain;
+      display: block;
+      margin-bottom: 15px;
+      border-radius: 8px;
     }
   </style>
 </head>
@@ -177,11 +187,13 @@
 
       if (!merchandiseResponse.ok) {
         throw new Error(
-          merchandiseResult.error || "Could not load your merchandise collection."
+          merchandiseResult.error ||
+          "Could not load your merchandise collection."
         );
       }
 
       const musicCollection = musicResult.collection || [];
+
       const merchandiseCollection =
         merchandiseResult.collection ||
         merchandiseResult.merchandise ||
@@ -205,6 +217,7 @@
       paragraph.textContent = message;
 
       empty.appendChild(paragraph);
+
       return empty;
     }
 
@@ -221,7 +234,11 @@
     }
 
     function addDetail(details, label, value) {
-      if (value === null || value === undefined || value === "") {
+      if (
+        value === null ||
+        value === undefined ||
+        value === ""
+      ) {
         return;
       }
 
@@ -238,6 +255,7 @@
       details.appendChild(line);
     }
 
+    // DISPLAY MUSIC COLLECTION
     function renderMusicCollection(collection, content) {
       const section = createSection("Music Collection");
 
@@ -284,7 +302,8 @@
           addDetail(
             numberedDetails,
             "Your copy number",
-            item.copy_number !== null && item.copy_number !== undefined
+            item.copy_number !== null &&
+            item.copy_number !== undefined
               ? Number(item.copy_number).toLocaleString("en-US")
               : null
           );
@@ -352,6 +371,7 @@
       content.appendChild(section);
     }
 
+    // DISPLAY MERCHANDISE COLLECTION
     function renderMerchandiseCollection(collection, content) {
       const section = createSection("Merchandise Collection");
 
@@ -372,6 +392,24 @@
 
         const title = document.createElement("h3");
         title.textContent = item.name || "Muse merchandise";
+
+        // DISPLAY MERCHANDISE IMAGE
+        if (item.images && item.images.length > 0) {
+          const image = document.createElement("img");
+
+          image.className = "merchandise-collection-image";
+          image.src = item.images[0].image_path;
+          image.alt =
+            item.images[0].caption ||
+            item.name ||
+            "Muse merchandise";
+
+          image.onerror = () => {
+            image.style.display = "none";
+          };
+
+          card.appendChild(image);
+        }
 
         const details = document.createElement("div");
         details.className = "collection-details";
@@ -397,8 +435,12 @@
         }
 
         const viewLink = document.createElement("a");
+
         viewLink.href =
-          `merchandise-item.html?id=${encodeURIComponent(item.merchandise_id || item.id)}`;
+          `merchandise-item.html?id=${encodeURIComponent(
+            item.merchandise_id || item.id
+          )}`;
+
         viewLink.textContent = "View Details";
 
         const linkParagraph = document.createElement("p");
@@ -409,7 +451,11 @@
         removeButton.textContent = "Remove from collection";
 
         removeButton.addEventListener("click", async () => {
-          if (!confirm("Remove this merchandise item from your collection?")) {
+          if (
+            !confirm(
+              "Remove this merchandise item from your collection?"
+            )
+          ) {
             return;
           }
 
@@ -417,16 +463,21 @@
           removeButton.textContent = "Removing...";
 
           try {
-            const response = await fetch("/api/merchandise-collection", {
-              method: "DELETE",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${currentToken}`
-              },
-              body: JSON.stringify({
-                merchandise_id: String(item.merchandise_id || item.id)
-              })
-            });
+            const response = await fetch(
+              "/api/merchandise-collection",
+              {
+                method: "DELETE",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${currentToken}`
+                },
+                body: JSON.stringify({
+                  merchandise_id: String(
+                    item.merchandise_id || item.id
+                  )
+                })
+              }
+            );
 
             const result = await response.json();
 
@@ -446,7 +497,13 @@
           }
         });
 
-        card.append(title, details, linkParagraph, removeButton);
+        card.append(
+          title,
+          details,
+          linkParagraph,
+          removeButton
+        );
+
         section.appendChild(card);
       });
 
