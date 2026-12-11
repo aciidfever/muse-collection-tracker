@@ -93,7 +93,13 @@ export async function onRequestGet({ request, env }) {
         m.name,
         m.category,
         m.subcategory,
-        m.authenticity
+        m.authenticity,
+        m.description,
+        m.release_year,
+        m.tour_or_album,
+        m.manufacturer,
+        m.exclusive_to,
+        m.limited_quantity
       FROM user_merchandise um
       JOIN merchandise m
         ON m.id = um.merchandise_id
@@ -101,9 +107,22 @@ export async function onRequestGet({ request, env }) {
       ORDER BY m.name COLLATE NOCASE
     `).bind(userId).all();
 
+    const collection = result.results || [];
+
+    for (const item of collection) {
+      const imageResult = await env.DB.prepare(`
+        SELECT image_path, caption, sort_order
+        FROM merchandise_images
+        WHERE merchandise_id = ?
+        ORDER BY sort_order ASC, id ASC
+      `).bind(item.merchandise_id).all();
+
+      item.images = imageResult.results || [];
+    }
+
     return Response.json({
       authenticated: true,
-      collection: result.results || []
+      collection
     });
 
   } catch (error) {
