@@ -95,6 +95,22 @@
       display: none;
     }
 
+    .merchandise-association-filter {
+      max-width: 1400px;
+      margin: 0 auto 20px;
+      text-align: center;
+      color: #873b49;
+      font-size: 13px;
+    }
+
+    .merchandise-association-filter a {
+      color: #873b49;
+      font-weight: 700;
+      margin-left: 8px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
     #merchandise-list {
       max-width: 1400px;
       margin: 0 auto;
@@ -133,6 +149,16 @@
       padding: 15px;
     }
 
+    .merchandise-image-placeholder {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 240px;
+      background: #f7f5f1;
+      color: #77706a;
+      font-size: 13px;
+    }
+
     .merchandise-card h3 {
       font-family: "Playfair Display", serif;
       font-size: 17px;
@@ -156,6 +182,16 @@
       margin: 5px 18px 12px;
       color: #77706a;
       font-size: 12px;
+    }
+
+    .merchandise-association a {
+      color: #873b49;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .merchandise-association a:hover {
+      text-decoration: underline;
     }
 
     .merchandise-details {
@@ -257,7 +293,8 @@
         grid-template-columns: 1fr;
       }
 
-      .merchandise-image {
+      .merchandise-image,
+      .merchandise-image-placeholder {
         height: 260px;
       }
     }
@@ -310,6 +347,13 @@
       class="merchandise-subcategories">
     </div>
 
+    <!-- ACTIVE ALBUM OR TOUR FILTER -->
+    <div
+      id="merchandise-association-filter"
+      class="merchandise-association-filter"
+      hidden>
+    </div>
+
     <div id="merchandise-signin" class="merchandise-signin" hidden>
       Sign in to track which merchandise items you own.
     </div>
@@ -331,6 +375,7 @@
 
     let selectedCategory = "All";
     let selectedSubcategory = "All";
+    let selectedAssociation = null;
 
     let merchandiseItems = [];
     let merchandiseSubcategories = [];
@@ -352,6 +397,22 @@
       "merchandise-signin"
     );
 
+    const associationFilter = document.getElementById(
+      "merchandise-association-filter"
+    );
+
+    // HTML ESCAPING
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[character]);
+    }
+
+    // INITIALISE PAGE
     window.addEventListener("load", async () => {
       try {
         clerk = window.Clerk;
@@ -449,6 +510,7 @@
         (selectedSubcategory === "All" ? " active" : "");
 
       allButton.textContent = "All " + selectedCategory;
+
       allButton.addEventListener("click", () => {
         selectedSubcategory = "All";
         renderSubcategories();
@@ -477,27 +539,73 @@
       });
     }
 
+    // DISPLAY ASSOCIATION FILTER
+    function renderAssociationFilter() {
+      associationFilter.innerHTML = "";
+
+      if (!selectedAssociation) {
+        associationFilter.hidden = true;
+        return;
+      }
+
+      associationFilter.hidden = false;
+
+      const message = document.createElement("span");
+      message.textContent = "Showing merchandise associated with ";
+
+      const associationName = document.createElement("strong");
+      associationName.textContent = selectedAssociation;
+
+      const clearLink = document.createElement("a");
+      clearLink.href = "#";
+      clearLink.textContent = "Clear filter";
+
+      clearLink.addEventListener("click", event => {
+        event.preventDefault();
+
+        selectedAssociation = null;
+        renderMerchandise();
+      });
+
+      associationFilter.append(
+        message,
+        associationName,
+        clearLink
+      );
+    }
+
     // DISPLAY MERCHANDISE ITEMS
     function renderMerchandise() {
       let filteredItems = merchandiseItems;
 
+      // CATEGORY FILTER
       if (selectedCategory !== "All") {
         filteredItems = filteredItems.filter(item =>
           item.category === selectedCategory
         );
       }
 
+      // SUBCATEGORY FILTER
       if (selectedSubcategory !== "All") {
         filteredItems = filteredItems.filter(item =>
           item.subcategory === selectedSubcategory
         );
       }
 
+      // ALBUM OR TOUR FILTER
+      if (selectedAssociation) {
+        filteredItems = filteredItems.filter(item =>
+          item.tour_or_album === selectedAssociation
+        );
+      }
+
+      renderAssociationFilter();
+
       merchandiseList.innerHTML = "";
 
       if (filteredItems.length === 0) {
         merchandiseList.textContent =
-          "No merchandise has been added to this category yet.";
+          "No merchandise matches this selection.";
         return;
       }
 
@@ -521,6 +629,13 @@
           };
 
           card.appendChild(image);
+        } else {
+          const placeholder = document.createElement("div");
+
+          placeholder.className = "merchandise-image-placeholder";
+          placeholder.textContent = "No image available";
+
+          card.appendChild(placeholder);
         }
 
         // ITEM NAME
@@ -534,11 +649,23 @@
 
         card.append(name, authenticity);
 
-        // ALBUM OR TOUR ASSOCIATION
+        // CLICKABLE ALBUM OR TOUR ASSOCIATION
         if (item.tour_or_album) {
           const association = document.createElement("p");
           association.className = "merchandise-association";
-          association.textContent = item.tour_or_album;
+
+          const link = document.createElement("a");
+          link.href = "#";
+          link.textContent = item.tour_or_album;
+
+          link.addEventListener("click", event => {
+            event.preventDefault();
+
+            selectedAssociation = item.tour_or_album;
+            renderMerchandise();
+          });
+
+          association.appendChild(link);
           card.appendChild(association);
         }
 
@@ -749,6 +876,7 @@
       button.addEventListener("click", () => {
         selectedCategory = button.dataset.category;
         selectedSubcategory = "All";
+        selectedAssociation = null;
 
         categoryButtons.forEach(item =>
           item.classList.remove("active")
