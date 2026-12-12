@@ -295,6 +295,10 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    return errorResponse(error, "Could not save your profile.");
-  }
+return Response.json(
+  {
+    error: `Profile save failed: ${error.message || "Unknown error"}`
+  },
+  { status: 500 }
+);
 }
