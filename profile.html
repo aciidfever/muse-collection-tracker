@@ -140,7 +140,8 @@
     }
 
     #profile-message,
-    #showcase-message {
+    #showcase-message,
+    #decorations-message {
       margin-top: 18px;
       font-size: 14px;
     }
@@ -216,6 +217,63 @@
       color: #777;
       font-size: 14px;
       padding: 15px 0;
+    }
+
+    /* PROFILE DECORATIONS */
+
+    .decoration-card {
+      border: 1px solid #e8e1d9;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      background: #fff;
+      min-width: 0;
+    }
+
+    .decoration-card img {
+      width: 100%;
+      height: 110px;
+      object-fit: contain;
+      background: #f7f5f1;
+      border-radius: 7px;
+      margin-bottom: 10px;
+    }
+
+    .decoration-card h4 {
+      color: #333;
+      font-size: 13px;
+      margin: 5px 0 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .decoration-card button {
+      width: 100%;
+      padding: 9px;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .decoration-add-button {
+      background: #873b49;
+      color: white;
+      border: none;
+    }
+
+    .decoration-add-button:hover {
+      background: #a51d29;
+    }
+
+    .decoration-remove-button {
+      background: white;
+      color: #873b49;
+      border: 1px solid #873b49;
+    }
+
+    .decoration-selected {
+      border: 2px solid #873b49;
+      background: #faf5f5;
     }
 
     @media (max-width: 800px) {
@@ -394,6 +452,32 @@
 
     </section>
 
+    <!-- STAMPS AND BLINKIES MANAGER -->
+
+    <section class="showcase-section" id="decorations-section">
+
+      <h2>Your Stamps & Blinkies</h2>
+
+      <p class="showcase-intro">
+        Choose as many stamps and animated blinkies as you'd like
+        to decorate your profile. Your selections will appear underneath
+        your About section.
+      </p>
+
+      <div id="decorations-message"></div>
+
+      <div class="showcase-category">
+        <h3>Stamps</h3>
+        <div class="showcase-grid" id="stamp-options"></div>
+      </div>
+
+      <div class="showcase-category">
+        <h3>Blinkies</h3>
+        <div class="showcase-grid" id="blinky-options"></div>
+      </div>
+
+    </section>
+
   </main>
 
   <script>
@@ -403,23 +487,24 @@
       const form = document.getElementById("profile-form");
       const message = document.getElementById("profile-message");
       const showcaseMessage = document.getElementById("showcase-message");
+      const decorationsMessage = document.getElementById("decorations-message");
 
       const avatarInput = document.getElementById("avatar-url");
       const bannerInput = document.getElementById("banner-url");
 
-      const musicContainer =
-        document.getElementById("music-showcase-options");
+      const musicContainer = document.getElementById("music-showcase-options");
+      const merchContainer = document.getElementById("merch-showcase-options");
+      const showcaseCount = document.getElementById("showcase-count");
 
-      const merchContainer =
-        document.getElementById("merch-showcase-options");
-
-      const showcaseCount =
-        document.getElementById("showcase-count");
+      const stampContainer = document.getElementById("stamp-options");
+      const blinkyContainer = document.getElementById("blinky-options");
 
       let token = null;
       let showcase = [];
       let musicCollection = [];
       let merchandiseCollection = [];
+      let availableDecorations = [];
+      let selectedDecorations = [];
 
       const MAX_SHOWCASE_ITEMS = 12;
 
@@ -517,23 +602,15 @@
 
         const profile = data.profile;
 
-        document.getElementById("username").value =
-          profile.username || "";
-
-        document.getElementById("display-name").value =
-          profile.display_name || "";
+        document.getElementById("username").value = profile.username || "";
+        document.getElementById("display-name").value = profile.display_name || "";
 
         avatarInput.value = profile.avatar_url || "";
         bannerInput.value = profile.banner_url || "";
 
-        document.getElementById("bio").value =
-          profile.bio || "";
-
-        document.getElementById("favourite-album").value =
-          profile.favourite_album || "";
-
-        document.getElementById("visibility").value =
-          String(profile.is_public ?? 1);
+        document.getElementById("bio").value = profile.bio || "";
+        document.getElementById("favourite-album").value = profile.favourite_album || "";
+        document.getElementById("visibility").value = String(profile.is_public ?? 1);
 
         avatarInput.dispatchEvent(new Event("input"));
         bannerInput.dispatchEvent(new Event("input"));
@@ -602,7 +679,6 @@
 
       function renderShowcaseOptions() {
         updateShowcaseCount();
-
         renderMusicOptions();
         renderMerchOptions();
       }
@@ -636,7 +712,6 @@
               >
 
               <h4>${escapeHTML(title)}</h4>
-
               <p>${escapeHTML(item.format || "Music edition")}</p>
 
               ${
@@ -675,10 +750,7 @@
           );
 
           const title = item.name || "Merchandise item";
-
-          const image = safeImage(
-            item.images?.[0]?.image_path
-          );
+          const image = safeImage(item.images?.[0]?.image_path);
 
           return `
             <article class="showcase-card">
@@ -690,7 +762,6 @@
               >
 
               <h4>${escapeHTML(title)}</h4>
-
               <p>${escapeHTML(item.category || "Merchandise")}</p>
 
               ${
@@ -738,7 +809,6 @@
           });
 
           await loadShowcaseData();
-
           showcaseMessage.textContent = "Item added to your showcase!";
         } catch (error) {
           showcaseMessage.textContent = error.message;
@@ -760,7 +830,6 @@
           });
 
           await loadShowcaseData();
-
           showcaseMessage.textContent = "Item removed from your showcase.";
         } catch (error) {
           showcaseMessage.textContent = error.message;
@@ -772,10 +841,7 @@
         const removeButton = event.target.closest(".showcase-remove-button");
 
         if (addButton) {
-          addShowcaseItem(
-            addButton.dataset.type,
-            addButton.dataset.itemId
-          );
+          addShowcaseItem(addButton.dataset.type, addButton.dataset.itemId);
         }
 
         if (removeButton) {
@@ -788,16 +854,127 @@
         const removeButton = event.target.closest(".showcase-remove-button");
 
         if (addButton) {
-          addShowcaseItem(
-            addButton.dataset.type,
-            addButton.dataset.itemId
-          );
+          addShowcaseItem(addButton.dataset.type, addButton.dataset.itemId);
         }
 
         if (removeButton) {
           removeShowcaseItem(removeButton.dataset.showcaseId);
         }
       });
+
+      // LOAD PROFILE DECORATIONS
+
+      async function loadDecorations() {
+        decorationsMessage.textContent = "Loading decorations...";
+
+        try {
+          const data = await apiRequest("/api/profile-decorations");
+
+          availableDecorations = data.available || [];
+          selectedDecorations = data.selected || [];
+
+          renderDecorations();
+
+          decorationsMessage.textContent = "";
+        } catch (error) {
+          decorationsMessage.textContent = error.message;
+        }
+      }
+
+      // DISPLAY STAMPS AND BLINKIES
+
+      function renderDecorations() {
+        renderDecorationGroup("stamp", stampContainer);
+        renderDecorationGroup("blinky", blinkyContainer);
+      }
+
+      function renderDecorationGroup(type, container) {
+        const items = availableDecorations.filter(item => item.type === type);
+
+        if (!items.length) {
+          container.innerHTML =
+            '<p class="showcase-empty">No decorations available yet.</p>';
+          return;
+        }
+
+        container.innerHTML = items.map(item => {
+          const selected = selectedDecorations.some(
+            decoration => decoration.id === item.id ||
+              decoration.decoration_id === item.id
+          );
+
+          return `
+            <article class="decoration-card ${selected ? "decoration-selected" : ""}">
+              <img
+                src="${escapeHTML(safeImage(item.image_path))}"
+                alt="${escapeHTML(item.name)}"
+                loading="lazy"
+              >
+
+              <h4>${escapeHTML(item.name)}</h4>
+
+              <button
+                type="button"
+                class="${selected ? "decoration-remove-button" : "decoration-add-button"}"
+                data-decoration-id="${escapeHTML(item.id)}"
+                data-selected="${selected}"
+              >
+                ${selected ? "Remove" : "Add to Profile"}
+              </button>
+            </article>
+          `;
+        }).join("");
+      }
+
+      // ADD OR REMOVE DECORATIONS
+
+      async function toggleDecoration(id, selected) {
+        decorationsMessage.textContent = "Saving...";
+
+        try {
+          if (selected) {
+            await apiRequest(
+              `/api/profile-decorations?id=${encodeURIComponent(id)}`,
+              { method: "DELETE" }
+            );
+          } else {
+            await apiRequest("/api/profile-decorations", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                decoration_id: id
+              })
+            });
+          }
+
+          await loadDecorations();
+
+          decorationsMessage.textContent =
+            selected
+              ? "Decoration removed from your profile."
+              : "Decoration added to your profile!";
+        } catch (error) {
+          decorationsMessage.textContent = error.message;
+        }
+      }
+
+      // DECORATION BUTTON EVENTS
+
+      function handleDecorationClick(event) {
+        const button = event.target.closest("[data-decoration-id]");
+
+        if (!button) return;
+
+        toggleDecoration(
+          button.dataset.decorationId,
+          button.dataset.selected === "true"
+        );
+      }
+
+      stampContainer.addEventListener("click", handleDecorationClick);
+      blinkyContainer.addEventListener("click", handleDecorationClick);
 
       // INITIAL LOAD
 
@@ -806,10 +983,12 @@
 
         await loadProfile();
         await loadShowcaseData();
+        await loadDecorations();
 
       } catch (error) {
         message.textContent = error.message;
         showcaseMessage.textContent = error.message;
+        decorationsMessage.textContent = error.message;
       }
     });
   </script>
