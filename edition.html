@@ -420,6 +420,23 @@
                 <span>${escapeHTML(value || "Not specified")}</span>
               </div>
             `).join("")}
+                    </section>
+
+          <section class="edition-wantlist">
+            <button
+              type="button"
+              id="edition-wantlist-button"
+              class="edition-wantlist-button"
+              disabled
+            >
+              Loading Wantlist status...
+            </button>
+
+            <small
+              id="edition-wantlist-status"
+              class="edition-wantlist-status"
+              role="status"
+            ></small>
           </section>
 
           ${isNumbered ? `
