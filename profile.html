@@ -357,31 +357,31 @@
         >
       </div>
 
-<div class="profile-field">
-  <label for="avatar-upload">Upload Profile Picture</label>
-  <input
-    id="avatar-upload"
-    type="file"
-    accept="image/gif,image/png,image/jpeg,image/webp"
-  >
-  <div class="profile-help">
-    GIF, PNG, JPG or WebP. Maximum file size: 2 MB.
-  </div>
-  <button type="button" id="upload-avatar-button" class="profile-save-button">
-    Upload Avatar
-  </button>
-  <div id="avatar-upload-message"></div>
-</div>
+      <div class="profile-field">
+        <label for="avatar-upload">Upload Profile Picture</label>
+        <input
+          id="avatar-upload"
+          type="file"
+          accept="image/gif,image/png,image/jpeg,image/webp"
+        >
+        <div class="profile-help">
+          GIF, PNG, JPG or WebP. Maximum file size: 2 MB.
+        </div>
+        <button type="button" id="upload-avatar-button" class="profile-save-button">
+          Upload Avatar
+        </button>
+        <div id="avatar-upload-message"></div>
+      </div>
 
-<div class="profile-field">
-  <label for="avatar-url">Or use a Profile Picture URL</label>
-  <input
-    id="avatar-url"
-    name="avatar_url"
-    type="url"
-    placeholder="https://example.com/avatar.jpg"
-  >
-</div>
+      <div class="profile-field">
+        <label for="avatar-url">Or use a Profile Picture URL</label>
+        <input
+          id="avatar-url"
+          name="avatar_url"
+          type="url"
+          placeholder="https://example.com/avatar.jpg"
+        >
+      </div>
 
       <div class="profile-field">
         <label for="banner-url">Profile Banner URL</label>
@@ -437,35 +437,6 @@
 
     </form>
 
-    <!-- SHOWCASE MANAGER -->
-
-    <section class="showcase-section">
-
-      <h2>Your Profile Showcase</h2>
-
-      <p class="showcase-intro">
-        Choose items from your collection to display on your public profile.
-        Your showcase can contain up to 12 items.
-      </p>
-
-      <div class="showcase-count" id="showcase-count">
-        0 / 12 items selected
-      </div>
-
-      <div id="showcase-message"></div>
-
-      <div class="showcase-category">
-        <h3>Music Collection</h3>
-        <div class="showcase-grid" id="music-showcase-options"></div>
-      </div>
-
-      <div class="showcase-category">
-        <h3>Merchandise Collection</h3>
-        <div class="showcase-grid" id="merch-showcase-options"></div>
-      </div>
-
-    </section>
-
     <!-- STAMPS AND BLINKIES MANAGER -->
 
     <section class="showcase-section" id="decorations-section">
@@ -492,8 +463,38 @@
 
     </section>
 
+    <!-- SHOWCASE MANAGER -->
+
+    <section class="showcase-section">
+
+      <h2>Your Profile Showcase</h2>
+
+      <p class="showcase-intro">
+        Choose items from your collection to display on your public profile.
+        Your showcase can contain up to 8 items.
+      </p>
+
+      <div class="showcase-count" id="showcase-count">
+        0 / 8 items selected
+      </div>
+
+      <div id="showcase-message"></div>
+
+      <div class="showcase-category">
+        <h3>Music Collection</h3>
+        <div class="showcase-grid" id="music-showcase-options"></div>
+      </div>
+
+      <div class="showcase-category">
+        <h3>Merchandise Collection</h3>
+        <div class="showcase-grid" id="merch-showcase-options"></div>
+      </div>
+
+    </section>
+
   </main>
 
+  
   <script>
     window.addEventListener("load", async () => {
       const clerk = window.Clerk;
@@ -519,7 +520,6 @@
       let merchandiseCollection = [];
       let availableDecorations = [];
 
-      // Store selected decoration IDs as strings.
       let selectedDecorations = [];
 
       const MAX_SHOWCASE_ITEMS = 8;
@@ -605,82 +605,81 @@
         false
       );
 
+      const avatarUploadInput = document.getElementById("avatar-upload");
+      const uploadAvatarButton = document.getElementById("upload-avatar-button");
+      const avatarUploadMessage = document.getElementById("avatar-upload-message");
 
-const avatarUploadInput = document.getElementById("avatar-upload");
-const uploadAvatarButton = document.getElementById("upload-avatar-button");
-const avatarUploadMessage = document.getElementById("avatar-upload-message");
+      uploadAvatarButton.addEventListener("click", async () => {
+        const file = avatarUploadInput.files[0];
 
-uploadAvatarButton.addEventListener("click", async () => {
-  const file = avatarUploadInput.files[0];
+        if (!file) {
+          avatarUploadMessage.textContent = "Please choose an image first.";
+          return;
+        }
 
-  if (!file) {
-    avatarUploadMessage.textContent = "Please choose an image first.";
-    return;
-  }
+        const allowedTypes = [
+          "image/gif",
+          "image/png",
+          "image/jpeg",
+          "image/webp"
+        ];
 
-  const allowedTypes = [
-    "image/gif",
-    "image/png",
-    "image/jpeg",
-    "image/webp"
-  ];
+        if (!allowedTypes.includes(file.type)) {
+          avatarUploadMessage.textContent =
+            "Please choose a GIF, PNG, JPG or WebP image.";
+          return;
+        }
 
-  if (!allowedTypes.includes(file.type)) {
-    avatarUploadMessage.textContent =
-      "Please choose a GIF, PNG, JPG or WebP image.";
-    return;
-  }
+        if (file.size > 2 * 1024 * 1024) {
+          avatarUploadMessage.textContent =
+            "The image must be smaller than 2 MB.";
+          return;
+        }
 
-  if (file.size > 2 * 1024 * 1024) {
-    avatarUploadMessage.textContent =
-      "The image must be smaller than 2 MB.";
-    return;
-  }
+        uploadAvatarButton.disabled = true;
+        uploadAvatarButton.textContent = "Uploading...";
+        avatarUploadMessage.textContent = "";
 
-  uploadAvatarButton.disabled = true;
-  uploadAvatarButton.textContent = "Uploading...";
-  avatarUploadMessage.textContent = "";
+        try {
+          const formData = new FormData();
+          formData.append("file", file);
 
-  try {
-    const formData = new FormData();
-    formData.append("file", file);
+          const currentToken = await clerk.session.getToken();
 
-    const currentToken = await clerk.session.getToken();
+          const response = await fetch("/api/avatar", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${currentToken}`
+            },
+            body: formData
+          });
 
-    const response = await fetch("/api/avatar", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${currentToken}`
-      },
-      body: formData
-    });
+          const data = await response.json();
 
-    const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.error || "Could not upload your avatar.");
+          }
 
-    if (!response.ok) {
-      throw new Error(data.error || "Could not upload your avatar.");
-    }
+          avatarInput.value = new URL(
+            data.avatar_url,
+            window.location.origin
+          ).href;
 
-    avatarInput.value = new URL(
-      data.avatar_url,
-      window.location.origin
-    ).href;
+          avatarInput.dispatchEvent(new Event("input", { bubbles: true }));
 
-    avatarInput.dispatchEvent(new Event("input", { bubbles: true }));
+          avatarUploadMessage.textContent =
+            "Avatar uploaded! Click Save Profile to apply it.";
 
-    avatarUploadMessage.textContent =
-      "Avatar uploaded! Click Save Profile to apply it.";
+          avatarUploadInput.value = "";
+        } catch (error) {
+          console.error("Avatar upload error:", error);
+          avatarUploadMessage.textContent = error.message;
+        } finally {
+          uploadAvatarButton.disabled = false;
+          uploadAvatarButton.textContent = "Upload Avatar";
+        }
+      });
 
-    avatarUploadInput.value = "";
-  } catch (error) {
-    console.error("Avatar upload error:", error);
-    avatarUploadMessage.textContent = error.message;
-  } finally {
-    uploadAvatarButton.disabled = false;
-    uploadAvatarButton.textContent = "Upload Avatar";
-  }
-});
-      
       updatePreview(
         bannerInput,
         document.getElementById("banner-preview"),
@@ -962,7 +961,6 @@ uploadAvatarButton.addEventListener("click", async () => {
 
           availableDecorations = data.available || [];
 
-          // The API returns selected as an array of decoration ID strings.
           selectedDecorations = (data.selected || []).map(item =>
             typeof item === "string" ? item : item.decoration_id || item.id
           ).filter(Boolean);
@@ -992,7 +990,6 @@ uploadAvatarButton.addEventListener("click", async () => {
         }
 
         container.innerHTML = items.map(item => {
-          // Compare the selected string IDs directly.
           const isSelected = selectedDecorations.includes(item.id);
 
           return `
