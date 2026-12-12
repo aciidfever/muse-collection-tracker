@@ -541,28 +541,45 @@
         const decorationsHTML = stamps.length || blinkies.length
           ? `
             <section class="profile-content">
-              <h2 class="profile-section-title">Stamps & Blinkies</h2>
-
               <div class="profile-decorations">
-                ${stamps.length ? `
-                  <div class="decoration-group">
-                    <h3>Stamps</h3>
-                    <div class="stamps-gallery">
-                      ${stamps.map(item => {
-                        const image = safeImage(item.image_path);
 
-                        return image ? `
-                          <img
-                            src="${escapeHTML(image)}"
-                            alt="${escapeHTML(item.name)}"
-                            loading="lazy"
-                          >
-                        ` : "";
-                      }).join("")}
-                    </div>
+                ${stamps.length ? `
+                  <div class="stamps-gallery">
+                    ${stamps.map(item => {
+                      const image = safeImage(item.image_path);
+
+                      return image ? `
+                        <img
+                          src="${escapeHTML(image)}"
+                          alt=""
+                          loading="lazy"
+                        >
+                      ` : "";
+                    }).join("")}
                   </div>
                 ` : ""}
 
+                ${blinkies.length ? `
+                  <div class="blinkies-gallery">
+                    ${blinkies.map(item => {
+                      const image = safeImage(item.image_path);
+
+                      return image ? `
+                        <img
+                          src="${escapeHTML(image)}"
+                          alt=""
+                          loading="lazy"
+                        >
+                      ` : "";
+                    }).join("")}
+                  </div>
+                ` : ""}
+
+              </div>
+            </section>
+          `
+          : "";
+        
                 ${blinkies.length ? `
                   <div class="decoration-group">
                     <h3>Blinkies</h3>
