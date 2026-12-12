@@ -3,21 +3,14 @@ const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
 const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
 
 function decodeBase64Url(value) {
-  const base64 = value
-    .replace(/-/g, "+")
-    .replace(/_/g, "/");
-
+  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
   const padded = base64.padEnd(
     Math.ceil(base64.length / 4) * 4,
     "="
   );
-
   const binary = atob(padded);
 
-  return Uint8Array.from(
-    binary,
-    char => char.charCodeAt(0)
-  );
+  return Uint8Array.from(binary, char => char.charCodeAt(0));
 }
 
 async function verifyClerkToken(token, expectedOrigin) {
@@ -47,10 +40,7 @@ async function verifyClerkToken(token, expectedOrigin) {
     }
 
     const jwks = await response.json();
-
-    const jwk = jwks.keys.find(
-      key => key.kid === header.kid
-    );
+    const jwk = jwks.keys.find(key => key.kid === header.kid);
 
     if (!jwk) {
       throw new Error("Clerk signing key not found");
@@ -71,9 +61,7 @@ async function verifyClerkToken(token, expectedOrigin) {
       "RSASSA-PKCS1-v1_5",
       publicKey,
       decodeBase64Url(parts[2]),
-      new TextEncoder().encode(
-        `${parts[0]}.${parts[1]}`
-      )
+      new TextEncoder().encode(`${parts[0]}.${parts[1]}`)
     );
 
     if (!valid) {
@@ -90,10 +78,7 @@ async function verifyClerkToken(token, expectedOrigin) {
       throw new Error("Missing Clerk user ID");
     }
 
-    if (
-      typeof claims.exp !== "number" ||
-      claims.exp <= now
-    ) {
+    if (typeof claims.exp !== "number" || claims.exp <= now) {
       throw new Error("Clerk session expired");
     }
 
@@ -118,11 +103,7 @@ async function verifyClerkToken(token, expectedOrigin) {
     return claims.sub;
 
   } catch (error) {
-    console.error(
-      "CLERK VERIFICATION ERROR:",
-      error.message
-    );
-
+    console.error("CLERK VERIFICATION ERROR:", error.message);
     throw error;
   }
 }
@@ -137,10 +118,7 @@ async function getUserId(request) {
     throw new Error("Please sign in first.");
   }
 
-  return verifyClerkToken(
-    token,
-    new URL(request.url).origin
-  );
+  return verifyClerkToken(token, new URL(request.url).origin);
 }
 
 function errorResponse(error, message) {
@@ -196,15 +174,9 @@ export async function onRequestGet({ request, env }) {
         AND is_public = 1
       `).bind(username).first();
 
-      const stats = await getCollectionStats(
-        env,
-        owner.user_id
-      );
+      const stats = await getCollectionStats(env, owner.user_id);
 
-      return Response.json({
-        profile,
-        stats
-      });
+      return Response.json({ profile, stats });
     }
 
     const userId = await getUserId(request);
@@ -231,10 +203,7 @@ export async function onRequestGet({ request, env }) {
     });
 
   } catch (error) {
-    return errorResponse(
-      error,
-      "Could not load your profile."
-    );
+    return errorResponse(error, "Could not load your profile.");
   }
 }
 
@@ -284,6 +253,18 @@ export async function onRequestPost({ request, env }) {
     const isPublic = body.is_public === undefined
       ? 1
       : body.is_public;
+
+    // TEMPORARY AVATAR DIAGNOSTIC
+    console.log("PROFILE AVATAR DEBUG:", {
+      avatarUrlLength: typeof avatarUrl === "string"
+        ? avatarUrl.length
+        : null,
+      isString: typeof avatarUrl === "string",
+      isUploadedAvatar: typeof avatarUrl === "string"
+        ? avatarUrl.startsWith("/api/avatar?key=") ||
+          avatarUrl.includes("/api/avatar?key=")
+        : false
+    });
 
     if (
       typeof username !== "string" ||
@@ -372,9 +353,6 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    return errorResponse(
-      error,
-      "Could not save your profile."
-    );
+    return errorResponse(error, "Could not save your profile.");
   }
 }
