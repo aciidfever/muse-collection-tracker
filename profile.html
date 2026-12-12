@@ -280,17 +280,25 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 22px;
   margin-top: 24px;
   padding: 5px 0;
+  white-space: nowrap;
 }
 
 .decoration-page-info {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 90px;
   color: #666;
   font-size: 14px;
   white-space: nowrap;
-  padding: 0 5px;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  text-align: center;
+  padding: 0 8px;
 }
 
 .decoration-pagination button {
