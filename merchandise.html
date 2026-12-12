@@ -788,6 +788,53 @@
       wrapper.append(button, status);
       return wrapper;
     }
+
+    // UPDATE MERCHANDISE WANTLIST
+    async function updateMerchandiseWantlist(merchandiseId, button, status) {
+      if (!currentToken) return;
+
+      const id = String(merchandiseId);
+      const isAdded = merchandiseWantlistIds.has(id);
+
+      button.disabled = true;
+      status.textContent = isAdded ? "Removing..." : "Adding...";
+
+      try {
+        const response = await fetch("/api/wantlist", {
+          method: isAdded ? "DELETE" : "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${currentToken}`
+          },
+          body: JSON.stringify({
+            merchandise_id: id
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || "Could not update your Wantlist.");
+        }
+
+        if (isAdded) {
+          merchandiseWantlistIds.delete(id);
+          button.textContent = "+ Add to Wantlist";
+          button.classList.remove("is-added");
+          status.textContent = "Removed from your Wantlist.";
+        } else {
+          merchandiseWantlistIds.add(id);
+          button.textContent = "✓ On Your Wantlist";
+          button.classList.add("is-added");
+          status.textContent = "Added to your Wantlist.";
+        }
+      } catch (error) {
+        console.error("Wantlist update error:", error);
+        status.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    }
     
     // OWNERSHIP CONTROLS
     function createOwnershipControls(item) {
