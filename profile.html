@@ -276,9 +276,10 @@
       background: #faf5f5;
     }
 
-    /* DECORATION PAGINATION */
+    /* PAGINATION */
 
-    .decoration-pagination {
+    .decoration-pagination,
+    .showcase-pagination {
       grid-column: 1 / -1;
       display: flex;
       justify-content: center;
@@ -291,7 +292,8 @@
       padding: 10px 0;
     }
 
-    .decoration-pagination button {
+    .decoration-pagination button,
+    .showcase-pagination button {
       width: auto;
       min-width: 90px;
       flex: 0 0 auto;
@@ -306,12 +308,14 @@
       white-space: nowrap;
     }
 
-    .decoration-pagination button:disabled {
+    .decoration-pagination button:disabled,
+    .showcase-pagination button:disabled {
       opacity: 0.4;
       cursor: not-allowed;
     }
 
-    .decoration-page-info {
+    .decoration-page-info,
+    .showcase-page-info {
       display: inline-block;
       flex: 0 0 auto;
       min-width: 90px;
@@ -341,17 +345,20 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .decoration-pagination {
+      .decoration-pagination,
+      .showcase-pagination {
         gap: 8px;
       }
 
-      .decoration-pagination button {
+      .decoration-pagination button,
+      .showcase-pagination button {
         min-width: 75px;
         padding: 9px 10px;
         font-size: 12px;
       }
 
-      .decoration-page-info {
+      .decoration-page-info,
+      .showcase-page-info {
         min-width: 85px;
         font-size: 13px;
       }
@@ -582,9 +589,12 @@
       let selectedDecorations = [];
 
       const DECORATIONS_PER_PAGE = 8;
+      const SHOWCASE_ITEMS_PER_PAGE = 8;
 
       let stampPage = 1;
       let blinkyPage = 1;
+      let musicPage = 1;
+      let merchPage = 1;
 
       const MAX_SHOWCASE_ITEMS = 8;
 
@@ -840,63 +850,105 @@
         renderMerchOptions();
       }
 
+      // MUSIC SHOWCASE PAGINATION
+
       function renderMusicOptions() {
-        if (!musicCollection.length) {
-          musicContainer.innerHTML =
-            '<p class="showcase-empty">You have no music editions in your collection yet.</p>';
-          return;
-        }
-
-        musicContainer.innerHTML = musicCollection.map(item => {
-          const existing = getShowcaseEntry("music", item.edition_id);
-
-          const title = [
-            item.release_title,
-            item.edition_name || item.format
-          ].filter(Boolean).join(" — ");
-
-          const image = safeImage(item.release_image);
-
-          return `
-            <article class="showcase-card">
-              <img
-                src="${escapeHTML(image)}"
-                alt="${escapeHTML(title)}"
-                loading="lazy"
-                onerror="this.src='https://placehold.co/300x200?text=Muse+Archive'"
-              >
-
-              <h4>${escapeHTML(title)}</h4>
-              <p>${escapeHTML(item.format || "Music edition")}</p>
-
-              ${
-                existing
-                  ? `<button
-                       class="showcase-remove-button"
-                       data-showcase-id="${existing.showcase_id}">
-                       Remove from Showcase
-                     </button>`
-                  : `<button
-                       class="showcase-add-button"
-                       data-type="music"
-                       data-item-id="${escapeHTML(item.edition_id)}"
-                       ${showcase.length >= MAX_SHOWCASE_ITEMS ? "disabled" : ""}>
-                       Add to Showcase
-                     </button>`
-              }
-            </article>
-          `;
-        }).join("");
+        renderShowcaseGroup(
+          "music",
+          musicCollection,
+          musicContainer,
+          musicPage
+        );
       }
 
+      // MERCHANDISE SHOWCASE PAGINATION
+
       function renderMerchOptions() {
-        if (!merchandiseCollection.length) {
-          merchContainer.innerHTML =
-            '<p class="showcase-empty">You have no merchandise in your collection yet.</p>';
+        renderShowcaseGroup(
+          "merchandise",
+          merchandiseCollection,
+          merchContainer,
+          merchPage
+        );
+      }
+
+      // DISPLAY PAGINATED SHOWCASE ITEMS
+
+      function renderShowcaseGroup(type, items, container, currentPage) {
+        if (!items.length) {
+          container.innerHTML = type === "music"
+            ? '<p class="showcase-empty">You have no music editions in your collection yet.</p>'
+            : '<p class="showcase-empty">You have no merchandise in your collection yet.</p>';
           return;
         }
 
-        merchContainer.innerHTML = merchandiseCollection.map(item => {
+        const totalPages = Math.ceil(
+          items.length / SHOWCASE_ITEMS_PER_PAGE
+        );
+
+        currentPage = Math.min(
+          Math.max(1, currentPage),
+          totalPages
+        );
+
+        if (type === "music") {
+          musicPage = currentPage;
+        } else {
+          merchPage = currentPage;
+        }
+
+        const start = (currentPage - 1) * SHOWCASE_ITEMS_PER_PAGE;
+
+        const pageItems = items.slice(
+          start,
+          start + SHOWCASE_ITEMS_PER_PAGE
+        );
+
+        const cardsHTML = pageItems.map(item => {
+          if (type === "music") {
+            const existing = getShowcaseEntry(
+              "music",
+              item.edition_id
+            );
+
+            const title = [
+              item.release_title,
+              item.edition_name || item.format
+            ].filter(Boolean).join(" — ");
+
+            const image = safeImage(item.release_image);
+
+            return `
+              <article class="showcase-card">
+                <img
+                  src="${escapeHTML(image)}"
+                  alt="${escapeHTML(title)}"
+                  loading="lazy"
+                  onerror="this.src='https://placehold.co/300x200?text=Muse+Archive'"
+                >
+
+                <h4>${escapeHTML(title)}</h4>
+                <p>${escapeHTML(item.format || "Music edition")}</p>
+
+                ${
+                  existing
+                    ? `<button
+                         class="showcase-remove-button"
+                         data-showcase-id="${existing.showcase_id}">
+                         Remove from Showcase
+                       </button>`
+                    : `<button
+                         class="showcase-add-button"
+                         data-type="music"
+                         data-item-id="${escapeHTML(item.edition_id)}"
+                         ${showcase.length >= MAX_SHOWCASE_ITEMS ? "disabled" : ""}>
+                         Add to Showcase
+                       </button>`
+                }
+              </article>
+            `;
+          }
+
           const existing = getShowcaseEntry(
             "merchandise",
             item.merchandise_id
@@ -935,6 +987,34 @@
             </article>
           `;
         }).join("");
+
+        const paginationHTML = totalPages > 1 ? `
+          <div class="showcase-pagination">
+            <button
+              type="button"
+              data-showcase-page="${type}"
+              data-page="${currentPage - 1}"
+              ${currentPage === 1 ? "disabled" : ""}
+            >
+              Previous
+            </button>
+
+            <span class="showcase-page-info">
+              Page ${currentPage} of ${totalPages}
+            </span>
+
+            <button
+              type="button"
+              data-showcase-page="${type}"
+              data-page="${currentPage + 1}"
+              ${currentPage === totalPages ? "disabled" : ""}
+            >
+              Next
+            </button>
+          </div>
+        ` : "";
+
+        container.innerHTML = cardsHTML + paginationHTML;
       }
 
       // ADD OR REMOVE SHOWCASE ITEMS
@@ -989,30 +1069,46 @@
         }
       }
 
-      musicContainer.addEventListener("click", event => {
+      // SHOWCASE BUTTON EVENTS
+
+      function handleShowcaseClick(event, type) {
+        const pageButton = event.target.closest("[data-showcase-page]");
+
+        if (pageButton) {
+          const newPage = Number(pageButton.dataset.page);
+
+          if (type === "music") {
+            musicPage = newPage;
+            renderMusicOptions();
+          } else {
+            merchPage = newPage;
+            renderMerchOptions();
+          }
+
+          return;
+        }
+
         const addButton = event.target.closest(".showcase-add-button");
         const removeButton = event.target.closest(".showcase-remove-button");
 
         if (addButton) {
-          addShowcaseItem(addButton.dataset.type, addButton.dataset.itemId);
+          addShowcaseItem(
+            addButton.dataset.type,
+            addButton.dataset.itemId
+          );
         }
 
         if (removeButton) {
           removeShowcaseItem(removeButton.dataset.showcaseId);
         }
+      }
+
+      musicContainer.addEventListener("click", event => {
+        handleShowcaseClick(event, "music");
       });
 
       merchContainer.addEventListener("click", event => {
-        const addButton = event.target.closest(".showcase-add-button");
-        const removeButton = event.target.closest(".showcase-remove-button");
-
-        if (addButton) {
-          addShowcaseItem(addButton.dataset.type, addButton.dataset.itemId);
-        }
-
-        if (removeButton) {
-          removeShowcaseItem(removeButton.dataset.showcaseId);
-        }
+        handleShowcaseClick(event, "merchandise");
       });
 
       // LOAD PROFILE DECORATIONS
