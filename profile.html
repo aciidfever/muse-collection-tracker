@@ -530,8 +530,66 @@
 
     </section>
 
-    <!-- SHOWCASE MANAGER -->
+    <!-- ADMIN TAG MANAGER -->
 
+    <section class="showcase-section" id="admin-tags-section" hidden>
+
+      <h2>Admin — Member Tags</h2>
+
+      <p class="showcase-intro">
+        Assign or remove special tags from member profiles.
+        Only your admin account can manage these tags.
+      </p>
+
+      <div class="profile-field">
+        <label for="tag-member-search">Member Username</label>
+        <input
+          id="tag-member-search"
+          type="text"
+          placeholder="Enter an exact username"
+        >
+      </div>
+
+      <div class="profile-field">
+        <label for="tag-name">Tag Name</label>
+        <input
+          id="tag-name"
+          type="text"
+          maxlength="30"
+          placeholder="e.g. Moderator"
+        >
+      </div>
+
+      <div class="profile-field">
+        <label for="tag-color">Tag Colour</label>
+        <select id="tag-color">
+          <option value="burgundy">Burgundy</option>
+          <option value="red">Red</option>
+          <option value="pink">Pink</option>
+          <option value="purple">Purple</option>
+          <option value="blue">Blue</option>
+          <option value="green">Green</option>
+          <option value="orange">Orange</option>
+          <option value="gold">Gold</option>
+          <option value="grey">Grey</option>
+        </select>
+      </div>
+
+      <button
+        type="button"
+        class="profile-save-button"
+        id="assign-tag-button"
+      >
+        Assign Tag
+      </button>
+
+      <div id="admin-tags-message"></div>
+
+      <div id="member-tags-list"></div>
+
+    </section>
+    
+    <!-- SHOWCASE MANAGER -->
     <section class="showcase-section">
 
       <h2>Your Profile Showcase</h2>
@@ -609,6 +667,15 @@
         message.textContent = "Please sign in to edit your profile.";
         return;
       }
+
+      // ADMIN TAG MANAGER ACCESS
+const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
+
+const isAdmin = clerk.user.id === ADMIN_USER_ID;
+
+if (isAdmin) {
+  document.getElementById("admin-tags-section").hidden = false;
+}
 
       async function apiRequest(url, options = {}) {
         const response = await fetch(url, {
