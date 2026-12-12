@@ -28,63 +28,9 @@
   </script>
 
   <style>
-    .collection-section {
-      margin-top: 45px;
-    }
-
-    .collection-section h2 {
-      margin-bottom: 20px;
-    }
-
-    .collection-item {
-      margin-bottom: 25px;
-    }
-
-    .collection-numbered-details {
-      margin-top: 12px;
-      padding: 14px 16px;
-      background: #f8f5f1;
-      border: 1px solid #e8e1d9;
-      border-radius: 10px;
-    }
-
-    .collection-numbered-details p {
-      margin: 5px 0;
-    }
-
-    .collection-item a {
-      color: #873b49;
-      text-decoration: none;
-    }
-
-    .collection-item a:hover {
-      text-decoration: underline;
-    }
-
-    .collection-item .remove-collection-button {
-      margin-top: 15px;
-    }
-
-    .collection-empty-message {
-      padding: 20px;
-      background: #f8f5f1;
-      border-radius: 10px;
-      margin-bottom: 20px;
-    }
-
     .collection-summary {
       margin-top: 12px;
       color: #666;
-    }
-
-    .merchandise-collection-image {
-      width: 100%;
-      max-width: 220px;
-      height: 220px;
-      object-fit: contain;
-      display: block;
-      margin-bottom: 15px;
-      border-radius: 8px;
     }
 
     .view-wantlist-link {
@@ -97,6 +43,118 @@
 
     .view-wantlist-link:hover {
       text-decoration: underline;
+    }
+
+    .collection-section {
+      margin-top: 45px;
+    }
+
+    .collection-section h2 {
+      margin-bottom: 20px;
+    }
+
+    .collection-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 25px;
+    }
+
+    .collection-item {
+      background: #fff;
+      border: 1px solid #e8e1d9;
+      border-radius: 12px;
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .collection-item h3 {
+      margin: 10px 0;
+    }
+
+    .collection-item p {
+      margin: 7px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .collection-item a {
+      color: #873b49;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .collection-item a:hover {
+      text-decoration: underline;
+    }
+
+    .collection-image {
+      width: 100%;
+      height: 210px;
+      object-fit: contain;
+      display: block;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .collection-details {
+      font-size: 14px;
+      color: #555;
+      margin-top: 12px;
+    }
+
+    .collection-numbered-details {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #f8f5f1;
+      border: 1px solid #e8e1d9;
+      border-radius: 8px;
+    }
+
+    .collection-numbered-details p {
+      margin: 5px 0;
+    }
+
+    .collection-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 18px;
+    }
+
+    .collection-actions button {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #873b49;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      background: transparent;
+      color: #873b49;
+    }
+
+    .collection-actions button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .collection-empty-message {
+      padding: 20px;
+      background: #f8f5f1;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 1000px) {
+      .collection-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .collection-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -112,6 +170,7 @@
       <a href="index.html#home">Home</a>
       <a href="index.html#categories">Collections</a>
       <a href="my-collection.html">My Collection</a>
+      <a href="wantlist.html">Wantlist</a>
       <a href="index.html#about">About</a>
     </nav>
   </header>
@@ -272,6 +331,52 @@
       details.appendChild(line);
     }
 
+    function createRemoveButton(label, confirmMessage, endpoint, body) {
+      const actions = document.createElement("div");
+      actions.className = "collection-actions";
+
+      const button = document.createElement("button");
+      button.textContent = label;
+
+      button.addEventListener("click", async () => {
+        if (!confirm(confirmMessage)) {
+          return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Removing...";
+
+        try {
+          const response = await fetch(endpoint, {
+            method: "DELETE",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${currentToken}`
+            },
+            body: JSON.stringify(body)
+          });
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.error || "Could not remove item.");
+          }
+
+          await loadCollection();
+
+        } catch (error) {
+          console.error(error);
+          button.disabled = false;
+          button.textContent = label;
+          alert(error.message);
+        }
+      });
+
+      actions.appendChild(button);
+
+      return actions;
+    }
+
     // DISPLAY MUSIC COLLECTION
     function renderMusicCollection(collection, content) {
       const section = createSection("Music Collection");
@@ -286,6 +391,9 @@
         content.appendChild(section);
         return;
       }
+
+      const grid = document.createElement("div");
+      grid.className = "collection-grid";
 
       collection.forEach(item => {
         const card = document.createElement("article");
@@ -339,52 +447,26 @@
           }
         }
 
-        const removeButton = document.createElement("button");
-        removeButton.className = "remove-collection-button";
-        removeButton.textContent = "Remove from collection";
+        const link = document.createElement("a");
+        link.href =
+          `edition?id=${encodeURIComponent(item.edition_id)}`;
+        link.textContent = "View Details";
 
-        removeButton.addEventListener("click", async () => {
-          if (!confirm("Remove this edition from your collection?")) {
-            return;
-          }
+        const linkParagraph = document.createElement("p");
+        linkParagraph.appendChild(link);
 
-          removeButton.disabled = true;
-          removeButton.textContent = "Removing...";
+        const removeButton = createRemoveButton(
+          "Remove from collection",
+          "Remove this edition from your collection?",
+          "/api/collection",
+          { edition_id: String(item.edition_id) }
+        );
 
-          try {
-            const response = await fetch("/api/collection", {
-              method: "DELETE",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${currentToken}`
-              },
-              body: JSON.stringify({
-                edition_id: String(item.edition_id)
-              })
-            });
-
-            const result = await response.json();
-
-            if (!response.ok) {
-              throw new Error(
-                result.error || "Could not remove edition."
-              );
-            }
-
-            await loadCollection();
-
-          } catch (error) {
-            console.error(error);
-            removeButton.disabled = false;
-            removeButton.textContent = "Remove from collection";
-            alert(error.message);
-          }
-        });
-
-        card.append(title, details, removeButton);
-        section.appendChild(card);
+        card.append(title, details, linkParagraph, removeButton);
+        grid.appendChild(card);
       });
 
+      section.appendChild(grid);
       content.appendChild(section);
     }
 
@@ -403,17 +485,17 @@
         return;
       }
 
+      const grid = document.createElement("div");
+      grid.className = "collection-grid";
+
       collection.forEach(item => {
         const card = document.createElement("article");
         card.className = "collection-item";
 
-        const title = document.createElement("h3");
-        title.textContent = item.name || "Muse merchandise";
-
         if (item.images && item.images.length > 0) {
           const image = document.createElement("img");
 
-          image.className = "merchandise-collection-image";
+          image.className = "collection-image";
           image.src = item.images[0].image_path;
           image.alt =
             item.images[0].caption ||
@@ -426,6 +508,9 @@
 
           card.appendChild(image);
         }
+
+        const title = document.createElement("h3");
+        title.textContent = item.name || "Muse merchandise";
 
         const details = document.createElement("div");
         details.className = "collection-details";
@@ -450,68 +535,26 @@
           );
         }
 
-        const viewLink = document.createElement("a");
-
-        viewLink.href =
+        const link = document.createElement("a");
+        link.href =
           `merchandise-item.html?id=${encodeURIComponent(
             item.merchandise_id || item.id
           )}`;
-
-        viewLink.textContent = "View Details";
+        link.textContent = "View Details";
 
         const linkParagraph = document.createElement("p");
-        linkParagraph.appendChild(viewLink);
+        linkParagraph.appendChild(link);
 
-        const removeButton = document.createElement("button");
-        removeButton.className = "remove-collection-button";
-        removeButton.textContent = "Remove from collection";
-
-        removeButton.addEventListener("click", async () => {
-          if (
-            !confirm(
-              "Remove this merchandise item from your collection?"
+        const removeButton = createRemoveButton(
+          "Remove from collection",
+          "Remove this merchandise item from your collection?",
+          "/api/merchandise-collection",
+          {
+            merchandise_id: String(
+              item.merchandise_id || item.id
             )
-          ) {
-            return;
           }
-
-          removeButton.disabled = true;
-          removeButton.textContent = "Removing...";
-
-          try {
-            const response = await fetch(
-              "/api/merchandise-collection",
-              {
-                method: "DELETE",
-                headers: {
-                  "Content-Type": "application/json",
-                  Authorization: `Bearer ${currentToken}`
-                },
-                body: JSON.stringify({
-                  merchandise_id: String(
-                    item.merchandise_id || item.id
-                  )
-                })
-              }
-            );
-
-            const result = await response.json();
-
-            if (!response.ok) {
-              throw new Error(
-                result.error || "Could not remove merchandise."
-              );
-            }
-
-            await loadCollection();
-
-          } catch (error) {
-            console.error(error);
-            removeButton.disabled = false;
-            removeButton.textContent = "Remove from collection";
-            alert(error.message);
-          }
-        });
+        );
 
         card.append(
           title,
@@ -520,9 +563,10 @@
           removeButton
         );
 
-        section.appendChild(card);
+        grid.appendChild(card);
       });
 
+      section.appendChild(grid);
       content.appendChild(section);
     }
   </script>
