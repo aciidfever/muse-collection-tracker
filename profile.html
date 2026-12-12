@@ -276,6 +276,34 @@
       background: #faf5f5;
     }
 
+    .decoration-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.decoration-pagination button {
+  background: #873b49;
+  color: white;
+  border: none;
+  padding: 9px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.decoration-pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.decoration-page-info {
+  color: #666;
+  font-size: 13px;
+}
+
     @media (max-width: 800px) {
       .showcase-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -521,6 +549,11 @@
       let availableDecorations = [];
 
       let selectedDecorations = [];
+
+      const DECORATIONS_PER_PAGE = 8;
+
+let stampPage = 1;
+let blinkyPage = 1;
 
       const MAX_SHOWCASE_ITEMS = 8;
 
@@ -974,49 +1007,89 @@
       }
 
       // DISPLAY STAMPS AND BLINKIES
-
       function renderDecorations() {
-        renderDecorationGroup("stamp", stampContainer);
-        renderDecorationGroup("blinky", blinkyContainer);
+        renderDecorationGroup("stamp", stampContainer, stampPage);
+        renderDecorationGroup("blinky", blinkyContainer, blinkyPage);
       }
 
-      function renderDecorationGroup(type, container) {
-        const items = availableDecorations.filter(item => item.type === type);
 
-        if (!items.length) {
-          container.innerHTML =
-            '<p class="showcase-empty">No decorations available yet.</p>';
-          return;
-        }
+function renderDecorationGroup(type, container, currentPage) {
+  const items = availableDecorations.filter(item => item.type === type);
 
-        container.innerHTML = items.map(item => {
-          const isSelected = selectedDecorations.includes(item.id);
+  if (!items.length) {
+    container.innerHTML =
+      '<p class="showcase-empty">No decorations available yet.</p>';
+    return;
+  }
 
-          return `
-            <article class="decoration-card ${isSelected ? "decoration-selected" : ""}">
-              <img
-                src="${escapeHTML(safeImage(item.image_path))}"
-                alt="${escapeHTML(item.name)}"
-                loading="lazy"
-              >
+  const totalPages = Math.ceil(items.length / DECORATIONS_PER_PAGE);
 
-              <h4>${escapeHTML(item.name)}</h4>
+  currentPage = Math.min(Math.max(1, currentPage), totalPages);
 
-              <button
-                type="button"
-                class="${isSelected ? "decoration-remove-button" : "decoration-add-button"}"
-                data-decoration-id="${escapeHTML(item.id)}"
-                data-selected="${isSelected}"
-              >
-                ${isSelected ? "Remove" : "Add to Profile"}
-              </button>
-            </article>
-          `;
-        }).join("");
-      }
+  if (type === "stamp") {
+    stampPage = currentPage;
+  } else {
+    blinkyPage = currentPage;
+  }
+
+  const start = (currentPage - 1) * DECORATIONS_PER_PAGE;
+  const pageItems = items.slice(start, start + DECORATIONS_PER_PAGE);
+
+  const cardsHTML = pageItems.map(item => {
+    const isSelected = selectedDecorations.includes(item.id);
+
+    return `
+      <article class="decoration-card ${isSelected ? "decoration-selected" : ""}">
+        <img
+          src="${escapeHTML(safeImage(item.image_path))}"
+          alt="${escapeHTML(item.name)}"
+          loading="lazy"
+        >
+
+        <h4>${escapeHTML(item.name)}</h4>
+
+        <button
+          type="button"
+          class="${isSelected ? "decoration-remove-button" : "decoration-add-button"}"
+          data-decoration-id="${escapeHTML(item.id)}"
+          data-selected="${isSelected}"
+        >
+          ${isSelected ? "Remove" : "Add to Profile"}
+        </button>
+      </article>
+    `;
+  }).join("");
+
+  const paginationHTML = totalPages > 1 ? `
+    <div class="decoration-pagination">
+      <button
+        type="button"
+        data-decoration-page="${type}"
+        data-page="${currentPage - 1}"
+        ${currentPage === 1 ? "disabled" : ""}
+      >
+        Previous
+      </button>
+
+      <span class="decoration-page-info">
+        Page ${currentPage} of ${totalPages}
+      </span>
+
+      <button
+        type="button"
+        data-decoration-page="${type}"
+        data-page="${currentPage + 1}"
+        ${currentPage === totalPages ? "disabled" : ""}
+      >
+        Next
+      </button>
+    </div>
+  ` : "";
+
+  container.innerHTML = cardsHTML + paginationHTML;
+}
 
       // ADD OR REMOVE DECORATIONS
-
       async function toggleDecoration(id, isSelected) {
         decorationsMessage.textContent = "Saving...";
 
@@ -1062,11 +1135,31 @@
         );
       }
 
-      stampContainer.addEventListener("click", handleDecorationClick);
-      blinkyContainer.addEventListener("click", handleDecorationClick);
+stampContainer.addEventListener("click", event => {
+  const pageButton = event.target.closest("[data-decoration-page]");
+
+  if (pageButton) {
+    stampPage = Number(pageButton.dataset.page);
+    renderDecorations();
+    return;
+  }
+
+  handleDecorationClick(event);
+});
+
+blinkyContainer.addEventListener("click", event => {
+  const pageButton = event.target.closest("[data-decoration-page]");
+
+  if (pageButton) {
+    blinkyPage = Number(pageButton.dataset.page);
+    renderDecorations();
+    return;
+  }
+
+  handleDecorationClick(event);
+});
 
       // INITIAL LOAD
-
       try {
         token = await clerk.session.getToken();
 
