@@ -207,6 +207,7 @@
     let allEditions = [];
     let selectedFormat = "All editions";
     let ownedEditionIds = new Set();
+    let wantlistEditionIds = new Set();
     let accountReady = false;
     let clerk = null;
 
@@ -259,8 +260,29 @@
         }
 
         ownedEditionIds = new Set(
-          (result.collection || []).map(item => String(item.edition_id))
-        );
+  (result.collection || []).map(item => String(item.edition_id))
+);
+
+// Load the user's Wantlist.
+const wantlistResponse = await fetch("/api/wantlist", {
+  headers: {
+    Authorization: `Bearer ${token}`
+  }
+});
+
+const wantlistResult = await wantlistResponse.json();
+
+if (!wantlistResponse.ok) {
+  throw new Error(wantlistResult.error || "Could not load your Wantlist.");
+}
+
+wantlistEditionIds = new Set(
+  (wantlistResult.wantlist || [])
+    .filter(item => item.item_type === "edition")
+    .map(item => String(item.edition_id))
+);
+
+accountReady = true;
 
         accountReady = true;
         showStatus("Your collection is loaded.");
