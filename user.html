@@ -183,6 +183,51 @@
       margin-top: 5px;
     }
 
+/* PROFILE STAMPS & BLINKIES */
+
+.profile-decorations {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.decoration-group h3 {
+  color: #873b49;
+  font-family: "Playfair Display", serif;
+  font-size: 19px;
+  margin: 0 0 13px;
+}
+
+.stamps-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.stamps-gallery img {
+  max-width: 150px;
+  max-height: 150px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.blinkies-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.blinkies-gallery img {
+  max-width: 250px;
+  max-height: 60px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+    
     /* PROFILE COMMENTS */
 
     .comment-form {
@@ -457,6 +502,63 @@
 
         const showcase = showcaseData.showcase || [];
 
+const decorationsResponse = await fetch(
+  `/api/profile-decorations?username=${encodeURIComponent(username)}`
+);
+
+const decorationsData = await decorationsResponse.json();
+
+if (!decorationsResponse.ok) {
+  throw new Error(
+    decorationsData.error || "Could not load profile decorations."
+  );
+}
+
+const decorations = decorationsData.decorations || [];
+
+const stamps = decorations.filter(item => item.type === "stamp");
+const blinkies = decorations.filter(item => item.type === "blinky");
+
+const decorationsHTML = stamps.length || blinkies.length
+  ? `
+    <section class="profile-content">
+      <h2 class="profile-section-title">Stamps & Blinkies</h2>
+
+      <div class="profile-decorations">
+        ${stamps.length ? `
+          <div class="decoration-group">
+            <h3>Stamps</h3>
+            <div class="stamps-gallery">
+              ${stamps.map(item => `
+                <img
+                  src="${escapeHTML(safeImage(item.image_path))}"
+                  alt="${escapeHTML(item.name)}"
+                  loading="lazy"
+                >
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        ${blinkies.length ? `
+          <div class="decoration-group">
+            <h3>Blinkies</h3>
+            <div class="blinkies-gallery">
+              ${blinkies.map(item => `
+                <img
+                  src="${escapeHTML(safeImage(item.image_path))}"
+                  alt="${escapeHTML(item.name)}"
+                  loading="lazy"
+                >
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+      </div>
+    </section>
+  `
+  : "";
+        
         const safeImage = url => {
           if (!url) return "";
 
@@ -535,9 +637,10 @@
             ` : ""}
           </section>
 
+          ${decorationsHTML}
+
           <section class="profile-content">
             <h2 class="profile-section-title">Collection Statistics</h2>
-
             <div class="profile-stats">
 
               <a
