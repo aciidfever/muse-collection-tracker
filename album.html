@@ -676,17 +676,42 @@ async function updateWantlist(editionId, button, status) {
           );
         });
 
-        card.append(
-          image,
-          title,
-          format,
-          subcategory,
-          region,
-          catalog,
-          detailsLink,
-          ownershipLabel,
-          saveStatus
-        );
+        const wantlistButton = document.createElement("button");
+wantlistButton.type = "button";
+wantlistButton.className = "edition-wantlist-button";
+
+const isOnWantlist = wantlistEditionIds.has(String(edition.id));
+
+wantlistButton.textContent = isOnWantlist
+  ? "✓ On Your Wantlist"
+  : "+ Add to Wantlist";
+
+if (isOnWantlist) {
+  wantlistButton.classList.add("is-added");
+}
+
+wantlistButton.disabled = !accountReady;
+
+const wantlistStatus = document.createElement("small");
+wantlistStatus.className = "edition-wantlist-status";
+
+wantlistButton.addEventListener("click", () => {
+  updateWantlist(edition.id, wantlistButton, wantlistStatus);
+});
+
+card.append(
+  image,
+  title,
+  format,
+  subcategory,
+  region,
+  catalog,
+  detailsLink,
+  ownershipLabel,
+  saveStatus,
+  wantlistButton,
+  wantlistStatus
+);
 
         grid.appendChild(card);
       });
