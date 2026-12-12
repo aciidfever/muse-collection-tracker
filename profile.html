@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Edit Profile | Muse Archive</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <script
+    defer
+    crossorigin="anonymous"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@5/dist/clerk.browser.js"
+    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ">
+  </script>
+
+  <style>
+    .profile-editor {
+      max-width: 850px;
+      margin: 45px auto;
+      padding: 0 20px;
+    }
+
+    .profile-editor h1 {
+      font-family: "Playfair Display", serif;
+      color: #873b49;
+      margin-bottom: 8px;
+    }
+
+    .profile-editor > p {
+      color: #666;
+      margin-bottom: 30px;
+    }
+
+    .profile-form {
+      background: white;
+      border: 1px solid #e8e1d9;
+      border-radius: 12px;
+      padding: 28px;
+    }
+
+    .profile-banner-preview {
+      height: 190px;
+      background: #873b49;
+      background-size: cover;
+      background-position: center;
+      border-radius: 10px;
+      margin-bottom: -45px;
+    }
+
+    .profile-avatar-preview {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 5px solid white;
+      background: #f7f5f1;
+      object-fit: cover;
+      position: relative;
+      margin-left: 25px;
+      margin-bottom: 25px;
+    }
+
+    .profile-field {
+      margin-bottom: 22px;
+    }
+
+    .profile-field label {
+      display: block;
+      font-weight: 600;
+      color: #873b49;
+      margin-bottom: 8px;
+    }
+
+    .profile-field input,
+    .profile-field textarea,
+    .profile-field select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 7px;
+      font: inherit;
+      background: white;
+    }
+
+    .profile-field textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .profile-help {
+      color: #777;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .profile-save-button {
+      background: #873b49;
+      color: white;
+      border: none;
+      padding: 13px 25px;
+      border-radius: 7px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .profile-save-button:hover {
+      background: #a51d29;
+    }
+
+    #profile-message {
+      margin-top: 18px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .profile-form {
+        padding: 18px;
+      }
+
+      .profile-banner-preview {
+        height: 140px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="site-header">
+    <nav class="navbar">
+      <a href="index.html" class="logo">MUSE ARCHIVE</a>
+
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="singles-eps.html">Collections</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="my-collection.html">My Collection</a>
+        <a href="wantlist.html">Wantlist</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="profile-editor">
+
+    <h1>Edit Your Profile</h1>
+    <p>Customise your Muse Archive profile.</p>
+
+    <form class="profile-form" id="profile-form">
+
+      <div class="profile-banner-preview" id="banner-preview"></div>
+
+      <img
+        class="profile-avatar-preview"
+        id="avatar-preview"
+        src="https://placehold.co/110x110?text=Avatar"
+        alt="Profile picture preview"
+      >
+
+      <div class="profile-field">
+        <label for="username">Username</label>
+        <input
+          id="username"
+          name="username"
+          required
+          minlength="3"
+          maxlength="24"
+          pattern="[A-Za-z0-9_]+"
+          placeholder="YourUsername"
+        >
+        <div class="profile-help">
+          3–24 characters. Letters, numbers and underscores only.
+        </div>
+      </div>
+
+      <div class="profile-field">
+        <label for="display-name">Display Name</label>
+        <input
+          id="display-name"
+          name="display_name"
+          maxlength="50"
+          placeholder="Your display name"
+        >
+      </div>
+
+      <div class="profile-field">
+        <label for="avatar-url">Profile Picture URL</label>
+        <input
+          id="avatar-url"
+          name="avatar_url"
+          type="url"
+          placeholder="https://example.com/avatar.jpg"
+        >
+      </div>
+
+      <div class="profile-field">
+        <label for="banner-url">Profile Banner URL</label>
+        <input
+          id="banner-url"
+          name="banner_url"
+          type="url"
+          placeholder="https://example.com/banner.jpg"
+        >
+      </div>
+
+      <div class="profile-field">
+        <label for="bio">Biography</label>
+        <textarea
+          id="bio"
+          name="bio"
+          maxlength="300"
+          placeholder="Tell everyone a little about yourself..."
+        ></textarea>
+        <div class="profile-help">Maximum 300 characters.</div>
+      </div>
+
+      <div class="profile-field">
+        <label for="favourite-album">Favourite Muse Album</label>
+        <select id="favourite-album" name="favourite_album">
+          <option value="">Select an album</option>
+          <option>Showbiz</option>
+          <option>Origin of Symmetry</option>
+          <option>Absolution</option>
+          <option>Black Holes and Revelations</option>
+          <option>The Resistance</option>
+          <option>The 2nd Law</option>
+          <option>Drones</option>
+          <option>Simulation Theory</option>
+          <option>Will of the People</option>
+          <option>The Wow! Signal</option>
+        </select>
+      </div>
+
+      <div class="profile-field">
+        <label for="visibility">Profile Visibility</label>
+        <select id="visibility" name="is_public">
+          <option value="1">Public — Everyone can view my profile</option>
+          <option value="0">Private — Only I can view my profile</option>
+        </select>
+      </div>
+
+      <button class="profile-save-button" type="submit">
+        Save Profile
+      </button>
+
+      <div id="profile-message"></div>
+
+    </form>
+  </main>
+
+  <script>
+    window.addEventListener("load", async () => {
+      const clerk = window.Clerk;
+
+      if (!clerk) {
+        document.getElementById("profile-message").textContent =
+          "Authentication could not be loaded.";
+        return;
+      }
+
+      await clerk.load();
+
+      if (!clerk.user) {
+        document.getElementById("profile-message").textContent =
+          "Please sign in to edit your profile.";
+        return;
+      }
+
+      const form = document.getElementById("profile-form");
+      const message = document.getElementById("profile-message");
+
+      const avatarInput = document.getElementById("avatar-url");
+      const bannerInput = document.getElementById("banner-url");
+
+      function updatePreview(input, preview, isBanner) {
+        input.addEventListener("input", () => {
+          const url = input.value.trim();
+
+          if (isBanner) {
+            preview.style.backgroundImage = url
+              ? `url("${url.replace(/["\\]/g, "")}")`
+              : "none";
+          } else {
+            preview.src = url || "https://placehold.co/110x110?text=Avatar";
+          }
+        });
+      }
+
+      updatePreview(
+        avatarInput,
+        document.getElementById("avatar-preview"),
+        false
+      );
+
+      updatePreview(
+        bannerInput,
+        document.getElementById("banner-preview"),
+        true
+      );
+
+      async function loadProfile() {
+        const token = await clerk.session.getToken();
+
+        const response = await fetch("/api/profile", {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Could not load profile.");
+        }
+
+        if (!data.profile) return;
+
+        const profile = data.profile;
+
+        document.getElementById("username").value =
+          profile.username || "";
+
+        document.getElementById("display-name").value =
+          profile.display_name || "";
+
+        avatarInput.value = profile.avatar_url || "";
+        bannerInput.value = profile.banner_url || "";
+
+        document.getElementById("bio").value =
+          profile.bio || "";
+
+        document.getElementById("favourite-album").value =
+          profile.favourite_album || "";
+
+        document.getElementById("visibility").value =
+          String(profile.is_public ?? 1);
+
+        avatarInput.dispatchEvent(new Event("input"));
+        bannerInput.dispatchEvent(new Event("input"));
+      }
+
+      try {
+        await loadProfile();
+      } catch (error) {
+        message.textContent = error.message;
+      }
+
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        message.textContent = "Saving profile...";
+
+        try {
+          const token = await clerk.session.getToken();
+
+          const response = await fetch("/api/profile", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              username: document.getElementById("username").value.trim(),
+              display_name: document.getElementById("display-name").value.trim(),
+              avatar_url: avatarInput.value.trim(),
+              banner_url: bannerInput.value.trim(),
+              bio: document.getElementById("bio").value.trim(),
+              favourite_album: document.getElementById("favourite-album").value,
+              is_public: Number(document.getElementById("visibility").value)
+            })
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || "Could not save profile.");
+          }
+
+          message.textContent = "Your profile has been saved!";
+        } catch (error) {
+          message.textContent = error.message;
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
