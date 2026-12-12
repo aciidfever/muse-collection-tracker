@@ -100,7 +100,11 @@ export async function onRequestGet({ request, env }) {
         e.catalog_number,
         r.title AS release_title,
         r.category AS release_category,
-        r.release_date
+        r.release_date,
+        CASE
+          WHEN r.id = 'will-of-the-people' THEN 'images/wotp.jpg'
+          ELSE 'images/' || r.id || '.jpg'
+        END AS release_image
       FROM user_collection uc
       JOIN editions e ON e.id = uc.edition_id
       JOIN releases r ON r.id = e.release_id
