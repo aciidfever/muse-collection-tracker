@@ -22,14 +22,18 @@
 
   <style>
     .profile-editor {
-      max-width: 850px;
+      max-width: 1000px;
       margin: 45px auto;
       padding: 0 20px;
     }
 
-    .profile-editor h1 {
+    .profile-editor h1,
+    .showcase-section h2 {
       font-family: "Playfair Display", serif;
       color: #873b49;
+    }
+
+    .profile-editor h1 {
       margin-bottom: 8px;
     }
 
@@ -38,11 +42,13 @@
       margin-bottom: 30px;
     }
 
-    .profile-form {
+    .profile-form,
+    .showcase-section {
       background: white;
       border: 1px solid #e8e1d9;
       border-radius: 12px;
       padding: 28px;
+      margin-bottom: 30px;
     }
 
     .profile-banner-preview {
@@ -100,32 +106,136 @@
       margin-top: 6px;
     }
 
-    .profile-save-button {
+    .profile-save-button,
+    .showcase-add-button,
+    .showcase-remove-button {
       background: #873b49;
       color: white;
       border: none;
-      padding: 13px 25px;
+      padding: 11px 18px;
       border-radius: 7px;
       font-weight: 600;
       cursor: pointer;
+      font: inherit;
     }
 
-    .profile-save-button:hover {
+    .profile-save-button:hover,
+    .showcase-add-button:hover {
       background: #a51d29;
     }
 
-    #profile-message {
+    .showcase-remove-button {
+      background: white;
+      color: #873b49;
+      border: 1px solid #873b49;
+    }
+
+    .showcase-remove-button:hover {
+      background: #f7f1f1;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    #profile-message,
+    #showcase-message {
       margin-top: 18px;
       font-size: 14px;
     }
 
+    .showcase-section h2 {
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+
+    .showcase-intro {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .showcase-count {
+      color: #873b49;
+      font-weight: 700;
+      margin-bottom: 25px;
+    }
+
+    .showcase-category {
+      margin-top: 28px;
+    }
+
+    .showcase-category h3 {
+      color: #873b49;
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .showcase-card {
+      border: 1px solid #e8e1d9;
+      border-radius: 10px;
+      padding: 12px;
+      min-width: 0;
+    }
+
+    .showcase-card img {
+      width: 100%;
+      height: 150px;
+      object-fit: contain;
+      background: #f7f5f1;
+      border-radius: 7px;
+      margin-bottom: 10px;
+    }
+
+    .showcase-card h4 {
+      color: #333;
+      font-size: 14px;
+      margin: 5px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .showcase-card p {
+      color: #777;
+      font-size: 12px;
+      margin: 5px 0 12px;
+    }
+
+    .showcase-card button {
+      width: 100%;
+      font-size: 12px;
+    }
+
+    .showcase-empty {
+      color: #777;
+      font-size: 14px;
+      padding: 15px 0;
+    }
+
+    @media (max-width: 800px) {
+      .showcase-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
     @media (max-width: 600px) {
-      .profile-form {
+      .profile-form,
+      .showcase-section {
         padding: 18px;
       }
 
       .profile-banner-preview {
         height: 140px;
+      }
+
+      .showcase-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
   </style>
@@ -151,6 +261,8 @@
 
     <h1>Edit Your Profile</h1>
     <p>Customise your Muse Archive profile.</p>
+
+    <!-- PROFILE SETTINGS -->
 
     <form class="profile-form" id="profile-form">
 
@@ -252,31 +364,123 @@
       <div id="profile-message"></div>
 
     </form>
+
+    <!-- SHOWCASE MANAGER -->
+
+    <section class="showcase-section">
+
+      <h2>Your Profile Showcase</h2>
+
+      <p class="showcase-intro">
+        Choose items from your collection to display on your public profile.
+        Your showcase can contain up to 12 items.
+      </p>
+
+      <div class="showcase-count" id="showcase-count">
+        0 / 12 items selected
+      </div>
+
+      <div id="showcase-message"></div>
+
+      <div class="showcase-category">
+        <h3>Music Collection</h3>
+        <div class="showcase-grid" id="music-showcase-options"></div>
+      </div>
+
+      <div class="showcase-category">
+        <h3>Merchandise Collection</h3>
+        <div class="showcase-grid" id="merch-showcase-options"></div>
+      </div>
+
+    </section>
+
   </main>
 
   <script>
     window.addEventListener("load", async () => {
       const clerk = window.Clerk;
 
+      const form = document.getElementById("profile-form");
+      const message = document.getElementById("profile-message");
+      const showcaseMessage = document.getElementById("showcase-message");
+
+      const avatarInput = document.getElementById("avatar-url");
+      const bannerInput = document.getElementById("banner-url");
+
+      const musicContainer =
+        document.getElementById("music-showcase-options");
+
+      const merchContainer =
+        document.getElementById("merch-showcase-options");
+
+      const showcaseCount =
+        document.getElementById("showcase-count");
+
+      let token = null;
+      let showcase = [];
+      let musicCollection = [];
+      let merchandiseCollection = [];
+
+      const MAX_SHOWCASE_ITEMS = 12;
+
       if (!clerk) {
-        document.getElementById("profile-message").textContent =
-          "Authentication could not be loaded.";
+        message.textContent = "Authentication could not be loaded.";
         return;
       }
 
       await clerk.load();
 
       if (!clerk.user) {
-        document.getElementById("profile-message").textContent =
-          "Please sign in to edit your profile.";
+        message.textContent = "Please sign in to edit your profile.";
         return;
       }
 
-      const form = document.getElementById("profile-form");
-      const message = document.getElementById("profile-message");
+      async function apiRequest(url, options = {}) {
+        const response = await fetch(url, {
+          ...options,
+          headers: {
+            ...(options.headers || {}),
+            Authorization: `Bearer ${token}`
+          }
+        });
 
-      const avatarInput = document.getElementById("avatar-url");
-      const bannerInput = document.getElementById("banner-url");
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Something went wrong.");
+        }
+
+        return data;
+      }
+
+      function safeImage(url) {
+        if (!url) return "https://placehold.co/300x200?text=Muse+Archive";
+
+        try {
+          const parsed = new URL(url, window.location.origin);
+
+          if (
+            parsed.protocol !== "https:" &&
+            parsed.protocol !== "http:"
+          ) {
+            return "https://placehold.co/300x200?text=Muse+Archive";
+          }
+
+          return parsed.href;
+        } catch {
+          return "https://placehold.co/300x200?text=Muse+Archive";
+        }
+      }
+
+      function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[character]);
+      }
 
       function updatePreview(input, preview, isBanner) {
         input.addEventListener("input", () => {
@@ -284,10 +488,10 @@
 
           if (isBanner) {
             preview.style.backgroundImage = url
-              ? `url("${url.replace(/["\\]/g, "")}")`
+              ? `url("${safeImage(url).replace(/["\\]/g, "")}")`
               : "none";
           } else {
-            preview.src = url || "https://placehold.co/110x110?text=Avatar";
+            preview.src = safeImage(url);
           }
         });
       }
@@ -304,20 +508,10 @@
         true
       );
 
+      // LOAD PROFILE
+
       async function loadProfile() {
-        const token = await clerk.session.getToken();
-
-        const response = await fetch("/api/profile", {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.error || "Could not load profile.");
-        }
+        const data = await apiRequest("/api/profile");
 
         if (!data.profile) return;
 
@@ -345,11 +539,7 @@
         bannerInput.dispatchEvent(new Event("input"));
       }
 
-      try {
-        await loadProfile();
-      } catch (error) {
-        message.textContent = error.message;
-      }
+      // SAVE PROFILE
 
       form.addEventListener("submit", async event => {
         event.preventDefault();
@@ -357,13 +547,10 @@
         message.textContent = "Saving profile...";
 
         try {
-          const token = await clerk.session.getToken();
-
-          const response = await fetch("/api/profile", {
+          await apiRequest("/api/profile", {
             method: "POST",
             headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`
+              "Content-Type": "application/json"
             },
             body: JSON.stringify({
               username: document.getElementById("username").value.trim(),
@@ -376,17 +563,254 @@
             })
           });
 
-          const data = await response.json();
-
-          if (!response.ok) {
-            throw new Error(data.error || "Could not save profile.");
-          }
-
           message.textContent = "Your profile has been saved!";
         } catch (error) {
           message.textContent = error.message;
         }
       });
+
+      // LOAD COLLECTIONS AND SHOWCASE
+
+      async function loadShowcaseData() {
+        showcaseMessage.textContent = "Loading your collections...";
+
+        const [musicData, merchData, showcaseData] = await Promise.all([
+          apiRequest("/api/collection"),
+          apiRequest("/api/merchandise-collection"),
+          apiRequest("/api/profile-showcase")
+        ]);
+
+        musicCollection = musicData.collection || [];
+        merchandiseCollection = merchData.collection || [];
+        showcase = showcaseData.showcase || [];
+
+        renderShowcaseOptions();
+
+        showcaseMessage.textContent = "";
+      }
+
+      function getShowcaseEntry(type, id) {
+        return showcase.find(item =>
+          item.item_type === type && item.item_id === id
+        );
+      }
+
+      function updateShowcaseCount() {
+        showcaseCount.textContent =
+          `${showcase.length} / ${MAX_SHOWCASE_ITEMS} items selected`;
+      }
+
+      function renderShowcaseOptions() {
+        updateShowcaseCount();
+
+        renderMusicOptions();
+        renderMerchOptions();
+      }
+
+      // MUSIC OPTIONS
+
+      function renderMusicOptions() {
+        if (!musicCollection.length) {
+          musicContainer.innerHTML =
+            '<p class="showcase-empty">You have no music editions in your collection yet.</p>';
+          return;
+        }
+
+        musicContainer.innerHTML = musicCollection.map(item => {
+          const existing = getShowcaseEntry("music", item.edition_id);
+
+          const title = [
+            item.release_title,
+            item.edition_name || item.format
+          ].filter(Boolean).join(" — ");
+
+          const image = safeImage(item.release_image);
+
+          return `
+            <article class="showcase-card">
+              <img
+                src="${escapeHTML(image)}"
+                alt="${escapeHTML(title)}"
+                loading="lazy"
+                onerror="this.src='https://placehold.co/300x200?text=Muse+Archive'"
+              >
+
+              <h4>${escapeHTML(title)}</h4>
+
+              <p>${escapeHTML(item.format || "Music edition")}</p>
+
+              ${
+                existing
+                  ? `<button
+                       class="showcase-remove-button"
+                       data-showcase-id="${existing.showcase_id}">
+                       Remove from Showcase
+                     </button>`
+                  : `<button
+                       class="showcase-add-button"
+                       data-type="music"
+                       data-item-id="${escapeHTML(item.edition_id)}"
+                       ${showcase.length >= MAX_SHOWCASE_ITEMS ? "disabled" : ""}>
+                       Add to Showcase
+                     </button>`
+              }
+            </article>
+          `;
+        }).join("");
+      }
+
+      // MERCHANDISE OPTIONS
+
+      function renderMerchOptions() {
+        if (!merchandiseCollection.length) {
+          merchContainer.innerHTML =
+            '<p class="showcase-empty">You have no merchandise in your collection yet.</p>';
+          return;
+        }
+
+        merchContainer.innerHTML = merchandiseCollection.map(item => {
+          const existing = getShowcaseEntry(
+            "merchandise",
+            item.merchandise_id
+          );
+
+          const title = item.name || "Merchandise item";
+
+          const image = safeImage(
+            item.images?.[0]?.image_path
+          );
+
+          return `
+            <article class="showcase-card">
+              <img
+                src="${escapeHTML(image)}"
+                alt="${escapeHTML(title)}"
+                loading="lazy"
+                onerror="this.src='https://placehold.co/300x200?text=Muse+Archive'"
+              >
+
+              <h4>${escapeHTML(title)}</h4>
+
+              <p>${escapeHTML(item.category || "Merchandise")}</p>
+
+              ${
+                existing
+                  ? `<button
+                       class="showcase-remove-button"
+                       data-showcase-id="${existing.showcase_id}">
+                       Remove from Showcase
+                     </button>`
+                  : `<button
+                       class="showcase-add-button"
+                       data-type="merchandise"
+                       data-item-id="${escapeHTML(item.merchandise_id)}"
+                       ${showcase.length >= MAX_SHOWCASE_ITEMS ? "disabled" : ""}>
+                       Add to Showcase
+                     </button>`
+              }
+            </article>
+          `;
+        }).join("");
+      }
+
+      // ADD OR REMOVE SHOWCASE ITEMS
+
+      async function addShowcaseItem(type, itemId) {
+        if (showcase.length >= MAX_SHOWCASE_ITEMS) {
+          showcaseMessage.textContent =
+            "Your showcase is full. Remove an item before adding another.";
+          return;
+        }
+
+        showcaseMessage.textContent = "Adding item...";
+
+        const body = type === "music"
+          ? { edition_id: itemId }
+          : { merchandise_id: itemId };
+
+        try {
+          await apiRequest("/api/profile-showcase", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(body)
+          });
+
+          await loadShowcaseData();
+
+          showcaseMessage.textContent = "Item added to your showcase!";
+        } catch (error) {
+          showcaseMessage.textContent = error.message;
+        }
+      }
+
+      async function removeShowcaseItem(showcaseId) {
+        showcaseMessage.textContent = "Removing item...";
+
+        try {
+          await apiRequest("/api/profile-showcase", {
+            method: "DELETE",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              showcase_id: Number(showcaseId)
+            })
+          });
+
+          await loadShowcaseData();
+
+          showcaseMessage.textContent = "Item removed from your showcase.";
+        } catch (error) {
+          showcaseMessage.textContent = error.message;
+        }
+      }
+
+      musicContainer.addEventListener("click", event => {
+        const addButton = event.target.closest(".showcase-add-button");
+        const removeButton = event.target.closest(".showcase-remove-button");
+
+        if (addButton) {
+          addShowcaseItem(
+            addButton.dataset.type,
+            addButton.dataset.itemId
+          );
+        }
+
+        if (removeButton) {
+          removeShowcaseItem(removeButton.dataset.showcaseId);
+        }
+      });
+
+      merchContainer.addEventListener("click", event => {
+        const addButton = event.target.closest(".showcase-add-button");
+        const removeButton = event.target.closest(".showcase-remove-button");
+
+        if (addButton) {
+          addShowcaseItem(
+            addButton.dataset.type,
+            addButton.dataset.itemId
+          );
+        }
+
+        if (removeButton) {
+          removeShowcaseItem(removeButton.dataset.showcaseId);
+        }
+      });
+
+      // INITIAL LOAD
+
+      try {
+        token = await clerk.session.getToken();
+
+        await loadProfile();
+        await loadShowcaseData();
+
+      } catch (error) {
+        message.textContent = error.message;
+        showcaseMessage.textContent = error.message;
+      }
     });
   </script>
 
