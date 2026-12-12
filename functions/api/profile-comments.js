@@ -92,6 +92,7 @@ async function getPublicProfile(env, username) {
 }
 
 // LOAD COMMENTS
+
 export async function onRequestGet({ request, env }) {
   try {
     const url = new URL(request.url);
@@ -113,11 +114,18 @@ export async function onRequestGet({ request, env }) {
       );
     }
 
+    let viewerUserId = null;
+
+    if (request.headers.get("Authorization")) {
+      viewerUserId = await getUserId(request);
+    }
+
     const result = await env.DB.prepare(`
       SELECT
         c.id,
         c.comment,
         c.created_at,
+        c.commenter_user_id,
         p.username,
         p.display_name,
         p.avatar_url
@@ -128,9 +136,23 @@ export async function onRequestGet({ request, env }) {
       ORDER BY c.created_at DESC, c.id DESC
     `).bind(profile.user_id).all();
 
-    return Response.json({
-      comments: result.results || []
-    });
+    const comments = (result.results || []).map(comment => ({
+      id: comment.id,
+      comment: comment.comment,
+      created_at: comment.created_at,
+      username: comment.username,
+      display_name: comment.display_name,
+      avatar_url: comment.avatar_url,
+      can_delete: Boolean(
+        viewerUserId &&
+        (
+          viewerUserId === comment.commenter_user_id ||
+          viewerUserId === profile.user_id
+        )
+      )
+    }));
+
+    return Response.json({ comments });
 
   } catch (error) {
     return errorResponse(error, "Could not load comments.");
