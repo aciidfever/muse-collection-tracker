@@ -101,6 +101,39 @@ export async function onRequest({ request, env }) {
 
   try {
     if (request.method === "GET") {
+      const url = new URL(request.url);
+      const username = url.searchParams.get("username");
+
+      // Look up one member and their assigned tags.
+      if (username) {
+        const member = await env.DB.prepare(`
+          SELECT user_id, username, display_name
+          FROM user_profiles
+          WHERE username = ?
+        `).bind(username.trim()).first();
+
+        if (!member) {
+          return Response.json(
+            { error: "Member not found." },
+            { status: 404 }
+          );
+        }
+
+        const result = await env.DB.prepare(`
+          SELECT id, tag_name, tag_color, sort_order
+          FROM user_profile_tags
+          WHERE user_id = ?
+          ORDER BY sort_order ASC, id ASC
+        `).bind(member.user_id).all();
+
+        return Response.json({
+          success: true,
+          member,
+          tags: result.results || []
+        });
+      }
+
+      // Otherwise, return all assigned tags.
       const result = await env.DB.prepare(`
         SELECT
           t.id,
@@ -120,7 +153,7 @@ export async function onRequest({ request, env }) {
         tags: result.results || []
       });
     }
-
+    
     if (request.method === "POST") {
       const body = await request.json();
 
