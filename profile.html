@@ -357,15 +357,31 @@
         >
       </div>
 
-      <div class="profile-field">
-        <label for="avatar-url">Profile Picture URL</label>
-        <input
-          id="avatar-url"
-          name="avatar_url"
-          type="url"
-          placeholder="https://example.com/avatar.jpg"
-        >
-      </div>
+<div class="profile-field">
+  <label for="avatar-upload">Upload Profile Picture</label>
+  <input
+    id="avatar-upload"
+    type="file"
+    accept="image/gif,image/png,image/jpeg,image/webp"
+  >
+  <div class="profile-help">
+    GIF, PNG, JPG or WebP. Maximum file size: 2 MB.
+  </div>
+  <button type="button" id="upload-avatar-button" class="profile-save-button">
+    Upload Avatar
+  </button>
+  <div id="avatar-upload-message"></div>
+</div>
+
+<div class="profile-field">
+  <label for="avatar-url">Or use a Profile Picture URL</label>
+  <input
+    id="avatar-url"
+    name="avatar_url"
+    type="url"
+    placeholder="https://example.com/avatar.jpg"
+  >
+</div>
 
       <div class="profile-field">
         <label for="banner-url">Profile Banner URL</label>
