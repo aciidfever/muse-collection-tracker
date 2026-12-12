@@ -80,6 +80,28 @@
   margin-bottom: 8px;
 }
 
+.follow-button {
+  background: #873b49;
+  color: white;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.follow-button:hover {
+  background: #a51d29;
+}
+
+.follow-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+    
 .profile-tags {
   display: flex;
   flex-wrap: wrap;
@@ -754,6 +776,8 @@ const profileTagsHTML = profileTags.length
   </div>
 
   ${profileTagsHTML}
+
+  <div id="follow-button-container"></div>
 </div>
           </div>
 
@@ -822,6 +846,85 @@ const profileTagsHTML = profileTags.length
           </section>
         `;
 
+// FOLLOW / UNFOLLOW BUTTON
+
+const followContainer = document.getElementById("follow-button-container");
+
+if (followContainer && token && currentUserId !== profile.user_id) {
+  try {
+    const followResponse = await fetch(
+      `/api/follows?username=${encodeURIComponent(profile.username)}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+
+    const followData = await followResponse.json();
+
+    if (!followResponse.ok) {
+      throw new Error(followData.error || "Could not load follow status.");
+    }
+
+    if (!followData.is_self) {
+      const followButton = document.createElement("button");
+      followButton.type = "button";
+      followButton.className = "follow-button";
+
+      function updateFollowButton(following) {
+        followButton.textContent = following ? "Unfollow" : "Follow";
+        followButton.dataset.following = String(following);
+      }
+
+      updateFollowButton(followData.following);
+      followContainer.appendChild(followButton);
+
+      followButton.addEventListener("click", async () => {
+        const following = followButton.dataset.following === "true";
+
+        followButton.disabled = true;
+        followButton.textContent = following ? "Unfollowing..." : "Following...";
+
+        try {
+          const response = await fetch(
+            following
+              ? `/api/follows?username=${encodeURIComponent(profile.username)}`
+              : "/api/follows",
+            {
+              method: following ? "DELETE" : "POST",
+              headers: {
+                Authorization: `Bearer ${token}`,
+                ...(following ? {} : { "Content-Type": "application/json" })
+              },
+              ...(following ? {} : {
+                body: JSON.stringify({ username: profile.username })
+              })
+            }
+          );
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.error || "Could not update follow status.");
+          }
+
+          updateFollowButton(result.following);
+
+        } catch (error) {
+          alert(error.message);
+          updateFollowButton(following);
+        } finally {
+          followButton.disabled = false;
+        }
+      });
+    }
+
+  } catch (error) {
+    console.error("Follow button error:", error);
+  }
+}
+        
         // COMMENT FORM
 
         const formContainer =
