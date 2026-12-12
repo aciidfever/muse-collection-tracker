@@ -605,6 +605,82 @@
         false
       );
 
+
+const avatarUploadInput = document.getElementById("avatar-upload");
+const uploadAvatarButton = document.getElementById("upload-avatar-button");
+const avatarUploadMessage = document.getElementById("avatar-upload-message");
+
+uploadAvatarButton.addEventListener("click", async () => {
+  const file = avatarUploadInput.files[0];
+
+  if (!file) {
+    avatarUploadMessage.textContent = "Please choose an image first.";
+    return;
+  }
+
+  const allowedTypes = [
+    "image/gif",
+    "image/png",
+    "image/jpeg",
+    "image/webp"
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    avatarUploadMessage.textContent =
+      "Please choose a GIF, PNG, JPG or WebP image.";
+    return;
+  }
+
+  if (file.size > 2 * 1024 * 1024) {
+    avatarUploadMessage.textContent =
+      "The image must be smaller than 2 MB.";
+    return;
+  }
+
+  uploadAvatarButton.disabled = true;
+  uploadAvatarButton.textContent = "Uploading...";
+  avatarUploadMessage.textContent = "";
+
+  try {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const currentToken = await clerk.session.getToken();
+
+    const response = await fetch("/api/avatar", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${currentToken}`
+      },
+      body: formData
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Could not upload your avatar.");
+    }
+
+    avatarInput.value = new URL(
+      data.avatar_url,
+      window.location.origin
+    ).href;
+
+    avatarInput.dispatchEvent(new Event("input", { bubbles: true }));
+
+    avatarUploadMessage.textContent =
+      "Avatar uploaded! Click Save Profile to apply it.";
+
+    avatarUploadInput.value = "";
+  } catch (error) {
+    console.error("Avatar upload error:", error);
+    avatarUploadMessage.textContent = error.message;
+  } finally {
+    uploadAvatarButton.disabled = false;
+    uploadAvatarButton.textContent = "Upload Avatar";
+  }
+});
+      
       updatePreview(
         bannerInput,
         document.getElementById("banner-preview"),
