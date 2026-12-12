@@ -753,6 +753,42 @@
       merchandiseList.appendChild(grid);
     }
 
+    // WANTLIST CONTROLS
+    function createWantlistControls(item) {
+      const wrapper = document.createElement("div");
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "merchandise-wantlist-button";
+
+      const status = document.createElement("small");
+      status.className = "merchandise-wantlist-status";
+      status.setAttribute("role", "status");
+
+      if (!currentToken) {
+        button.textContent = "+ Add to Wantlist";
+        button.disabled = true;
+        status.textContent = "Sign in to save items to your Wantlist.";
+      } else {
+        const isAdded = merchandiseWantlistIds.has(String(item.id));
+
+        button.textContent = isAdded
+          ? "✓ On Your Wantlist"
+          : "+ Add to Wantlist";
+
+        if (isAdded) {
+          button.classList.add("is-added");
+        }
+
+        button.addEventListener("click", () => {
+          updateMerchandiseWantlist(item.id, button, status);
+        });
+      }
+
+      wrapper.append(button, status);
+      return wrapper;
+    }
+    
     // OWNERSHIP CONTROLS
     function createOwnershipControls(item) {
   const saved = ownership[item.id];
