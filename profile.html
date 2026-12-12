@@ -715,6 +715,13 @@
       let musicPage = 1;
       let merchPage = 1;
 
+function updateProfileNav(username) {
+  const profileLink = document.getElementById("nav-profile-link");
+  if (!profileLink || !username) return;
+
+  profileLink.href = `user.html?username=${encodeURIComponent(username)}`;
+}
+      
       if (!clerk) {
         message.textContent = "Authentication could not be loaded.";
         return;
@@ -887,13 +894,14 @@
       );
 
       // LOAD PROFILE
-
       async function loadProfile() {
         const data = await apiRequest("/api/profile");
 
         if (!data.profile) return;
 
         const profile = data.profile;
+
+        updateProfileNav(profile.username);
 
         document.getElementById("username").value = profile.username || "";
         document.getElementById("display-name").value = profile.display_name || "";
@@ -910,7 +918,6 @@
       }
 
       // SAVE PROFILE
-
       form.addEventListener("submit", async event => {
         event.preventDefault();
 
@@ -932,6 +939,8 @@
               is_public: Number(document.getElementById("visibility").value)
             })
           });
+
+updateProfileNav(document.getElementById("username").value.trim());
 
           message.textContent = "Your profile has been saved!";
         } catch (error) {
