@@ -220,12 +220,12 @@
   object-fit: contain;
 }
 
-    .stamps-gallery img[src$=".gif"] {
-  width: 90px;
-  height: auto;
-  max-width: none;
-  max-height: none;
-  object-fit: contain;
+.stamps-gallery img[src*=".gif" i] {
+  width: 90px !important;
+  height: 90px !important;
+  max-width: 90px !important;
+  max-height: 90px !important;
+  object-fit: contain !important;
 }
 
 .blinkies-gallery {
