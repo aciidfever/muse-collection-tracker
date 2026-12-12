@@ -463,11 +463,17 @@
         });
 
         if (clerk.user) {
-          currentToken = await clerk.session.getToken();
-          await loadOwnership();
-        } else {
-          signinMessage.hidden = false;
-        }
+  currentToken = await clerk.session.getToken();
+  await loadOwnership();
+
+  try {
+    await loadMerchandiseWantlist();
+  } catch (error) {
+    console.error("Wantlist loading error:", error);
+  }
+} else {
+  signinMessage.hidden = false;
+}
 
         await loadMerchandise();
 
