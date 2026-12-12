@@ -3,80 +3,144 @@ const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
 const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
 
 function decodeBase64Url(value) {
-  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
-  const binary = atob(base64);
-  return Uint8Array.from(binary, char => char.charCodeAt(0));
+  const base64 = value
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
+
+  const padded = base64.padEnd(
+    Math.ceil(base64.length / 4) * 4,
+    "="
+  );
+
+  const binary = atob(padded);
+
+  return Uint8Array.from(
+    binary,
+    char => char.charCodeAt(0)
+  );
 }
 
 async function verifyClerkToken(token, expectedOrigin) {
-  const parts = token.split(".");
-  if (parts.length !== 3) throw new Error("Invalid token");
+  try {
+    const parts = token.split(".");
 
-  const header = JSON.parse(
-    new TextDecoder().decode(decodeBase64Url(parts[0]))
-  );
+    if (parts.length !== 3) {
+      throw new Error("Invalid token format");
+    }
 
-  const claims = JSON.parse(
-    new TextDecoder().decode(decodeBase64Url(parts[1]))
-  );
+    const header = JSON.parse(
+      new TextDecoder().decode(decodeBase64Url(parts[0]))
+    );
 
-  if (header.alg !== "RS256" || !header.kid) {
-    throw new Error("Invalid token algorithm");
+    const claims = JSON.parse(
+      new TextDecoder().decode(decodeBase64Url(parts[1]))
+    );
+
+    if (header.alg !== "RS256" || !header.kid) {
+      throw new Error("Invalid token algorithm");
+    }
+
+    const response = await fetch(JWKS_URL);
+
+    if (!response.ok) {
+      throw new Error("Could not load Clerk signing keys");
+    }
+
+    const jwks = await response.json();
+
+    const jwk = jwks.keys.find(
+      key => key.kid === header.kid
+    );
+
+    if (!jwk) {
+      throw new Error("Clerk signing key not found");
+    }
+
+    const publicKey = await crypto.subtle.importKey(
+      "jwk",
+      jwk,
+      {
+        name: "RSASSA-PKCS1-v1_5",
+        hash: "SHA-256"
+      },
+      false,
+      ["verify"]
+    );
+
+    const valid = await crypto.subtle.verify(
+      "RSASSA-PKCS1-v1_5",
+      publicKey,
+      decodeBase64Url(parts[2]),
+      new TextEncoder().encode(
+        `${parts[0]}.${parts[1]}`
+      )
+    );
+
+    if (!valid) {
+      throw new Error("Invalid token signature");
+    }
+
+    const now = Math.floor(Date.now() / 1000);
+
+    if (claims.iss !== CLERK_ISSUER) {
+      throw new Error("Clerk issuer mismatch");
+    }
+
+    if (!claims.sub) {
+      throw new Error("Missing Clerk user ID");
+    }
+
+    if (
+      typeof claims.exp !== "number" ||
+      claims.exp <= now
+    ) {
+      throw new Error("Clerk session expired");
+    }
+
+    if (claims.nbf && claims.nbf > now) {
+      throw new Error("Clerk session not active yet");
+    }
+
+    if (claims.azp) {
+      let authorizedOrigin;
+
+      try {
+        authorizedOrigin = new URL(claims.azp).origin;
+      } catch {
+        throw new Error("Invalid authorized origin");
+      }
+
+      if (authorizedOrigin !== expectedOrigin) {
+        throw new Error("Authorized origin mismatch");
+      }
+    }
+
+    return claims.sub;
+
+  } catch (error) {
+    console.error(
+      "CLERK VERIFICATION ERROR:",
+      error.message
+    );
+
+    throw error;
   }
-
-  const response = await fetch(JWKS_URL);
-  if (!response.ok) throw new Error("Could not load signing keys");
-
-  const jwks = await response.json();
-  const jwk = jwks.keys.find(key => key.kid === header.kid);
-
-  if (!jwk) throw new Error("Signing key not found");
-
-  const publicKey = await crypto.subtle.importKey(
-    "jwk",
-    jwk,
-    {
-      name: "RSASSA-PKCS1-v1_5",
-      hash: "SHA-256"
-    },
-    false,
-    ["verify"]
-  );
-
-  const valid = await crypto.subtle.verify(
-    "RSASSA-PKCS1-v1_5",
-    publicKey,
-    decodeBase64Url(parts[2]),
-    new TextEncoder().encode(`${parts[0]}.${parts[1]}`)
-  );
-
-  const now = Math.floor(Date.now() / 1000);
-
-  if (
-    !valid ||
-    claims.iss !== CLERK_ISSUER ||
-    !claims.sub ||
-    !claims.exp ||
-    claims.exp <= now ||
-    (claims.nbf && claims.nbf > now) ||
-    (claims.azp && claims.azp !== expectedOrigin)
-  ) {
-    throw new Error("Authentication failed");
-  }
-
-  return claims.sub;
 }
 
 async function getUserId(request) {
   const token = request.headers
     .get("Authorization")
-    ?.replace(/^Bearer\s+/i, "");
+    ?.replace(/^Bearer\s+/i, "")
+    .trim();
 
   if (!token) {
     throw new Error("Please sign in first.");
   }
 
-  return verifyClerkToken(token, new URL(request.url).origin);
+  return verifyClerkToken(
+    token,
+    new URL(request.url).origin
+  );
 }
 
 function errorResponse(error, message) {
@@ -132,7 +196,10 @@ export async function onRequestGet({ request, env }) {
         AND is_public = 1
       `).bind(username).first();
 
-      const stats = await getCollectionStats(env, owner.user_id);
+      const stats = await getCollectionStats(
+        env,
+        owner.user_id
+      );
 
       return Response.json({
         profile,
@@ -164,7 +231,10 @@ export async function onRequestGet({ request, env }) {
     });
 
   } catch (error) {
-    return errorResponse(error, "Could not load your profile.");
+    return errorResponse(
+      error,
+      "Could not load your profile."
+    );
   }
 }
 
@@ -210,6 +280,7 @@ export async function onRequestPost({ request, env }) {
     const bannerUrl = body.banner_url ?? "";
     const bio = body.bio ?? "";
     const favouriteAlbum = body.favourite_album ?? "";
+
     const isPublic = body.is_public === undefined
       ? 1
       : body.is_public;
@@ -219,7 +290,9 @@ export async function onRequestPost({ request, env }) {
       !/^[a-zA-Z0-9_]{3,24}$/.test(username)
     ) {
       return Response.json(
-        { error: "Username must be 3–24 characters and contain only letters, numbers or underscores." },
+        {
+          error: "Username must be 3–24 characters and contain only letters, numbers or underscores."
+        },
         { status: 400 }
       );
     }
@@ -283,7 +356,11 @@ export async function onRequestPost({ request, env }) {
     });
 
   } catch (error) {
-    console.error("PROFILE SAVE ERROR:", error.message, error.stack);
+    console.error(
+      "PROFILE SAVE ERROR:",
+      error.message,
+      error.stack
+    );
 
     if (
       error.message &&
@@ -295,9 +372,9 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-return Response.json(
-  { error: `Profile save failed: ${error.message}` },
-  { status: 500 }
-);
+    return errorResponse(
+      error,
+      "Could not save your profile."
+    );
   }
 }
