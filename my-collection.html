@@ -377,98 +377,114 @@
       return actions;
     }
 
-    // DISPLAY MUSIC COLLECTION
-    function renderMusicCollection(collection, content) {
-      const section = createSection("Music Collection");
+   
+// DISPLAY MUSIC COLLECTION
+function renderMusicCollection(collection, content) {
+  const section = createSection("Music Collection");
 
-      if (collection.length === 0) {
-        section.appendChild(
-          createEmptyMessage(
-            "You haven't added any music editions to your collection yet."
-          )
-        );
+  if (collection.length === 0) {
+    section.appendChild(
+      createEmptyMessage(
+        "You haven't added any music editions to your collection yet."
+      )
+    );
 
-        content.appendChild(section);
-        return;
-      }
+    content.appendChild(section);
+    return;
+  }
 
-      const grid = document.createElement("div");
-      grid.className = "collection-grid";
+  const grid = document.createElement("div");
+  grid.className = "collection-grid";
 
-      collection.forEach(item => {
-        const card = document.createElement("article");
-        card.className = "collection-item";
+  collection.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "collection-item";
 
-        const title = document.createElement("h3");
+    // ALBUM COVER
+    if (item.release_image) {
+      const image = document.createElement("img");
 
-        title.textContent =
-          item.release_title ||
-          item.release_name ||
-          item.title ||
-          "Muse release";
+      image.className = "collection-image";
+      image.src = item.release_image;
+      image.alt = item.release_title || "Muse release artwork";
 
-        const details = document.createElement("div");
-        details.className = "collection-details";
+      image.onerror = () => {
+        image.style.display = "none";
+      };
 
-        addDetail(details, "Format", item.format);
-        addDetail(details, "Edition", item.edition_name);
-        addDetail(details, "Region", item.region);
-        addDetail(details, "Catalogue number", item.catalog_number);
-        addDetail(details, "Quantity", item.quantity);
-
-        const isNumbered =
-          /numbered/i.test(item.edition_name || "") ||
-          /numbered/i.test(item.edition_description || "");
-
-        if (isNumbered) {
-          const numberedDetails = document.createElement("div");
-          numberedDetails.className = "collection-numbered-details";
-
-          addDetail(
-            numberedDetails,
-            "Your copy number",
-            item.copy_number !== null &&
-            item.copy_number !== undefined
-              ? Number(item.copy_number).toLocaleString("en-US")
-              : null
-          );
-
-          addDetail(
-            numberedDetails,
-            "Total produced",
-            item.limited_quantity !== null &&
-            item.limited_quantity !== undefined
-              ? Number(item.limited_quantity).toLocaleString("en-US")
-              : null
-          );
-
-          if (numberedDetails.children.length > 0) {
-            details.appendChild(numberedDetails);
-          }
-        }
-
-        const link = document.createElement("a");
-        link.href =
-          `edition?id=${encodeURIComponent(item.edition_id)}`;
-        link.textContent = "View Details";
-
-        const linkParagraph = document.createElement("p");
-        linkParagraph.appendChild(link);
-
-        const removeButton = createRemoveButton(
-          "Remove from collection",
-          "Remove this edition from your collection?",
-          "/api/collection",
-          { edition_id: String(item.edition_id) }
-        );
-
-        card.append(title, details, linkParagraph, removeButton);
-        grid.appendChild(card);
-      });
-
-      section.appendChild(grid);
-      content.appendChild(section);
+      card.appendChild(image);
     }
+
+    const title = document.createElement("h3");
+
+    title.textContent =
+      item.release_title ||
+      item.release_name ||
+      item.title ||
+      "Muse release";
+
+    const details = document.createElement("div");
+    details.className = "collection-details";
+
+    addDetail(details, "Format", item.format);
+    addDetail(details, "Edition", item.edition_name);
+    addDetail(details, "Region", item.region);
+    addDetail(details, "Catalogue number", item.catalog_number);
+    addDetail(details, "Quantity", item.quantity);
+
+    const isNumbered =
+      /numbered/i.test(item.edition_name || "") ||
+      /numbered/i.test(item.edition_description || "");
+
+    if (isNumbered) {
+      const numberedDetails = document.createElement("div");
+      numberedDetails.className = "collection-numbered-details";
+
+      addDetail(
+        numberedDetails,
+        "Your copy number",
+        item.copy_number !== null &&
+        item.copy_number !== undefined
+          ? Number(item.copy_number).toLocaleString("en-US")
+          : null
+      );
+
+      addDetail(
+        numberedDetails,
+        "Total produced",
+        item.limited_quantity !== null &&
+        item.limited_quantity !== undefined
+          ? Number(item.limited_quantity).toLocaleString("en-US")
+          : null
+      );
+
+      if (numberedDetails.children.length > 0) {
+        details.appendChild(numberedDetails);
+      }
+    }
+
+    const link = document.createElement("a");
+    link.href =
+      `edition?id=${encodeURIComponent(item.edition_id)}`;
+    link.textContent = "View Details";
+
+    const linkParagraph = document.createElement("p");
+    linkParagraph.appendChild(link);
+
+    const removeButton = createRemoveButton(
+      "Remove from collection",
+      "Remove this edition from your collection?",
+      "/api/collection",
+      { edition_id: String(item.edition_id) }
+    );
+
+    card.append(title, details, linkParagraph, removeButton);
+    grid.appendChild(card);
+  });
+
+  section.appendChild(grid);
+  content.appendChild(section);
+}
 
     // DISPLAY MERCHANDISE COLLECTION
     function renderMerchandiseCollection(collection, content) {
