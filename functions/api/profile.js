@@ -295,10 +295,11 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-return Response.json(
-  {
-    error: `Profile save failed: ${error.message || "Unknown error"}`
-  },
-  { status: 500 }
-);
+    return Response.json(
+      {
+        error: `Profile save failed: ${error.message || "Unknown error"}`
+      },
+      { status: 500 }
+    );
+  }
 }
