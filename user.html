@@ -565,8 +565,46 @@
         const profile = data.profile;
         const stats = data.stats;
 
-        // IMAGE URL HELPER - DECLARED BEFORE DECORATIONS
+const profile = data.profile;
+const stats = data.stats;
 
+// LOAD ADMIN-ASSIGNED PROFILE TAGS
+const tagsResponse = await fetch(
+  `/api/profile-tags?username=${encodeURIComponent(username)}`
+);
+
+const tagsData = await tagsResponse.json();
+
+if (!tagsResponse.ok) {
+  throw new Error(tagsData.error || "Could not load profile tags.");
+}
+
+const profileTags = tagsData.tags || [];
+
+const profileTagsHTML = profileTags.length
+  ? `
+    <div class="profile-tags">
+      ${profileTags.map(tag => {
+        const allowedColors = [
+          "burgundy", "red", "pink", "purple", "blue",
+          "green", "orange", "gold", "grey"
+        ];
+
+        const color = allowedColors.includes(tag.tag_color)
+          ? tag.tag_color
+          : "burgundy";
+
+        return `
+          <span class="profile-tag profile-tag-${color}">
+            ${escapeHTML(tag.tag_name)}
+          </span>
+        `;
+      }).join("")}
+    </div>
+  `
+  : "";
+        
+        // IMAGE URL HELPER - DECLARED BEFORE DECORATIONS
         const safeImage = url => {
           if (!url) return "";
 
@@ -703,12 +741,14 @@
               alt="Profile picture"
             >
 
-            <div>
-              <h1>${escapeHTML(profile.display_name || profile.username)}</h1>
-              <div class="profile-username">
-                @${escapeHTML(profile.username)}
-              </div>
-            </div>
+<div>
+  <h1>${escapeHTML(profile.display_name || profile.username)}</h1>
+  <div class="profile-username">
+    @${escapeHTML(profile.username)}
+  </div>
+
+  ${profileTagsHTML}
+</div>
           </div>
 
           <section class="profile-content">
