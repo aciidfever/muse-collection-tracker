@@ -348,6 +348,55 @@ accountReady = true;
       }
     }
 
+async function updateWantlist(editionId, button, status) {
+  if (!accountReady) {
+    status.textContent = "Please sign in to manage your Wantlist.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Saving...";
+
+  try {
+    const token = await getAuthToken();
+    const isAdded = wantlistEditionIds.has(String(editionId));
+
+    const response = await fetch("/api/wantlist", {
+      method: isAdded ? "DELETE" : "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        edition_id: String(editionId)
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Could not update your Wantlist.");
+    }
+
+    if (isAdded) {
+      wantlistEditionIds.delete(String(editionId));
+      button.textContent = "+ Add to Wantlist";
+      button.classList.remove("is-added");
+      status.textContent = "Removed from your Wantlist.";
+    } else {
+      wantlistEditionIds.add(String(editionId));
+      button.textContent = "✓ On Your Wantlist";
+      button.classList.add("is-added");
+      status.textContent = "Item added to your Wantlist!";
+    }
+  } catch (error) {
+    console.error("Wantlist error:", error);
+    status.textContent = error.message || "Could not update your Wantlist.";
+  } finally {
+    button.disabled = false;
+  }
+}
+    
     async function loadAlbum() {
       const params = new URLSearchParams(window.location.search);
       const albumId = params.get("id");
