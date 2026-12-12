@@ -282,7 +282,9 @@ export async function onRequestPost({ request, env }) {
       message: "Your profile has been saved."
     });
 
-  } catch (error) {
+    } catch (error) {
+    console.error("PROFILE SAVE ERROR:", error.message, error.stack);
+
     if (
       error.message &&
       error.message.toLowerCase().includes("unique")
