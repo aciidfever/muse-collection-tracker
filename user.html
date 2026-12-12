@@ -721,12 +721,7 @@
                     .toLocaleDateString()
                 : "";
 
-              const canDelete =
-                currentUserId &&
-                (
-                  currentUserId === comment.commenter_user_id ||
-                  currentUserId === profile.user_id
-                );
+              const canDelete = comment.can_delete === true;
 
               return `
                 <article class="comment-card">
