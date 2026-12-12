@@ -89,6 +89,38 @@
       margin-top: 6px;
     }
 
+/* WANTLIST BUTTON */
+.edition-wantlist-button {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  border: 2px solid #d98a9a;
+  border-radius: 9px;
+  background: transparent;
+  color: #d98a9a;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.edition-wantlist-button:hover {
+  background: rgba(217, 138, 154, 0.12);
+}
+
+.edition-wantlist-button.is-added {
+  background: #873b49;
+  border-color: #873b49;
+  color: #ffffff;
+}
+
+.edition-wantlist-status {
+  display: block;
+  margin-top: 7px;
+  font-size: 13px;
+}
+
     /* TABLETS */
     @media (max-width: 1000px) {
       #edition-list .category-grid {
