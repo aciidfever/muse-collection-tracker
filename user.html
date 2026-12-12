@@ -685,15 +685,19 @@
         }
 
         // LOAD COMMENTS
-
         async function loadComments() {
           commentsList.innerHTML =
             '<p class="comments-empty">Loading comments...</p>';
 
           try {
             const response = await fetch(
-              `/api/profile-comments?username=${encodeURIComponent(profile.username)}`
-            );
+                `/api/profile-comments?username=${encodeURIComponent(profile.username)}`,
+                {
+                  headers: token
+                    ? { Authorization: `Bearer ${token}` }
+                    : {}
+                }
+              );
 
             const data = await response.json();
 
