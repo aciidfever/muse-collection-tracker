@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -87,6 +86,110 @@
       margin-bottom: 15px;
       border-radius: 8px;
     }
+
+    /* WANTLIST */
+
+    .wantlist-section {
+      margin-top: 60px;
+      padding-top: 35px;
+      border-top: 2px solid #873b49;
+    }
+
+    .wantlist-section > h2 {
+      font-family: "Playfair Display", serif;
+      color: #873b49;
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .wantlist-description {
+      color: #666;
+      margin-bottom: 30px;
+    }
+
+    .wantlist-subsection {
+      margin-top: 35px;
+    }
+
+    .wantlist-subsection h3 {
+      color: #873b49;
+      margin-bottom: 18px;
+    }
+
+    .wantlist-item {
+      padding: 22px;
+      margin-bottom: 18px;
+      background: #fff;
+      border: 1px solid #e8e1d9;
+      border-radius: 10px;
+    }
+
+    .wantlist-item h4 {
+      color: #873b49;
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+    }
+
+    .wantlist-item-details p {
+      margin: 6px 0;
+    }
+
+    .wantlist-item-image {
+      width: 100%;
+      max-width: 180px;
+      height: 180px;
+      object-fit: contain;
+      display: block;
+      margin-bottom: 15px;
+      border-radius: 8px;
+    }
+
+    .wantlist-item a {
+      color: #873b49;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .wantlist-item a:hover {
+      text-decoration: underline;
+    }
+
+    .wantlist-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .wantlist-actions button {
+      padding: 10px 16px;
+      border: 1px solid #873b49;
+      border-radius: 7px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .move-wantlist-button {
+      background: #873b49;
+      color: #fff;
+    }
+
+    .remove-wantlist-button {
+      background: transparent;
+      color: #873b49;
+    }
+
+    .wantlist-actions button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .wantlist-summary {
+      color: #666;
+      margin-top: 12px;
+    }
   </style>
 </head>
 
@@ -120,6 +223,23 @@
 
     <div id="collection-content"></div>
 
+    <!-- WANTLIST -->
+    <section class="wantlist-section">
+
+      <h2>My Wantlist</h2>
+
+      <p class="wantlist-description">
+        Keep track of the Muse releases and merchandise you want to add to your collection.
+      </p>
+
+      <p id="wantlist-summary" class="wantlist-summary"></p>
+
+      <div id="wantlist-content">
+        <p>Loading your Wantlist...</p>
+      </div>
+
+    </section>
+
   </main>
 
   <script>
@@ -144,6 +264,8 @@
 
         if (!clerk.user) {
           status.textContent = "Please sign in to view your collection.";
+          document.getElementById("wantlist-content").textContent =
+            "Please sign in to view your Wantlist.";
           return;
         }
 
@@ -158,6 +280,7 @@
       }
     });
 
+    // LOAD COLLECTION AND WANTLIST
     async function loadCollection() {
       const status = document.getElementById("collection-status");
       const content = document.getElementById("collection-content");
@@ -171,13 +294,16 @@
         Authorization: `Bearer ${currentToken}`
       };
 
-      const [musicResponse, merchandiseResponse] = await Promise.all([
-        fetch("/api/collection", { headers }),
-        fetch("/api/merchandise-collection", { headers })
-      ]);
+      const [musicResponse, merchandiseResponse, wantlistResponse] =
+        await Promise.all([
+          fetch("/api/collection", { headers }),
+          fetch("/api/merchandise-collection", { headers }),
+          fetch("/api/wantlist", { headers })
+        ]);
 
       const musicResult = await musicResponse.json();
       const merchandiseResult = await merchandiseResponse.json();
+      const wantlistResult = await wantlistResponse.json();
 
       if (!musicResponse.ok) {
         throw new Error(
@@ -192,12 +318,20 @@
         );
       }
 
+      if (!wantlistResponse.ok) {
+        throw new Error(
+          wantlistResult.error || "Could not load your Wantlist."
+        );
+      }
+
       const musicCollection = musicResult.collection || [];
 
       const merchandiseCollection =
         merchandiseResult.collection ||
         merchandiseResult.merchandise ||
         [];
+
+      const wantlist = wantlistResult.wantlist || [];
 
       summary.textContent =
         `${musicCollection.length} music editions · ` +
@@ -207,6 +341,7 @@
 
       renderMusicCollection(musicCollection, content);
       renderMerchandiseCollection(merchandiseCollection, content);
+      renderWantlist(wantlist);
     }
 
     function createEmptyMessage(message) {
@@ -393,7 +528,6 @@
         const title = document.createElement("h3");
         title.textContent = item.name || "Muse merchandise";
 
-        // DISPLAY MERCHANDISE IMAGE
         if (item.images && item.images.length > 0) {
           const image = document.createElement("img");
 
@@ -508,6 +642,256 @@
       });
 
       content.appendChild(section);
+    }
+
+    // DISPLAY WANTLIST
+    function renderWantlist(wantlist) {
+      const content = document.getElementById("wantlist-content");
+      const summary = document.getElementById("wantlist-summary");
+
+      content.innerHTML = "";
+
+      const musicItems = wantlist.filter(
+        item => item.item_type === "edition"
+      );
+
+      const merchandiseItems = wantlist.filter(
+        item => item.item_type === "merchandise"
+      );
+
+      summary.textContent =
+        `${musicItems.length} music editions · ` +
+        `${merchandiseItems.length} merchandise items`;
+
+      const musicSection = document.createElement("section");
+      musicSection.className = "wantlist-subsection";
+
+      const musicHeading = document.createElement("h3");
+      musicHeading.textContent = "Music Wantlist";
+      musicSection.appendChild(musicHeading);
+
+      if (musicItems.length === 0) {
+        musicSection.appendChild(
+          createEmptyMessage(
+            "You haven't added any music editions to your Wantlist yet."
+          )
+        );
+      } else {
+        musicItems.forEach(item => {
+          const card = document.createElement("article");
+          card.className = "wantlist-item";
+
+          const title = document.createElement("h4");
+          title.textContent =
+            item.release_title ||
+            item.release_name ||
+            item.title ||
+            item.edition_name ||
+            "Muse edition";
+
+          const details = document.createElement("div");
+          details.className = "wantlist-item-details";
+
+          addDetail(details, "Edition", item.edition_name);
+          addDetail(details, "Format", item.format);
+          addDetail(details, "Region", item.region);
+          addDetail(details, "Catalogue number", item.catalog_number);
+
+          const link = document.createElement("a");
+          link.href =
+            `edition.html?id=${encodeURIComponent(item.edition_id)}`;
+          link.textContent = "View Details";
+
+          const linkParagraph = document.createElement("p");
+          linkParagraph.appendChild(link);
+
+          const actions = createWantlistActions(
+            item.edition_id,
+            "edition",
+            card
+          );
+
+          card.append(title, details, linkParagraph, actions);
+          musicSection.appendChild(card);
+        });
+      }
+
+      content.appendChild(musicSection);
+
+      const merchandiseSection = document.createElement("section");
+      merchandiseSection.className = "wantlist-subsection";
+
+      const merchandiseHeading = document.createElement("h3");
+      merchandiseHeading.textContent = "Merchandise Wantlist";
+      merchandiseSection.appendChild(merchandiseHeading);
+
+      if (merchandiseItems.length === 0) {
+        merchandiseSection.appendChild(
+          createEmptyMessage(
+            "You haven't added any merchandise to your Wantlist yet."
+          )
+        );
+      } else {
+        merchandiseItems.forEach(item => {
+          const card = document.createElement("article");
+          card.className = "wantlist-item";
+
+          const title = document.createElement("h4");
+          title.textContent = item.name || "Muse merchandise";
+
+          if (item.images && item.images.length > 0) {
+            const image = document.createElement("img");
+
+            image.className = "wantlist-item-image";
+            image.src = item.images[0].image_path;
+            image.alt = item.name || "Muse merchandise";
+
+            image.onerror = () => {
+              image.style.display = "none";
+            };
+
+            card.appendChild(image);
+          }
+
+          const details = document.createElement("div");
+          details.className = "wantlist-item-details";
+
+          addDetail(details, "Category", item.category);
+          addDetail(details, "Type", item.subcategory);
+          addDetail(details, "Album or tour", item.tour_or_album);
+
+          const merchandiseId =
+            item.merchandise_id || item.id;
+
+          const link = document.createElement("a");
+          link.href =
+            `merchandise-item.html?id=${encodeURIComponent(merchandiseId)}`;
+          link.textContent = "View Details";
+
+          const linkParagraph = document.createElement("p");
+          linkParagraph.appendChild(link);
+
+          const actions = createWantlistActions(
+            merchandiseId,
+            "merchandise",
+            card
+          );
+
+          card.append(title, details, linkParagraph, actions);
+          merchandiseSection.appendChild(card);
+        });
+      }
+
+      content.appendChild(merchandiseSection);
+    }
+
+    // WANTLIST ACTION BUTTONS
+    function createWantlistActions(itemId, itemType, card) {
+      const actions = document.createElement("div");
+      actions.className = "wantlist-actions";
+
+      const moveButton = document.createElement("button");
+      moveButton.className = "move-wantlist-button";
+      moveButton.textContent = "Move to My Collection";
+
+      const removeButton = document.createElement("button");
+      removeButton.className = "remove-wantlist-button";
+      removeButton.textContent = "Remove from Wantlist";
+
+      moveButton.addEventListener("click", async () => {
+        if (
+          !confirm("Move this item from your Wantlist to My Collection?")
+        ) {
+          return;
+        }
+
+        await updateWantlistItem(
+          itemId,
+          itemType,
+          true,
+          moveButton,
+          removeButton
+        );
+      });
+
+      removeButton.addEventListener("click", async () => {
+        if (!confirm("Remove this item from your Wantlist?")) {
+          return;
+        }
+
+        await updateWantlistItem(
+          itemId,
+          itemType,
+          false,
+          moveButton,
+          removeButton
+        );
+      });
+
+      actions.append(moveButton, removeButton);
+
+      return actions;
+    }
+
+    // REMOVE OR MOVE WANTLIST ITEM
+    async function updateWantlistItem(
+      itemId,
+      itemType,
+      moveToCollection,
+      moveButton,
+      removeButton
+    ) {
+      moveButton.disabled = true;
+      removeButton.disabled = true;
+
+      moveButton.textContent = moveToCollection
+        ? "Moving..."
+        : "Move to My Collection";
+
+      removeButton.textContent = moveToCollection
+        ? "Remove from Wantlist"
+        : "Removing...";
+
+      const body = {
+        move_to_collection: moveToCollection
+      };
+
+      if (itemType === "edition") {
+        body.edition_id = String(itemId);
+      } else {
+        body.merchandise_id = String(itemId);
+      }
+
+      try {
+        const response = await fetch("/api/wantlist", {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${currentToken}`
+          },
+          body: JSON.stringify(body)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            result.error || "Could not update your Wantlist."
+          );
+        }
+
+        await loadCollection();
+
+      } catch (error) {
+        console.error(error);
+
+        moveButton.disabled = false;
+        removeButton.disabled = false;
+        moveButton.textContent = "Move to My Collection";
+        removeButton.textContent = "Remove from Wantlist";
+
+        alert(error.message);
+      }
     }
   </script>
 
