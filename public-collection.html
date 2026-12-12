@@ -1,0 +1,344 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Public Collection | Muse Archive</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    .public-collection {
+      max-width: 1200px;
+      margin: 45px auto;
+      padding: 0 20px;
+    }
+
+    .collection-heading {
+      margin-bottom: 30px;
+    }
+
+    .collection-heading h1 {
+      font-family: "Playfair Display", serif;
+      color: #873b49;
+      margin-bottom: 8px;
+    }
+
+    .collection-heading p {
+      color: #777;
+    }
+
+    .collection-tabs {
+      display: flex;
+      gap: 12px;
+      margin: 25px 0;
+      flex-wrap: wrap;
+    }
+
+    .collection-tab {
+      border: 1px solid #873b49;
+      background: white;
+      color: #873b49;
+      padding: 11px 20px;
+      border-radius: 7px;
+      cursor: pointer;
+      font: inherit;
+      text-decoration: none;
+    }
+
+    .collection-tab.active {
+      background: #873b49;
+      color: white;
+    }
+
+    .public-collection-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .public-item-card {
+      background: white;
+      border: 1px solid #e8e1d9;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .public-item-card img {
+      width: 100%;
+      height: 220px;
+      object-fit: contain;
+      background: white;
+      display: block;
+    }
+
+    .public-item-info {
+      padding: 16px;
+    }
+
+    .public-item-info h3 {
+      font-family: "Playfair Display", serif;
+      color: #873b49;
+      font-size: 17px;
+      margin: 0 0 7px;
+    }
+
+    .public-item-info p {
+      color: #777;
+      font-size: 13px;
+      margin: 5px 0;
+    }
+
+    .public-quantity {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 5px 9px;
+      background: #f7f5f1;
+      border-radius: 5px;
+      color: #873b49;
+      font-size: 12px;
+    }
+
+    .collection-empty,
+    .collection-error {
+      text-align: center;
+      padding: 65px 20px;
+      color: #777;
+      background: white;
+      border: 1px solid #e8e1d9;
+      border-radius: 10px;
+    }
+
+    .back-profile {
+      display: inline-block;
+      color: #873b49;
+      margin-bottom: 20px;
+      text-decoration: none;
+    }
+
+    @media (max-width: 900px) {
+      .public-collection-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .public-collection-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .public-item-card img {
+        height: 155px;
+      }
+
+      .public-item-info {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="site-header">
+    <nav class="navbar">
+      <a href="index.html" class="logo">MUSE ARCHIVE</a>
+
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="singles-eps.html">Collections</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="my-collection.html">My Collection</a>
+        <a href="wantlist.html">Wantlist</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="public-collection">
+
+    <a href="#" class="back-profile" id="back-profile">
+      ← Back to Profile
+    </a>
+
+    <div class="collection-heading">
+      <h1 id="collection-title">Loading collection...</h1>
+      <p id="collection-description"></p>
+    </div>
+
+    <div class="collection-tabs">
+      <button class="collection-tab active" id="music-tab">
+        Music Collection
+      </button>
+
+      <button class="collection-tab" id="merch-tab">
+        Merchandise Collection
+      </button>
+    </div>
+
+    <div id="collection-grid" class="public-collection-grid"></div>
+
+  </main>
+
+  <script>
+    window.addEventListener("load", async () => {
+      const params = new URLSearchParams(window.location.search);
+      const username = params.get("username");
+      const type = params.get("type") === "merchandise"
+        ? "merchandise"
+        : "music";
+
+      const grid = document.getElementById("collection-grid");
+      const title = document.getElementById("collection-title");
+      const description = document.getElementById("collection-description");
+
+      document.getElementById("back-profile").href =
+        `user.html?username=${encodeURIComponent(username || "")}`;
+
+      if (!username) {
+        grid.innerHTML = `
+          <div class="collection-error">
+            No username was provided.
+          </div>
+        `;
+        return;
+      }
+
+      let collectionData;
+
+      try {
+        const response = await fetch(
+          `/api/public-collection?username=${encodeURIComponent(username)}`
+        );
+
+        collectionData = await response.json();
+
+        if (!response.ok) {
+          throw new Error(collectionData.error || "Unable to load collection.");
+        }
+      } catch (error) {
+        title.textContent = "Collection unavailable";
+        grid.innerHTML = `
+          <div class="collection-error">
+            ${escapeHTML(error.message)}
+          </div>
+        `;
+        return;
+      }
+
+      const safeImage = url => {
+        if (!url) return "";
+
+        try {
+          const parsed = new URL(url, window.location.origin);
+
+          return ["https:", "http:"].includes(parsed.protocol)
+            ? parsed.href
+            : "";
+        } catch {
+          return "";
+        }
+      };
+
+      function renderCollection(selectedType) {
+        const isMerch = selectedType === "merchandise";
+        const items = isMerch
+          ? collectionData.merchandise
+          : collectionData.music;
+
+        title.textContent = isMerch
+          ? `${collectionData.username}'s Merchandise Collection`
+          : `${collectionData.username}'s Music Collection`;
+
+        description.textContent =
+          `${items.length} ${isMerch ? "merchandise items" : "music editions"} owned`;
+
+        document.getElementById("music-tab").classList.toggle(
+          "active", !isMerch
+        );
+
+        document.getElementById("merch-tab").classList.toggle(
+          "active", isMerch
+        );
+
+        if (!items.length) {
+          grid.innerHTML = `
+            <div class="collection-empty">
+              This collection is currently empty.
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = items.map(item => {
+          const itemTitle = isMerch
+            ? item.name
+            : item.release_title;
+
+          const subtitle = isMerch
+            ? [item.category, item.subcategory].filter(Boolean).join(" · ")
+            : [
+                item.edition_name,
+                item.format,
+                item.region
+              ].filter(Boolean).join(" · ");
+
+          const image = safeImage(
+            isMerch ? item.image : item.release_image
+          );
+
+          return `
+            <article class="public-item-card">
+              ${image ? `
+                <img src="${escapeHTML(image)}" alt="${escapeHTML(itemTitle)}">
+              ` : `
+                <div style="height:220px;background:#f7f5f1;"></div>
+              `}
+
+              <div class="public-item-info">
+                <h3>${escapeHTML(itemTitle || "Untitled")}</h3>
+                <p>${escapeHTML(subtitle || "")}</p>
+
+                ${isMerch && item.authenticity ? `
+                  <p>${escapeHTML(item.authenticity)}</p>
+                ` : ""}
+
+                <span class="public-quantity">
+                  Quantity owned: ${Number(item.quantity) || 1}
+                </span>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("music-tab").addEventListener("click", () => {
+        renderCollection("music");
+      });
+
+      document.getElementById("merch-tab").addEventListener("click", () => {
+        renderCollection("merchandise");
+      });
+
+      renderCollection(type);
+    });
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[character]);
+    }
+  </script>
+
+</body>
+</html>
