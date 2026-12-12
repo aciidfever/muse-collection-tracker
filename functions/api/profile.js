@@ -282,7 +282,7 @@ export async function onRequestPost({ request, env }) {
       message: "Your profile has been saved."
     });
 
-    } catch (error) {
+  } catch (error) {
     console.error("PROFILE SAVE ERROR:", error.message, error.stack);
 
     if (
@@ -295,11 +295,6 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    return Response.json(
-      {
-        error: `Profile save failed: ${error.message || "Unknown error"}`
-      },
-      { status: 500 }
-    );
+    return errorResponse(error, "Could not save your profile.");
   }
 }
