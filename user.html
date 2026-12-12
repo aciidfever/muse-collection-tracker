@@ -579,29 +579,6 @@
             </section>
           `
           : "";
-        
-                ${blinkies.length ? `
-                  <div class="decoration-group">
-                    <h3>Blinkies</h3>
-                    <div class="blinkies-gallery">
-                      ${blinkies.map(item => {
-                        const image = safeImage(item.image_path);
-
-                        return image ? `
-                          <img
-                            src="${escapeHTML(image)}"
-                            alt="${escapeHTML(item.name)}"
-                            loading="lazy"
-                          >
-                        ` : "";
-                      }).join("")}
-                    </div>
-                  </div>
-                ` : ""}
-              </div>
-            </section>
-          `
-          : "";
 
         // SHOWCASE HTML
 
