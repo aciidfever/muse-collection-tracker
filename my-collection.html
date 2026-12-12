@@ -183,9 +183,23 @@
       <p>Everything you've added to your Muse collection, all in one place.</p>
       <p id="collection-summary" class="collection-summary"></p>
 
-      <a href="wantlist.html" class="view-wantlist-link">
-        View My Wantlist →
-      </a>
+      
+<a href="wantlist.html" class="view-wantlist-link">
+  View My Wantlist →
+</a>
+
+<br>
+
+<a href="profile.html" class="view-wantlist-link">
+  Edit My Profile →
+</a>
+
+<br>
+
+<a href="#" id="view-public-profile" class="view-wantlist-link">
+  View My Public Profile →
+</a>
+
     </section>
 
     <div id="collection-status" role="status">
@@ -223,7 +237,31 @@
 
         currentToken = await clerk.session.getToken();
 
-        await loadCollection();
+const profileResponse = await fetch("/api/profile", {
+  headers: {
+    Authorization: `Bearer ${currentToken}`
+  }
+});
+
+const profileData = await profileResponse.json();
+
+if (profileData.profile) {
+  const profileLink = document.getElementById("view-public-profile");
+
+  if (profileData.profile.is_public) {
+    profileLink.href =
+      `user.html?username=${encodeURIComponent(profileData.profile.username)}`;
+  } else {
+    profileLink.textContent = "Your profile is private";
+    profileLink.removeAttribute("href");
+  }
+} else {
+  document.getElementById("view-public-profile").textContent =
+    "Create Your Profile First";
+  document.getElementById("view-public-profile").href = "profile.html";
+}
+
+await loadCollection();
 
       } catch (error) {
         console.error(error);
