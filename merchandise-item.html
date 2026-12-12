@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,7 +7,7 @@
 
   <link rel="stylesheet" href="style.css">
 
-    <script
+  <script
     defer
     crossorigin="anonymous"
     src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
@@ -136,6 +135,48 @@
       text-align: center;
     }
 
+    /* MERCHANDISE WANTLIST */
+    .merch-detail-wantlist {
+      margin-top: 25px;
+    }
+
+    .merch-detail-wantlist-button {
+      display: block;
+      width: 100%;
+      max-width: 400px;
+      padding: 14px 18px;
+      border: 2px solid #d98a9a;
+      border-radius: 9px;
+      background: transparent;
+      color: #873b49;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .merch-detail-wantlist-button:hover {
+      background: rgba(135, 59, 73, 0.1);
+    }
+
+    .merch-detail-wantlist-button.is-added {
+      background: #873b49;
+      border-color: #873b49;
+      color: #fff;
+    }
+
+    .merch-detail-wantlist-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .merch-detail-wantlist-status {
+      display: block;
+      margin-top: 8px;
+      color: #77706a;
+      font-size: 13px;
+    }
+
     @media (max-width: 750px) {
       .merch-detail-layout {
         grid-template-columns: 1fr;
@@ -187,6 +228,144 @@
     const params = new URLSearchParams(window.location.search);
     const merchandiseId = params.get("id");
 
+    let detailClerk;
+    let detailToken = null;
+    let detailWantlistIds = new Set();
+
+    // SET UP WANTLIST
+    async function setupDetailWantlist() {
+      const button = document.getElementById(
+        "merchDetailWantlistButton"
+      );
+
+      const status = document.getElementById(
+        "merchDetailWantlistStatus"
+      );
+
+      if (!button || !status) return;
+
+      try {
+        detailClerk = window.Clerk;
+
+        if (!detailClerk) {
+          throw new Error("Authentication could not load.");
+        }
+
+        await detailClerk.load({
+          ui: {
+            ClerkUI: window.__internal_ClerkUICtor
+          }
+        });
+
+        if (!detailClerk.user) {
+          button.textContent = "+ Add to Wantlist";
+          button.disabled = true;
+          status.textContent = "Sign in to save items to your Wantlist.";
+          return;
+        }
+
+        detailToken = await detailClerk.session.getToken();
+
+        const response = await fetch("/api/wantlist", {
+          headers: {
+            Authorization: `Bearer ${detailToken}`
+          }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || "Could not load your Wantlist.");
+        }
+
+        detailWantlistIds = new Set(
+          (result.wantlist || [])
+            .filter(item => item.item_type === "merchandise")
+            .map(item => String(item.merchandise_id))
+        );
+
+        updateDetailWantlistButton(button, status);
+
+        button.addEventListener("click", updateDetailWantlist);
+
+      } catch (error) {
+        console.error("Detail Wantlist error:", error);
+        button.textContent = "+ Add to Wantlist";
+        button.disabled = true;
+        status.textContent = "Unable to load Wantlist status. Please refresh.";
+      }
+    }
+
+    // UPDATE BUTTON APPEARANCE
+    function updateDetailWantlistButton(button, status) {
+      const isAdded = detailWantlistIds.has(String(merchandiseId));
+
+      button.textContent = isAdded
+        ? "✓ On Your Wantlist"
+        : "+ Add to Wantlist";
+
+      button.classList.toggle("is-added", isAdded);
+
+      status.textContent = isAdded
+        ? "This item is on your Wantlist."
+        : "";
+    }
+
+    // ADD OR REMOVE FROM WANTLIST
+    async function updateDetailWantlist() {
+      const button = document.getElementById(
+        "merchDetailWantlistButton"
+      );
+
+      const status = document.getElementById(
+        "merchDetailWantlistStatus"
+      );
+
+      const id = String(merchandiseId);
+      const isAdded = detailWantlistIds.has(id);
+
+      button.disabled = true;
+      status.textContent = isAdded ? "Removing..." : "Adding...";
+
+      try {
+        const response = await fetch("/api/wantlist", {
+          method: isAdded ? "DELETE" : "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${detailToken}`
+          },
+          body: JSON.stringify({
+            merchandise_id: id
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || "Could not update your Wantlist.");
+        }
+
+        if (isAdded) {
+          detailWantlistIds.delete(id);
+        } else {
+          detailWantlistIds.add(id);
+        }
+
+        updateDetailWantlistButton(button, status);
+
+        status.textContent = isAdded
+          ? "Removed from your Wantlist."
+          : "Added to your Wantlist.";
+
+      } catch (error) {
+        console.error("Wantlist update error:", error);
+        status.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    // HTML ESCAPING
     function escapeHTML(value) {
       return String(value).replace(/[&<>"']/g, character => ({
         "&": "&amp;",
@@ -197,6 +376,7 @@
       })[character]);
     }
 
+    // DETAIL ROW
     function addDetailRow(label, value) {
       if (
         value === null ||
@@ -219,6 +399,7 @@
       `;
     }
 
+    // CHANGE MAIN IMAGE
     function changeMainImage(thumbnail) {
       const mainImage =
         document.getElementById("mainMerchImage");
@@ -233,6 +414,7 @@
       thumbnail.classList.add("active");
     }
 
+    // LOAD MERCHANDISE
     async function loadMerchandise() {
       if (!merchandiseId) {
         merchandiseContent.innerHTML = `
@@ -252,7 +434,6 @@
 
         const result = await response.json();
 
-        // The API now returns an object instead of a plain array.
         const items = result.merchandise || [];
 
         const item = items.find(
@@ -356,6 +537,24 @@
 
               </div>
 
+              <!-- WANTLIST BUTTON -->
+              <div class="merch-detail-wantlist">
+                <button
+                  type="button"
+                  id="merchDetailWantlistButton"
+                  class="merch-detail-wantlist-button"
+                  disabled
+                >
+                  Loading Wantlist status...
+                </button>
+
+                <small
+                  id="merchDetailWantlistStatus"
+                  class="merch-detail-wantlist-status"
+                  role="status"
+                ></small>
+              </div>
+
               ${
                 item.notes
                   ? `
@@ -372,7 +571,10 @@
           </div>
         `;
 
-        // Attach thumbnail click events.
+        // INITIALISE WANTLIST BUTTON
+        await setupDetailWantlist();
+
+        // ATTACH THUMBNAIL CLICK EVENTS
         document.querySelectorAll(".merch-image-gallery img")
           .forEach(thumbnail => {
             thumbnail.addEventListener("click", () => {
