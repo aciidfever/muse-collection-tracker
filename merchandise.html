@@ -502,6 +502,27 @@
       });
     }
 
+    // LOAD MERCHANDISE WANTLIST
+    async function loadMerchandiseWantlist() {
+      const response = await fetch("/api/wantlist", {
+        headers: {
+          Authorization: `Bearer ${currentToken}`
+        }
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Could not load your Wantlist.");
+      }
+
+      merchandiseWantlistIds = new Set(
+        (result.wantlist || [])
+          .filter(item => item.item_type === "merchandise")
+          .map(item => String(item.merchandise_id))
+      );
+    }
+    
     // LOAD MERCHANDISE AND SUBCATEGORIES
     async function loadMerchandise() {
       merchandiseList.textContent = "Loading merchandise...";
