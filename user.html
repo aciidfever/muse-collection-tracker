@@ -93,6 +93,7 @@
       border-radius: 10px;
       padding: 20px;
       text-align: center;
+      display: block;
     }
 
     .profile-stat strong {
@@ -105,6 +106,18 @@
     .profile-stat span {
       color: #777;
       font-size: 13px;
+    }
+
+    .profile-stat-link {
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      border: 1px solid transparent;
+    }
+
+    .profile-stat-link:hover {
+      transform: translateY(-3px);
+      border-color: #873b49;
     }
 
     .profile-error {
@@ -310,6 +323,8 @@
             </p>
           `;
 
+        const collectionUsername = encodeURIComponent(profile.username);
+
         container.innerHTML = `
           <div class="profile-cover"
             style="${banner ? `background-image:url('${banner.replace(/'/g, "%27")}')` : ""}">
@@ -349,20 +364,28 @@
             <h2 class="profile-section-title">Collection Statistics</h2>
 
             <div class="profile-stats">
-              <div class="profile-stat">
-                <strong>${Number(stats.music_editions) || 0}</strong>
-                <span>Music Editions</span>
-              </div>
 
-              <div class="profile-stat">
+              <a
+                class="profile-stat profile-stat-link"
+                href="public-collection.html?username=${collectionUsername}&type=music"
+              >
+                <strong>${Number(stats.music_editions) || 0}</strong>
+                <span>Music Editions →</span>
+              </a>
+
+              <a
+                class="profile-stat profile-stat-link"
+                href="public-collection.html?username=${collectionUsername}&type=merchandise"
+              >
                 <strong>${Number(stats.merchandise_items) || 0}</strong>
-                <span>Merchandise Items</span>
-              </div>
+                <span>Merchandise Items →</span>
+              </a>
 
               <div class="profile-stat">
                 <strong>${Number(stats.different_releases) || 0}</strong>
                 <span>Different Releases</span>
               </div>
+
             </div>
           </section>
 
