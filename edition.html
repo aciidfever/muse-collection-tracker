@@ -499,6 +499,101 @@
       }
     }
 
+async function setupEditionWantlist() {
+  const button = document.getElementById("edition-wantlist-button");
+  const status = document.getElementById("edition-wantlist-status");
+
+  if (!button || !status) return;
+
+  const clerkLoaded = await loadClerk();
+
+  if (!clerkLoaded || !clerk.user) {
+    button.disabled = true;
+    button.textContent = "+ Add to Wantlist";
+    status.textContent = "Please sign in to manage your Wantlist.";
+    return;
+  }
+
+  try {
+    const token = await clerk.session.getToken();
+
+    const response = await fetch("/api/wantlist", {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Could not load your Wantlist.");
+    }
+
+    const isAdded = (result.wantlist || []).some(item =>
+      item.item_type === "edition" &&
+      String(item.edition_id) === String(currentEditionId)
+    );
+
+    button.textContent = isAdded
+      ? "✓ On Your Wantlist"
+      : "+ Add to Wantlist";
+
+    button.classList.toggle("is-added", isAdded);
+    button.disabled = false;
+
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      status.textContent = "Saving...";
+
+      try {
+        const currentToken = await clerk.session.getToken();
+        const currentlyAdded = button.classList.contains("is-added");
+
+        const updateResponse = await fetch("/api/wantlist", {
+          method: currentlyAdded ? "DELETE" : "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${currentToken}`
+          },
+          body: JSON.stringify({
+            edition_id: String(currentEditionId)
+          })
+        });
+
+        const updateResult = await updateResponse.json();
+
+        if (!updateResponse.ok) {
+          throw new Error(
+            updateResult.error || "Could not update your Wantlist."
+          );
+        }
+
+        button.classList.toggle("is-added", !currentlyAdded);
+
+        button.textContent = currentlyAdded
+          ? "+ Add to Wantlist"
+          : "✓ On Your Wantlist";
+
+        status.textContent = currentlyAdded
+          ? "Removed from your Wantlist."
+          : "Item added to your Wantlist!";
+
+      } catch (error) {
+        console.error("Wantlist update error:", error);
+        status.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+  } catch (error) {
+    console.error("Wantlist loading error:", error);
+    button.disabled = true;
+    button.textContent = "+ Add to Wantlist";
+    status.textContent = "Could not load your Wantlist. Please refresh.";
+  }
+}
+    
     async function setupCopyNumber(edition) {
       const area = document.getElementById("copy-number-area");
 
