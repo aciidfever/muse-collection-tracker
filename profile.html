@@ -320,8 +320,6 @@
     <h1>Edit Your Profile</h1>
     <p>Customise your Muse Archive profile.</p>
 
-    <!-- PROFILE SETTINGS -->
-
     <form class="profile-form" id="profile-form">
 
       <div class="profile-banner-preview" id="banner-preview"></div>
@@ -504,6 +502,8 @@
       let musicCollection = [];
       let merchandiseCollection = [];
       let availableDecorations = [];
+
+      // Store selected decoration IDs as strings.
       let selectedDecorations = [];
 
       const MAX_SHOWCASE_ITEMS = 12;
@@ -539,7 +539,9 @@
       }
 
       function safeImage(url) {
-        if (!url) return "https://placehold.co/300x200?text=Muse+Archive";
+        if (!url) {
+          return "https://placehold.co/300x200?text=Muse+Archive";
+        }
 
         try {
           const parsed = new URL(url, window.location.origin);
@@ -683,8 +685,6 @@
         renderMerchOptions();
       }
 
-      // MUSIC OPTIONS
-
       function renderMusicOptions() {
         if (!musicCollection.length) {
           musicContainer.innerHTML =
@@ -733,8 +733,6 @@
           `;
         }).join("");
       }
-
-      // MERCHANDISE OPTIONS
 
       function renderMerchOptions() {
         if (!merchandiseCollection.length) {
@@ -871,7 +869,11 @@
           const data = await apiRequest("/api/profile-decorations");
 
           availableDecorations = data.available || [];
-          selectedDecorations = data.selected || [];
+
+          // The API returns selected as an array of decoration ID strings.
+          selectedDecorations = (data.selected || []).map(item =>
+            typeof item === "string" ? item : item.decoration_id || item.id
+          ).filter(Boolean);
 
           renderDecorations();
 
@@ -898,13 +900,11 @@
         }
 
         container.innerHTML = items.map(item => {
-          const selected = selectedDecorations.some(
-            decoration => decoration.id === item.id ||
-              decoration.decoration_id === item.id
-          );
+          // Compare the selected string IDs directly.
+          const isSelected = selectedDecorations.includes(item.id);
 
           return `
-            <article class="decoration-card ${selected ? "decoration-selected" : ""}">
+            <article class="decoration-card ${isSelected ? "decoration-selected" : ""}">
               <img
                 src="${escapeHTML(safeImage(item.image_path))}"
                 alt="${escapeHTML(item.name)}"
@@ -915,11 +915,11 @@
 
               <button
                 type="button"
-                class="${selected ? "decoration-remove-button" : "decoration-add-button"}"
+                class="${isSelected ? "decoration-remove-button" : "decoration-add-button"}"
                 data-decoration-id="${escapeHTML(item.id)}"
-                data-selected="${selected}"
+                data-selected="${isSelected}"
               >
-                ${selected ? "Remove" : "Add to Profile"}
+                ${isSelected ? "Remove" : "Add to Profile"}
               </button>
             </article>
           `;
@@ -928,11 +928,11 @@
 
       // ADD OR REMOVE DECORATIONS
 
-      async function toggleDecoration(id, selected) {
+      async function toggleDecoration(id, isSelected) {
         decorationsMessage.textContent = "Saving...";
 
         try {
-          if (selected) {
+          if (isSelected) {
             await apiRequest(
               `/api/profile-decorations?id=${encodeURIComponent(id)}`,
               { method: "DELETE" }
@@ -951,10 +951,10 @@
 
           await loadDecorations();
 
-          decorationsMessage.textContent =
-            selected
-              ? "Decoration removed from your profile."
-              : "Decoration added to your profile!";
+          decorationsMessage.textContent = isSelected
+            ? "Decoration removed from your profile."
+            : "Decoration added to your profile!";
+
         } catch (error) {
           decorationsMessage.textContent = error.message;
         }
