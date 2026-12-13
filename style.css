@@ -37,8 +37,8 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--bg-main);
-  border-bottom: 1px solid var(--border-color);
+  background: #e90029;
+  border-bottom: 1px solid #e90029;
 }
 
 .logo {
