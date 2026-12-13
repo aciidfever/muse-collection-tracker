@@ -22,91 +22,66 @@
   </script>
 
   <style>
-    /* CENTERED NAVIGATION */
 
-    .site-header .navbar {
-      position: relative;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
+/* CENTERED NAVIGATION */
 
-    .site-header .navbar .logo {
-      position: absolute;
-      left: 0;
-    }
+.site-header .navbar {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 
-    .site-header .navbar .nav-links {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex: none;
-      margin: 0 auto;
-      gap: 28px;
-    }
+.site-header .navbar .logo {
+  position: absolute;
+  left: 0;
+}
 
-    .site-header .navbar .nav-account {
-      position: absolute;
-      right: 0;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+.site-header .navbar .nav-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: none;
+  margin: 0 auto;
+  gap: 28px;
+}
 
-    .nav-profile-link {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 2px solid #873b49;
-      color: #873b49;
-      font-weight: 700;
-      text-decoration: none;
-    }
+.site-header .navbar .nav-account {
+  position: absolute;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 
-    .nav-profile-link img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+.nav-profile-link {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #873b49;
+  color: #873b49;
+  font-weight: 700;
+  text-decoration: none;
+}
 
-    @media (max-width: 800px) {
-      .site-header .navbar {
-        flex-wrap: wrap;
-        gap: 15px;
-      }
-
-      .site-header .navbar .logo,
-      .site-header .navbar .nav-account {
-        position: static;
-      }
-
-      .site-header .navbar .nav-links {
-        flex-wrap: wrap;
-        gap: 15px;
-      }
-    }
-
-    @media (max-width: 600px) {
-      .site-header .navbar {
-        flex-direction: column;
-        gap: 15px;
-      }
-
-      .site-header .navbar .nav-links,
-      .site-header .navbar .nav-account {
-        justify-content: center;
-      }
-
-      /* HOMEPAGE BANNER */
-.home-banner {
+.nav-profile-link img {
   width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* FULL-WIDTH MAIN BANNER */
+
+.home-banner {
+  width: 100vw;
   height: clamp(220px, 38vw, 420px);
   overflow: hidden;
   background: #050505;
+  margin-left: calc(50% - 50vw);
 }
 
 .home-banner img {
@@ -117,17 +92,14 @@
   object-position: center;
 }
 
-@media (max-width: 600px) {
-  .home-banner {
-    height: 220px;
-  }
+/* CENTERED SLIM PHOTO STRIP */
 
-  /* SLIM PHOTO STRIP */
 .photo-strip {
-  width: 100%;
+  width: min(100% - 40px, 1100px);
   height: 85px;
   overflow: hidden;
   background: #050505;
+  margin: 25px auto 35px;
 }
 
 .photo-strip img {
@@ -138,9 +110,41 @@
   object-position: center;
 }
 
+@media (max-width: 800px) {
+  .site-header .navbar {
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .site-header .navbar .logo,
+  .site-header .navbar .nav-account {
+    position: static;
+  }
+
+  .site-header .navbar .nav-links {
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+}
+
 @media (max-width: 600px) {
+  .site-header .navbar {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .site-header .navbar .nav-links,
+  .site-header .navbar .nav-account {
+    justify-content: center;
+  }
+
+  .home-banner {
+    height: 220px;
+  }
+
   .photo-strip {
     height: 65px;
+    margin: 20px auto 30px;
   }
 }
   </style>
@@ -186,65 +190,9 @@
   >
 </section>
 
-  <!-- HERO SECTION -->
-  <main>
-
-    <section class="hero" id="home">
-
-      <div class="hero-content">
-
-        <p class="eyebrow">THE ULTIMATE MUSE COLLECTOR'S SPACE</p>
-
-        <h1>
-          Every release.<br>
-          Every edition.<br>
-          <span>One collection.</span>
-        </h1>
-
-        <p class="hero-description">
-          Keep track of your Muse collection, discover releases
-          and build your own personal archive.
-        </p>
-
-        <a href="#categories" class="primary-button">
-          Explore collections →
-        </a>
-
-      </div>
-
-      <div class="hero-decoration">
-        <div class="decoration-circle circle-one"></div>
-        <div class="decoration-circle circle-two"></div>
-
-        <div class="hero-card">
-          <span class="card-label">YOUR PERSONAL ARCHIVE</span>
-          <div class="vinyl">
-            <div class="vinyl-center"></div>
-          </div>
-          <p>MUSE COLLECTION TRACKER</p>
-          <span class="card-small">EST. 1994</span>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- INTRODUCTION -->
-
-    <section class="intro-section">
-
-      <p class="eyebrow">BUILT FOR COLLECTORS</p>
-
-      <h2>Your collection, organised.</h2>
-
-      <p>
-        From studio albums and rare singles to vinyl pressings
-        and special editions, keep everything in one place.
-      </p>
-
-    </section>
+  <main></main>
 
     <!-- COLLECTION CATEGORIES -->
-
     <section class="categories-section" id="categories">
 
       <div class="section-heading">
