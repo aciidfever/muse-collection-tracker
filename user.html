@@ -497,10 +497,12 @@
       }
     }
 
-    @media (max-width: 600px) {
-      .profile-cover {
-        height: 180px;
-      }
+
+
+@media (max-width: 600px) {
+  .profile-cover {
+    height: 180px;
+  }
 
   .site-header .navbar {
     flex-direction: column;
@@ -516,34 +518,75 @@
     justify-content: center;
     gap: 15px;
   }
-      
-      .profile-heading {
-        padding: 0 12px;
-        gap: 12px;
-        margin-top: -45px;
-      }
 
-      .profile-avatar {
-        width: 95px;
-        height: 95px;
-      }
+  .profile-heading {
+    padding: 0 12px;
+    gap: 12px;
+    margin-top: -45px;
+    align-items: center;
+  }
 
-      .profile-heading h1 {
-        font-size: 23px;
-      }
+  .profile-avatar {
+    width: 95px;
+    height: 95px;
+    flex-shrink: 0;
+  }
 
-      .profile-content {
-        padding: 20px;
-      }
+  .profile-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name tags"
+      "username follow";
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 5px;
+    min-width: 0;
+    flex: 1;
+  }
 
-      .profile-stats {
-        grid-template-columns: 1fr;
-      }
+  .profile-details h1 {
+    grid-area: name;
+    font-size: 23px;
+    overflow-wrap: anywhere;
+    min-width: 0;
+    margin: 0;
+  }
 
-      .comment-card {
-        padding: 12px;
-      }
-    }
+  .profile-details .profile-username {
+    grid-area: username;
+    margin-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .profile-details .profile-tags {
+    grid-area: tags;
+    justify-content: flex-end;
+    margin: 0;
+  }
+
+  #follow-button-container {
+    grid-area: follow;
+    justify-self: end;
+  }
+
+  #follow-button-container .follow-button {
+    margin-top: 0;
+  }
+
+  .profile-content {
+    padding: 20px;
+  }
+
+  .profile-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .comment-card {
+    padding: 12px;
+  }
+}
+
   </style>
 </head>
 
@@ -785,8 +828,9 @@ const profileTagsHTML = profileTags.length
               alt="Profile picture"
             >
 
-<div>
+<div class="profile-details">
   <h1>${escapeHTML(profile.display_name || profile.username)}</h1>
+
   <div class="profile-username">
     @${escapeHTML(profile.username)}
   </div>
