@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -20,6 +21,31 @@
   </script>
 
   <style>
+    /* NAVIGATION */
+
+    .site-header .navbar {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .site-header .navbar .logo {
+      position: absolute;
+      left: 0;
+    }
+
+    .site-header .navbar .nav-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: none;
+      margin: 0 auto;
+      gap: 28px;
+    }
+
+    /* DASHBOARD */
+
     .dashboard {
       max-width: 1100px;
       margin: 45px auto;
@@ -130,6 +156,8 @@
       color: #873b49;
     }
 
+    /* RESPONSIVE */
+
     @media (max-width: 650px) {
       .dashboard-grid {
         grid-template-columns: 1fr;
@@ -141,6 +169,24 @@
 
       .dashboard-section {
         padding: 18px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .site-header .navbar {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .site-header .navbar .logo {
+        position: static;
+      }
+
+      .site-header .navbar .nav-links {
+        position: static;
+        transform: none;
+        flex-wrap: wrap;
+        gap: 15px;
       }
     }
   </style>
@@ -156,7 +202,6 @@
         <a href="index.html">Home</a>
         <a href="singles-eps.html">Collections</a>
         <a href="gallery.html">Gallery</a>
-        <a href="my-collection.html">My Collection</a>
         <a href="dashboard.html">Dashboard</a>
       </div>
     </nav>
@@ -168,7 +213,7 @@
     </div>
   </main>
 
-    <script>
+  <script>
     window.addEventListener("load", async () => {
       const container =
         document.getElementById("dashboard-container");
@@ -216,95 +261,95 @@
         }
 
         const commentsResponse = await fetch(
-  "/api/dashboard-comments",
-  {
-    headers: {
-      Authorization: `Bearer ${token}`
-    }
-  }
-);
+          "/api/dashboard-comments",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
+        );
 
-const commentsData = await commentsResponse.json();
+        const commentsData = await commentsResponse.json();
 
-if (!commentsResponse.ok) {
-  throw new Error(
-    commentsData.error || "Could not load recent comments."
-  );
-}
+        if (!commentsResponse.ok) {
+          throw new Error(
+            commentsData.error || "Could not load recent comments."
+          );
+        }
 
-const commentsHTML = commentsData.comments.length
-  ? commentsData.comments.map(comment => `
-      <div style="
-        padding: 14px 0;
-        border-bottom: 1px solid #eee7df;
-      ">
-        <strong>
-          <a
-            href="user.html?username=${encodeURIComponent(comment.username)}"
-            style="color: #873b49; text-decoration: none;"
-          >
-            ${escapeHTML(comment.display_name || comment.username)}
-          </a>
-        </strong>
+        const commentsHTML = commentsData.comments.length
+          ? commentsData.comments.map(comment => `
+              <div style="
+                padding: 14px 0;
+                border-bottom: 1px solid #eee7df;
+              ">
+                <strong>
+                  <a
+                    href="user.html?username=${encodeURIComponent(comment.username)}"
+                    style="color: #873b49; text-decoration: none;"
+                  >
+                    ${escapeHTML(comment.display_name || comment.username)}
+                  </a>
+                </strong>
 
-        <span style="color: #999; font-size: 12px;">
-          · ${escapeHTML(
-            new Date(comment.created_at).toLocaleDateString()
-          )}
-        </span>
+                <span style="color: #999; font-size: 12px;">
+                  · ${escapeHTML(
+                    new Date(comment.created_at).toLocaleDateString()
+                  )}
+                </span>
 
-        <p style="
-          color: #555;
-          font-size: 14px;
-          line-height: 1.6;
-          margin: 8px 0 0;
-        ">
-          ${escapeHTML(comment.comment)}
-        </p>
-      </div>
-    `).join("")
-  : "<p>You haven't received any profile comments yet.</p>";
+                <p style="
+                  color: #555;
+                  font-size: 14px;
+                  line-height: 1.6;
+                  margin: 8px 0 0;
+                ">
+                  ${escapeHTML(comment.comment)}
+                </p>
+              </div>
+            `).join("")
+          : "<p>You haven't received any profile comments yet.</p>";
 
         const updatesResponse = await fetch("/api/site-updates");
 
-const updatesData = await updatesResponse.json();
+        const updatesData = await updatesResponse.json();
 
-if (!updatesResponse.ok) {
-  throw new Error(
-    updatesData.error || "Could not load site updates."
-  );
-}
+        if (!updatesResponse.ok) {
+          throw new Error(
+            updatesData.error || "Could not load site updates."
+          );
+        }
 
-const updatesHTML = updatesData.updates.length
-  ? updatesData.updates.map(update => `
-      <div style="
-        padding: 16px 0;
-        border-bottom: 1px solid #eee7df;
-      ">
-        <h3 style="
-          color: #873b49;
-          margin: 0 0 6px;
-          font-size: 18px;
-        ">
-          ${escapeHTML(update.title)}
-        </h3>
+        const updatesHTML = updatesData.updates.length
+          ? updatesData.updates.map(update => `
+              <div style="
+                padding: 16px 0;
+                border-bottom: 1px solid #eee7df;
+              ">
+                <h3 style="
+                  color: #873b49;
+                  margin: 0 0 6px;
+                  font-size: 18px;
+                ">
+                  ${escapeHTML(update.title)}
+                </h3>
 
-        <span style="color: #999; font-size: 12px;">
-          ${escapeHTML(
-            new Date(update.created_at).toLocaleDateString()
-          )}
-        </span>
+                <span style="color: #999; font-size: 12px;">
+                  ${escapeHTML(
+                    new Date(update.created_at).toLocaleDateString()
+                  )}
+                </span>
 
-        <p style="
-          color: #555;
-          font-size: 14px;
-          line-height: 1.7;
-          margin: 10px 0 0;
-          white-space: pre-wrap;
-        ">${escapeHTML(update.content)}</p>
-      </div>
-    `).join("")
-  : "<p>There are no site updates yet.</p>";
+                <p style="
+                  color: #555;
+                  font-size: 14px;
+                  line-height: 1.7;
+                  margin: 10px 0 0;
+                  white-space: pre-wrap;
+                ">${escapeHTML(update.content)}</p>
+              </div>
+            `).join("")
+          : "<p>There are no site updates yet.</p>";
 
         container.innerHTML = `
           <div class="dashboard-heading">
@@ -392,25 +437,25 @@ const updatesHTML = updatesData.updates.length
             </section>
           ` : ""}
 
-<!-- RECENTLY ADDED COMMENTS -->
+          <!-- RECENTLY ADDED COMMENTS -->
 
-<section class="dashboard-section">
-  <h2>Recently Added Comments</h2>
+          <section class="dashboard-section">
+            <h2>Recently Added Comments</h2>
 
-  <div id="dashboard-comments" class="dashboard-placeholder">
-    Loading recent comments...
-  </div>
-</section>
+            <div id="dashboard-comments" class="dashboard-placeholder">
+              Loading recent comments...
+            </div>
+          </section>
 
           <!-- SITE UPDATES -->
 
-<section class="dashboard-section">
-  <h2>Site Updates</h2>
+          <section class="dashboard-section">
+            <h2>Site Updates</h2>
 
-  <div id="site-updates-container" class="dashboard-placeholder">
-    Loading site updates...
-  </div>
-</section>
+            <div id="site-updates-container" class="dashboard-placeholder">
+              Loading site updates...
+            </div>
+          </section>
         `;
 
         const commentsContainer =
@@ -421,11 +466,11 @@ const updatesHTML = updatesData.updates.length
         }
 
         const updatesContainer =
-  document.getElementById("site-updates-container");
+          document.getElementById("site-updates-container");
 
-if (updatesContainer) {
-  updatesContainer.innerHTML = updatesHTML;
-}
+        if (updatesContainer) {
+          updatesContainer.innerHTML = updatesHTML;
+        }
 
       } catch (error) {
         container.innerHTML = `
