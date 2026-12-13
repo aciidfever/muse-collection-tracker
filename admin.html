@@ -389,6 +389,56 @@ window.addEventListener("load", async () => {
         <h2>Published Announcements</h2>
         <div id="admin-updates-list">Loading announcements...</div>
       </section>
+
+      <section class="admin-section" id="admin-tags-section">
+  <h2>Member Tags</h2>
+  <p>Assign or remove tags on member profiles.</p>
+
+  <div class="admin-field">
+    <label for="tag-member-search">Member Username</label>
+    <input
+      id="tag-member-search"
+      type="text"
+      placeholder="Enter an exact username..."
+    >
+  </div>
+
+  <div class="admin-field">
+    <label for="tag-name">Tag Name</label>
+    <input
+      id="tag-name"
+      type="text"
+      maxlength="40"
+      placeholder="e.g. Moderator"
+    >
+  </div>
+
+  <div class="admin-field">
+    <label for="tag-color">Tag Colour</label>
+    <select id="tag-color">
+      <option value="burgundy">Burgundy</option>
+      <option value="red">Red</option>
+      <option value="pink">Pink</option>
+      <option value="purple">Purple</option>
+      <option value="blue">Blue</option>
+      <option value="green">Green</option>
+      <option value="orange">Orange</option>
+      <option value="gold">Gold</option>
+      <option value="grey">Grey</option>
+    </select>
+  </div>
+
+  <button class="admin-button" id="assign-tag-button">
+    Assign Tag
+  </button>
+
+  <div class="admin-message" id="admin-tags-message"></div>
+
+  <div id="member-tags-list">
+    Enter a username to view their tags.
+  </div>
+</section>
+      
     `;
 
     const titleInput = document.getElementById("update-title");
@@ -466,6 +516,156 @@ window.addEventListener("load", async () => {
         message.textContent = "Announcement published successfully!";
 
         await loadUpdates();
+
+        // ADMIN MEMBER TAGS
+
+const memberSearch = document.getElementById("tag-member-search");
+const tagNameInput = document.getElementById("tag-name");
+const tagColorInput = document.getElementById("tag-color");
+const assignTagButton = document.getElementById("assign-tag-button");
+const adminTagsMessage = document.getElementById("admin-tags-message");
+const memberTagsList = document.getElementById("member-tags-list");
+
+let selectedMember = null;
+
+async function adminTagsRequest(url, options = {}) {
+  const currentToken = await clerk.session.getToken();
+
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      ...(options.headers || {}),
+      Authorization: `Bearer ${currentToken}`
+    }
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Something went wrong.");
+  }
+
+  return data;
+}
+
+async function loadAdminMemberTags() {
+  const username = memberSearch.value.trim();
+
+  if (!username) {
+    selectedMember = null;
+    adminTagsMessage.textContent = "Enter a username first.";
+    memberTagsList.innerHTML = "";
+    return;
+  }
+
+  try {
+    adminTagsMessage.textContent = "Loading member...";
+    memberTagsList.innerHTML = "";
+    selectedMember = null;
+
+    const data = await adminTagsRequest(
+      `/api/admin-tags?username=${encodeURIComponent(username)}`
+    );
+
+    selectedMember = data.member;
+
+    adminTagsMessage.textContent =
+      `Managing tags for @${selectedMember.username}`;
+
+    if (!data.tags || !data.tags.length) {
+      memberTagsList.textContent = "This member has no tags yet.";
+      return;
+    }
+
+    memberTagsList.innerHTML = data.tags.map(tag => `
+      <div class="admin-tag-row">
+        <span>${escapeHTML(tag.tag_name)}</span>
+
+        <button
+          type="button"
+          class="delete-button"
+          data-tag-id="${Number(tag.id)}"
+        >
+          Remove
+        </button>
+      </div>
+    `).join("");
+
+  } catch (error) {
+    selectedMember = null;
+    adminTagsMessage.textContent = error.message;
+  }
+}
+
+assignTagButton.addEventListener("click", async () => {
+  if (!selectedMember) {
+    adminTagsMessage.textContent = "Look up a member first.";
+    return;
+  }
+
+  const tagName = tagNameInput.value.trim();
+
+  if (!tagName) {
+    adminTagsMessage.textContent = "Enter a tag name.";
+    return;
+  }
+
+  try {
+    assignTagButton.disabled = true;
+    adminTagsMessage.textContent = "Assigning tag...";
+
+    await adminTagsRequest("/api/admin-tags", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        user_id: selectedMember.user_id,
+        tag_name: tagName,
+        tag_color: tagColorInput.value
+      })
+    });
+
+    tagNameInput.value = "";
+    adminTagsMessage.textContent = "Tag assigned successfully.";
+
+    await loadAdminMemberTags();
+
+  } catch (error) {
+    adminTagsMessage.textContent = error.message;
+  } finally {
+    assignTagButton.disabled = false;
+  }
+});
+
+memberTagsList.addEventListener("click", async event => {
+  const button = event.target.closest("[data-tag-id]");
+
+  if (!button) return;
+
+  try {
+    button.disabled = true;
+
+    await adminTagsRequest("/api/admin-tags", {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        id: Number(button.dataset.tagId)
+      })
+    });
+
+    adminTagsMessage.textContent = "Tag removed.";
+    await loadAdminMemberTags();
+
+  } catch (error) {
+    button.disabled = false;
+    adminTagsMessage.textContent = error.message;
+  }
+});
+
+memberSearch.addEventListener("change", loadAdminMemberTags);
 
       } catch (error) {
         message.textContent = error.message;
