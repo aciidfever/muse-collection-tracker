@@ -1,13 +1,12 @@
-
 :root {
-  --bg-main: #050912;
-  --bg-card: #0B1220;
-  --bg-secondary: #101827;
+  --bg-main: #050505;
+  --bg-card: #111111;
+  --bg-secondary: #1A1A1A;
   --red-primary: #A51D29;
   --red-glow: #E33B48;
   --text-primary: #E8E5E2;
   --text-secondary: #A5A5AE;
-  --border-color: #252D3B;
+  --border-color: #292929;
 }
 
 * {
@@ -94,7 +93,6 @@ a {
 }
 
 /* HERO */
-
 .hero {
   min-height: 590px;
   padding: 85px 12%;
@@ -102,7 +100,7 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 50px;
-  background: var(--bg-secondary);
+  background: var(--bg-main);
   overflow: hidden;
 }
 
@@ -154,7 +152,6 @@ a {
 }
 
 /* HERO DECORATION */
-
 .hero-decoration {
   width: 350px;
   height: 350px;
@@ -173,22 +170,22 @@ a {
 .circle-one {
   width: 340px;
   height: 340px;
-  border: 1px solid var(--border-color);
+  border: 1px solid #54232A;
 }
 
 .circle-two {
   width: 290px;
   height: 290px;
-  border: 1px solid var(--border-color);
+  border: 1px solid #78303A;
 }
 
 .hero-card {
   width: 230px;
   height: 280px;
   background: var(--red-primary);
-  color: var(--text-primary);
+  color: white;
   border-radius: 5px;
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35), 0 0 35px rgba(227, 59, 72, 0.12);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
   z-index: 1;
   display: flex;
   flex-direction: column;
@@ -228,13 +225,12 @@ a {
 .vinyl-center {
   width: 43px;
   height: 43px;
-  background: #c7a18a;
+  background: var(--red-glow);
   border: 5px solid #222;
   border-radius: 50%;
 }
 
 /* INTRODUCTION */
-
 .intro-section {
   text-align: center;
   padding: 95px 20px 65px;
@@ -260,7 +256,6 @@ a {
 }
 
 /* CATEGORIES */
-
 .categories-section {
   padding: 45px 10% 100px;
 }
@@ -301,14 +296,13 @@ a {
 .category-icon {
   display: block;
   font-size: 27px;
-  color: var(--red-glow);
   margin: 23px 0 12px;
 }
 
 .category-card h3 {
   font-size: 15px;
   margin-bottom: 8px;
-  color: var(--text-primary);
+  color: var(--red-glow);
 }
 
 .category-card p {
@@ -338,7 +332,6 @@ a {
 }
 
 /* ABOUT */
-
 .about-section {
   text-align: center;
   padding: 80px 20px;
@@ -361,7 +354,7 @@ footer p {
 
 footer .copyright {
   margin-top: 25px;
-  color: #737987;
+  color: #777777;
 }
 
 /* ALBUM FORMAT FILTERS */
@@ -410,7 +403,6 @@ footer .copyright {
 }
 
 /* INDIVIDUAL ALBUM PAGE COVER */
-
 #album-cover {
   display: block !important;
   width: 120px !important;
@@ -530,7 +522,7 @@ footer .copyright {
 #edition-list .edition-ownership input {
   width: 17px;
   height: 17px;
-  accent-color: var(--red-primary);
+  accent-color: #a51d29;
   cursor: pointer;
 }
 
