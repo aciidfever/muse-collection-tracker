@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -169,7 +168,7 @@
     </div>
   </main>
 
-  <script>
+    <script>
     window.addEventListener("load", async () => {
       const container =
         document.getElementById("dashboard-container");
@@ -183,7 +182,7 @@
 
         await clerk.load();
 
-        if (!clerk.user) {
+        if (!clerk.user || !clerk.session) {
           container.innerHTML = `
             <div class="dashboard-error">
               <h2>Please sign in</h2>
@@ -197,6 +196,25 @@
         const username =
           clerk.user.username || "Member";
 
+        const token = await clerk.session.getToken();
+
+        const followResponse = await fetch(
+          "/api/follows?summary=1",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
+        );
+
+        const followCounts = await followResponse.json();
+
+        if (!followResponse.ok) {
+          throw new Error(
+            followCounts.error || "Could not load follow counts."
+          );
+        }
+
         container.innerHTML = `
           <div class="dashboard-heading">
             <h1>My Dashboard</h1>
@@ -207,19 +225,17 @@
 
           <section class="dashboard-grid">
 
-            <a href="#" class="dashboard-card">
+            <div class="dashboard-card">
               <h3>Following</h3>
-              <span class="dashboard-count">—</span>
+              <span class="dashboard-count">${Number(followCounts.following) || 0}</span>
               <p>Members you follow</p>
-              <span class="dashboard-link">VIEW FOLLOWING →</span>
-            </a>
+            </div>
 
-            <a href="#" class="dashboard-card">
+            <div class="dashboard-card">
               <h3>Followers</h3>
-              <span class="dashboard-count">—</span>
+              <span class="dashboard-count">${Number(followCounts.followers) || 0}</span>
               <p>Members following you</p>
-              <span class="dashboard-link">VIEW FOLLOWERS →</span>
-            </a>
+            </div>
 
           </section>
 
