@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -25,6 +24,8 @@
       padding: 0 20px;
     }
 
+    /* GALLERY-STYLE NAVIGATION */
+
     .site-header .navbar {
       position: relative;
       display: flex;
@@ -44,6 +45,59 @@
       flex: none;
       margin: 0 auto;
       gap: 28px;
+    }
+
+    .nav-account {
+      position: absolute;
+      right: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-account button {
+      padding: 9px 16px;
+      border: 1px solid #873b49;
+      border-radius: 22px;
+      background: transparent;
+      color: #873b49;
+      font-family: "DM Sans", sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-account .signup-button {
+      background: #873b49;
+      color: white;
+    }
+
+    .nav-account button:hover {
+      background: #a51d29;
+      border-color: #a51d29;
+      color: white;
+    }
+
+    .nav-profile-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid #873b49;
+      background: #eee7e2;
+      color: #873b49;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .nav-profile-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .profile-cover {
@@ -156,33 +210,33 @@
 
     /* SOCIAL LINKS */
 
-.profile-social-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 20px;
-  margin-bottom: 22px;
-}
+    .profile-social-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+      margin-bottom: 22px;
+    }
 
-.profile-social-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 9px 15px;
-  background: #f7f5f1;
-  border: 1px solid #e8e1d9;
-  border-radius: 7px;
-  color: #873b49;
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background 0.2s ease, color 0.2s ease;
-}
+    .profile-social-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 15px;
+      background: #f7f5f1;
+      border: 1px solid #e8e1d9;
+      border-radius: 7px;
+      color: #873b49;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
 
-.profile-social-link:hover {
-  background: #873b49;
-  color: white;
-}
+    .profile-social-link:hover {
+      background: #873b49;
+      color: white;
+    }
 
     .profile-favourite {
       color: #555;
@@ -485,6 +539,26 @@
       margin-top: 10px;
     }
 
+    @media (max-width: 800px) {
+      .site-header .navbar {
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .site-header .navbar .logo {
+        position: static;
+      }
+
+      .site-header .navbar .nav-links {
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .nav-account {
+        position: static;
+      }
+    }
+
     @media (max-width: 700px) {
       .showcase-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -514,6 +588,10 @@
         flex-wrap: wrap;
         justify-content: center;
         gap: 15px;
+      }
+
+      .nav-account {
+        justify-content: center;
       }
 
       .profile-heading {
@@ -579,14 +657,13 @@
         white-space: nowrap;
       }
 
-      /* Only move the name and tag when both conditions apply. */
-.profile-details.has-tag-and-unfollow h1 {
-  transform: translateY(10px);
-}
+      .profile-details.has-tag-and-unfollow h1 {
+        transform: translateY(10px);
+      }
 
-.profile-details.has-tag-and-unfollow .profile-tags {
-  transform: translateY(4px);
-}
+      .profile-details.has-tag-and-unfollow .profile-tags {
+        transform: translateY(4px);
+      }
 
       .profile-content {
         padding: 20px;
@@ -615,6 +692,11 @@
         <a href="gallery.html">Gallery</a>
         <a href="dashboard.html">Dashboard</a>
       </div>
+
+      <div class="nav-account">
+        <button type="button" class="login-button">Log in</button>
+        <button type="button" class="signup-button">Create account</button>
+      </div>
     </nav>
   </header>
 
@@ -624,22 +706,12 @@
     </div>
   </main>
 
-  <script>
+    <script>
     window.addEventListener("load", async () => {
       const container = document.getElementById("profile-container");
 
       const params = new URLSearchParams(window.location.search);
       const username = params.get("username");
-
-      if (!username) {
-        container.innerHTML = `
-          <div class="profile-error">
-            <h1>Profile not found</h1>
-            <p>No username was provided.</p>
-          </div>
-        `;
-        return;
-      }
 
       const clerk = window.Clerk;
       let token = null;
@@ -647,12 +719,109 @@
 
       try {
         if (clerk) {
-          await clerk.load();
+          await clerk.load({
+            ui: {
+              ClerkUI: window.__internal_ClerkUICtor
+            }
+          });
+
+          // NAVIGATION ACCOUNT
+
+          const accountArea = document.querySelector(".nav-account");
+          const loginButton = document.querySelector(".login-button");
+          const signupButton = document.querySelector(".signup-button");
+
+          loginButton?.addEventListener("click", event => {
+            event.preventDefault();
+            clerk.openSignIn();
+          });
+
+          signupButton?.addEventListener("click", event => {
+            event.preventDefault();
+            clerk.openSignUp();
+          });
+
+          async function updateNavigationAccount() {
+            document.getElementById("nav-profile-link")?.remove();
+
+            if (!clerk.isSignedIn || !clerk.user || !clerk.session) {
+              accountArea.hidden = false;
+              loginButton.style.display = "";
+              signupButton.style.display = "";
+              return;
+            }
+
+            loginButton.style.display = "none";
+            signupButton.style.display = "none";
+            accountArea.hidden = false;
+
+            let navUsername = clerk.user.username || "";
+            let avatarURL = "";
+
+            try {
+              const navToken = await clerk.session.getToken();
+
+              const response = await fetch("/api/profile", {
+                headers: {
+                  Authorization: `Bearer ${navToken}`
+                }
+              });
+
+              const result = await response.json();
+              const navProfile = result.profile || result;
+
+              if (response.ok) {
+                navUsername = navProfile.username || navUsername;
+                avatarURL = navProfile.avatar_url || "";
+              }
+            } catch (error) {
+              console.error("Could not load navigation profile:", error);
+            }
+
+            const profileLink = document.createElement("a");
+            profileLink.id = "nav-profile-link";
+            profileLink.className = "nav-profile-link";
+            profileLink.href = navUsername
+              ? `user.html?username=${encodeURIComponent(navUsername)}`
+              : "profile.html";
+            profileLink.setAttribute("aria-label", "View your profile");
+
+            const initial = (navUsername || "M").charAt(0).toUpperCase();
+
+            if (avatarURL && /^https?:\/\//i.test(avatarURL)) {
+              const image = document.createElement("img");
+              image.src = avatarURL;
+              image.alt = "Profile picture";
+
+              image.onerror = () => {
+                profileLink.textContent = initial;
+              };
+
+              profileLink.appendChild(image);
+            } else {
+              profileLink.textContent = initial;
+            }
+
+            accountArea.appendChild(profileLink);
+          }
+
+          await updateNavigationAccount();
+          clerk.addListener(updateNavigationAccount);
 
           if (clerk.user) {
             currentUserId = clerk.user.id;
             token = await clerk.session.getToken();
           }
+        }
+
+        if (!username) {
+          container.innerHTML = `
+            <div class="profile-error">
+              <h1>Profile not found</h1>
+              <p>No username was provided.</p>
+            </div>
+          `;
+          return;
         }
 
         const profileResponse = await fetch(
@@ -669,52 +838,53 @@
         const stats = data.stats;
 
         // SOCIAL LINKS
-const socialPlatforms = [
-  { key: "instagram", name: "Instagram", icon: "IG" },
-  { key: "twitter", name: "Twitter", icon: "X" },
-  { key: "tiktok", name: "TikTok", icon: "TT" },
-  { key: "airbuds", name: "Airbuds", icon: "A" },
-  { key: "tumblr", name: "Tumblr", icon: "t" },
-  { key: "ao3", name: "Archive of Our Own", icon: "AO3" }
-];
 
-const socialLinks = socialPlatforms
-  .filter(platform => {
-    const value = profile[platform.key];
+        const socialPlatforms = [
+          { key: "instagram", name: "Instagram" },
+          { key: "twitter", name: "Twitter" },
+          { key: "tiktok", name: "TikTok" },
+          { key: "airbuds", name: "Airbuds" },
+          { key: "tumblr", name: "Tumblr" },
+          { key: "ao3", name: "Archive of Our Own" }
+        ];
 
-    if (!value) return false;
+        const socialLinks = socialPlatforms.filter(platform => {
+          const value = profile[platform.key];
 
-    try {
-      return new URL(value).protocol === "https:";
-    } catch {
-      return false;
-    }
-  });
+          if (!value) return false;
 
-const socialLinksHTML = socialLinks.length
-  ? `
-    <div class="profile-social-links">
-      ${socialLinks.map(platform => {
-        const url = new URL(profile[platform.key]).href;
+          try {
+            return new URL(value).protocol === "https:";
+          } catch {
+            return false;
+          }
+        });
 
-        return `
-          <a
-            class="profile-social-link"
-            href="${escapeHTML(url)}"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="${escapeHTML(platform.name)}"
-            title="${escapeHTML(platform.name)}"
-          >
-            ${escapeHTML(platform.name)}
-          </a>
-        `;
-      }).join("")}
-    </div>
-  `
-  : "";
+        const socialLinksHTML = socialLinks.length
+          ? `
+            <div class="profile-social-links">
+              ${socialLinks.map(platform => {
+                const url = new URL(profile[platform.key]).href;
+
+                return `
+                  <a
+                    class="profile-social-link"
+                    href="${escapeHTML(url)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="${escapeHTML(platform.name)}"
+                    title="${escapeHTML(platform.name)}"
+                  >
+                    ${escapeHTML(platform.name)}
+                  </a>
+                `;
+              }).join("")}
+            </div>
+          `
+          : "";
 
         // LOAD ADMIN-ASSIGNED PROFILE TAGS
+
         const tagsResponse = await fetch(
           `/api/profile-tags?username=${encodeURIComponent(username)}`
         );
@@ -751,6 +921,7 @@ const socialLinksHTML = socialLinks.length
           : "";
 
         // IMAGE URL HELPER
+
         const safeImage = url => {
           if (!url) return "";
 
@@ -766,6 +937,7 @@ const socialLinksHTML = socialLinks.length
         };
 
         // LOAD SHOWCASE
+
         const showcaseResponse = await fetch(
           `/api/profile-showcase?username=${encodeURIComponent(username)}`
         );
@@ -781,6 +953,7 @@ const socialLinksHTML = socialLinks.length
         const showcase = showcaseData.showcase || [];
 
         // LOAD PROFILE DECORATIONS
+
         const decorationsResponse = await fetch(
           `/api/profile-decorations?username=${encodeURIComponent(username)}`
         );
@@ -841,6 +1014,7 @@ const socialLinksHTML = socialLinks.length
           : "";
 
         // SHOWCASE HTML
+
         const showcaseHTML = showcase.length
           ? showcase.map(item => {
               const image = safeImage(item.image);
@@ -871,6 +1045,7 @@ const socialLinksHTML = socialLinks.length
         const collectionUsername = encodeURIComponent(profile.username);
 
         // PROFILE HTML
+
         container.innerHTML = `
           <div class="profile-cover"
             style="${safeImage(profile.banner_url) ? `background-image:url('${safeImage(profile.banner_url).replace(/'/g, "%27")}')` : ""}">
@@ -896,10 +1071,10 @@ const socialLinksHTML = socialLinks.length
             </div>
           </div>
 
-${socialLinksHTML}
+          ${socialLinksHTML}
 
-<section class="profile-content">
-  <h2 class="profile-section-title">About</h2>
+          <section class="profile-content">
+            <h2 class="profile-section-title">About</h2>
 
             <div class="profile-bio">
               ${escapeHTML(profile.bio || "This member hasn't added a biography yet.")}
@@ -964,7 +1139,9 @@ ${socialLinksHTML}
         `;
 
         // FOLLOW / UNFOLLOW BUTTON
-        const followContainer = document.getElementById("follow-button-container");
+
+        const followContainer =
+          document.getElementById("follow-button-container");
 
         if (followContainer && token && currentUserId !== profile.user_id) {
           try {
@@ -996,17 +1173,19 @@ ${socialLinksHTML}
               updateFollowButton(followData.following);
               followContainer.appendChild(followButton);
 
-              // MOVE NAME AND TAG DOWN ONLY WHEN BOTH CONDITIONS APPLY
               if (followData.following && profileTags.length > 0) {
                 document.querySelector(".profile-details")
                   .classList.add("has-tag-and-unfollow");
               }
 
               followButton.addEventListener("click", async () => {
-                const following = followButton.dataset.following === "true";
+                const following =
+                  followButton.dataset.following === "true";
 
                 followButton.disabled = true;
-                followButton.textContent = following ? "Unfollowing..." : "Following...";
+                followButton.textContent = following
+                  ? "Unfollowing..."
+                  : "Following...";
 
                 try {
                   const response = await fetch(
@@ -1017,18 +1196,26 @@ ${socialLinksHTML}
                       method: following ? "DELETE" : "POST",
                       headers: {
                         Authorization: `Bearer ${token}`,
-                        ...(following ? {} : { "Content-Type": "application/json" })
+                        ...(following
+                          ? {}
+                          : { "Content-Type": "application/json" })
                       },
-                      ...(following ? {} : {
-                        body: JSON.stringify({ username: profile.username })
-                      })
+                      ...(following
+                        ? {}
+                        : {
+                            body: JSON.stringify({
+                              username: profile.username
+                            })
+                          })
                     }
                   );
 
                   const result = await response.json();
 
                   if (!response.ok) {
-                    throw new Error(result.error || "Could not update follow status.");
+                    throw new Error(
+                      result.error || "Could not update follow status."
+                    );
                   }
 
                   updateFollowButton(result.following);
@@ -1054,6 +1241,7 @@ ${socialLinksHTML}
         }
 
         // COMMENT FORM
+
         const formContainer =
           document.getElementById("comment-form-container");
 
@@ -1130,7 +1318,9 @@ ${socialLinksHTML}
                 const result = await response.json();
 
                 if (!response.ok) {
-                  throw new Error(result.error || "Could not post comment.");
+                  throw new Error(
+                    result.error || "Could not post comment."
+                  );
                 }
 
                 commentInput.value = "";
@@ -1155,6 +1345,7 @@ ${socialLinksHTML}
         }
 
         // LOAD COMMENTS
+
         async function loadComments() {
           commentsList.innerHTML =
             '<p class="comments-empty">Loading comments...</p>';
@@ -1254,6 +1445,7 @@ ${socialLinksHTML}
         }
 
         // DELETE COMMENTS
+
         commentsList.addEventListener("click", async event => {
           const button = event.target.closest(".comment-delete-button");
 
