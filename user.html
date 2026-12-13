@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,38 +19,33 @@
   </script>
 
   <style>
-.public-profile {
-  max-width: 1050px;
-  margin: 45px auto;
-  padding: 0 20px;
-}
+    .public-profile {
+      max-width: 1050px;
+      margin: 45px auto;
+      padding: 0 20px;
+    }
 
-@media (max-width: 600px) {
-  .public-profile {
-    margin-top: 15px;
-  }
-}
+    .site-header .navbar {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
 
-.site-header .navbar {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
+    .site-header .navbar .logo {
+      position: absolute;
+      left: 0;
+    }
 
-.site-header .navbar .logo {
-  position: absolute;
-  left: 0;
-}
+    .site-header .navbar .nav-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: none;
+      margin: 0 auto;
+      gap: 28px;
+    }
 
-.site-header .navbar .nav-links {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex: none;
-  margin: 0 auto;
-  gap: 28px;
-}
     .profile-cover {
       height: 270px;
       background: #873b49;
@@ -83,94 +79,59 @@
       margin: 0 0 5px;
     }
 
-.profile-username {
-  color: #777;
-  margin-bottom: 8px;
-}
+    .profile-username {
+      color: #777;
+      margin-bottom: 8px;
+    }
 
-.follow-button {
-  background: #873b49;
-  color: white;
-  border: none;
-  padding: 9px 18px;
-  border-radius: 6px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  margin-top: 10px;
-}
+    .follow-button {
+      background: #873b49;
+      color: white;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
 
-.follow-button:hover {
-  background: #a51d29;
-}
+    .follow-button:hover {
+      background: #a51d29;
+    }
 
-.follow-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-    
-.profile-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 5px;
-}
+    .follow-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
 
-.profile-tag {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 5px;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.4;
-  letter-spacing: 0.3px;
-}
+    .profile-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 5px;
+    }
 
-.profile-tag-burgundy {
-  background: #873b49;
-  color: white;
-}
+    .profile-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: 0.3px;
+    }
 
-.profile-tag-red {
-  background: #a51d29;
-  color: white;
-}
-
-.profile-tag-pink {
-  background: #f5dce4;
-  color: #873b49;
-}
-
-.profile-tag-purple {
-  background: #e9ddf5;
-  color: #633b83;
-}
-
-.profile-tag-blue {
-  background: #dceaf5;
-  color: #315d80;
-}
-
-.profile-tag-green {
-  background: #dcefe1;
-  color: #326442;
-}
-
-.profile-tag-orange {
-  background: #f9e5d2;
-  color: #8b4c1d;
-}
-
-.profile-tag-gold {
-  background: #f5edcf;
-  color: #79601d;
-}
-
-.profile-tag-grey {
-  background: #e8e8e8;
-  color: #555;
-}
+    .profile-tag-burgundy { background: #873b49; color: white; }
+    .profile-tag-red { background: #a51d29; color: white; }
+    .profile-tag-pink { background: #f5dce4; color: #873b49; }
+    .profile-tag-purple { background: #e9ddf5; color: #633b83; }
+    .profile-tag-blue { background: #dceaf5; color: #315d80; }
+    .profile-tag-green { background: #dcefe1; color: #326442; }
+    .profile-tag-orange { background: #f9e5d2; color: #8b4c1d; }
+    .profile-tag-gold { background: #f5edcf; color: #79601d; }
+    .profile-tag-grey { background: #e8e8e8; color: #555; }
 
     .profile-content {
       background: white;
@@ -292,7 +253,6 @@
       margin-top: 5px;
     }
 
-    /* PROFILE STAMPS & BLINKIES */
     .profile-decorations {
       display: flex;
       flex-direction: column;
@@ -306,45 +266,43 @@
       margin: 0 0 13px;
     }
 
-.stamps-gallery {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
-}
+    .stamps-gallery {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
 
-.stamps-gallery img {
-  max-width: 90px;
-  max-height: 90px;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-}
+    .stamps-gallery img {
+      max-width: 90px;
+      max-height: 90px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
 
-.stamps-gallery img[src*=".gif" i] {
-  width: 90px !important;
-  height: 90px !important;
-  max-width: 90px !important;
-  max-height: 90px !important;
-  object-fit: contain !important;
-}
+    .stamps-gallery img[src*=".gif" i] {
+      width: 90px !important;
+      height: 90px !important;
+      max-width: 90px !important;
+      max-height: 90px !important;
+      object-fit: contain !important;
+    }
 
-.blinkies-gallery {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-}
+    .blinkies-gallery {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
 
-.blinkies-gallery img {
-  max-width: 250px;
-  max-height: 60px;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-}
-    
-    /* PROFILE COMMENTS */
+    .blinkies-gallery img {
+      max-width: 250px;
+      max-height: 60px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
 
     .comment-form {
       margin-bottom: 25px;
@@ -503,105 +461,112 @@
       }
     }
 
+    @media (max-width: 600px) {
+      .public-profile {
+        margin-top: 15px;
+      }
 
+      .profile-cover {
+        height: 180px;
+        background-position: center -30px;
+      }
 
-@media (max-width: 600px) {
-  .profile-cover {
-    height: 180px;
-    background-position: center -30px;
-  }
+      .site-header .navbar {
+        flex-direction: column;
+        gap: 15px;
+      }
 
-  .site-header .navbar {
-    flex-direction: column;
-    gap: 15px;
-  }
+      .site-header .navbar .logo {
+        position: static;
+      }
 
-  .site-header .navbar .logo {
-    position: static;
-  }
+      .site-header .navbar .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+      }
 
-  .site-header .navbar .nav-links {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 15px;
-  }
+      .profile-heading {
+        padding: 0 12px;
+        gap: 12px;
+        margin-top: -15px;
+        align-items: center;
+      }
 
-  .profile-heading {
-    padding: 0 12px;
-    gap: 12px;
-    margin-top: -15px;
-    align-items: center;
-  }
+      .profile-avatar {
+        width: 95px;
+        height: 95px;
+        flex-shrink: 0;
+      }
 
-  .profile-avatar {
-    width: 95px;
-    height: 95px;
-    flex-shrink: 0;
-  }
+      .profile-details {
+        display: grid;
+        align-self: center;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+          "name tags"
+          "username follow";
+        align-items: center;
+        column-gap: 8px;
+        row-gap: 5px;
+        min-width: 0;
+        flex: 1;
+      }
 
-  .profile-details {
-    display: grid;
-    align-self: center;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "name tags"
-      "username follow";
-    align-items: center;
-    column-gap: 8px;
-    row-gap: 5px;
-    min-width: 0;
-    flex: 1;
-  }
+      .profile-details h1 {
+        grid-area: name;
+        font-size: 23px;
+        overflow-wrap: anywhere;
+        min-width: 0;
+        margin: 0;
+      }
 
-  .profile-details h1 {
-    grid-area: name;
-    font-size: 23px;
-    overflow-wrap: anywhere;
-    min-width: 0;
-    margin: 0;
-  }
+      .profile-details .profile-username {
+        grid-area: username;
+        margin-bottom: 0;
+        overflow-wrap: anywhere;
+      }
 
-  .profile-details .profile-username {
-    grid-area: username;
-    margin-bottom: 0;
-    overflow-wrap: anywhere;
-  }
+      .profile-details .profile-tags {
+        grid-area: tags;
+        justify-content: flex-end;
+        margin: 0;
+      }
 
-  .profile-details .profile-tags {
-    grid-area: tags;
-    justify-content: flex-end;
-    margin: 0;
-  }
+      #follow-button-container {
+        grid-area: follow;
+        justify-self: end;
+        width: 100px;
+        display: flex;
+        justify-content: flex-end;
+      }
 
-#follow-button-container {
-  grid-area: follow;
-  justify-self: end;
-  width: 100px;
-  display: flex;
-  justify-content: flex-end;
-}
+      #follow-button-container .follow-button {
+        margin-top: 0;
+        width: 100px;
+        box-sizing: border-box;
+        text-align: center;
+        white-space: nowrap;
+      }
 
-#follow-button-container .follow-button {
-  margin-top: 0;
-  width: 100px;
-  box-sizing: border-box;
-  text-align: center;
-  white-space: nowrap;
-}
+      /* Only move the name and tag when both conditions apply. */
+      .profile-details.has-tag-and-unfollow h1,
+      .profile-details.has-tag-and-unfollow .profile-tags {
+        transform: translateY(25px);
+      }
 
-  .profile-content {
-    padding: 20px;
-  }
+      .profile-content {
+        padding: 20px;
+      }
 
-  .profile-stats {
-    grid-template-columns: 1fr;
-  }
+      .profile-stats {
+        grid-template-columns: 1fr;
+      }
 
-  .comment-card {
-    padding: 12px;
-  }
-}
-
+      .comment-card {
+        padding: 12px;
+      }
+    }
   </style>
 </head>
 
@@ -667,46 +632,46 @@
           throw new Error(data.error || "Profile not found.");
         }
 
-const profile = data.profile;
-const stats = data.stats;
+        const profile = data.profile;
+        const stats = data.stats;
 
-// LOAD ADMIN-ASSIGNED PROFILE TAGS
-const tagsResponse = await fetch(
-  `/api/profile-tags?username=${encodeURIComponent(username)}`
-);
+        // LOAD ADMIN-ASSIGNED PROFILE TAGS
+        const tagsResponse = await fetch(
+          `/api/profile-tags?username=${encodeURIComponent(username)}`
+        );
 
-const tagsData = await tagsResponse.json();
+        const tagsData = await tagsResponse.json();
 
-if (!tagsResponse.ok) {
-  throw new Error(tagsData.error || "Could not load profile tags.");
-}
+        if (!tagsResponse.ok) {
+          throw new Error(tagsData.error || "Could not load profile tags.");
+        }
 
-const profileTags = tagsData.tags || [];
+        const profileTags = tagsData.tags || [];
 
-const profileTagsHTML = profileTags.length
-  ? `
-    <div class="profile-tags">
-      ${profileTags.map(tag => {
-        const allowedColors = [
-          "burgundy", "red", "pink", "purple", "blue",
-          "green", "orange", "gold", "grey"
-        ];
+        const profileTagsHTML = profileTags.length
+          ? `
+            <div class="profile-tags">
+              ${profileTags.map(tag => {
+                const allowedColors = [
+                  "burgundy", "red", "pink", "purple", "blue",
+                  "green", "orange", "gold", "grey"
+                ];
 
-        const color = allowedColors.includes(tag.tag_color)
-          ? tag.tag_color
-          : "burgundy";
+                const color = allowedColors.includes(tag.tag_color)
+                  ? tag.tag_color
+                  : "burgundy";
 
-        return `
-          <span class="profile-tag profile-tag-${color}">
-            ${escapeHTML(tag.tag_name)}
-          </span>
-        `;
-      }).join("")}
-    </div>
-  `
-  : "";
-        
-        // IMAGE URL HELPER - DECLARED BEFORE DECORATIONS
+                return `
+                  <span class="profile-tag profile-tag-${color}">
+                    ${escapeHTML(tag.tag_name)}
+                  </span>
+                `;
+              }).join("")}
+            </div>
+          `
+          : "";
+
+        // IMAGE URL HELPER
         const safeImage = url => {
           if (!url) return "";
 
@@ -722,7 +687,6 @@ const profileTagsHTML = profileTags.length
         };
 
         // LOAD SHOWCASE
-
         const showcaseResponse = await fetch(
           `/api/profile-showcase?username=${encodeURIComponent(username)}`
         );
@@ -738,7 +702,6 @@ const profileTagsHTML = profileTags.length
         const showcase = showcaseData.showcase || [];
 
         // LOAD PROFILE DECORATIONS
-
         const decorationsResponse = await fetch(
           `/api/profile-decorations?username=${encodeURIComponent(username)}`
         );
@@ -799,7 +762,6 @@ const profileTagsHTML = profileTags.length
           : "";
 
         // SHOWCASE HTML
-
         const showcaseHTML = showcase.length
           ? showcase.map(item => {
               const image = safeImage(item.image);
@@ -830,7 +792,6 @@ const profileTagsHTML = profileTags.length
         const collectionUsername = encodeURIComponent(profile.username);
 
         // PROFILE HTML
-
         container.innerHTML = `
           <div class="profile-cover"
             style="${safeImage(profile.banner_url) ? `background-image:url('${safeImage(profile.banner_url).replace(/'/g, "%27")}')` : ""}">
@@ -843,17 +804,17 @@ const profileTagsHTML = profileTags.length
               alt="Profile picture"
             >
 
-<div class="profile-details">
-  <h1>${escapeHTML(profile.display_name || profile.username)}</h1>
+            <div class="profile-details">
+              <h1>${escapeHTML(profile.display_name || profile.username)}</h1>
 
-  <div class="profile-username">
-    @${escapeHTML(profile.username)}
-  </div>
+              <div class="profile-username">
+                @${escapeHTML(profile.username)}
+              </div>
 
-  ${profileTagsHTML}
+              ${profileTagsHTML}
 
-  <div id="follow-button-container"></div>
-</div>
+              <div id="follow-button-container"></div>
+            </div>
           </div>
 
           <section class="profile-content">
@@ -921,87 +882,97 @@ const profileTagsHTML = profileTags.length
           </section>
         `;
 
-// FOLLOW / UNFOLLOW BUTTON
+        // FOLLOW / UNFOLLOW BUTTON
+        const followContainer = document.getElementById("follow-button-container");
 
-const followContainer = document.getElementById("follow-button-container");
+        if (followContainer && token && currentUserId !== profile.user_id) {
+          try {
+            const followResponse = await fetch(
+              `/api/follows?username=${encodeURIComponent(profile.username)}`,
+              {
+                headers: {
+                  Authorization: `Bearer ${token}`
+                }
+              }
+            );
 
-if (followContainer && token && currentUserId !== profile.user_id) {
-  try {
-    const followResponse = await fetch(
-      `/api/follows?username=${encodeURIComponent(profile.username)}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      }
-    );
+            const followData = await followResponse.json();
 
-    const followData = await followResponse.json();
-
-    if (!followResponse.ok) {
-      throw new Error(followData.error || "Could not load follow status.");
-    }
-
-    if (!followData.is_self) {
-      const followButton = document.createElement("button");
-      followButton.type = "button";
-      followButton.className = "follow-button";
-
-      function updateFollowButton(following) {
-        followButton.textContent = following ? "Unfollow" : "Follow";
-        followButton.dataset.following = String(following);
-      }
-
-      updateFollowButton(followData.following);
-      followContainer.appendChild(followButton);
-
-      followButton.addEventListener("click", async () => {
-        const following = followButton.dataset.following === "true";
-
-        followButton.disabled = true;
-        followButton.textContent = following ? "Unfollowing..." : "Following...";
-
-        try {
-          const response = await fetch(
-            following
-              ? `/api/follows?username=${encodeURIComponent(profile.username)}`
-              : "/api/follows",
-            {
-              method: following ? "DELETE" : "POST",
-              headers: {
-                Authorization: `Bearer ${token}`,
-                ...(following ? {} : { "Content-Type": "application/json" })
-              },
-              ...(following ? {} : {
-                body: JSON.stringify({ username: profile.username })
-              })
+            if (!followResponse.ok) {
+              throw new Error(followData.error || "Could not load follow status.");
             }
-          );
 
-          const result = await response.json();
+            if (!followData.is_self) {
+              const followButton = document.createElement("button");
+              followButton.type = "button";
+              followButton.className = "follow-button";
 
-          if (!response.ok) {
-            throw new Error(result.error || "Could not update follow status.");
+              function updateFollowButton(following) {
+                followButton.textContent = following ? "Unfollow" : "Follow";
+                followButton.dataset.following = String(following);
+              }
+
+              updateFollowButton(followData.following);
+              followContainer.appendChild(followButton);
+
+              // MOVE NAME AND TAG DOWN ONLY WHEN BOTH CONDITIONS APPLY
+              if (followData.following && profileTags.length > 0) {
+                document.querySelector(".profile-details")
+                  .classList.add("has-tag-and-unfollow");
+              }
+
+              followButton.addEventListener("click", async () => {
+                const following = followButton.dataset.following === "true";
+
+                followButton.disabled = true;
+                followButton.textContent = following ? "Unfollowing..." : "Following...";
+
+                try {
+                  const response = await fetch(
+                    following
+                      ? `/api/follows?username=${encodeURIComponent(profile.username)}`
+                      : "/api/follows",
+                    {
+                      method: following ? "DELETE" : "POST",
+                      headers: {
+                        Authorization: `Bearer ${token}`,
+                        ...(following ? {} : { "Content-Type": "application/json" })
+                      },
+                      ...(following ? {} : {
+                        body: JSON.stringify({ username: profile.username })
+                      })
+                    }
+                  );
+
+                  const result = await response.json();
+
+                  if (!response.ok) {
+                    throw new Error(result.error || "Could not update follow status.");
+                  }
+
+                  updateFollowButton(result.following);
+
+                  document.querySelector(".profile-details")
+                    .classList.toggle(
+                      "has-tag-and-unfollow",
+                      result.following && profileTags.length > 0
+                    );
+
+                } catch (error) {
+                  alert(error.message);
+                  updateFollowButton(following);
+                } finally {
+                  followButton.disabled = false;
+                }
+              });
+            }
+
+          } catch (error) {
+            console.error("Follow button error:", error);
           }
-
-          updateFollowButton(result.following);
-
-        } catch (error) {
-          alert(error.message);
-          updateFollowButton(following);
-        } finally {
-          followButton.disabled = false;
         }
-      });
-    }
 
-  } catch (error) {
-    console.error("Follow button error:", error);
-  }
-}
-        
         // COMMENT FORM
-
         const formContainer =
           document.getElementById("comment-form-container");
 
@@ -1103,7 +1074,6 @@ if (followContainer && token && currentUserId !== profile.user_id) {
         }
 
         // LOAD COMMENTS
-
         async function loadComments() {
           commentsList.innerHTML =
             '<p class="comments-empty">Loading comments...</p>';
@@ -1184,8 +1154,6 @@ if (followContainer && token && currentUserId !== profile.user_id) {
               `;
             }).join("");
 
-            // Insert comment text using textContent, not HTML.
-
             comments.forEach((comment, index) => {
               const textElement =
                 commentsList.querySelectorAll(".comment-text")[index];
@@ -1205,7 +1173,6 @@ if (followContainer && token && currentUserId !== profile.user_id) {
         }
 
         // DELETE COMMENTS
-
         commentsList.addEventListener("click", async event => {
           const button = event.target.closest(".comment-delete-button");
 
