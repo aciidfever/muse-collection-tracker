@@ -120,9 +120,11 @@
     .profile-heading {
       display: flex;
       align-items: flex-end;
-      padding: 0 12px;
-      gap: 12px;
-      margin-top: -15px;
+      justify-content: space-between;
+      gap: 22px;
+      padding: 0 28px;
+      margin-top: -45px;
+      position: relative;
     }
 
     .profile-identity {
@@ -207,6 +209,21 @@
       border-radius: 12px;
       padding: 28px;
       margin-top: 25px;
+    }
+
+    .profile-decoration-content {
+      padding: 8px 16px;
+    }
+
+    .profile-decorations {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .stamps-gallery,
+    .blinkies-gallery {
+      justify-content: flex-start;
     }
 
     .profile-section-title {
@@ -638,6 +655,7 @@
       
     .profile-heading {
       display: flex;
+      position: relative;
       align-items: flex-start;
       justify-content: space-between;
       padding: 0 12px;
@@ -689,10 +707,12 @@
     #follow-button-container {
       position: absolute;
       right: 12px;
-      top: 60px;
+      top: auto;
+      bottom: 0;
       width: 100px;
       display: flex;
       justify-content: flex-end;
+      z-index: 2;
     }
 
       #follow-button-container .follow-button {
@@ -735,21 +755,42 @@
         gap: 0;
       }
 
-      .stamps-gallery {
-        column-gap: 3px;
-        row-gap: 0;
-        gap: 0 3px;
-      }
+    .stamps-gallery {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 65px));
+      justify-content: flex-start;
+      align-items: start;
+      align-content: start;
+      column-gap: 3px;
+      row-gap: 0;
+    }
 
-      .stamps-gallery img {
-        display: block;
-      }
+    .stamps-gallery img {
+      display: block;
+      width: 100%;
+      max-width: 65px;
+      height: auto;
+      max-height: 65px;
+      object-fit: contain;
+    }
 
-      .blinkies-gallery {
-        gap: 0;
-        margin-top: 0;
-        padding-top: 0;
-      }
+    .stamps-gallery img[src*=".gif" i] {
+      width: 65px !important;
+      height: 65px !important;
+      max-width: 65px !important;
+      max-height: 65px !important;
+      object-fit: contain !important;
+    }
+
+    .blinkies-gallery {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0;
+      margin-top: -4px;
+      padding-top: 0;
+    }
 
       .comment-card {
         padding: 12px;
@@ -1033,7 +1074,6 @@
         const showcase = showcaseData.showcase || [];
 
         // LOAD PROFILE DECORATIONS
-
         const decorationsResponse = await fetch(
           `/api/profile-decorations?username=${encodeURIComponent(username)}`
         );
@@ -1053,7 +1093,7 @@
 
         const decorationsHTML = stamps.length || blinkies.length
           ? `
-            <section class="profile-content">
+            <section class="profile-content profile-decoration-content">
               <div class="profile-decorations">
 
                 ${stamps.length ? `
