@@ -93,13 +93,15 @@
 }
 
 /* CENTERED SLIM PHOTO STRIP */
-
 .photo-strip {
-  width: min(100% - 40px, 1100px);
+  display: block;
+  width: 75%;
+  max-width: 1100px;
   height: 85px;
   overflow: hidden;
   background: #050505;
   margin: 25px auto 35px;
+  position: relative;
 }
 
 .photo-strip img {
@@ -110,11 +112,13 @@
   object-position: center;
 }
 
-@media (max-width: 800px) {
-  .site-header .navbar {
-    flex-wrap: wrap;
-    gap: 15px;
+@media (max-width: 600px) {
+  .photo-strip {
+    width: 90%;
+    height: 65px;
+    margin: 20px auto 30px;
   }
+}
 
   .site-header .navbar .logo,
   .site-header .navbar .nav-account {
