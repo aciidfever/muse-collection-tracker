@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,24 +28,28 @@
       padding: 0 20px;
     }
 
+    /* CENTERED NAVIGATION */
+
     .site-header .navbar {
-  position: relative;
-  justify-content: center;
-}
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
 
-.site-header .navbar .logo {
-  position: absolute;
-  left: 0;
-}
+    .site-header .navbar .logo {
+      position: absolute;
+      left: 0;
+    }
 
-.site-header .nav-links {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex: none;
-  margin: 0 auto;
-  gap: 28px;
-}
+    .site-header .navbar .nav-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: none;
+      margin: 0 auto;
+      gap: 28px;
+    }
 
     .profile-editor h1,
     .showcase-section h2 {
@@ -390,6 +395,23 @@
     }
 
     @media (max-width: 600px) {
+      /* MOBILE NAVIGATION */
+
+      .site-header .navbar {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .site-header .navbar .logo {
+        position: static;
+      }
+
+      .site-header .navbar .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+      }
+
       .profile-form,
       .showcase-section {
         padding: 18px;
@@ -434,8 +456,7 @@
         <a href="index.html">Home</a>
         <a href="singles-eps.html">Collections</a>
         <a href="gallery.html">Gallery</a>
-        <a href="my-collection.html">My Collection</a>
-        <a href="user.html" id="nav-profile-link">Profile</a>
+        <a href="dashboard.html">Dashboard</a>
       </div>
     </nav>
   </header>
@@ -715,13 +736,6 @@
       let musicPage = 1;
       let merchPage = 1;
 
-function updateProfileNav(username) {
-  const profileLink = document.getElementById("nav-profile-link");
-  if (!profileLink || !username) return;
-
-  profileLink.href = `user.html?username=${encodeURIComponent(username)}`;
-}
-      
       if (!clerk) {
         message.textContent = "Authentication could not be loaded.";
         return;
@@ -894,14 +908,13 @@ function updateProfileNav(username) {
       );
 
       // LOAD PROFILE
+
       async function loadProfile() {
         const data = await apiRequest("/api/profile");
 
         if (!data.profile) return;
 
         const profile = data.profile;
-
-        updateProfileNav(profile.username);
 
         document.getElementById("username").value = profile.username || "";
         document.getElementById("display-name").value = profile.display_name || "";
@@ -918,6 +931,7 @@ function updateProfileNav(username) {
       }
 
       // SAVE PROFILE
+
       form.addEventListener("submit", async event => {
         event.preventDefault();
 
@@ -939,8 +953,6 @@ function updateProfileNav(username) {
               is_public: Number(document.getElementById("visibility").value)
             })
           });
-
-updateProfileNav(document.getElementById("username").value.trim());
 
           message.textContent = "Your profile has been saved!";
         } catch (error) {
