@@ -21,6 +21,31 @@
   </script>
 
   <style>
+    /* NAVIGATION */
+
+    .site-header .navbar {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .site-header .navbar .logo {
+      position: absolute;
+      left: 0;
+    }
+
+    .site-header .navbar .nav-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: none;
+      margin: 0 auto;
+      gap: 28px;
+    }
+
+    /* MEMBERS PAGE */
+
     .members-page {
       max-width: 1100px;
       margin: 45px auto;
@@ -154,14 +179,45 @@
       background: #f1e2df;
     }
 
-    .member-tag.red { background: #f5dada; color: #a51d29; }
-    .member-tag.pink { background: #f5e0eb; color: #a33d70; }
-    .member-tag.purple { background: #e9e0f3; color: #69458b; }
-    .member-tag.blue { background: #dfeaf4; color: #35658b; }
-    .member-tag.green { background: #e0eee3; color: #39704b; }
-    .member-tag.orange { background: #f7e8d8; color: #a45b24; }
-    .member-tag.gold { background: #f4edcf; color: #856b19; }
-    .member-tag.grey { background: #e9e9e9; color: #666; }
+    .member-tag.red {
+      background: #f5dada;
+      color: #a51d29;
+    }
+
+    .member-tag.pink {
+      background: #f5e0eb;
+      color: #a33d70;
+    }
+
+    .member-tag.purple {
+      background: #e9e0f3;
+      color: #69458b;
+    }
+
+    .member-tag.blue {
+      background: #dfeaf4;
+      color: #35658b;
+    }
+
+    .member-tag.green {
+      background: #e0eee3;
+      color: #39704b;
+    }
+
+    .member-tag.orange {
+      background: #f7e8d8;
+      color: #a45b24;
+    }
+
+    .member-tag.gold {
+      background: #f4edcf;
+      color: #856b19;
+    }
+
+    .member-tag.grey {
+      background: #e9e9e9;
+      color: #666;
+    }
 
     .member-bio {
       color: #666;
@@ -187,9 +243,29 @@
       border-radius: 10px;
     }
 
+    /* RESPONSIVE */
+
     @media (max-width: 750px) {
       .members-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .site-header .navbar {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .site-header .navbar .logo {
+        position: static;
+      }
+
+      .site-header .navbar .nav-links {
+        position: static;
+        transform: none;
+        flex-wrap: wrap;
+        gap: 15px;
       }
     }
 
@@ -206,25 +282,6 @@
       .members-heading h1 {
         font-size: 30px;
       }
-
-.site-header .navbar {
-  position: relative;
-  justify-content: center;
-}
-
-.site-header .navbar .logo {
-  position: absolute;
-  left: 0;
-}
-
-.site-header .nav-links {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex: none;
-  margin: 0 auto;
-  gap: 28px;
-}
     }
   </style>
 </head>
