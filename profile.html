@@ -49,6 +49,60 @@
       gap: 28px;
     }
 
+    .nav-account {
+      position: absolute;
+      right: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-account button {
+      padding: 9px 16px;
+      border: 1px solid #873b49;
+      border-radius: 20px;
+      background: transparent;
+      color: #873b49;
+      font-family: "DM Sans", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-account .signup-button {
+      background: #873b49;
+      color: white;
+    }
+
+    .nav-account button:hover {
+      background: #a51d29;
+      border-color: #a51d29;
+      color: white;
+    }
+
+    .nav-profile-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid #873b49;
+      background: #eee7e2;
+      color: #873b49;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .nav-profile-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
     .profile-editor h1,
     .showcase-section h2 {
       font-family: "Playfair Display", serif;
@@ -243,19 +297,19 @@
 
     /* DASHBOARD BANNER EDITOR */
 
-#dashboard-banner-crop {
-  width: 100%;
-  max-width: 650px;
-  aspect-ratio: 280 / 78;
-  overflow: hidden;
-  position: relative;
-  border-radius: 10px;
-  background: #f7f5f1;
-  border: 1px solid #e8e1d9;
-  cursor: grab;
-  touch-action: none;
-  margin-bottom: 15px;
-}
+    #dashboard-banner-crop {
+      width: 100%;
+      max-width: 650px;
+      aspect-ratio: 280 / 78;
+      overflow: hidden;
+      position: relative;
+      border-radius: 10px;
+      background: #f7f5f1;
+      border: 1px solid #e8e1d9;
+      cursor: grab;
+      touch-action: none;
+      margin-bottom: 15px;
+    }
 
     #dashboard-banner-crop:active {
       cursor: grabbing;
@@ -446,6 +500,24 @@
     }
 
     @media (max-width: 800px) {
+      .site-header .navbar {
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .site-header .navbar .logo {
+        position: static;
+      }
+
+      .site-header .navbar .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .nav-account {
+        position: static;
+      }
+
       .showcase-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
@@ -465,6 +537,10 @@
         flex-wrap: wrap;
         justify-content: center;
         gap: 15px;
+      }
+
+      .nav-account {
+        justify-content: center;
       }
 
       .profile-form,
@@ -512,6 +588,11 @@
         <a href="singles-eps.html">Collections</a>
         <a href="gallery.html">Gallery</a>
         <a href="dashboard.html">Dashboard</a>
+      </div>
+
+      <div class="nav-account">
+        <button type="button" class="login-button">Log in</button>
+        <button type="button" class="signup-button">Create account</button>
       </div>
     </nav>
   </header>
@@ -594,71 +675,70 @@
         >
       </div>
 
-      
-<div class="profile-field">
-  <label for="instagram">Instagram</label>
-  <input
-    id="instagram"
-    name="instagram"
-    type="url"
-    placeholder="https://www.instagram.com/yourusername/"
-  >
-</div>
+      <div class="profile-field">
+        <label for="instagram">Instagram</label>
+        <input
+          id="instagram"
+          name="instagram"
+          type="url"
+          placeholder="https://www.instagram.com/yourusername/"
+        >
+      </div>
 
-<div class="profile-field">
-  <label for="twitter">Twitter / X</label>
-  <input
-    id="twitter"
-    name="twitter"
-    type="url"
-    placeholder="https://twitter.com/yourusername"
-  >
-</div>
+      <div class="profile-field">
+        <label for="twitter">Twitter / X</label>
+        <input
+          id="twitter"
+          name="twitter"
+          type="url"
+          placeholder="https://twitter.com/yourusername"
+        >
+      </div>
 
-<div class="profile-field">
-  <label for="tiktok">TikTok</label>
-  <input
-    id="tiktok"
-    name="tiktok"
-    type="url"
-    placeholder="https://www.tiktok.com/@yourusername"
-  >
-</div>
+      <div class="profile-field">
+        <label for="tiktok">TikTok</label>
+        <input
+          id="tiktok"
+          name="tiktok"
+          type="url"
+          placeholder="https://www.tiktok.com/@yourusername"
+        >
+      </div>
 
-<div class="profile-field">
-  <label for="airbuds">Airbuds</label>
-  <input
-    id="airbuds"
-    name="airbuds"
-    type="url"
-    placeholder="https://airbuds.fm/yourusername"
-  >
-</div>
+      <div class="profile-field">
+        <label for="airbuds">Airbuds</label>
+        <input
+          id="airbuds"
+          name="airbuds"
+          type="url"
+          placeholder="https://airbuds.fm/yourusername"
+        >
+      </div>
 
-<div class="profile-field">
-  <label for="tumblr">Tumblr</label>
-  <input
-    id="tumblr"
-    name="tumblr"
-    type="url"
-    placeholder="https://yourusername.tumblr.com"
-  >
-</div>
+      <div class="profile-field">
+        <label for="tumblr">Tumblr</label>
+        <input
+          id="tumblr"
+          name="tumblr"
+          type="url"
+          placeholder="https://yourusername.tumblr.com"
+        >
+      </div>
 
-<div class="profile-field">
-  <label for="ao3">Archive of Our Own (AO3)</label>
-  <input
-    id="ao3"
-    name="ao3"
-    type="url"
-    placeholder="https://archiveofourown.org/users/yourusername"
-  >
-</div>
+      <div class="profile-field">
+        <label for="ao3">Archive of Our Own (AO3)</label>
+        <input
+          id="ao3"
+          name="ao3"
+          type="url"
+          placeholder="https://archiveofourown.org/users/yourusername"
+        >
+      </div>
 
-<p class="profile-help">
-  All social links are optional. Leave any fields blank if you don't use that platform.
-</p>
-      
+      <p class="profile-help">
+        All social links are optional. Leave any fields blank if you don't use that platform.
+      </p>
+
       <div class="profile-field">
         <label for="bio">Biography</label>
         <textarea
@@ -948,7 +1028,106 @@
         return;
       }
 
-      await clerk.load();
+      await clerk.load({
+        ui: {
+          ClerkUI: window.__internal_ClerkUICtor
+        }
+      });
+
+      // NAVIGATION ACCOUNT
+
+      async function updateNavigationAccount() {
+        const account = document.querySelector(".nav-account");
+        if (!account) return;
+
+        const oldProfileLink = document.getElementById("nav-profile-link");
+        if (oldProfileLink) oldProfileLink.remove();
+
+        const loginButton = account.querySelector(".login-button");
+        const signupButton = account.querySelector(".signup-button");
+
+        if (!clerk.isSignedIn || !clerk.user || !clerk.session) {
+          if (loginButton) loginButton.hidden = false;
+          if (signupButton) signupButton.hidden = false;
+          return;
+        }
+
+        if (loginButton) loginButton.hidden = true;
+        if (signupButton) signupButton.hidden = true;
+
+        try {
+          const currentToken = await clerk.session.getToken();
+
+          const response = await fetch("/api/profile", {
+            headers: {
+              Authorization: `Bearer ${currentToken}`
+            }
+          });
+
+          if (!response.ok) {
+            throw new Error("Could not load profile.");
+          }
+
+          const result = await response.json();
+          const profile = result.profile || result;
+
+          const username = profile.username || clerk.user.username || "";
+          const avatarUrl = profile.avatar_url || "";
+
+          const profileLink = document.createElement("a");
+          profileLink.id = "nav-profile-link";
+          profileLink.className = "nav-profile-link";
+          profileLink.href = username
+            ? `user.html?username=${encodeURIComponent(username)}`
+            : "profile.html";
+          profileLink.title = "View your profile";
+
+          if (avatarUrl && /^https?:\/\//i.test(avatarUrl)) {
+            const avatar = document.createElement("img");
+            avatar.src = avatarUrl;
+            avatar.alt = "Your profile";
+            avatar.onerror = () => {
+              profileLink.textContent =
+                (username || clerk.user.username || "M").charAt(0).toUpperCase();
+            };
+            profileLink.appendChild(avatar);
+          } else {
+            profileLink.textContent =
+              (username || clerk.user.username || "M").charAt(0).toUpperCase();
+          }
+
+          account.appendChild(profileLink);
+
+        } catch (error) {
+          console.error("Navigation profile error:", error);
+
+          const profileLink = document.createElement("a");
+          profileLink.id = "nav-profile-link";
+          profileLink.className = "nav-profile-link";
+          profileLink.href = "profile.html";
+          profileLink.title = "Edit your profile";
+          profileLink.textContent =
+            (clerk.user.username || "M").charAt(0).toUpperCase();
+
+          account.appendChild(profileLink);
+        }
+      }
+
+      const loginButton = document.querySelector(".login-button");
+      const signupButton = document.querySelector(".signup-button");
+
+      loginButton?.addEventListener("click", event => {
+        event.preventDefault();
+        clerk.openSignIn();
+      });
+
+      signupButton?.addEventListener("click", event => {
+        event.preventDefault();
+        clerk.openSignUp();
+      });
+
+      await updateNavigationAccount();
+      clerk.addListener(updateNavigationAccount);
 
       if (!clerk.user) {
         message.textContent = "Please sign in to edit your profile.";
@@ -1156,15 +1335,15 @@
         dashboardBannerRemove.hidden = false;
       }
 
-function setDashboardBannerPreview(url) {
-  dashboardBannerCropImage.src = url.startsWith("blob:")
-    ? url
-    : safeImage(url);
+      function setDashboardBannerPreview(url) {
+        dashboardBannerCropImage.src = url.startsWith("blob:")
+          ? url
+          : safeImage(url);
 
-  dashboardBannerEditor.hidden = false;
-  dashboardBannerSave.disabled = false;
-  renderDashboardBannerCrop();
-}
+        dashboardBannerEditor.hidden = false;
+        dashboardBannerSave.disabled = false;
+        renderDashboardBannerCrop();
+      }
 
       dashboardBannerUpload.addEventListener("change", () => {
         const file = dashboardBannerUpload.files[0];
