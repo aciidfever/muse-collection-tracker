@@ -120,7 +120,7 @@ function errorResponse(error) {
   );
 }
 
-// CHECK FOLLOW STATUS AND DASHBOARD COUNTS
+// CHECK FOLLOW STATUS, DASHBOARD COUNTS, AND MEMBER LISTS
 export async function onRequestGet({ request, env }) {
   try {
     const currentUserId = await getUserId(request);
@@ -152,12 +152,12 @@ export async function onRequestGet({ request, env }) {
     const listType = url.searchParams.get("list");
 
     if (listType === "following" || listType === "followers") {
-
       let members;
 
       if (listType === "following") {
         members = await env.DB.prepare(`
           SELECT
+            p.user_id,
             p.username,
             p.display_name,
             p.avatar_url,
@@ -174,6 +174,7 @@ export async function onRequestGet({ request, env }) {
       } else {
         members = await env.DB.prepare(`
           SELECT
+            p.user_id,
             p.username,
             p.display_name,
             p.avatar_url,
@@ -190,17 +191,12 @@ export async function onRequestGet({ request, env }) {
 
       const profiles = await Promise.all(
         (members.results || []).map(async member => {
-
           const tags = await env.DB.prepare(`
             SELECT tag_name, tag_color, sort_order
             FROM user_profile_tags
-            WHERE user_id = (
-              SELECT user_id
-              FROM user_profiles
-              WHERE username = ?
-            )
+            WHERE user_id = ?
             ORDER BY sort_order ASC, id ASC
-          `).bind(member.username).all();
+          `).bind(member.user_id).all();
 
           return {
             username: member.username,
@@ -221,46 +217,6 @@ export async function onRequestGet({ request, env }) {
 
     // NORMAL PROFILE FOLLOW STATUS
     const username = url.searchParams.get("username");
-
-    if (!username) {
-      return Response.json(
-        { error: "A username is required." },
-        { status: 400 }
-      );
-    }
-
-    const member = await env.DB.prepare(`
-      SELECT user_id
-      FROM user_profiles
-      WHERE username = ?
-      AND is_public = 1
-    `).bind(username).first();
-
-    if (!member) {
-      return Response.json(
-        { error: "Profile not found." },
-        { status: 404 }
-      );
-    }
-
-    const following = currentUserId !== member.user_id
-      ? await env.DB.prepare(`
-          SELECT id
-          FROM user_follows
-          WHERE follower_id = ?
-          AND following_id = ?
-        `).bind(currentUserId, member.user_id).first()
-      : null;
-
-    return Response.json({
-      following: Boolean(following),
-      is_self: currentUserId === member.user_id
-    });
-
-  } catch (error) {
-    return errorResponse(error);
-  }
-}
 
     if (!username) {
       return Response.json(
