@@ -694,12 +694,15 @@ window.addEventListener("load", async () => {
       selectedMerchandise = null;
       merchEditor.style.display = "none";
 
-      if (!search) {
-        merchandiseSearchResults = [];
-        merchSearchResults.textContent =
-          "Enter a name to search for merchandise.";
-        return;
-      }
+if (!search) {
+  merchandiseSearchResults = [];
+  merchSearchResults.style.display = "block";
+  merchSearchResults.textContent =
+    "Enter a name to search for merchandise.";
+  return;
+}
+
+merchSearchResults.style.display = "block";
 
       merchSearchResults.textContent = "Searching...";
 
@@ -881,16 +884,21 @@ merchSearchResults.innerHTML = merchandiseSearchResults.map(item => {
 
     merchSearch.addEventListener("input", searchMerchandise);
 
-    merchSearchResults.addEventListener("click", event => {
-      const button = event.target.closest("[data-merch-id]");
+merchSearchResults.addEventListener("click", event => {
+  const button = event.target.closest("[data-merch-id]");
 
-      if (!button) return;
+  if (!button) return;
 
-      loadMerchandiseEditor(button.dataset.merchId);
-    });
+  const merchandiseId = button.dataset.merchId;
+
+  merchSearch.value = "";
+  merchSearchResults.innerHTML = "";
+  merchSearchResults.style.display = "none";
+
+  loadMerchandiseEditor(merchandiseId);
+});
 
     // SAVE MERCHANDISE
-
     document.getElementById("save-merch-button").addEventListener("click", async () => {
       if (!selectedMerchandise) return;
 
