@@ -43,7 +43,10 @@ export async function onRequestGet({ request, env }) {
         manufacturer,
         exclusive_to,
         limited_quantity,
-        notes
+        notes,
+        photo_credit_username,
+        photo_credit_type,
+        photo_credit_url
       FROM merchandise
     `;
 
