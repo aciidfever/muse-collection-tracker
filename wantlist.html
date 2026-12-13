@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,6 +28,82 @@
   </script>
 
   <style>
+    /* GALLERY-STYLE NAVIGATION */
+
+    .site-header .navbar {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .site-header .navbar .logo {
+      position: absolute;
+      left: 0;
+    }
+
+    .site-header .navbar .nav-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: none;
+      margin: 0 auto;
+      gap: 28px;
+    }
+
+    .nav-account {
+      position: absolute;
+      right: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-account button {
+      padding: 9px 16px;
+      border: 1px solid #873b49;
+      border-radius: 22px;
+      background: transparent;
+      color: #873b49;
+      font-family: "DM Sans", sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-account .signup-button {
+      background: #873b49;
+      color: white;
+    }
+
+    .nav-account button:hover {
+      background: #a51d29;
+      border-color: #a51d29;
+      color: white;
+    }
+
+    .nav-profile-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid #873b49;
+      background: #eee7e2;
+      color: #873b49;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .nav-profile-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
     .wantlist-summary {
       margin-top: 12px;
       color: #666;
@@ -143,7 +218,46 @@
       }
     }
 
+    @media (max-width: 800px) {
+      .site-header .navbar {
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .site-header .navbar .logo {
+        position: static;
+      }
+
+      .site-header .navbar .nav-links {
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .nav-account {
+        position: static;
+      }
+    }
+
     @media (max-width: 600px) {
+      .site-header .navbar {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .site-header .navbar .logo {
+        position: static;
+      }
+
+      .site-header .navbar .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+      }
+
+      .nav-account {
+        justify-content: center;
+      }
+
       .wantlist-grid {
         grid-template-columns: 1fr;
       }
@@ -153,17 +267,21 @@
 
 <body>
 
-  <header class="navbar">
-    <a href="index.html" class="logo">
-      MUSE<span>ARCHIVE</span>
-    </a>
+  <header class="site-header">
+    <nav class="navbar">
+      <a href="index.html" class="logo">MUSE ARCHIVE</a>
 
-    <nav>
-      <a href="index.html#home">Home</a>
-      <a href="index.html#categories">Collections</a>
-      <a href="my-collection.html">My Collection</a>
-      <a href="wantlist.html">Wantlist</a>
-      <a href="index.html#about">About</a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="singles-eps.html">Collections</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+
+      <div class="nav-account">
+        <button type="button" class="login-button">Log in</button>
+        <button type="button" class="signup-button">Create account</button>
+      </div>
     </nav>
   </header>
 
@@ -184,7 +302,7 @@
 
   </main>
 
-  <script>
+    <script>
     let clerk;
     let currentToken;
 
@@ -203,6 +321,89 @@
             ClerkUI: window.__internal_ClerkUICtor
           }
         });
+
+        // NAVIGATION ACCOUNT
+
+        const accountArea = document.querySelector(".nav-account");
+        const loginButton = document.querySelector(".login-button");
+        const signupButton = document.querySelector(".signup-button");
+
+        loginButton?.addEventListener("click", event => {
+          event.preventDefault();
+          clerk.openSignIn();
+        });
+
+        signupButton?.addEventListener("click", event => {
+          event.preventDefault();
+          clerk.openSignUp();
+        });
+
+        async function updateNavigationAccount() {
+          document.getElementById("nav-profile-link")?.remove();
+
+          if (!clerk.isSignedIn || !clerk.user || !clerk.session) {
+            accountArea.hidden = false;
+            loginButton.style.display = "";
+            signupButton.style.display = "";
+            return;
+          }
+
+          loginButton.style.display = "none";
+          signupButton.style.display = "none";
+          accountArea.hidden = false;
+
+          let navUsername = clerk.user.username || "";
+          let avatarURL = "";
+
+          try {
+            const navToken = await clerk.session.getToken();
+
+            const response = await fetch("/api/profile", {
+              headers: {
+                Authorization: `Bearer ${navToken}`
+              }
+            });
+
+            const result = await response.json();
+            const navProfile = result.profile || result;
+
+            if (response.ok) {
+              navUsername = navProfile.username || navUsername;
+              avatarURL = navProfile.avatar_url || "";
+            }
+          } catch (error) {
+            console.error("Could not load navigation profile:", error);
+          }
+
+          const profileLink = document.createElement("a");
+          profileLink.id = "nav-profile-link";
+          profileLink.className = "nav-profile-link";
+          profileLink.href = navUsername
+            ? `user.html?username=${encodeURIComponent(navUsername)}`
+            : "profile.html";
+          profileLink.setAttribute("aria-label", "View your profile");
+
+          const initial = (navUsername || "M").charAt(0).toUpperCase();
+
+          if (avatarURL && /^https?:\/\//i.test(avatarURL)) {
+            const image = document.createElement("img");
+            image.src = avatarURL;
+            image.alt = "Profile picture";
+
+            image.onerror = () => {
+              profileLink.textContent = initial;
+            };
+
+            profileLink.appendChild(image);
+          } else {
+            profileLink.textContent = initial;
+          }
+
+          accountArea.appendChild(profileLink);
+        }
+
+        await updateNavigationAccount();
+        clerk.addListener(updateNavigationAccount);
 
         if (!clerk.user) {
           status.textContent = "Please sign in to view your Wantlist.";
@@ -348,6 +549,7 @@
           item.item_type === "merchandise";
 
         // MERCHANDISE IMAGE
+
         if (
           isMerchandise &&
           item.images &&
@@ -370,6 +572,7 @@
         }
 
         // TITLE
+
         const heading = document.createElement("h3");
 
         heading.textContent = isMerchandise
@@ -379,6 +582,7 @@
         card.appendChild(heading);
 
         // DETAILS
+
         const details = document.createElement("div");
         details.className = "wantlist-details";
 
@@ -413,6 +617,7 @@
         card.appendChild(details);
 
         // NOTES
+
         if (item.notes) {
           const notes = document.createElement("p");
           notes.className = "wantlist-notes";
@@ -429,6 +634,7 @@
         }
 
         // VIEW DETAILS LINK
+
         const link = document.createElement("a");
 
         if (isMerchandise) {
@@ -445,6 +651,7 @@
         card.appendChild(link);
 
         // ACTION BUTTONS
+
         const actions = document.createElement("div");
         actions.className = "wantlist-actions";
 
