@@ -375,6 +375,23 @@ const updatesHTML = updatesData.updates.length
             </a>
           </section>
 
+          <!-- ADMIN PANEL -->
+
+          ${clerk.user.id === "user_3MzsFe86YaSXpB6clbILTEBWz7l" ? `
+            <section class="dashboard-section">
+              <h2>Admin Panel</h2>
+
+              <p class="dashboard-placeholder">
+                Manage site announcements and other
+                Muse Archive administration features.
+              </p>
+
+              <a href="admin.html" class="dashboard-link">
+                OPEN ADMIN PANEL →
+              </a>
+            </section>
+          ` : ""}
+
 <!-- RECENTLY ADDED COMMENTS -->
 
 <section class="dashboard-section">
