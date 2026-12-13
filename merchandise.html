@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -52,9 +51,17 @@
       gap: 28px;
     }
 
-    @media (max-width: 600px) {
+    .site-header .navbar .nav-account {
+      position: absolute;
+      right: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 800px) {
       .site-header .navbar {
-        flex-direction: column;
+        flex-wrap: wrap;
         gap: 15px;
       }
 
@@ -64,10 +71,54 @@
 
       .site-header .navbar .nav-links {
         flex-wrap: wrap;
-        justify-content: center;
         gap: 15px;
       }
+
+      .site-header .navbar .nav-account {
+        position: static;
+      }
     }
+
+    @media (max-width: 600px) {
+      .site-header .navbar {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .site-header .navbar .nav-links {
+        justify-content: center;
+      }
+
+      .site-header .navbar .nav-account {
+        justify-content: center;
+      }
+    }
+
+    /* PROFILE AVATAR */
+
+    .nav-profile-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid #873b49;
+      background: #eee7e2;
+      color: #873b49;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .nav-profile-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* MERCHANDISE PAGE */
 
     .merchandise-page {
       width: 100%;
@@ -394,6 +445,11 @@
         <a href="dashboard.html">Dashboard</a>
       </div>
 
+      <div class="nav-account">
+        <a href="#account" class="login-button">Log in</a>
+        <a href="#account" class="signup-button">Create account</a>
+      </div>
+
     </nav>
   </header>
 
@@ -451,7 +507,7 @@
     <p>Preserving the journey of Muse.</p>
   </footer>
 
-  <script>
+    <script>
     let clerk;
     let currentToken = null;
 
@@ -512,8 +568,105 @@
           }
         });
 
+        // NAVIGATION ACCOUNT
+
+        async function updateNavigationAccount() {
+          const account = document.querySelector(".nav-account");
+
+          if (!account) return;
+
+          const existing = document.getElementById("nav-profile-link");
+
+          if (existing) {
+            existing.remove();
+          }
+
+          const loginButton = account.querySelector(".login-button");
+          const signupButton = account.querySelector(".signup-button");
+
+          if (!clerk.isSignedIn || !clerk.user || !clerk.session) {
+            if (loginButton) loginButton.style.display = "";
+            if (signupButton) signupButton.style.display = "";
+            return;
+          }
+
+          if (loginButton) loginButton.style.display = "none";
+          if (signupButton) signupButton.style.display = "none";
+
+          try {
+            const token = await clerk.session.getToken();
+
+            const response = await fetch("/api/profile", {
+              headers: {
+                Authorization: `Bearer ${token}`
+              }
+            });
+
+            const result = await response.json();
+            const profile = result.profile || result;
+
+            const username = profile.username || clerk.user.username;
+            const avatarUrl = profile.avatar_url;
+
+            const link = document.createElement("a");
+
+            link.id = "nav-profile-link";
+            link.className = "nav-profile-link";
+
+            link.href = username
+              ? `user.html?username=${encodeURIComponent(username)}`
+              : "profile.html";
+
+            link.title = "My Profile";
+            link.setAttribute("aria-label", "My Profile");
+
+            const initial = (username || "M").charAt(0).toUpperCase();
+
+            if (avatarUrl && /^https?:\/\//i.test(avatarUrl)) {
+              const image = document.createElement("img");
+
+              image.src = avatarUrl;
+              image.alt = "Profile";
+
+              image.onerror = () => {
+                link.textContent = initial;
+              };
+
+              link.appendChild(image);
+            } else {
+              link.textContent = initial;
+            }
+
+            account.appendChild(link);
+
+          } catch (error) {
+            console.error("Navigation profile error:", error);
+          }
+        }
+
+        // LOGIN AND SIGNUP BUTTONS
+
+        const loginButton = document.querySelector(".login-button");
+        const signupButton = document.querySelector(".signup-button");
+
+        loginButton?.addEventListener("click", event => {
+          event.preventDefault();
+          clerk.openSignIn();
+        });
+
+        signupButton?.addEventListener("click", event => {
+          event.preventDefault();
+          clerk.openSignUp();
+        });
+
+        await updateNavigationAccount();
+        clerk.addListener(updateNavigationAccount);
+
+        // LOAD USER COLLECTION DATA
+
         if (clerk.user) {
           currentToken = await clerk.session.getToken();
+
           await loadOwnership();
 
           try {
@@ -621,6 +774,7 @@
       const allButton = document.createElement("button");
 
       allButton.type = "button";
+
       allButton.className =
         "merchandise-subcategory" +
         (selectedSubcategory === "All" ? " active" : "");
@@ -639,6 +793,7 @@
         const button = document.createElement("button");
 
         button.type = "button";
+
         button.className =
           "merchandise-subcategory" +
           (selectedSubcategory === subcategory.name ? " active" : "");
@@ -668,12 +823,16 @@
       associationFilter.hidden = false;
 
       const message = document.createElement("span");
-      message.textContent = "Showing merchandise associated with ";
+
+      message.textContent =
+        "Showing merchandise associated with ";
 
       const associationName = document.createElement("strong");
+
       associationName.textContent = selectedAssociation;
 
       const clearLink = document.createElement("a");
+
       clearLink.href = "#";
       clearLink.textContent = "Clear filter";
 
@@ -727,14 +886,17 @@
       if (filteredItems.length === 0) {
         merchandiseList.textContent =
           "No merchandise matches this selection.";
+
         return;
       }
 
       const grid = document.createElement("div");
+
       grid.className = "merchandise-grid";
 
       filteredItems.forEach(item => {
         const card = document.createElement("article");
+
         card.className = "merchandise-card";
 
         // ITEM IMAGE
@@ -751,6 +913,7 @@
           };
 
           card.appendChild(image);
+
         } else {
           const placeholder = document.createElement("div");
 
@@ -763,11 +926,13 @@
         // ITEM NAME
 
         const name = document.createElement("h3");
+
         name.textContent = item.name;
 
         // AUTHENTICITY
 
         const authenticity = document.createElement("p");
+
         authenticity.className = "merchandise-authenticity";
         authenticity.textContent = item.authenticity || "Official";
 
@@ -777,9 +942,11 @@
 
         if (item.tour_or_album) {
           const association = document.createElement("p");
+
           association.className = "merchandise-association";
 
           const link = document.createElement("a");
+
           link.href = "#";
           link.textContent = item.tour_or_album;
 
@@ -813,6 +980,7 @@
         details.className = "merchandise-details";
 
         card.appendChild(details);
+
         grid.appendChild(card);
       });
 
@@ -825,17 +993,22 @@
       const wrapper = document.createElement("div");
 
       const button = document.createElement("button");
+
       button.type = "button";
       button.className = "merchandise-wantlist-button";
 
       const status = document.createElement("small");
+
       status.className = "merchandise-wantlist-status";
       status.setAttribute("role", "status");
 
       if (!currentToken) {
         button.textContent = "+ Add to Wantlist";
         button.disabled = true;
-        status.textContent = "Sign in to save items to your Wantlist.";
+
+        status.textContent =
+          "Sign in to save items to your Wantlist.";
+
       } else {
         const isAdded = merchandiseWantlistIds.has(String(item.id));
 
@@ -853,19 +1026,28 @@
       }
 
       wrapper.append(button, status);
+
       return wrapper;
     }
 
     // UPDATE MERCHANDISE WANTLIST
 
-    async function updateMerchandiseWantlist(merchandiseId, button, status) {
+    async function updateMerchandiseWantlist(
+      merchandiseId,
+      button,
+      status
+    ) {
       if (!currentToken) return;
 
       const id = String(merchandiseId);
+
       const isAdded = merchandiseWantlistIds.has(id);
 
       button.disabled = true;
-      status.textContent = isAdded ? "Removing..." : "Adding...";
+
+      status.textContent = isAdded
+        ? "Removing..."
+        : "Adding...";
 
       try {
         const response = await fetch("/api/wantlist", {
@@ -882,23 +1064,33 @@
         const result = await response.json();
 
         if (!response.ok) {
-          throw new Error(result.error || "Could not update your Wantlist.");
+          throw new Error(
+            result.error || "Could not update your Wantlist."
+          );
         }
 
         if (isAdded) {
           merchandiseWantlistIds.delete(id);
+
           button.textContent = "+ Add to Wantlist";
           button.classList.remove("is-added");
+
           status.textContent = "Removed from your Wantlist.";
+
         } else {
           merchandiseWantlistIds.add(id);
+
           button.textContent = "✓ On Your Wantlist";
           button.classList.add("is-added");
+
           status.textContent = "Added to your Wantlist.";
         }
+
       } catch (error) {
         console.error("Wantlist update error:", error);
+
         status.textContent = error.message;
+
       } finally {
         button.disabled = false;
       }
@@ -911,22 +1103,28 @@
 
       if (!currentToken) {
         const signinBox = document.createElement("div");
+
         signinBox.className = "merchandise-ownership";
         signinBox.textContent = "Sign in to track ownership.";
+
         return signinBox;
       }
 
       const box = document.createElement("div");
+
       box.className = "merchandise-ownership";
 
       const label = document.createElement("label");
+
       label.className = "merchandise-owned-label";
 
       const checkbox = document.createElement("input");
+
       checkbox.type = "checkbox";
       checkbox.checked = Boolean(saved);
 
       const labelText = document.createElement("span");
+
       labelText.textContent = "I own this item";
 
       label.append(checkbox, labelText);
@@ -937,9 +1135,11 @@
         "merchandise-quantity" + (saved ? " visible" : "");
 
       const quantityLabel = document.createElement("label");
+
       quantityLabel.textContent = "Quantity owned";
 
       const quantityInput = document.createElement("input");
+
       quantityInput.type = "number";
       quantityInput.min = "1";
       quantityInput.max = "999";
@@ -949,11 +1149,13 @@
       quantityWrapper.append(quantityLabel, quantityInput);
 
       const status = document.createElement("p");
+
       status.className = "merchandise-save-status";
 
       checkbox.addEventListener("change", async () => {
         if (checkbox.checked) {
           quantityWrapper.classList.add("visible");
+
           quantityInput.value = "1";
 
           await saveOwnership(
@@ -963,6 +1165,7 @@
             checkbox,
             status
           );
+
         } else {
           quantityWrapper.classList.remove("visible");
 
@@ -983,7 +1186,10 @@
           quantity > 999
         ) {
           status.textContent = "Enter a quantity from 1 to 999.";
-          quantityInput.value = ownership[item.id]?.quantity || 1;
+
+          quantityInput.value =
+            ownership[item.id]?.quantity || 1;
+
           return;
         }
 
@@ -1011,6 +1217,7 @@
       status
     ) {
       checkbox.disabled = true;
+
       status.textContent = "Saving...";
 
       try {
@@ -1045,8 +1252,11 @@
 
       } catch (error) {
         console.error(error);
+
         status.textContent = error.message;
+
         checkbox.checked = Boolean(ownership[merchandiseId]);
+
       } finally {
         checkbox.disabled = false;
       }
@@ -1060,6 +1270,7 @@
       status
     ) {
       checkbox.disabled = true;
+
       status.textContent = "Removing...";
 
       try {
@@ -1088,8 +1299,11 @@
 
       } catch (error) {
         console.error(error);
+
         status.textContent = error.message;
+
         checkbox.checked = true;
+
       } finally {
         checkbox.disabled = false;
       }
