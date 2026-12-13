@@ -154,6 +154,35 @@
       white-space: pre-wrap;
     }
 
+    /* SOCIAL LINKS */
+
+.profile-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.profile-social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 15px;
+  background: #f7f5f1;
+  border: 1px solid #e8e1d9;
+  border-radius: 7px;
+  color: #873b49;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.profile-social-link:hover {
+  background: #873b49;
+  color: white;
+}
+
     .profile-favourite {
       color: #555;
       margin-top: 25px;
@@ -638,6 +667,52 @@
         const profile = data.profile;
         const stats = data.stats;
 
+        // SOCIAL LINKS
+const socialPlatforms = [
+  { key: "instagram", name: "Instagram", icon: "IG" },
+  { key: "twitter", name: "Twitter / X", icon: "X" },
+  { key: "tiktok", name: "TikTok", icon: "TT" },
+  { key: "airbuds", name: "Airbuds", icon: "A" },
+  { key: "tumblr", name: "Tumblr", icon: "t" },
+  { key: "ao3", name: "Archive of Our Own", icon: "AO3" }
+];
+
+const socialLinks = socialPlatforms
+  .filter(platform => {
+    const value = profile[platform.key];
+
+    if (!value) return false;
+
+    try {
+      return new URL(value).protocol === "https:";
+    } catch {
+      return false;
+    }
+  });
+
+const socialLinksHTML = socialLinks.length
+  ? `
+    <div class="profile-social-links">
+      ${socialLinks.map(platform => {
+        const url = new URL(profile[platform.key]).href;
+
+        return `
+          <a
+            class="profile-social-link"
+            href="${escapeHTML(url)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="${escapeHTML(platform.name)}"
+            title="${escapeHTML(platform.name)}"
+          >
+            ${escapeHTML(platform.icon)} · ${escapeHTML(platform.name)}
+          </a>
+        `;
+      }).join("")}
+    </div>
+  `
+  : "";
+
         // LOAD ADMIN-ASSIGNED PROFILE TAGS
         const tagsResponse = await fetch(
           `/api/profile-tags?username=${encodeURIComponent(username)}`
@@ -820,8 +895,14 @@
             </div>
           </div>
 
-          <section class="profile-content">
-            <h2 class="profile-section-title">About</h2>
+${socialLinksHTML ? `
+  <section class="profile-content">
+    ${socialLinksHTML}
+  </section>
+` : ""}
+
+<section class="profile-content">
+  <h2 class="profile-section-title">About</h2>
 
             <div class="profile-bio">
               ${escapeHTML(profile.bio || "This member hasn't added a biography yet.")}
