@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,7 +12,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
-  <!-- CLERK -->
   <script
     defer
     crossorigin="anonymous"
@@ -28,7 +26,7 @@
       padding: 0 20px;
     }
 
-    /* CENTERED NAVIGATION */
+    /* NAVIGATION */
 
     .site-header .navbar {
       position: relative;
@@ -243,6 +241,65 @@
       padding: 15px 0;
     }
 
+    /* DASHBOARD BANNER EDITOR */
+
+    #dashboard-banner-crop {
+      width: 100%;
+      max-width: 650px;
+      aspect-ratio: 16 / 6;
+      overflow: hidden;
+      position: relative;
+      border-radius: 10px;
+      background: #f7f5f1;
+      border: 1px solid #e8e1d9;
+      cursor: grab;
+      touch-action: none;
+      margin-bottom: 15px;
+    }
+
+    #dashboard-banner-crop:active {
+      cursor: grabbing;
+    }
+
+    #dashboard-banner-crop-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      object-fit: cover;
+      user-select: none;
+      pointer-events: none;
+      transform-origin: center;
+    }
+
+    #dashboard-banner-current {
+      margin: 15px 0;
+      color: #666;
+      font-size: 13px;
+    }
+
+    #dashboard-banner-current img {
+      display: block;
+      width: 100%;
+      max-width: 300px;
+      max-height: 130px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+    #dashboard-banner-message {
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    #dashboard-banner-editor[hidden],
+    #dashboard-banner-remove[hidden] {
+      display: none;
+    }
+
     /* PROFILE DECORATIONS */
 
     .decoration-card {
@@ -395,8 +452,6 @@
     }
 
     @media (max-width: 600px) {
-      /* MOBILE NAVIGATION */
-
       .site-header .navbar {
         flex-direction: column;
         gap: 15px;
@@ -583,6 +638,86 @@
 
     </form>
 
+    <!-- DASHBOARD BANNER MANAGER -->
+
+    <section class="showcase-section" id="dashboard-banner-section">
+
+      <h2>Dashboard Banner</h2>
+
+      <p class="showcase-intro">
+        Upload an image to personalise the right side of your dashboard.
+        Drag the image to choose which part appears and adjust the zoom
+        before saving.
+      </p>
+
+      <div class="profile-field">
+        <label for="dashboard-banner-upload">Upload Dashboard Banner</label>
+        <input
+          id="dashboard-banner-upload"
+          type="file"
+          accept="image/gif,image/png,image/jpeg,image/webp"
+        >
+        <div class="profile-help">
+          GIF, PNG, JPG or WebP. Maximum file size: 2 MB.
+        </div>
+      </div>
+
+      <div id="dashboard-banner-editor" hidden>
+
+        <div class="profile-field">
+          <label>Adjust your banner</label>
+
+          <div id="dashboard-banner-crop">
+            <img
+              id="dashboard-banner-crop-image"
+              alt="Dashboard banner crop preview"
+              draggable="false"
+            >
+          </div>
+        </div>
+
+        <div class="profile-field">
+          <label for="dashboard-banner-zoom">Zoom</label>
+          <input
+            id="dashboard-banner-zoom"
+            type="range"
+            min="1"
+            max="3"
+            step="0.05"
+            value="1"
+          >
+        </div>
+
+        <p class="profile-help">
+          Drag the image inside the preview to adjust its position.
+        </p>
+
+      </div>
+
+      <div id="dashboard-banner-current"></div>
+
+      <button
+        type="button"
+        class="profile-save-button"
+        id="dashboard-banner-save"
+        disabled
+      >
+        Save Dashboard Banner
+      </button>
+
+      <button
+        type="button"
+        class="showcase-remove-button"
+        id="dashboard-banner-remove"
+        hidden
+      >
+        Remove Dashboard Banner
+      </button>
+
+      <div id="dashboard-banner-message"></div>
+
+    </section>
+
     <!-- STAMPS AND BLINKIES MANAGER -->
 
     <section class="showcase-section" id="decorations-section">
@@ -727,6 +862,13 @@
       let availableDecorations = [];
       let selectedDecorations = [];
 
+      let dashboardBannerUrl = "";
+      let dashboardBannerPositionX = 50;
+      let dashboardBannerPositionY = 50;
+      let dashboardBannerZoom = 1;
+      let dashboardBannerFile = null;
+      let dashboardBannerObjectUrl = null;
+
       const DECORATIONS_PER_PAGE = 8;
       const SHOWCASE_ITEMS_PER_PAGE = 8;
       const MAX_SHOWCASE_ITEMS = 8;
@@ -826,6 +968,14 @@
         false
       );
 
+      updatePreview(
+        bannerInput,
+        document.getElementById("banner-preview"),
+        true
+      );
+
+      // AVATAR UPLOAD
+
       const avatarUploadInput = document.getElementById("avatar-upload");
       const uploadAvatarButton = document.getElementById("upload-avatar-button");
       const avatarUploadMessage = document.getElementById("avatar-upload-message");
@@ -901,11 +1051,177 @@
         }
       });
 
-      updatePreview(
-        bannerInput,
-        document.getElementById("banner-preview"),
-        true
-      );
+      // DASHBOARD BANNER ELEMENTS
+
+      const dashboardBannerUpload = document.getElementById("dashboard-banner-upload");
+      const dashboardBannerEditor = document.getElementById("dashboard-banner-editor");
+      const dashboardBannerCrop = document.getElementById("dashboard-banner-crop");
+      const dashboardBannerCropImage = document.getElementById("dashboard-banner-crop-image");
+      const dashboardBannerZoomInput = document.getElementById("dashboard-banner-zoom");
+      const dashboardBannerSave = document.getElementById("dashboard-banner-save");
+      const dashboardBannerRemove = document.getElementById("dashboard-banner-remove");
+      const dashboardBannerCurrent = document.getElementById("dashboard-banner-current");
+      const dashboardBannerMessage = document.getElementById("dashboard-banner-message");
+
+      function renderDashboardBannerCrop() {
+        dashboardBannerCropImage.style.objectPosition =
+          `${dashboardBannerPositionX}% ${dashboardBannerPositionY}%`;
+
+        dashboardBannerCropImage.style.transform =
+          `scale(${dashboardBannerZoom})`;
+
+        dashboardBannerZoomInput.value = dashboardBannerZoom;
+      }
+
+      function showCurrentDashboardBanner() {
+        if (!dashboardBannerUrl) {
+          dashboardBannerCurrent.textContent = "No Dashboard Banner saved.";
+          dashboardBannerRemove.hidden = true;
+          return;
+        }
+
+        dashboardBannerCurrent.innerHTML = `
+          <span>Current Dashboard Banner:</span>
+          <img
+            src="${escapeHTML(safeImage(dashboardBannerUrl))}"
+            alt="Current Dashboard Banner"
+          >
+        `;
+
+        dashboardBannerRemove.hidden = false;
+      }
+
+      function setDashboardBannerPreview(url) {
+        dashboardBannerCropImage.src = safeImage(url);
+        dashboardBannerEditor.hidden = false;
+        dashboardBannerSave.disabled = false;
+        renderDashboardBannerCrop();
+      }
+
+      dashboardBannerUpload.addEventListener("change", () => {
+        const file = dashboardBannerUpload.files[0];
+
+        if (!file) return;
+
+        const allowedTypes = [
+          "image/gif",
+          "image/png",
+          "image/jpeg",
+          "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+          dashboardBannerMessage.textContent =
+            "Please choose a GIF, PNG, JPG or WebP image.";
+          dashboardBannerUpload.value = "";
+          return;
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+          dashboardBannerMessage.textContent =
+            "The image must be smaller than 2 MB.";
+          dashboardBannerUpload.value = "";
+          return;
+        }
+
+        if (dashboardBannerObjectUrl) {
+          URL.revokeObjectURL(dashboardBannerObjectUrl);
+        }
+
+        dashboardBannerFile = file;
+        dashboardBannerObjectUrl = URL.createObjectURL(file);
+
+        dashboardBannerPositionX = 50;
+        dashboardBannerPositionY = 50;
+        dashboardBannerZoom = 1;
+
+        dashboardBannerMessage.textContent = "";
+        setDashboardBannerPreview(dashboardBannerObjectUrl);
+      });
+
+      dashboardBannerZoomInput.addEventListener("input", () => {
+        dashboardBannerZoom = Number(dashboardBannerZoomInput.value);
+        renderDashboardBannerCrop();
+        dashboardBannerSave.disabled = false;
+      });
+
+      // DRAG TO POSITION THE BANNER
+
+      let bannerDragging = false;
+      let bannerLastX = 0;
+      let bannerLastY = 0;
+
+      dashboardBannerCrop.addEventListener("pointerdown", event => {
+        if (dashboardBannerEditor.hidden) return;
+
+        bannerDragging = true;
+        bannerLastX = event.clientX;
+        bannerLastY = event.clientY;
+
+        dashboardBannerCrop.setPointerCapture(event.pointerId);
+      });
+
+      dashboardBannerCrop.addEventListener("pointermove", event => {
+        if (!bannerDragging) return;
+
+        const rect = dashboardBannerCrop.getBoundingClientRect();
+
+        const deltaX = event.clientX - bannerLastX;
+        const deltaY = event.clientY - bannerLastY;
+
+        bannerLastX = event.clientX;
+        bannerLastY = event.clientY;
+
+        dashboardBannerPositionX = Math.max(
+          0,
+          Math.min(100, dashboardBannerPositionX - (deltaX / rect.width) * 100)
+        );
+
+        dashboardBannerPositionY = Math.max(
+          0,
+          Math.min(100, dashboardBannerPositionY - (deltaY / rect.height) * 100)
+        );
+
+        renderDashboardBannerCrop();
+        dashboardBannerSave.disabled = false;
+      });
+
+      function stopBannerDragging() {
+        bannerDragging = false;
+      }
+
+      dashboardBannerCrop.addEventListener("pointerup", stopBannerDragging);
+      dashboardBannerCrop.addEventListener("pointercancel", stopBannerDragging);
+      dashboardBannerCrop.addEventListener("lostpointercapture", stopBannerDragging);
+
+      // PROFILE DATA PAYLOAD
+
+      function getProfilePayload() {
+        return {
+          username: document.getElementById("username").value.trim(),
+          display_name: document.getElementById("display-name").value.trim(),
+          avatar_url: avatarInput.value.trim(),
+          banner_url: bannerInput.value.trim(),
+          bio: document.getElementById("bio").value.trim(),
+          favourite_album: document.getElementById("favourite-album").value,
+          is_public: Number(document.getElementById("visibility").value),
+
+          dashboard_banner_url: dashboardBannerUrl,
+          dashboard_banner_position_x: dashboardBannerPositionX,
+          dashboard_banner_position_y: dashboardBannerPositionY,
+          dashboard_banner_zoom: dashboardBannerZoom
+        };
+      }
+
+      async function saveProfileData() {
+        return apiRequest("/api/profile", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(getProfilePayload())
+        });
+      }
 
       // LOAD PROFILE
 
@@ -926,8 +1242,20 @@
         document.getElementById("favourite-album").value = profile.favourite_album || "";
         document.getElementById("visibility").value = String(profile.is_public ?? 1);
 
+        dashboardBannerUrl = profile.dashboard_banner_url || "";
+        dashboardBannerPositionX = Number(profile.dashboard_banner_position_x ?? 50);
+        dashboardBannerPositionY = Number(profile.dashboard_banner_position_y ?? 50);
+        dashboardBannerZoom = Number(profile.dashboard_banner_zoom ?? 1);
+
         avatarInput.dispatchEvent(new Event("input"));
         bannerInput.dispatchEvent(new Event("input"));
+
+        showCurrentDashboardBanner();
+
+        if (dashboardBannerUrl) {
+          setDashboardBannerPreview(dashboardBannerUrl);
+          dashboardBannerSave.disabled = true;
+        }
       }
 
       // SAVE PROFILE
@@ -938,25 +1266,133 @@
         message.textContent = "Saving profile...";
 
         try {
-          await apiRequest("/api/profile", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              username: document.getElementById("username").value.trim(),
-              display_name: document.getElementById("display-name").value.trim(),
-              avatar_url: avatarInput.value.trim(),
-              banner_url: bannerInput.value.trim(),
-              bio: document.getElementById("bio").value.trim(),
-              favourite_album: document.getElementById("favourite-album").value,
-              is_public: Number(document.getElementById("visibility").value)
-            })
-          });
-
+          await saveProfileData();
           message.textContent = "Your profile has been saved!";
         } catch (error) {
           message.textContent = error.message;
+        }
+      });
+
+      // SAVE DASHBOARD BANNER
+
+      dashboardBannerSave.addEventListener("click", async () => {
+        dashboardBannerSave.disabled = true;
+        dashboardBannerSave.textContent = "Saving...";
+        dashboardBannerMessage.textContent = "";
+
+        try {
+          if (dashboardBannerFile) {
+            const formData = new FormData();
+            formData.append("file", dashboardBannerFile);
+
+            const currentToken = await clerk.session.getToken();
+
+            const response = await fetch("/api/dashboard-banner", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${currentToken}`
+              },
+              body: formData
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+              throw new Error(data.error || "Could not upload the Dashboard Banner.");
+            }
+
+            const uploadedUrl =
+              data.dashboard_banner_url ||
+              data.banner_url ||
+              data.url;
+
+            if (!uploadedUrl) {
+              throw new Error("The upload succeeded but no banner URL was returned.");
+            }
+
+            dashboardBannerUrl = uploadedUrl;
+          }
+
+          if (!dashboardBannerUrl) {
+            throw new Error("Please choose an image first.");
+          }
+
+          await saveProfileData();
+
+          dashboardBannerFile = null;
+          dashboardBannerUpload.value = "";
+
+          if (dashboardBannerObjectUrl) {
+            URL.revokeObjectURL(dashboardBannerObjectUrl);
+            dashboardBannerObjectUrl = null;
+          }
+
+          showCurrentDashboardBanner();
+
+          dashboardBannerMessage.textContent =
+            "Your Dashboard Banner has been saved!";
+
+        } catch (error) {
+          dashboardBannerMessage.textContent = error.message;
+          dashboardBannerSave.disabled = false;
+        } finally {
+          dashboardBannerSave.textContent = "Save Dashboard Banner";
+        }
+      });
+
+      // REMOVE DASHBOARD BANNER
+
+      dashboardBannerRemove.addEventListener("click", async () => {
+        if (!dashboardBannerUrl) return;
+
+        const oldBannerUrl = dashboardBannerUrl;
+
+        dashboardBannerRemove.disabled = true;
+        dashboardBannerMessage.textContent = "Removing Dashboard Banner...";
+
+        try {
+          dashboardBannerUrl = "";
+          dashboardBannerPositionX = 50;
+          dashboardBannerPositionY = 50;
+          dashboardBannerZoom = 1;
+
+          await saveProfileData();
+
+          try {
+            const oldUrl = new URL(oldBannerUrl, window.location.origin);
+            const key = oldUrl.searchParams.get("key");
+
+            if (key) {
+              await apiRequest(
+                `/api/dashboard-banner?key=${encodeURIComponent(key)}`,
+                { method: "DELETE" }
+              );
+            }
+          } catch (deleteError) {
+            console.error("Banner file cleanup error:", deleteError);
+          }
+
+          dashboardBannerFile = null;
+          dashboardBannerUpload.value = "";
+          dashboardBannerEditor.hidden = true;
+          dashboardBannerSave.disabled = true;
+          dashboardBannerCropImage.removeAttribute("src");
+
+          if (dashboardBannerObjectUrl) {
+            URL.revokeObjectURL(dashboardBannerObjectUrl);
+            dashboardBannerObjectUrl = null;
+          }
+
+          showCurrentDashboardBanner();
+
+          dashboardBannerMessage.textContent =
+            "Your Dashboard Banner has been removed.";
+
+        } catch (error) {
+          dashboardBannerUrl = oldBannerUrl;
+          dashboardBannerMessage.textContent = error.message;
+        } finally {
+          dashboardBannerRemove.disabled = false;
         }
       });
 
