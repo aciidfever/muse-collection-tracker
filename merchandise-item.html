@@ -177,6 +177,69 @@
       font-size: 13px;
     }
 
+    /* MERCHANDISE COMMUNITY */
+.merch-community {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #ddd5ce;
+}
+
+.merch-community h3 {
+  margin: 0 0 14px;
+  color: #873b49;
+  font-family: "Playfair Display", serif;
+}
+
+.merch-community-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.merch-community-count {
+  padding: 9px 14px;
+  border: 1px solid #d9c6c3;
+  border-radius: 7px;
+  background: transparent;
+  color: #873b49;
+  font: inherit;
+  cursor: pointer;
+}
+
+.merch-community-count:hover {
+  background: #eee7e2;
+}
+
+.merch-community-members {
+  margin-top: 15px;
+}
+
+.merch-community-member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee5df;
+  color: #873b49;
+  text-decoration: none;
+}
+
+.merch-community-member img,
+.merch-community-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #eee7e2;
+  display: grid;
+  place-items: center;
+}
+
+.merch-community-empty {
+  color: #77706a;
+  font-size: 14px;
+}
+    
     @media (max-width: 750px) {
       .merch-detail-layout {
         grid-template-columns: 1fr;
@@ -365,6 +428,87 @@
       }
     }
 
+    
+// LOAD MERCHANDISE COMMUNITY
+async function loadMerchandiseCommunity() {
+  const ownersButton = document.getElementById("merchOwnersButton");
+  const wantlistButton = document.getElementById("merchWantlistButton");
+  const membersContainer = document.getElementById("merchCommunityMembers");
+
+  if (!ownersButton || !wantlistButton || !membersContainer) return;
+
+  try {
+    const response = await fetch(
+      `/api/merchandise-community?id=${encodeURIComponent(merchandiseId)}`
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Could not load community.");
+    }
+
+    const owners = result.owners || [];
+    const wantlist = result.wantlist || [];
+
+    ownersButton.textContent = `Owned by ${result.owner_count} members`;
+    wantlistButton.textContent = `Wanted by ${result.wantlist_count} members`;
+
+    function showMembers(members, heading) {
+      membersContainer.hidden = false;
+
+      if (!members.length) {
+        membersContainer.innerHTML = `
+          <p class="merch-community-empty">
+            No public members ${heading.toLowerCase()} this item yet.
+          </p>
+        `;
+        return;
+      }
+
+      membersContainer.innerHTML = `
+        <strong>${heading}</strong>
+        ${members.map(member => {
+          const username = escapeHTML(member.username);
+          const displayName = escapeHTML(member.display_name || member.username);
+          const avatar = member.avatar_url
+            ? `<img src="${escapeHTML(member.avatar_url)}" alt="">`
+            : `<span class="merch-community-avatar">${escapeHTML(
+                (member.display_name || member.username).charAt(0).toUpperCase()
+              )}</span>`;
+
+          return `
+            <a
+              class="merch-community-member"
+              href="user.html?username=${encodeURIComponent(member.username)}"
+            >
+              ${avatar}
+              <span>
+                <strong>${displayName}</strong><br>
+                <small>@${username}</small>
+              </span>
+            </a>
+          `;
+        }).join("")}
+      `;
+    }
+
+    ownersButton.addEventListener("click", () => {
+      showMembers(owners, "Members who own this item");
+    });
+
+    wantlistButton.addEventListener("click", () => {
+      showMembers(wantlist, "Members who want this item");
+    });
+
+  } catch (error) {
+    console.error("Merchandise community error:", error);
+
+    ownersButton.textContent = "Owners unavailable";
+    wantlistButton.textContent = "Wantlist unavailable";
+  }
+}
+    
     // HTML ESCAPING
     function escapeHTML(value) {
       return String(value).replace(/[&<>"']/g, character => ({
@@ -553,6 +697,34 @@
                   class="merch-detail-wantlist-status"
                   role="status"
                 ></small>
+
+                <div class="merch-community" id="merchCommunity">
+  <h3>Community</h3>
+
+  <div class="merch-community-counts">
+    <button
+      type="button"
+      class="merch-community-count"
+      id="merchOwnersButton"
+    >
+      Owned by 0 members
+    </button>
+
+    <button
+      type="button"
+      class="merch-community-count"
+      id="merchWantlistButton"
+    >
+      Wanted by 0 members
+    </button>
+  </div>
+
+  <div
+    class="merch-community-members"
+    id="merchCommunityMembers"
+    hidden
+  ></div>
+</div>
               </div>
 
               ${
@@ -573,6 +745,9 @@
 
         // INITIALISE WANTLIST BUTTON
         await setupDetailWantlist();
+
+        // LOAD COMMUNITY COUNTS AND MEMBERS
+        await loadMerchandiseCommunity();
 
         // ATTACH THUMBNAIL CLICK EVENTS
         document.querySelectorAll(".merch-image-gallery img")
