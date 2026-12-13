@@ -213,6 +213,26 @@
       margin-bottom: 16px;
     }
 
+    .merch-search-result {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .merch-search-thumbnail {
+      width: 65px;
+      height: 65px;
+      flex-shrink: 0;
+      object-fit: contain;
+      background: #f7f5f1;
+      border-radius: 7px;
+    }
+
+    .merch-search-result-info {
+      flex: 1;
+      min-width: 0;
+    }
+
     #merch-editor {
       margin-top: 24px;
     }
@@ -696,26 +716,43 @@ window.addEventListener("load", async () => {
           return;
         }
 
-        merchSearchResults.innerHTML = merchandiseSearchResults.map(item => `
-          <div class="admin-update">
-            <h3>${escapeHTML(item.name)}</h3>
+merchSearchResults.innerHTML = merchandiseSearchResults.map(item => {
+  const firstImage = item.images?.[0]?.image_path;
 
-            <small>
-              ${escapeHTML(item.category)}
-              ${item.subcategory ? ` · ${escapeHTML(item.subcategory)}` : ""}
-            </small>
+  return `
+    <div class="admin-update merch-search-result">
+      ${
+        firstImage
+          ? `<img
+              class="merch-search-thumbnail"
+              src="${escapeHTML(firstImage)}"
+              alt="${escapeHTML(item.name)}"
+              loading="lazy"
+            >`
+          : `<div class="merch-search-thumbnail"></div>`
+      }
 
-            <br><br>
+      <div class="merch-search-result-info">
+        <h3>${escapeHTML(item.name)}</h3>
 
-            <button
-              type="button"
-              class="admin-button"
-              data-merch-id="${escapeHTML(item.id)}"
-            >
-              Edit Merchandise
-            </button>
-          </div>
-        `).join("");
+        <small>
+          ${escapeHTML(item.category)}
+          ${item.subcategory ? ` · ${escapeHTML(item.subcategory)}` : ""}
+        </small>
+
+        <br><br>
+
+        <button
+          type="button"
+          class="admin-button"
+          data-merch-id="${escapeHTML(item.id)}"
+        >
+          Edit Merchandise
+        </button>
+      </div>
+    </div>
+  `;
+}).join("");
 
       } catch (error) {
         merchSearchResults.textContent = error.message;
