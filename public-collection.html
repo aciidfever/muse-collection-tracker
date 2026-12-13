@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,7 +12,91 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
+  <script
+    defer
+    crossorigin="anonymous"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@5/dist/clerk.browser.js"
+    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ">
+  </script>
+
   <style>
+    /* NAVIGATION */
+
+    .site-header .navbar {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .site-header .navbar .logo {
+      position: absolute;
+      left: 0;
+    }
+
+    .site-header .navbar .nav-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: none;
+      margin: 0 auto;
+      gap: 28px;
+    }
+
+    .nav-account {
+      position: absolute;
+      right: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-account button {
+      padding: 9px 16px;
+      border: 1px solid #873b49;
+      border-radius: 22px;
+      background: transparent;
+      color: #873b49;
+      font-family: "DM Sans", sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-account .signup-button {
+      background: #873b49;
+      color: white;
+    }
+
+    .nav-account button:hover {
+      background: #a51d29;
+      border-color: #a51d29;
+      color: white;
+    }
+
+    .nav-profile-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid #873b49;
+      background: #eee7e2;
+      color: #873b49;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .nav-profile-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* PUBLIC COLLECTION */
+
     .public-collection {
       max-width: 1200px;
       margin: 45px auto;
@@ -128,7 +211,40 @@
       }
     }
 
+    @media (max-width: 800px) {
+      .site-header .navbar {
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .site-header .navbar .logo {
+        position: static;
+      }
+
+      .site-header .navbar .nav-links {
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .nav-account {
+        position: static;
+      }
+    }
+
     @media (max-width: 600px) {
+      .site-header .navbar {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .site-header .navbar .nav-links {
+        justify-content: center;
+      }
+
+      .nav-account {
+        justify-content: center;
+      }
+
       .public-collection-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
@@ -155,8 +271,12 @@
         <a href="index.html">Home</a>
         <a href="singles-eps.html">Collections</a>
         <a href="gallery.html">Gallery</a>
-        <a href="my-collection.html">My Collection</a>
-        <a href="wantlist.html">Wantlist</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+
+      <div class="nav-account">
+        <button type="button" class="login-button">Log in</button>
+        <button type="button" class="signup-button">Create account</button>
       </div>
     </nav>
   </header>
@@ -185,160 +305,3 @@
     <div id="collection-grid" class="public-collection-grid"></div>
 
   </main>
-
-  <script>
-    window.addEventListener("load", async () => {
-      const params = new URLSearchParams(window.location.search);
-      const username = params.get("username");
-      const type = params.get("type") === "merchandise"
-        ? "merchandise"
-        : "music";
-
-      const grid = document.getElementById("collection-grid");
-      const title = document.getElementById("collection-title");
-      const description = document.getElementById("collection-description");
-
-      document.getElementById("back-profile").href =
-        `user.html?username=${encodeURIComponent(username || "")}`;
-
-      if (!username) {
-        grid.innerHTML = `
-          <div class="collection-error">
-            No username was provided.
-          </div>
-        `;
-        return;
-      }
-
-      let collectionData;
-
-      try {
-        const response = await fetch(
-          `/api/public-collection?username=${encodeURIComponent(username)}`
-        );
-
-        collectionData = await response.json();
-
-        if (!response.ok) {
-          throw new Error(collectionData.error || "Unable to load collection.");
-        }
-      } catch (error) {
-        title.textContent = "Collection unavailable";
-        grid.innerHTML = `
-          <div class="collection-error">
-            ${escapeHTML(error.message)}
-          </div>
-        `;
-        return;
-      }
-
-      const safeImage = url => {
-        if (!url) return "";
-
-        try {
-          const parsed = new URL(url, window.location.origin);
-
-          return ["https:", "http:"].includes(parsed.protocol)
-            ? parsed.href
-            : "";
-        } catch {
-          return "";
-        }
-      };
-
-      function renderCollection(selectedType) {
-        const isMerch = selectedType === "merchandise";
-        const items = isMerch
-          ? collectionData.merchandise
-          : collectionData.music;
-
-        title.textContent = isMerch
-          ? `${collectionData.username}'s Merchandise Collection`
-          : `${collectionData.username}'s Music Collection`;
-
-        description.textContent =
-          `${items.length} ${isMerch ? "merchandise items" : "music editions"} owned`;
-
-        document.getElementById("music-tab").classList.toggle(
-          "active", !isMerch
-        );
-
-        document.getElementById("merch-tab").classList.toggle(
-          "active", isMerch
-        );
-
-        if (!items.length) {
-          grid.innerHTML = `
-            <div class="collection-empty">
-              This collection is currently empty.
-            </div>
-          `;
-          return;
-        }
-
-        grid.innerHTML = items.map(item => {
-          const itemTitle = isMerch
-            ? item.name
-            : item.release_title;
-
-          const subtitle = isMerch
-            ? [item.category, item.subcategory].filter(Boolean).join(" · ")
-            : [
-                item.edition_name,
-                item.format,
-                item.region
-              ].filter(Boolean).join(" · ");
-
-          const image = safeImage(
-            isMerch ? item.image : item.release_image
-          );
-
-          return `
-            <article class="public-item-card">
-              ${image ? `
-                <img src="${escapeHTML(image)}" alt="${escapeHTML(itemTitle)}">
-              ` : `
-                <div style="height:220px;background:#f7f5f1;"></div>
-              `}
-
-              <div class="public-item-info">
-                <h3>${escapeHTML(itemTitle || "Untitled")}</h3>
-                <p>${escapeHTML(subtitle || "")}</p>
-
-                ${isMerch && item.authenticity ? `
-                  <p>${escapeHTML(item.authenticity)}</p>
-                ` : ""}
-
-                <span class="public-quantity">
-                  Quantity owned: ${Number(item.quantity) || 1}
-                </span>
-              </div>
-            </article>
-          `;
-        }).join("");
-      }
-
-      document.getElementById("music-tab").addEventListener("click", () => {
-        renderCollection("music");
-      });
-
-      document.getElementById("merch-tab").addEventListener("click", () => {
-        renderCollection("merchandise");
-      });
-
-      renderCollection(type);
-    });
-
-    function escapeHTML(value) {
-      return String(value).replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-      })[character]);
-    }
-  </script>
-
-</body>
-</html>
