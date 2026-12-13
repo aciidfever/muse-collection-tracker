@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -20,6 +21,90 @@
   </script>
 
   <style>
+    /* GALLERY NAVIGATION */
+    .site-header .navbar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 80px;
+      padding: 0 30px;
+    }
+
+    .site-header .logo {
+      position: absolute;
+      left: 30px;
+    }
+
+    .site-header .nav-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    .site-header .nav-account {
+      position: absolute;
+      right: 30px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .site-header .nav-account button {
+      cursor: pointer;
+    }
+
+    .nav-profile-link {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #873b49;
+      color: #873b49;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .nav-profile-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @media (max-width: 800px) {
+      .site-header .navbar {
+        flex-wrap: wrap;
+        padding: 15px 20px;
+        gap: 15px;
+      }
+
+      .site-header .logo,
+      .site-header .nav-account {
+        position: static;
+      }
+
+      .site-header .nav-links {
+        flex-wrap: wrap;
+        gap: 18px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .site-header .navbar {
+        flex-direction: column;
+      }
+
+      .site-header .nav-links,
+      .site-header .nav-account {
+        justify-content: center;
+      }
+    }
+
+    /* ADMIN PAGE */
     .admin-page {
       max-width: 900px;
       margin: 45px auto;
@@ -121,17 +206,21 @@
 <body>
 
 <header class="site-header">
-  <nav class="navbar">
-    <a href="index.html" class="logo">MUSE ARCHIVE</a>
+  <div class="navbar">
+    <a href="index.html" class="logo">MUSE<span>ARCHIVE</span></a>
 
-    <div class="nav-links">
-      <a href="index.html">Home</a>
-      <a href="singles-eps.html">Collections</a>
+    <nav class="nav-links">
+      <a href="index.html#home">Home</a>
+      <a href="index.html#categories">Collections</a>
       <a href="gallery.html">Gallery</a>
-      <a href="my-collection.html">My Collection</a>
       <a href="dashboard.html">Dashboard</a>
+    </nav>
+
+    <div class="nav-account">
+      <button type="button" class="login-button">Log in</button>
+      <button type="button" class="signup-button">Create account</button>
     </div>
-  </nav>
+  </div>
 </header>
 
 <main class="admin-page" id="admin-container">
@@ -139,6 +228,77 @@
 </main>
 
 <script>
+let navClerk = null;
+
+async function updateNavigationAccount() {
+  const accountArea = document.querySelector(".nav-account");
+
+  if (!accountArea || !navClerk) return;
+
+  const existingProfile = document.getElementById("nav-profile-link");
+  if (existingProfile) existingProfile.remove();
+
+  if (!navClerk.isSignedIn || !navClerk.user) {
+    accountArea.innerHTML = `
+      <button type="button" class="login-button">Log in</button>
+      <button type="button" class="signup-button">Create account</button>
+    `;
+
+    accountArea.querySelector(".login-button").addEventListener("click", () => {
+      navClerk.openSignIn();
+    });
+
+    accountArea.querySelector(".signup-button").addEventListener("click", () => {
+      navClerk.openSignUp();
+    });
+
+    return;
+  }
+
+  accountArea.innerHTML = "";
+
+  try {
+    const token = await navClerk.session.getToken();
+
+    const response = await fetch("/api/profile", {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+
+    const result = await response.json();
+    const profile = result.profile || result;
+
+    const username = profile.username || navClerk.user.username || "Member";
+    const avatarUrl = profile.avatar_url;
+
+    const link = document.createElement("a");
+    link.id = "nav-profile-link";
+    link.className = "nav-profile-link";
+    link.href = `user.html?username=${encodeURIComponent(username)}`;
+    link.title = username;
+
+    if (avatarUrl && /^https?:\/\//i.test(avatarUrl)) {
+      const image = document.createElement("img");
+      image.src = avatarUrl;
+      image.alt = username;
+
+      image.onerror = () => {
+        link.textContent = username.charAt(0).toUpperCase();
+      };
+
+      link.appendChild(image);
+    } else {
+      link.textContent = username.charAt(0).toUpperCase();
+    }
+
+    accountArea.appendChild(link);
+
+  } catch (error) {
+    console.error("Navigation account error:", error);
+  }
+}
+
 window.addEventListener("load", async () => {
   const container = document.getElementById("admin-container");
 
@@ -155,13 +315,22 @@ window.addEventListener("load", async () => {
   }
 
   try {
-    const clerk = window.Clerk;
+    navClerk = window.Clerk;
 
-    if (!clerk) {
+    if (!navClerk) {
       throw new Error("Sign-in could not be loaded.");
     }
 
-    await clerk.load();
+    await navClerk.load({
+      ui: {
+        ClerkUI: window.__internal_ClerkUICtor
+      }
+    });
+
+    await updateNavigationAccount();
+    navClerk.addListener(updateNavigationAccount);
+
+    const clerk = navClerk;
 
     if (!clerk.user || !clerk.session) {
       throw new Error("Please sign in to continue.");
