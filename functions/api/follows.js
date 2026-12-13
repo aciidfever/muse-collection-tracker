@@ -148,8 +148,119 @@ export async function onRequestGet({ request, env }) {
       });
     }
 
+    // FOLLOWING AND FOLLOWER MEMBER LISTS
+    const listType = url.searchParams.get("list");
+
+    if (listType === "following" || listType === "followers") {
+
+      let members;
+
+      if (listType === "following") {
+        members = await env.DB.prepare(`
+          SELECT
+            p.username,
+            p.display_name,
+            p.avatar_url,
+            p.bio,
+            f.created_at
+          FROM user_follows f
+          JOIN user_profiles p
+            ON p.user_id = f.following_id
+          WHERE f.follower_id = ?
+          AND p.is_public = 1
+          ORDER BY f.created_at DESC
+        `).bind(currentUserId).all();
+
+      } else {
+        members = await env.DB.prepare(`
+          SELECT
+            p.username,
+            p.display_name,
+            p.avatar_url,
+            p.bio,
+            f.created_at
+          FROM user_follows f
+          JOIN user_profiles p
+            ON p.user_id = f.follower_id
+          WHERE f.following_id = ?
+          AND p.is_public = 1
+          ORDER BY f.created_at DESC
+        `).bind(currentUserId).all();
+      }
+
+      const profiles = await Promise.all(
+        (members.results || []).map(async member => {
+
+          const tags = await env.DB.prepare(`
+            SELECT tag_name, tag_color, sort_order
+            FROM user_profile_tags
+            WHERE user_id = (
+              SELECT user_id
+              FROM user_profiles
+              WHERE username = ?
+            )
+            ORDER BY sort_order ASC, id ASC
+          `).bind(member.username).all();
+
+          return {
+            username: member.username,
+            display_name: member.display_name,
+            avatar_url: member.avatar_url,
+            bio: member.bio,
+            tags: tags.results || []
+          };
+        })
+      );
+
+      return Response.json({
+        success: true,
+        type: listType,
+        members: profiles
+      });
+    }
+
     // NORMAL PROFILE FOLLOW STATUS
     const username = url.searchParams.get("username");
+
+    if (!username) {
+      return Response.json(
+        { error: "A username is required." },
+        { status: 400 }
+      );
+    }
+
+    const member = await env.DB.prepare(`
+      SELECT user_id
+      FROM user_profiles
+      WHERE username = ?
+      AND is_public = 1
+    `).bind(username).first();
+
+    if (!member) {
+      return Response.json(
+        { error: "Profile not found." },
+        { status: 404 }
+      );
+    }
+
+    const following = currentUserId !== member.user_id
+      ? await env.DB.prepare(`
+          SELECT id
+          FROM user_follows
+          WHERE follower_id = ?
+          AND following_id = ?
+        `).bind(currentUserId, member.user_id).first()
+      : null;
+
+    return Response.json({
+      following: Boolean(following),
+      is_self: currentUserId === member.user_id
+    });
+
+  } catch (error) {
+    return errorResponse(error);
+  }
+}
 
     if (!username) {
       return Response.json(
