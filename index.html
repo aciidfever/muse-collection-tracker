@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -75,6 +76,7 @@
 }
 
 /* FULL-WIDTH MAIN BANNER */
+
 .home-banner {
   width: 100vw;
   height: 600px;
@@ -98,6 +100,7 @@
 }
 
 /* CENTERED SLIM PHOTO STRIP */
+
 .photo-strip {
   display: flex;
   justify-content: center;
@@ -118,15 +121,13 @@
   object-position: center;
 }
 
-@media (max-width: 600px) {
-  .photo-strip {
-    height: 75px;
-  }
+/* TABLET NAVIGATION */
 
-  .photo-strip img {
-    max-width: 95%;
+@media (max-width: 800px) {
+  .site-header .navbar {
+    flex-wrap: wrap;
+    gap: 15px;
   }
-}
 
   .site-header .navbar .logo,
   .site-header .navbar .nav-account {
@@ -138,6 +139,8 @@
     gap: 15px;
   }
 }
+
+/* MOBILE */
 
 @media (max-width: 600px) {
   .site-header .navbar {
@@ -151,14 +154,31 @@
   }
 
   .home-banner {
-    height: 220px;
+    height: auto;
+    aspect-ratio: 9 / 7;
+  }
+
+  .home-banner picture {
+    height: auto;
+  }
+
+  .home-banner img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
   }
 
   .photo-strip {
+    width: 85%;
     height: 65px;
     margin: 20px auto 30px;
   }
+
+  .photo-strip img {
+    max-width: 95%;
+  }
 }
+
   </style>
 </head>
 
@@ -188,29 +208,35 @@
     </nav>
   </header>
 
-<section class="home-banner">
-  <picture>
-    <source
-      media="(max-width: 600px)"
-      srcset="images/homepage-banner-mobile.jpg"
-    >
-    <img
-      src="images/homepage-banner-desktop.jpg"
-      alt="Muse performing beneath red stage lights"
-    >
-  </picture>
-</section>
+  <!-- MAIN DESKTOP / MOBILE BANNER -->
+
+  <section class="home-banner">
+    <picture>
+      <source
+        media="(max-width: 600px)"
+        srcset="images/homepage-banner-mobile.jpg"
+      >
+
+      <img
+        src="images/homepage-banner-desktop.jpg"
+        alt="Muse performing beneath red stage lights"
+      >
+    </picture>
+  </section>
+
+  <!-- SLIM PHOTO STRIP -->
 
   <section class="photo-strip">
-  <img
-    src="images/homepage-strip.jpg"
-    alt="Muse photo banner"
-  >
-</section>
+    <img
+      src="images/homepage-strip.jpg"
+      alt="Muse photo banner"
+    >
+  </section>
 
-  <main></main>
+  <main>
 
     <!-- COLLECTION CATEGORIES -->
+
     <section class="categories-section" id="categories">
 
       <div class="section-heading">
@@ -345,6 +371,8 @@
       © 2026 Muse Archive
     </p>
   </footer>
+
+  <!-- CLERK AND DATABASE -->
 
   <script>
     window.addEventListener("load", async () => {
