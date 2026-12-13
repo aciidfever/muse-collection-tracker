@@ -594,6 +594,71 @@
         >
       </div>
 
+      
+<div class="profile-field">
+  <label for="instagram">Instagram</label>
+  <input
+    id="instagram"
+    name="instagram"
+    type="url"
+    placeholder="https://www.instagram.com/yourusername/"
+  >
+</div>
+
+<div class="profile-field">
+  <label for="twitter">Twitter / X</label>
+  <input
+    id="twitter"
+    name="twitter"
+    type="url"
+    placeholder="https://twitter.com/yourusername"
+  >
+</div>
+
+<div class="profile-field">
+  <label for="tiktok">TikTok</label>
+  <input
+    id="tiktok"
+    name="tiktok"
+    type="url"
+    placeholder="https://www.tiktok.com/@yourusername"
+  >
+</div>
+
+<div class="profile-field">
+  <label for="airbuds">Airbuds</label>
+  <input
+    id="airbuds"
+    name="airbuds"
+    type="url"
+    placeholder="https://airbuds.fm/yourusername"
+  >
+</div>
+
+<div class="profile-field">
+  <label for="tumblr">Tumblr</label>
+  <input
+    id="tumblr"
+    name="tumblr"
+    type="url"
+    placeholder="https://yourusername.tumblr.com"
+  >
+</div>
+
+<div class="profile-field">
+  <label for="ao3">Archive of Our Own (AO3)</label>
+  <input
+    id="ao3"
+    name="ao3"
+    type="url"
+    placeholder="https://archiveofourown.org/users/yourusername"
+  >
+</div>
+
+<p class="profile-help">
+  All social links are optional. Leave any fields blank if you don't use that platform.
+</p>
+      
       <div class="profile-field">
         <label for="bio">Biography</label>
         <textarea
@@ -1207,6 +1272,12 @@ function setDashboardBannerPreview(url) {
           banner_url: bannerInput.value.trim(),
           bio: document.getElementById("bio").value.trim(),
           favourite_album: document.getElementById("favourite-album").value,
+          instagram: document.getElementById("instagram").value.trim(),
+          twitter: document.getElementById("twitter").value.trim(),
+          tiktok: document.getElementById("tiktok").value.trim(),
+          airbuds: document.getElementById("airbuds").value.trim(),
+          tumblr: document.getElementById("tumblr").value.trim(),
+          ao3: document.getElementById("ao3").value.trim(),
           is_public: Number(document.getElementById("visibility").value),
 
           dashboard_banner_url: dashboardBannerUrl,
@@ -1243,6 +1314,12 @@ function setDashboardBannerPreview(url) {
 
         document.getElementById("bio").value = profile.bio || "";
         document.getElementById("favourite-album").value = profile.favourite_album || "";
+        document.getElementById("instagram").value = profile.instagram || "";
+        document.getElementById("twitter").value = profile.twitter || "";
+        document.getElementById("tiktok").value = profile.tiktok || "";
+        document.getElementById("airbuds").value = profile.airbuds || "";
+        document.getElementById("tumblr").value = profile.tumblr || "";
+        document.getElementById("ao3").value = profile.ao3 || "";
         document.getElementById("visibility").value = String(profile.is_public ?? 1);
 
         dashboardBannerUrl = profile.dashboard_banner_url || "";
