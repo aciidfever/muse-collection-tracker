@@ -100,6 +100,28 @@
       .site-header .navbar .nav-account {
         justify-content: center;
       }
+
+      /* HOMEPAGE BANNER */
+.home-banner {
+  width: 100%;
+  height: clamp(220px, 38vw, 420px);
+  overflow: hidden;
+  background: #050505;
+}
+
+.home-banner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+@media (max-width: 600px) {
+  .home-banner {
+    height: 220px;
+  }
+}
     }
   </style>
 </head>
@@ -130,8 +152,14 @@
     </nav>
   </header>
 
-  <!-- HERO SECTION -->
+  <section class="home-banner">
+  <img
+    src="images/homepage-banner.jpg"
+    alt="Muse performing beneath red stage lights"
+  >
+</section>
 
+  <!-- HERO SECTION -->
   <main>
 
     <section class="hero" id="home">
