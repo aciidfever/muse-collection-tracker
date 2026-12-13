@@ -111,16 +111,44 @@ function errorResponse(error) {
     : 500;
 
   return Response.json(
-    { error: status === 401 ? error.message : "Could not process follow request." },
+    {
+      error: status === 401
+        ? error.message
+        : "Could not process follow request."
+    },
     { status }
   );
 }
 
-// CHECK FOLLOW STATUS
+// CHECK FOLLOW STATUS AND DASHBOARD COUNTS
 export async function onRequestGet({ request, env }) {
   try {
     const currentUserId = await getUserId(request);
     const url = new URL(request.url);
+
+    // DASHBOARD FOLLOWING AND FOLLOWER COUNTS
+    if (url.searchParams.get("summary") === "1") {
+      const [followingResult, followersResult] = await Promise.all([
+        env.DB.prepare(`
+          SELECT COUNT(*) AS total
+          FROM user_follows
+          WHERE follower_id = ?
+        `).bind(currentUserId).first(),
+
+        env.DB.prepare(`
+          SELECT COUNT(*) AS total
+          FROM user_follows
+          WHERE following_id = ?
+        `).bind(currentUserId).first()
+      ]);
+
+      return Response.json({
+        following: Number(followingResult?.total || 0),
+        followers: Number(followersResult?.total || 0)
+      });
+    }
+
+    // NORMAL PROFILE FOLLOW STATUS
     const username = url.searchParams.get("username");
 
     if (!username) {
