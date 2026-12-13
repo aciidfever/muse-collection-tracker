@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,6 +21,7 @@
 
   <style>
     /* GALLERY NAVIGATION */
+
     .site-header .navbar {
       position: relative;
       display: flex;
@@ -105,6 +105,7 @@
     }
 
     /* ADMIN PAGE */
+
     .admin-page {
       max-width: 900px;
       margin: 45px auto;
@@ -199,6 +200,46 @@
       border-radius: 6px;
       padding: 8px 13px;
       cursor: pointer;
+    }
+
+    /* MERCHANDISE MANAGER */
+
+    #merch-search-results {
+      margin-top: 16px;
+    }
+
+    #merch-search-results .admin-update,
+    #merch-editor-images .admin-update {
+      margin-bottom: 16px;
+    }
+
+    #merch-editor {
+      margin-top: 24px;
+    }
+
+    #merch-editor-images img {
+      display: block;
+      margin-bottom: 14px;
+    }
+
+    #merch-editor-fields,
+    #merch-photo-credit-fields {
+      margin-top: 16px;
+    }
+
+    #merch-editor select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d8d1ca;
+      border-radius: 6px;
+      font: inherit;
+      background: #fff;
+    }
+
+    #merch-editor hr {
+      margin: 24px 0;
+      border: 0;
+      border-top: 1px solid #ddd5ce;
     }
   </style>
 </head>
@@ -390,62 +431,99 @@ window.addEventListener("load", async () => {
         <div id="admin-updates-list">Loading announcements...</div>
       </section>
 
+      <section class="admin-section" id="admin-merchandise-section">
+        <h2>Merchandise Manager</h2>
+        <p>Search for merchandise, view its details and photos, and edit its information.</p>
+
+        <div class="admin-field">
+          <label for="merch-search">Search Merchandise</label>
+          <input
+            type="text"
+            id="merch-search"
+            placeholder="Enter a merchandise name..."
+          >
+        </div>
+
+        <div id="merch-search-results">
+          Enter a name to search for merchandise.
+        </div>
+
+        <div id="merch-editor" style="display: none;">
+          <hr>
+
+          <h3 id="merch-editor-title">Edit Merchandise</h3>
+
+          <div id="merch-editor-fields"></div>
+
+          <h3>Merchandise Photos</h3>
+          <div id="merch-editor-images"></div>
+
+          <h3>Photo Credit</h3>
+          <div id="merch-photo-credit-fields"></div>
+
+          <button
+            type="button"
+            class="admin-button"
+            id="save-merch-button"
+          >
+            Save Merchandise
+          </button>
+
+          <div class="admin-message" id="merch-editor-message"></div>
+        </div>
+      </section>
+
       <section class="admin-section" id="admin-tags-section">
-  <h2>Member Tags</h2>
-  <p>Assign or remove tags on member profiles.</p>
+        <h2>Member Tags</h2>
+        <p>Assign or remove tags on member profiles.</p>
 
-  <div class="admin-field">
-    <label for="tag-member-search">Member Username</label>
-    <input
-      id="tag-member-search"
-      type="text"
-      placeholder="Enter an exact username..."
-    >
-  </div>
+        <div class="admin-field">
+          <label for="tag-member-search">Member Username</label>
+          <input
+            id="tag-member-search"
+            type="text"
+            placeholder="Enter an exact username..."
+          >
+        </div>
 
-  <div class="admin-field">
-    <label for="tag-name">Tag Name</label>
-    <input
-      id="tag-name"
-      type="text"
-      maxlength="40"
-      placeholder="e.g. Moderator"
-    >
-  </div>
+        <div class="admin-field">
+          <label for="tag-name">Tag Name</label>
+          <input
+            id="tag-name"
+            type="text"
+            maxlength="40"
+            placeholder="e.g. Moderator"
+          >
+        </div>
 
-  <div class="admin-field">
-    <label for="tag-color">Tag Colour</label>
-    <select id="tag-color">
-      <option value="burgundy">Burgundy</option>
-      <option value="red">Red</option>
-      <option value="pink">Pink</option>
-      <option value="purple">Purple</option>
-      <option value="blue">Blue</option>
-      <option value="green">Green</option>
-      <option value="orange">Orange</option>
-      <option value="gold">Gold</option>
-      <option value="grey">Grey</option>
-    </select>
-  </div>
+        <div class="admin-field">
+          <label for="tag-color">Tag Colour</label>
+          <select id="tag-color">
+            <option value="burgundy">Burgundy</option>
+            <option value="red">Red</option>
+            <option value="pink">Pink</option>
+            <option value="purple">Purple</option>
+            <option value="blue">Blue</option>
+            <option value="green">Green</option>
+            <option value="orange">Orange</option>
+            <option value="gold">Gold</option>
+            <option value="grey">Grey</option>
+          </select>
+        </div>
 
-  <button class="admin-button" id="assign-tag-button">
-    Assign Tag
-  </button>
+        <button class="admin-button" id="assign-tag-button">
+          Assign Tag
+        </button>
 
-  <div class="admin-message" id="admin-tags-message"></div>
+        <div class="admin-message" id="admin-tags-message"></div>
 
-  <div id="member-tags-list">
-    Enter a username to view their tags.
-  </div>
-</section>
-      
+        <div id="member-tags-list">
+          Enter a username to view their tags.
+        </div>
+      </section>
     `;
 
-    const titleInput = document.getElementById("update-title");
-    const contentInput = document.getElementById("update-content");
-    const publishButton = document.getElementById("publish-button");
-    const message = document.getElementById("admin-message");
-    const list = document.getElementById("admin-updates-list");
+    // SHARED API REQUEST
 
     async function apiRequest(url, options = {}) {
       const response = await fetch(url, {
@@ -464,6 +542,14 @@ window.addEventListener("load", async () => {
 
       return data;
     }
+
+    // ANNOUNCEMENTS
+
+    const titleInput = document.getElementById("update-title");
+    const contentInput = document.getElementById("update-content");
+    const publishButton = document.getElementById("publish-button");
+    const message = document.getElementById("admin-message");
+    const list = document.getElementById("admin-updates-list");
 
     async function loadUpdates() {
       const data = await apiRequest("/api/site-updates");
@@ -517,156 +603,6 @@ window.addEventListener("load", async () => {
 
         await loadUpdates();
 
-        // ADMIN MEMBER TAGS
-
-const memberSearch = document.getElementById("tag-member-search");
-const tagNameInput = document.getElementById("tag-name");
-const tagColorInput = document.getElementById("tag-color");
-const assignTagButton = document.getElementById("assign-tag-button");
-const adminTagsMessage = document.getElementById("admin-tags-message");
-const memberTagsList = document.getElementById("member-tags-list");
-
-let selectedMember = null;
-
-async function adminTagsRequest(url, options = {}) {
-  const currentToken = await clerk.session.getToken();
-
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      ...(options.headers || {}),
-      Authorization: `Bearer ${currentToken}`
-    }
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.error || "Something went wrong.");
-  }
-
-  return data;
-}
-
-async function loadAdminMemberTags() {
-  const username = memberSearch.value.trim();
-
-  if (!username) {
-    selectedMember = null;
-    adminTagsMessage.textContent = "Enter a username first.";
-    memberTagsList.innerHTML = "";
-    return;
-  }
-
-  try {
-    adminTagsMessage.textContent = "Loading member...";
-    memberTagsList.innerHTML = "";
-    selectedMember = null;
-
-    const data = await adminTagsRequest(
-      `/api/admin-tags?username=${encodeURIComponent(username)}`
-    );
-
-    selectedMember = data.member;
-
-    adminTagsMessage.textContent =
-      `Managing tags for @${selectedMember.username}`;
-
-    if (!data.tags || !data.tags.length) {
-      memberTagsList.textContent = "This member has no tags yet.";
-      return;
-    }
-
-    memberTagsList.innerHTML = data.tags.map(tag => `
-      <div class="admin-tag-row">
-        <span>${escapeHTML(tag.tag_name)}</span>
-
-        <button
-          type="button"
-          class="delete-button"
-          data-tag-id="${Number(tag.id)}"
-        >
-          Remove
-        </button>
-      </div>
-    `).join("");
-
-  } catch (error) {
-    selectedMember = null;
-    adminTagsMessage.textContent = error.message;
-  }
-}
-
-assignTagButton.addEventListener("click", async () => {
-  if (!selectedMember) {
-    adminTagsMessage.textContent = "Look up a member first.";
-    return;
-  }
-
-  const tagName = tagNameInput.value.trim();
-
-  if (!tagName) {
-    adminTagsMessage.textContent = "Enter a tag name.";
-    return;
-  }
-
-  try {
-    assignTagButton.disabled = true;
-    adminTagsMessage.textContent = "Assigning tag...";
-
-    await adminTagsRequest("/api/admin-tags", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        user_id: selectedMember.user_id,
-        tag_name: tagName,
-        tag_color: tagColorInput.value
-      })
-    });
-
-    tagNameInput.value = "";
-    adminTagsMessage.textContent = "Tag assigned successfully.";
-
-    await loadAdminMemberTags();
-
-  } catch (error) {
-    adminTagsMessage.textContent = error.message;
-  } finally {
-    assignTagButton.disabled = false;
-  }
-});
-
-memberTagsList.addEventListener("click", async event => {
-  const button = event.target.closest("[data-tag-id]");
-
-  if (!button) return;
-
-  try {
-    button.disabled = true;
-
-    await adminTagsRequest("/api/admin-tags", {
-      method: "DELETE",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        id: Number(button.dataset.tagId)
-      })
-    });
-
-    adminTagsMessage.textContent = "Tag removed.";
-    await loadAdminMemberTags();
-
-  } catch (error) {
-    button.disabled = false;
-    adminTagsMessage.textContent = error.message;
-  }
-});
-
-memberSearch.addEventListener("change", loadAdminMemberTags);
-
       } catch (error) {
         message.textContent = error.message;
       } finally {
@@ -697,6 +633,458 @@ memberSearch.addEventListener("change", loadAdminMemberTags);
         button.disabled = false;
       }
     });
+
+    // MERCHANDISE MANAGER
+
+    const merchSearch = document.getElementById("merch-search");
+    const merchSearchResults = document.getElementById("merch-search-results");
+    const merchEditor = document.getElementById("merch-editor");
+    const merchEditorTitle = document.getElementById("merch-editor-title");
+    const merchEditorFields = document.getElementById("merch-editor-fields");
+    const merchEditorImages = document.getElementById("merch-editor-images");
+    const merchPhotoCreditFields = document.getElementById("merch-photo-credit-fields");
+    const merchEditorMessage = document.getElementById("merch-editor-message");
+
+    let selectedMerchandise = null;
+    let merchandiseSearchResults = [];
+
+    async function merchandiseRequest(url, options = {}) {
+      const currentToken = await clerk.session.getToken();
+
+      const response = await fetch(url, {
+        ...options,
+        headers: {
+          ...(options.headers || {}),
+          Authorization: `Bearer ${currentToken}`
+        }
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Merchandise request failed.");
+      }
+
+      return data;
+    }
+
+    async function searchMerchandise() {
+      const search = merchSearch.value.trim();
+
+      selectedMerchandise = null;
+      merchEditor.style.display = "none";
+
+      if (!search) {
+        merchandiseSearchResults = [];
+        merchSearchResults.textContent =
+          "Enter a name to search for merchandise.";
+        return;
+      }
+
+      merchSearchResults.textContent = "Searching...";
+
+      try {
+        const data = await merchandiseRequest(
+          `/api/admin-merchandise?search=${encodeURIComponent(search)}`
+        );
+
+        merchandiseSearchResults = data.merchandise || [];
+
+        if (!merchandiseSearchResults.length) {
+          merchSearchResults.textContent =
+            "No merchandise items found.";
+          return;
+        }
+
+        merchSearchResults.innerHTML = merchandiseSearchResults.map(item => `
+          <div class="admin-update">
+            <h3>${escapeHTML(item.name)}</h3>
+
+            <small>
+              ${escapeHTML(item.category)}
+              ${item.subcategory ? ` · ${escapeHTML(item.subcategory)}` : ""}
+            </small>
+
+            <br><br>
+
+            <button
+              type="button"
+              class="admin-button"
+              data-merch-id="${escapeHTML(item.id)}"
+            >
+              Edit Merchandise
+            </button>
+          </div>
+        `).join("");
+
+      } catch (error) {
+        merchSearchResults.textContent = error.message;
+      }
+    }
+
+    async function loadMerchandiseEditor(merchandiseId) {
+      merchEditorMessage.textContent = "Loading merchandise...";
+      merchEditor.style.display = "block";
+
+      try {
+        const item = merchandiseSearchResults.find(
+          merchandise => String(merchandise.id) === String(merchandiseId)
+        );
+
+        if (!item) {
+          throw new Error("Merchandise item could not be found.");
+        }
+
+        selectedMerchandise = item;
+
+        merchEditorTitle.textContent = `Editing: ${item.name}`;
+        merchEditorMessage.textContent = "";
+
+        const fields = [
+          ["name", "Name", "text"],
+          ["category", "Category", "text"],
+          ["subcategory", "Subcategory", "text"],
+          ["authenticity", "Authenticity", "text"],
+          ["description", "Description", "textarea"],
+          ["release_year", "Release Year", "number"],
+          ["tour_or_album", "Tour or Album", "text"],
+          ["manufacturer", "Manufacturer", "text"],
+          ["exclusive_to", "Exclusive To", "text"],
+          ["limited_quantity", "Limited Quantity", "number"],
+          ["notes", "Notes", "textarea"]
+        ];
+
+        merchEditorFields.innerHTML = fields.map(([key, label, type]) => `
+          <div class="admin-field">
+            <label for="merch-field-${key}">${label}</label>
+
+            ${
+              type === "textarea"
+                ? `<textarea id="merch-field-${key}">${escapeHTML(item[key] ?? "")}</textarea>`
+                : `<input
+                    id="merch-field-${key}"
+                    type="${type}"
+                    value="${escapeHTML(item[key] ?? "")}"
+                  >`
+            }
+          </div>
+        `).join("");
+
+        const images = item.images || [];
+
+        merchEditorImages.innerHTML = images.length
+          ? images.map(image => `
+              <div class="admin-update">
+                <img
+                  src="${escapeHTML(image.image_path)}"
+                  alt="${escapeHTML(image.caption || item.name)}"
+                  style="width:140px;max-height:180px;object-fit:contain;background:#f7f5f1;border-radius:7px;"
+                >
+
+                <div class="admin-field">
+                  <label>Photo Caption</label>
+                  <input
+                    type="text"
+                    data-image-caption="${Number(image.id)}"
+                    value="${escapeHTML(image.caption || "")}"
+                  >
+                </div>
+
+                <div class="admin-field">
+                  <label>Display Order</label>
+                  <input
+                    type="number"
+                    min="0"
+                    data-image-order="${Number(image.id)}"
+                    value="${Number(image.sort_order || 0)}"
+                  >
+                </div>
+              </div>
+            `).join("")
+          : "<p>No photos found for this item.</p>";
+
+        merchPhotoCreditFields.innerHTML = `
+          <div class="admin-field">
+            <label for="merch-credit-username">Photo Credit Username</label>
+            <input
+              id="merch-credit-username"
+              type="text"
+              value="${escapeHTML(item.photo_credit_username || "")}"
+              placeholder="Username"
+            >
+          </div>
+
+          <div class="admin-field">
+            <label for="merch-credit-type">Credit Link Type</label>
+            <select id="merch-credit-type">
+              <option value="">No link</option>
+              <option value="profile">Muse Archive Profile</option>
+              <option value="social">Social Media URL</option>
+            </select>
+          </div>
+
+          <div class="admin-field">
+            <label for="merch-credit-url">Social Media URL</label>
+            <input
+              id="merch-credit-url"
+              type="url"
+              value="${escapeHTML(item.photo_credit_url || "")}"
+              placeholder="https://..."
+            >
+          </div>
+        `;
+
+        document.getElementById("merch-credit-type").value =
+          item.photo_credit_type || "";
+
+      } catch (error) {
+        merchEditorMessage.textContent = error.message;
+      }
+    }
+
+    merchSearch.addEventListener("input", searchMerchandise);
+
+    merchSearchResults.addEventListener("click", event => {
+      const button = event.target.closest("[data-merch-id]");
+
+      if (!button) return;
+
+      loadMerchandiseEditor(button.dataset.merchId);
+    });
+
+    // SAVE MERCHANDISE
+
+    document.getElementById("save-merch-button").addEventListener("click", async () => {
+      if (!selectedMerchandise) return;
+
+      const saveButton = document.getElementById("save-merch-button");
+
+      saveButton.disabled = true;
+      merchEditorMessage.textContent = "Saving...";
+
+      try {
+        const fields = [
+          "name",
+          "category",
+          "subcategory",
+          "authenticity",
+          "description",
+          "release_year",
+          "tour_or_album",
+          "manufacturer",
+          "exclusive_to",
+          "limited_quantity",
+          "notes"
+        ];
+
+        const item = { id: selectedMerchandise.id };
+
+        fields.forEach(key => {
+          const input = document.getElementById(`merch-field-${key}`);
+          item[key] = input ? input.value.trim() : "";
+        });
+
+        item.photo_credit_username =
+          document.getElementById("merch-credit-username").value.trim();
+
+        item.photo_credit_type =
+          document.getElementById("merch-credit-type").value;
+
+        item.photo_credit_url =
+          document.getElementById("merch-credit-url").value.trim();
+
+        const images = (selectedMerchandise.images || []).map(image => {
+          const captionInput = document.querySelector(
+            `[data-image-caption="${image.id}"]`
+          );
+
+          const orderInput = document.querySelector(
+            `[data-image-order="${image.id}"]`
+          );
+
+          return {
+            id: image.id,
+            caption: captionInput ? captionInput.value.trim() : "",
+            sort_order: orderInput ? orderInput.value : image.sort_order
+          };
+        });
+
+        await merchandiseRequest("/api/admin-merchandise", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ item, images })
+        });
+
+        merchEditorMessage.textContent =
+          "Merchandise saved successfully.";
+
+        await searchMerchandise();
+
+        await loadMerchandiseEditor(item.id);
+
+        merchEditorMessage.textContent =
+          "Merchandise saved successfully.";
+
+      } catch (error) {
+        merchEditorMessage.textContent = error.message;
+      } finally {
+        saveButton.disabled = false;
+      }
+    });
+
+    // MEMBER TAGS
+
+    const memberSearch = document.getElementById("tag-member-search");
+    const tagNameInput = document.getElementById("tag-name");
+    const tagColorInput = document.getElementById("tag-color");
+    const assignTagButton = document.getElementById("assign-tag-button");
+    const adminTagsMessage = document.getElementById("admin-tags-message");
+    const memberTagsList = document.getElementById("member-tags-list");
+
+    let selectedMember = null;
+
+    async function adminTagsRequest(url, options = {}) {
+      const currentToken = await clerk.session.getToken();
+
+      const response = await fetch(url, {
+        ...options,
+        headers: {
+          ...(options.headers || {}),
+          Authorization: `Bearer ${currentToken}`
+        }
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Something went wrong.");
+      }
+
+      return data;
+    }
+
+    async function loadAdminMemberTags() {
+      const username = memberSearch.value.trim();
+
+      if (!username) {
+        selectedMember = null;
+        adminTagsMessage.textContent = "Enter a username first.";
+        memberTagsList.innerHTML = "";
+        return;
+      }
+
+      try {
+        adminTagsMessage.textContent = "Loading member...";
+        memberTagsList.innerHTML = "";
+        selectedMember = null;
+
+        const data = await adminTagsRequest(
+          `/api/admin-tags?username=${encodeURIComponent(username)}`
+        );
+
+        selectedMember = data.member;
+
+        adminTagsMessage.textContent =
+          `Managing tags for @${selectedMember.username}`;
+
+        if (!data.tags || !data.tags.length) {
+          memberTagsList.textContent = "This member has no tags yet.";
+          return;
+        }
+
+        memberTagsList.innerHTML = data.tags.map(tag => `
+          <div class="admin-tag-row">
+            <span>${escapeHTML(tag.tag_name)}</span>
+
+            <button
+              type="button"
+              class="delete-button"
+              data-tag-id="${Number(tag.id)}"
+            >
+              Remove
+            </button>
+          </div>
+        `).join("");
+
+      } catch (error) {
+        selectedMember = null;
+        adminTagsMessage.textContent = error.message;
+      }
+    }
+
+    assignTagButton.addEventListener("click", async () => {
+      if (!selectedMember) {
+        adminTagsMessage.textContent = "Look up a member first.";
+        return;
+      }
+
+      const tagName = tagNameInput.value.trim();
+
+      if (!tagName) {
+        adminTagsMessage.textContent = "Enter a tag name.";
+        return;
+      }
+
+      try {
+        assignTagButton.disabled = true;
+        adminTagsMessage.textContent = "Assigning tag...";
+
+        await adminTagsRequest("/api/admin-tags", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            user_id: selectedMember.user_id,
+            tag_name: tagName,
+            tag_color: tagColorInput.value
+          })
+        });
+
+        tagNameInput.value = "";
+        adminTagsMessage.textContent = "Tag assigned successfully.";
+
+        await loadAdminMemberTags();
+
+      } catch (error) {
+        adminTagsMessage.textContent = error.message;
+      } finally {
+        assignTagButton.disabled = false;
+      }
+    });
+
+    memberTagsList.addEventListener("click", async event => {
+      const button = event.target.closest("[data-tag-id]");
+
+      if (!button) return;
+
+      try {
+        button.disabled = true;
+
+        await adminTagsRequest("/api/admin-tags", {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            id: Number(button.dataset.tagId)
+          })
+        });
+
+        adminTagsMessage.textContent = "Tag removed.";
+        await loadAdminMemberTags();
+
+      } catch (error) {
+        button.disabled = false;
+        adminTagsMessage.textContent = error.message;
+      }
+    });
+
+    memberSearch.addEventListener("change", loadAdminMemberTags);
+
+    // INITIAL PAGE LOAD
 
     await loadUpdates();
 
