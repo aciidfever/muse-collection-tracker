@@ -265,6 +265,47 @@ const commentsHTML = commentsData.comments.length
     `).join("")
   : "<p>You haven't received any profile comments yet.</p>";
 
+        const updatesResponse = await fetch("/api/site-updates");
+
+const updatesData = await updatesResponse.json();
+
+if (!updatesResponse.ok) {
+  throw new Error(
+    updatesData.error || "Could not load site updates."
+  );
+}
+
+const updatesHTML = updatesData.updates.length
+  ? updatesData.updates.map(update => `
+      <div style="
+        padding: 16px 0;
+        border-bottom: 1px solid #eee7df;
+      ">
+        <h3 style="
+          color: #873b49;
+          margin: 0 0 6px;
+          font-size: 18px;
+        ">
+          ${escapeHTML(update.title)}
+        </h3>
+
+        <span style="color: #999; font-size: 12px;">
+          ${escapeHTML(
+            new Date(update.created_at).toLocaleDateString()
+          )}
+        </span>
+
+        <p style="
+          color: #555;
+          font-size: 14px;
+          line-height: 1.7;
+          margin: 10px 0 0;
+          white-space: pre-wrap;
+        ">${escapeHTML(update.content)}</p>
+      </div>
+    `).join("")
+  : "<p>There are no site updates yet.</p>";
+
         container.innerHTML = `
           <div class="dashboard-heading">
             <h1>My Dashboard</h1>
@@ -361,6 +402,13 @@ const commentsHTML = commentsData.comments.length
         if (commentsContainer) {
           commentsContainer.innerHTML = commentsHTML;
         }
+
+        const updatesContainer =
+  document.getElementById("site-updates-container");
+
+if (updatesContainer) {
+  updatesContainer.innerHTML = updatesHTML;
+}
 
       } catch (error) {
         container.innerHTML = `
