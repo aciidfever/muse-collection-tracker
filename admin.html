@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Admin Panel | Muse Archive</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <script
+    defer
+    crossorigin="anonymous"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@5/dist/clerk.browser.js"
+    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ">
+  </script>
+
+  <style>
+    .admin-page {
+      max-width: 900px;
+      margin: 45px auto;
+      padding: 0 20px;
+    }
+
+    .admin-heading h1 {
+      font-family: "Playfair Display", serif;
+      color: #873b49;
+    }
+
+    .admin-section {
+      background: white;
+      border: 1px solid #e8e1d9;
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 25px;
+    }
+
+    .admin-section h2 {
+      font-family: "Playfair Display", serif;
+      color: #873b49;
+      margin-top: 0;
+    }
+
+    .admin-field {
+      margin-bottom: 18px;
+    }
+
+    .admin-field label {
+      display: block;
+      color: #873b49;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .admin-field input,
+    .admin-field textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border: 1px solid #ddd3ca;
+      border-radius: 7px;
+      font: inherit;
+    }
+
+    .admin-field textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .admin-button {
+      background: #873b49;
+      color: white;
+      border: none;
+      border-radius: 7px;
+      padding: 12px 20px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .admin-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .admin-message {
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    .admin-update {
+      padding: 18px 0;
+      border-bottom: 1px solid #eee7df;
+    }
+
+    .admin-update h3 {
+      color: #873b49;
+      margin: 0 0 8px;
+    }
+
+    .admin-update p {
+      white-space: pre-wrap;
+      line-height: 1.6;
+      color: #555;
+    }
+
+    .delete-button {
+      background: #a51d29;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 13px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="site-header">
+  <nav class="navbar">
+    <a href="index.html" class="logo">MUSE ARCHIVE</a>
+
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="singles-eps.html">Collections</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="my-collection.html">My Collection</a>
+      <a href="dashboard.html">Dashboard</a>
+    </div>
+  </nav>
+</header>
+
+<main class="admin-page" id="admin-container">
+  <p>Checking administrator access...</p>
+</main>
+
+<script>
+window.addEventListener("load", async () => {
+  const container = document.getElementById("admin-container");
+
+  const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[character]);
+  }
+
+  try {
+    const clerk = window.Clerk;
+
+    if (!clerk) {
+      throw new Error("Sign-in could not be loaded.");
+    }
+
+    await clerk.load();
+
+    if (!clerk.user || !clerk.session) {
+      throw new Error("Please sign in to continue.");
+    }
+
+    if (clerk.user.id !== ADMIN_USER_ID) {
+      container.innerHTML = `
+        <div class="admin-heading">
+          <h1>Access Denied</h1>
+          <p>You do not have permission to access this page.</p>
+          <a href="dashboard.html">Return to Dashboard</a>
+        </div>
+      `;
+      return;
+    }
+
+    const token = await clerk.session.getToken();
+
+    container.innerHTML = `
+      <div class="admin-heading">
+        <h1>Admin Panel</h1>
+        <p>Manage Muse Archive announcements and site content.</p>
+        <a href="dashboard.html">← Back to Dashboard</a>
+      </div>
+
+      <section class="admin-section">
+        <h2>Publish Site Announcement</h2>
+
+        <div class="admin-field">
+          <label for="update-title">Announcement Title</label>
+          <input
+            id="update-title"
+            type="text"
+            maxlength="120"
+            placeholder="e.g. New Merchandise Collection!"
+          >
+        </div>
+
+        <div class="admin-field">
+          <label for="update-content">Announcement Message</label>
+          <textarea
+            id="update-content"
+            maxlength="5000"
+            placeholder="Write your announcement..."
+          ></textarea>
+        </div>
+
+        <button class="admin-button" id="publish-button">
+          Publish Announcement
+        </button>
+
+        <div class="admin-message" id="admin-message"></div>
+      </section>
+
+      <section class="admin-section">
+        <h2>Published Announcements</h2>
+        <div id="admin-updates-list">Loading announcements...</div>
+      </section>
+    `;
+
+    const titleInput = document.getElementById("update-title");
+    const contentInput = document.getElementById("update-content");
+    const publishButton = document.getElementById("publish-button");
+    const message = document.getElementById("admin-message");
+    const list = document.getElementById("admin-updates-list");
+
+    async function apiRequest(url, options = {}) {
+      const response = await fetch(url, {
+        ...options,
+        headers: {
+          ...(options.headers || {}),
+          Authorization: `Bearer ${token}`
+        }
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Request failed.");
+      }
+
+      return data;
+    }
+
+    async function loadUpdates() {
+      const data = await apiRequest("/api/site-updates");
+
+      list.innerHTML = data.updates.length
+        ? data.updates.map(update => `
+            <div class="admin-update">
+              <h3>${escapeHTML(update.title)}</h3>
+
+              <small>
+                ${escapeHTML(new Date(update.created_at).toLocaleDateString())}
+              </small>
+
+              <p>${escapeHTML(update.content)}</p>
+
+              <button
+                class="delete-button"
+                data-update-id="${Number(update.id)}"
+              >
+                Delete Announcement
+              </button>
+            </div>
+          `).join("")
+        : "<p>No announcements have been published yet.</p>";
+    }
+
+    publishButton.addEventListener("click", async () => {
+      const title = titleInput.value.trim();
+      const content = contentInput.value.trim();
+
+      if (!title || !content) {
+        message.textContent = "Please enter both a title and message.";
+        return;
+      }
+
+      publishButton.disabled = true;
+      message.textContent = "Publishing...";
+
+      try {
+        await apiRequest("/api/site-updates", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ title, content })
+        });
+
+        titleInput.value = "";
+        contentInput.value = "";
+        message.textContent = "Announcement published successfully!";
+
+        await loadUpdates();
+
+      } catch (error) {
+        message.textContent = error.message;
+      } finally {
+        publishButton.disabled = false;
+      }
+    });
+
+    list.addEventListener("click", async event => {
+      const button = event.target.closest("[data-update-id]");
+
+      if (!button) return;
+
+      if (!confirm("Delete this announcement?")) return;
+
+      button.disabled = true;
+
+      try {
+        await apiRequest(
+          `/api/site-updates?id=${button.dataset.updateId}`,
+          { method: "DELETE" }
+        );
+
+        await loadUpdates();
+        message.textContent = "Announcement deleted.";
+
+      } catch (error) {
+        message.textContent = error.message;
+        button.disabled = false;
+      }
+    });
+
+    await loadUpdates();
+
+  } catch (error) {
+    container.innerHTML = `
+      <div class="admin-heading">
+        <h1>Admin Panel Unavailable</h1>
+        <p>${escapeHTML(error.message)}</p>
+        <a href="dashboard.html">Return to Dashboard</a>
+      </div>
+    `;
+  }
+});
+</script>
+
+</body>
+</html>
