@@ -53,9 +53,9 @@ a {
 }
 
 .nav-logo {
-  height: 55px;
+  height: 72px;
   width: auto;
-  max-width: 220px;
+  max-width: 280px;
   object-fit: contain;
   display: block;
 }
@@ -565,6 +565,11 @@ footer .copyright {
 }
 
 @media (max-width: 650px) {
+    .nav-logo {
+    height: 65px;
+    max-width: 260px;
+  }
+  
   .navbar {
     height: auto;
     padding: 22px;
