@@ -1000,9 +1000,9 @@
           accountArea.appendChild(profileLink);
         }
 
-        clerk.addListener(updateAccount);
-
         await updateAccount();
+
+        clerk.addListener(updateAccount);
 
       } catch (error) {
         console.error("Clerk initialization error:", error);
