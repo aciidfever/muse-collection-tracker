@@ -187,6 +187,10 @@ export async function onRequestGet({ request, env }) {
         display_name,
         avatar_url,
         banner_url,
+        dashboard_banner_url,
+        dashboard_banner_position_x,
+        dashboard_banner_position_y,
+        dashboard_banner_zoom,
         bio,
         favourite_album,
         is_public,
@@ -254,17 +258,14 @@ export async function onRequestPost({ request, env }) {
       ? 1
       : body.is_public;
 
-    // TEMPORARY AVATAR DIAGNOSTIC
-    console.log("PROFILE AVATAR DEBUG:", {
-      avatarUrlLength: typeof avatarUrl === "string"
-        ? avatarUrl.length
-        : null,
-      isString: typeof avatarUrl === "string",
-      isUploadedAvatar: typeof avatarUrl === "string"
-        ? avatarUrl.startsWith("/api/avatar?key=") ||
-          avatarUrl.includes("/api/avatar?key=")
-        : false
-    });
+    // DASHBOARD BANNER SETTINGS
+    const dashboardBannerUrl = body.dashboard_banner_url ?? "";
+    const dashboardBannerPositionX =
+      body.dashboard_banner_position_x ?? 50;
+    const dashboardBannerPositionY =
+      body.dashboard_banner_position_y ?? 50;
+    const dashboardBannerZoom =
+      body.dashboard_banner_zoom ?? 1;
 
     if (
       typeof username !== "string" ||
@@ -285,11 +286,25 @@ export async function onRequestPost({ request, env }) {
       avatarUrl.length > 2048 ||
       typeof bannerUrl !== "string" ||
       bannerUrl.length > 2048 ||
+      typeof dashboardBannerUrl !== "string" ||
+      dashboardBannerUrl.length > 2048 ||
       typeof bio !== "string" ||
       bio.length > 300 ||
       typeof favouriteAlbum !== "string" ||
       favouriteAlbum.length > 100 ||
-      ![0, 1].includes(isPublic)
+      ![0, 1].includes(isPublic) ||
+      typeof dashboardBannerPositionX !== "number" ||
+      !Number.isFinite(dashboardBannerPositionX) ||
+      dashboardBannerPositionX < 0 ||
+      dashboardBannerPositionX > 100 ||
+      typeof dashboardBannerPositionY !== "number" ||
+      !Number.isFinite(dashboardBannerPositionY) ||
+      dashboardBannerPositionY < 0 ||
+      dashboardBannerPositionY > 100 ||
+      typeof dashboardBannerZoom !== "number" ||
+      !Number.isFinite(dashboardBannerZoom) ||
+      dashboardBannerZoom < 1 ||
+      dashboardBannerZoom > 3
     ) {
       return Response.json(
         { error: "Please check your profile details." },
@@ -304,18 +319,26 @@ export async function onRequestPost({ request, env }) {
         display_name,
         avatar_url,
         banner_url,
+        dashboard_banner_url,
+        dashboard_banner_position_x,
+        dashboard_banner_position_y,
+        dashboard_banner_zoom,
         bio,
         favourite_album,
         is_public,
         updated_at
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
       ON CONFLICT(user_id)
       DO UPDATE SET
         username = excluded.username,
         display_name = excluded.display_name,
         avatar_url = excluded.avatar_url,
         banner_url = excluded.banner_url,
+        dashboard_banner_url = excluded.dashboard_banner_url,
+        dashboard_banner_position_x = excluded.dashboard_banner_position_x,
+        dashboard_banner_position_y = excluded.dashboard_banner_position_y,
+        dashboard_banner_zoom = excluded.dashboard_banner_zoom,
         bio = excluded.bio,
         favourite_album = excluded.favourite_album,
         is_public = excluded.is_public,
@@ -326,6 +349,10 @@ export async function onRequestPost({ request, env }) {
       displayName,
       avatarUrl,
       bannerUrl,
+      dashboardBannerUrl,
+      dashboardBannerPositionX,
+      dashboardBannerPositionY,
+      dashboardBannerZoom,
       bio,
       favouriteAlbum,
       isPublic
