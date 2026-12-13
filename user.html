@@ -376,10 +376,10 @@
     }
 
     .stamps-gallery {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 90px));
-      justify-content: center;
-      align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      align-items: flex-start;
       gap: 3px;
     }
 
@@ -402,8 +402,8 @@
     .blinkies-gallery {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
+      align-items: flex-start;
+      justify-content: flex-start;
       gap: 8px;
     }
 
@@ -775,11 +775,12 @@
     }
 
     .stamps-gallery img[src*=".gif" i] {
-      width: 65px !important;
-      height: 65px !important;
+      width: 100% !important;
+      height: auto !important;
       max-width: 65px !important;
       max-height: 65px !important;
       object-fit: contain !important;
+      align-self: flex-start;
     }
 
     .blinkies-gallery {
