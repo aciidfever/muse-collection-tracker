@@ -2,6 +2,15 @@
 const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
 const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
 
+const SOCIAL_FIELDS = [
+  "instagram",
+  "twitter",
+  "tiktok",
+  "airbuds",
+  "tumblr",
+  "ao3"
+];
+
 function decodeBase64Url(value) {
   const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
   const padded = base64.padEnd(
@@ -137,6 +146,23 @@ function errorResponse(error, message) {
   );
 }
 
+function validateSocialUrl(value) {
+  if (typeof value !== "string" || value.length > 2048) {
+    return false;
+  }
+
+  if (value === "") {
+    return true;
+  }
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 // GET YOUR PROFILE OR A PUBLIC PROFILE
 export async function onRequestGet({ request, env }) {
   try {
@@ -154,6 +180,12 @@ export async function onRequestGet({ request, env }) {
           banner_url,
           bio,
           favourite_album,
+          instagram,
+          twitter,
+          tiktok,
+          airbuds,
+          tumblr,
+          ao3,
           created_at
         FROM user_profiles
         WHERE username = ?
@@ -193,6 +225,12 @@ export async function onRequestGet({ request, env }) {
         dashboard_banner_zoom,
         bio,
         favourite_album,
+        instagram,
+        twitter,
+        tiktok,
+        airbuds,
+        tumblr,
+        ao3,
         is_public,
         created_at
       FROM user_profiles
@@ -258,7 +296,6 @@ export async function onRequestPost({ request, env }) {
       ? 1
       : body.is_public;
 
-    // DASHBOARD BANNER SETTINGS
     const dashboardBannerUrl = body.dashboard_banner_url ?? "";
     const dashboardBannerPositionX =
       body.dashboard_banner_position_x ?? 50;
@@ -266,6 +303,19 @@ export async function onRequestPost({ request, env }) {
       body.dashboard_banner_position_y ?? 50;
     const dashboardBannerZoom =
       body.dashboard_banner_zoom ?? 1;
+
+    const socialLinks = {};
+
+    for (const field of SOCIAL_FIELDS) {
+      socialLinks[field] = body[field] ?? "";
+
+      if (!validateSocialUrl(socialLinks[field])) {
+        return Response.json(
+          { error: `Please enter a valid HTTPS link for ${field}.` },
+          { status: 400 }
+        );
+      }
+    }
 
     if (
       typeof username !== "string" ||
@@ -325,10 +375,18 @@ export async function onRequestPost({ request, env }) {
         dashboard_banner_zoom,
         bio,
         favourite_album,
+        instagram,
+        twitter,
+        tiktok,
+        airbuds,
+        tumblr,
+        ao3,
         is_public,
         updated_at
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+      VALUES (
+        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP
+      )
       ON CONFLICT(user_id)
       DO UPDATE SET
         username = excluded.username,
@@ -341,6 +399,12 @@ export async function onRequestPost({ request, env }) {
         dashboard_banner_zoom = excluded.dashboard_banner_zoom,
         bio = excluded.bio,
         favourite_album = excluded.favourite_album,
+        instagram = excluded.instagram,
+        twitter = excluded.twitter,
+        tiktok = excluded.tiktok,
+        airbuds = excluded.airbuds,
+        tumblr = excluded.tumblr,
+        ao3 = excluded.ao3,
         is_public = excluded.is_public,
         updated_at = CURRENT_TIMESTAMP
     `).bind(
@@ -355,6 +419,12 @@ export async function onRequestPost({ request, env }) {
       dashboardBannerZoom,
       bio,
       favouriteAlbum,
+      socialLinks.instagram,
+      socialLinks.twitter,
+      socialLinks.tiktok,
+      socialLinks.airbuds,
+      socialLinks.tumblr,
+      socialLinks.ao3,
       isPublic
     ).run();
 
