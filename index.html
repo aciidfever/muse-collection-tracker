@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,7 +26,6 @@
   <style>
 
 /* CENTERED NAVIGATION */
-
 .site-header .navbar {
   position: relative;
   display: flex;
@@ -69,6 +67,7 @@
   color: #873b49;
   font-weight: 700;
   text-decoration: none;
+  flex-shrink: 0;
 }
 
 .nav-profile-link img {
@@ -122,55 +121,15 @@
 }
 
 /* TABLET NAVIGATION */
-@media (max-width: 600px) {
+@media (max-width: 800px) {
   .site-header .navbar {
-    display: flex;
-    flex-direction: row;
     flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
+    gap: 15px;
   }
 
-  .site-header .navbar .logo {
-    position: static;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-  }
-
-  .site-header .navbar .nav-links {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    width: auto;
-  }
-
+  .site-header .navbar .logo,
   .site-header .navbar .nav-account {
     position: static;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    width: auto;
-    margin: 0;
-  }
-
-  .site-header .navbar .nav-links {
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .site-header .navbar .nav-account {
-    position: static;
-    display: flex;
-    align-items: center;
   }
 
   .site-header .navbar .nav-links {
@@ -181,36 +140,71 @@
 
 /* MOBILE */
 @media (max-width: 600px) {
+
   .site-header .navbar {
-    flex-direction: column;
-    gap: 15px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
   }
 
-  .site-header .navbar .nav-links,
-  .site-header .navbar .nav-account {
+  /* Logo on its own row */
+  .site-header .navbar .logo {
+    position: static;
+    width: 100%;
+    display: flex;
     justify-content: center;
   }
 
-.home-banner {
-  height: auto;
-  aspect-ratio: 2000 / 1270;
-  overflow: hidden;
-}
+  /* Navigation links */
+  .site-header .navbar .nav-links {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    width: auto;
+    margin: 0;
+  }
 
-.home-banner picture {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
+  /* Remove account wrapper from mobile layout */
+  .site-header .navbar .nav-account {
+    position: static;
+    display: contents;
+  }
 
-.home-banner img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-}
+  /* Profile icon beside navigation links */
+  .site-header .navbar .nav-profile-link {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
 
+  /* Mobile banner */
+  .home-banner {
+    height: auto;
+    aspect-ratio: 2000 / 1270;
+    overflow: hidden;
+  }
+
+  .home-banner picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .home-banner img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  /* Mobile photo strip */
   .photo-strip {
     width: 85%;
     height: 65px;
