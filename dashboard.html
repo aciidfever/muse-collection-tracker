@@ -215,6 +215,56 @@
           );
         }
 
+        const commentsResponse = await fetch(
+  "/api/dashboard-comments",
+  {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  }
+);
+
+const commentsData = await commentsResponse.json();
+
+if (!commentsResponse.ok) {
+  throw new Error(
+    commentsData.error || "Could not load recent comments."
+  );
+}
+
+const commentsHTML = commentsData.comments.length
+  ? commentsData.comments.map(comment => `
+      <div style="
+        padding: 14px 0;
+        border-bottom: 1px solid #eee7df;
+      ">
+        <strong>
+          <a
+            href="user.html?username=${encodeURIComponent(comment.username)}"
+            style="color: #873b49; text-decoration: none;"
+          >
+            ${escapeHTML(comment.display_name || comment.username)}
+          </a>
+        </strong>
+
+        <span style="color: #999; font-size: 12px;">
+          · ${escapeHTML(
+            new Date(comment.created_at).toLocaleDateString()
+          )}
+        </span>
+
+        <p style="
+          color: #555;
+          font-size: 14px;
+          line-height: 1.6;
+          margin: 8px 0 0;
+        ">
+          ${escapeHTML(comment.comment)}
+        </p>
+      </div>
+    `).join("")
+  : "<p>You haven't received any profile comments yet.</p>";
+
         container.innerHTML = `
           <div class="dashboard-heading">
             <h1>My Dashboard</h1>
@@ -284,15 +334,15 @@
             </a>
           </section>
 
-          <!-- RECENTLY ADDED COMMENTS -->
+<!-- RECENTLY ADDED COMMENTS -->
 
-          <section class="dashboard-section">
-            <h2>Recently Added Comments</h2>
+<section class="dashboard-section">
+  <h2>Recently Added Comments</h2>
 
-            <div class="dashboard-placeholder">
-              Your recent profile comments will appear here.
-            </div>
-          </section>
+  <div id="dashboard-comments" class="dashboard-placeholder">
+    Loading recent comments...
+  </div>
+</section>
 
           <!-- SITE UPDATES -->
 
@@ -305,6 +355,13 @@
             </div>
           </section>
         `;
+
+        const commentsContainer =
+          document.getElementById("dashboard-comments");
+
+        if (commentsContainer) {
+          commentsContainer.innerHTML = commentsHTML;
+        }
 
       } catch (error) {
         container.innerHTML = `
