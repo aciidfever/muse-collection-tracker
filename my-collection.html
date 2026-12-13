@@ -28,6 +28,98 @@
   </script>
 
   <style>
+    /* CENTERED NAVIGATION */
+
+    .site-header .navbar {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .site-header .navbar .logo {
+      position: absolute;
+      left: 0;
+    }
+
+    .site-header .navbar .nav-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: none;
+      margin: 0 auto;
+      gap: 28px;
+    }
+
+    .site-header .navbar .nav-account {
+      position: absolute;
+      right: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 800px) {
+      .site-header .navbar {
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .site-header .navbar .logo {
+        position: static;
+      }
+
+      .site-header .navbar .nav-links {
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .site-header .navbar .nav-account {
+        position: static;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .site-header .navbar {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .site-header .navbar .nav-links {
+        justify-content: center;
+      }
+
+      .site-header .navbar .nav-account {
+        justify-content: center;
+      }
+    }
+
+    /* PROFILE AVATAR */
+
+    .nav-profile-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid #873b49;
+      background: #eee7e2;
+      color: #873b49;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .nav-profile-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* COLLECTION PAGE */
+
     .collection-summary {
       margin-top: 12px;
       color: #666;
@@ -161,17 +253,27 @@
 
 <body>
 
-  <header class="navbar">
-    <a href="index.html" class="logo">
-      MUSE<span>ARCHIVE</span>
-    </a>
+  <!-- NAVIGATION -->
 
-    <nav>
-      <a href="index.html#home">Home</a>
-      <a href="index.html#categories">Collections</a>
-      <a href="my-collection.html">My Collection</a>
-      <a href="wantlist.html">Wantlist</a>
-      <a href="index.html#about">About</a>
+  <header class="site-header">
+    <nav class="navbar">
+
+      <a href="index.html" class="logo">
+        MUSE ARCHIVE
+      </a>
+
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="singles-eps.html">Collections</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+
+      <div class="nav-account">
+        <a href="#account" class="login-button">Log in</a>
+        <a href="#account" class="signup-button">Create account</a>
+      </div>
+
     </nav>
   </header>
 
@@ -183,22 +285,21 @@
       <p>Everything you've added to your Muse collection, all in one place.</p>
       <p id="collection-summary" class="collection-summary"></p>
 
-      
-<a href="wantlist.html" class="view-wantlist-link">
-  View My Wantlist →
-</a>
+      <a href="wantlist.html" class="view-wantlist-link">
+        View My Wantlist →
+      </a>
 
-<br>
+      <br>
 
-<a href="profile.html" class="view-wantlist-link">
-  Edit My Profile →
-</a>
+      <a href="profile.html" class="view-wantlist-link">
+        Edit My Profile →
+      </a>
 
-<br>
+      <br>
 
-<a href="#" id="view-public-profile" class="view-wantlist-link">
-  View My Public Profile →
-</a>
+      <a href="#" id="view-public-profile" class="view-wantlist-link">
+        View My Public Profile →
+      </a>
 
     </section>
 
@@ -210,7 +311,7 @@
 
   </main>
 
-  <script>
+    <script>
     let clerk;
     let currentToken;
 
@@ -230,6 +331,102 @@
           }
         });
 
+        // UPDATE NAVIGATION ACCOUNT
+
+        async function updateNavigationAccount() {
+          const account = document.querySelector(".nav-account");
+
+          if (!account) return;
+
+          const existing = document.getElementById("nav-profile-link");
+
+          if (existing) {
+            existing.remove();
+          }
+
+          const loginButton = account.querySelector(".login-button");
+          const signupButton = account.querySelector(".signup-button");
+
+          if (!clerk.isSignedIn || !clerk.user || !clerk.session) {
+            if (loginButton) loginButton.style.display = "";
+            if (signupButton) signupButton.style.display = "";
+            return;
+          }
+
+          if (loginButton) loginButton.style.display = "none";
+          if (signupButton) signupButton.style.display = "none";
+
+          try {
+            const token = await clerk.session.getToken();
+
+            const response = await fetch("/api/profile", {
+              headers: {
+                Authorization: `Bearer ${token}`
+              }
+            });
+
+            const result = await response.json();
+            const profile = result.profile || result;
+
+            const username = profile.username || clerk.user.username;
+            const avatarUrl = profile.avatar_url;
+
+            const link = document.createElement("a");
+
+            link.id = "nav-profile-link";
+            link.className = "nav-profile-link";
+
+            link.href = username
+              ? `user.html?username=${encodeURIComponent(username)}`
+              : "profile.html";
+
+            link.title = "My Profile";
+            link.setAttribute("aria-label", "My Profile");
+
+            const initial = (username || "M").charAt(0).toUpperCase();
+
+            if (avatarUrl && /^https?:\/\//i.test(avatarUrl)) {
+              const image = document.createElement("img");
+
+              image.src = avatarUrl;
+              image.alt = "Profile";
+
+              image.onerror = () => {
+                link.textContent = initial;
+              };
+
+              link.appendChild(image);
+            } else {
+              link.textContent = initial;
+            }
+
+            account.appendChild(link);
+
+          } catch (error) {
+            console.error("Navigation profile error:", error);
+          }
+        }
+
+        // LOGIN AND SIGNUP BUTTONS
+
+        const loginButton = document.querySelector(".login-button");
+        const signupButton = document.querySelector(".signup-button");
+
+        loginButton?.addEventListener("click", event => {
+          event.preventDefault();
+          clerk.openSignIn();
+        });
+
+        signupButton?.addEventListener("click", event => {
+          event.preventDefault();
+          clerk.openSignUp();
+        });
+
+        await updateNavigationAccount();
+        clerk.addListener(updateNavigationAccount);
+
+        // CHECK SIGNED-IN USER
+
         if (!clerk.user) {
           status.textContent = "Please sign in to view your collection.";
           return;
@@ -237,40 +434,45 @@
 
         currentToken = await clerk.session.getToken();
 
-const profileResponse = await fetch("/api/profile", {
-  headers: {
-    Authorization: `Bearer ${currentToken}`
-  }
-});
+        // LOAD PROFILE LINK
 
-const profileData = await profileResponse.json();
+        const profileResponse = await fetch("/api/profile", {
+          headers: {
+            Authorization: `Bearer ${currentToken}`
+          }
+        });
 
-if (profileData.profile) {
-  const profileLink = document.getElementById("view-public-profile");
+        const profileData = await profileResponse.json();
 
-  if (profileData.profile.is_public) {
-    profileLink.href =
-      `user.html?username=${encodeURIComponent(profileData.profile.username)}`;
-  } else {
-    profileLink.textContent = "Your profile is private";
-    profileLink.removeAttribute("href");
-  }
-} else {
-  document.getElementById("view-public-profile").textContent =
-    "Create Your Profile First";
-  document.getElementById("view-public-profile").href = "profile.html";
-}
+        if (profileData.profile) {
+          const profileLink = document.getElementById("view-public-profile");
 
-await loadCollection();
+          if (profileData.profile.is_public) {
+            profileLink.href =
+              `user.html?username=${encodeURIComponent(profileData.profile.username)}`;
+          } else {
+            profileLink.textContent = "Your profile is private";
+            profileLink.removeAttribute("href");
+          }
+        } else {
+          document.getElementById("view-public-profile").textContent =
+            "Create Your Profile First";
+
+          document.getElementById("view-public-profile").href = "profile.html";
+        }
+
+        await loadCollection();
 
       } catch (error) {
         console.error(error);
+
         status.textContent =
           "Could not load your collection. Please refresh the page.";
       }
     });
 
     // LOAD MUSIC AND MERCHANDISE COLLECTIONS
+
     async function loadCollection() {
       const status = document.getElementById("collection-status");
       const content = document.getElementById("collection-content");
@@ -415,116 +617,120 @@ await loadCollection();
       return actions;
     }
 
-   
-// DISPLAY MUSIC COLLECTION
-function renderMusicCollection(collection, content) {
-  const section = createSection("Music Collection");
+    // DISPLAY MUSIC COLLECTION
 
-  if (collection.length === 0) {
-    section.appendChild(
-      createEmptyMessage(
-        "You haven't added any music editions to your collection yet."
-      )
-    );
+    function renderMusicCollection(collection, content) {
+      const section = createSection("Music Collection");
 
-    content.appendChild(section);
-    return;
-  }
+      if (collection.length === 0) {
+        section.appendChild(
+          createEmptyMessage(
+            "You haven't added any music editions to your collection yet."
+          )
+        );
 
-  const grid = document.createElement("div");
-  grid.className = "collection-grid";
-
-  collection.forEach(item => {
-    const card = document.createElement("article");
-    card.className = "collection-item";
-
-    // ALBUM COVER
-    if (item.release_image) {
-      const image = document.createElement("img");
-
-      image.className = "collection-image";
-      image.src = item.release_image;
-      image.alt = item.release_title || "Muse release artwork";
-
-      image.onerror = () => {
-        image.style.display = "none";
-      };
-
-      card.appendChild(image);
-    }
-
-    const title = document.createElement("h3");
-
-    title.textContent =
-      item.release_title ||
-      item.release_name ||
-      item.title ||
-      "Muse release";
-
-    const details = document.createElement("div");
-    details.className = "collection-details";
-
-    addDetail(details, "Format", item.format);
-    addDetail(details, "Edition", item.edition_name);
-    addDetail(details, "Region", item.region);
-    addDetail(details, "Catalogue number", item.catalog_number);
-    addDetail(details, "Quantity", item.quantity);
-
-    const isNumbered =
-      /numbered/i.test(item.edition_name || "") ||
-      /numbered/i.test(item.edition_description || "");
-
-    if (isNumbered) {
-      const numberedDetails = document.createElement("div");
-      numberedDetails.className = "collection-numbered-details";
-
-      addDetail(
-        numberedDetails,
-        "Your copy number",
-        item.copy_number !== null &&
-        item.copy_number !== undefined
-          ? Number(item.copy_number).toLocaleString("en-US")
-          : null
-      );
-
-      addDetail(
-        numberedDetails,
-        "Total produced",
-        item.limited_quantity !== null &&
-        item.limited_quantity !== undefined
-          ? Number(item.limited_quantity).toLocaleString("en-US")
-          : null
-      );
-
-      if (numberedDetails.children.length > 0) {
-        details.appendChild(numberedDetails);
+        content.appendChild(section);
+        return;
       }
+
+      const grid = document.createElement("div");
+      grid.className = "collection-grid";
+
+      collection.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "collection-item";
+
+        // ALBUM COVER
+
+        if (item.release_image) {
+          const image = document.createElement("img");
+
+          image.className = "collection-image";
+          image.src = item.release_image;
+          image.alt = item.release_title || "Muse release artwork";
+
+          image.onerror = () => {
+            image.style.display = "none";
+          };
+
+          card.appendChild(image);
+        }
+
+        const title = document.createElement("h3");
+
+        title.textContent =
+          item.release_title ||
+          item.release_name ||
+          item.title ||
+          "Muse release";
+
+        const details = document.createElement("div");
+        details.className = "collection-details";
+
+        addDetail(details, "Format", item.format);
+        addDetail(details, "Edition", item.edition_name);
+        addDetail(details, "Region", item.region);
+        addDetail(details, "Catalogue number", item.catalog_number);
+        addDetail(details, "Quantity", item.quantity);
+
+        const isNumbered =
+          /numbered/i.test(item.edition_name || "") ||
+          /numbered/i.test(item.edition_description || "");
+
+        if (isNumbered) {
+          const numberedDetails = document.createElement("div");
+          numberedDetails.className = "collection-numbered-details";
+
+          addDetail(
+            numberedDetails,
+            "Your copy number",
+            item.copy_number !== null &&
+            item.copy_number !== undefined
+              ? Number(item.copy_number).toLocaleString("en-US")
+              : null
+          );
+
+          addDetail(
+            numberedDetails,
+            "Total produced",
+            item.limited_quantity !== null &&
+            item.limited_quantity !== undefined
+              ? Number(item.limited_quantity).toLocaleString("en-US")
+              : null
+          );
+
+          if (numberedDetails.children.length > 0) {
+            details.appendChild(numberedDetails);
+          }
+        }
+
+        const link = document.createElement("a");
+
+        link.href =
+          `edition?id=${encodeURIComponent(item.edition_id)}`;
+
+        link.textContent = "View Details";
+
+        const linkParagraph = document.createElement("p");
+        linkParagraph.appendChild(link);
+
+        const removeButton = createRemoveButton(
+          "Remove from collection",
+          "Remove this edition from your collection?",
+          "/api/collection",
+          { edition_id: String(item.edition_id) }
+        );
+
+        card.append(title, details, linkParagraph, removeButton);
+        grid.appendChild(card);
+      });
+
+      section.appendChild(grid);
+      content.appendChild(section);
     }
-
-    const link = document.createElement("a");
-    link.href =
-      `edition?id=${encodeURIComponent(item.edition_id)}`;
-    link.textContent = "View Details";
-
-    const linkParagraph = document.createElement("p");
-    linkParagraph.appendChild(link);
-
-    const removeButton = createRemoveButton(
-      "Remove from collection",
-      "Remove this edition from your collection?",
-      "/api/collection",
-      { edition_id: String(item.edition_id) }
-    );
-
-    card.append(title, details, linkParagraph, removeButton);
-    grid.appendChild(card);
-  });
-
-  section.appendChild(grid);
-  content.appendChild(section);
-}
 
     // DISPLAY MERCHANDISE COLLECTION
+
     function renderMerchandiseCollection(collection, content) {
       const section = createSection("Merchandise Collection");
 
@@ -590,10 +796,12 @@ function renderMusicCollection(collection, content) {
         }
 
         const link = document.createElement("a");
+
         link.href =
           `merchandise-item.html?id=${encodeURIComponent(
             item.merchandise_id || item.id
           )}`;
+
         link.textContent = "View Details";
 
         const linkParagraph = document.createElement("p");
