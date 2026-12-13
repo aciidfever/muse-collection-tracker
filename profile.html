@@ -1091,12 +1091,15 @@
         dashboardBannerRemove.hidden = false;
       }
 
-      function setDashboardBannerPreview(url) {
-        dashboardBannerCropImage.src = safeImage(url);
-        dashboardBannerEditor.hidden = false;
-        dashboardBannerSave.disabled = false;
-        renderDashboardBannerCrop();
-      }
+function setDashboardBannerPreview(url) {
+  dashboardBannerCropImage.src = url.startsWith("blob:")
+    ? url
+    : safeImage(url);
+
+  dashboardBannerEditor.hidden = false;
+  dashboardBannerSave.disabled = false;
+  renderDashboardBannerCrop();
+}
 
       dashboardBannerUpload.addEventListener("change", () => {
         const file = dashboardBannerUpload.files[0];
