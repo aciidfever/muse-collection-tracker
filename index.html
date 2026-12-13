@@ -122,15 +122,33 @@
 }
 
 /* TABLET NAVIGATION */
-@media (max-width: 800px) {
+@media (max-width: 600px) {
   .site-header .navbar {
+    flex-direction: row;
     flex-wrap: wrap;
-    gap: 15px;
+    justify-content: center;
+    gap: 12px;
   }
 
-  .site-header .navbar .logo,
+  .site-header .navbar .logo {
+    position: static;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .site-header .navbar .nav-links {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+  }
+
   .site-header .navbar .nav-account {
     position: static;
+    display: flex;
+    align-items: center;
   }
 
   .site-header .navbar .nav-links {
