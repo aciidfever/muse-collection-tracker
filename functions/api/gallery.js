@@ -26,8 +26,10 @@ export async function onRequestGet({ request, env }) {
           WHERE gallery_photos.collection_id = gallery_collections.id
         ) AS photo_count
       FROM gallery_collections
-      ORDER BY gallery_collections.sort_order, gallery_collections.id
-    `).all();
+ORDER BY
+  CAST(gallery_collections.title AS INTEGER) ASC,
+  gallery_collections.sort_order ASC,
+  gallery_collections.id ASC    `).all();
 
     // Load photos
     let query = `
@@ -59,8 +61,8 @@ export async function onRequestGet({ request, env }) {
       query += " WHERE " + conditions.join(" AND ");
     }
 
-    query += " ORDER BY sort_order, photo_date DESC, id DESC";
-
+query += " ORDER BY photo_date ASC, sort_order ASC, id ASC";
+    
     let statement = env.DB.prepare(query);
 
     if (values.length) {
