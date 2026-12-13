@@ -21,27 +21,88 @@
   </script>
 
   <style>
-    /* NAVIGATION */
+    /* GALLERY NAVIGATION */
 
     .site-header .navbar {
       position: relative;
       display: flex;
-      justify-content: center;
       align-items: center;
+      justify-content: center;
+      min-height: 80px;
+      padding: 0 30px;
     }
 
-    .site-header .navbar .logo {
+    .site-header .logo {
       position: absolute;
-      left: 0;
+      left: 30px;
     }
 
-    .site-header .navbar .nav-links {
+    .site-header .nav-links {
       display: flex;
-      justify-content: center;
       align-items: center;
-      flex: none;
-      margin: 0 auto;
+      justify-content: center;
       gap: 28px;
+    }
+
+    .site-header .nav-account {
+      position: absolute;
+      right: 30px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .site-header .nav-account button {
+      cursor: pointer;
+    }
+
+    .nav-profile-link {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #873b49;
+      color: #873b49;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .nav-profile-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @media (max-width: 800px) {
+      .site-header .navbar {
+        flex-wrap: wrap;
+        padding: 15px 20px;
+        gap: 15px;
+      }
+
+      .site-header .logo,
+      .site-header .nav-account {
+        position: static;
+      }
+
+      .site-header .nav-links {
+        flex-wrap: wrap;
+        gap: 18px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .site-header .navbar {
+        flex-direction: column;
+      }
+
+      .site-header .nav-links,
+      .site-header .nav-account {
+        justify-content: center;
+      }
     }
 
     /* DASHBOARD */
@@ -188,6 +249,7 @@
     }
 
     /* LOG OUT */
+
     .dashboard-logout {
       text-align: center;
       margin: 35px 0 20px;
@@ -210,8 +272,9 @@
       background: #873b49;
       color: white;
     }
-    
+
     /* RESPONSIVE */
+
     @media (max-width: 650px) {
       .dashboard-grid {
         grid-template-columns: 1fr;
@@ -225,10 +288,10 @@
         gap: 16px;
       }
 
-.dashboard-banner-display {
-  height: auto;
-  aspect-ratio: 280 / 78;
-}
+      .dashboard-banner-display {
+        height: auto;
+        aspect-ratio: 280 / 78;
+      }
 
       .dashboard-heading {
         min-height: auto;
@@ -242,40 +305,29 @@
         padding: 18px;
       }
     }
-
-    @media (max-width: 600px) {
-      .site-header .navbar {
-        flex-direction: column;
-        gap: 15px;
-      }
-
-      .site-header .navbar .logo {
-        position: static;
-      }
-
-      .site-header .navbar .nav-links {
-        position: static;
-        transform: none;
-        flex-wrap: wrap;
-        gap: 15px;
-      }
-    }
   </style>
 </head>
 
 <body>
 
   <header class="site-header">
-    <nav class="navbar">
-      <a href="index.html" class="logo">MUSE ARCHIVE</a>
+    <div class="navbar">
 
-      <div class="nav-links">
-        <a href="index.html">Home</a>
-        <a href="singles-eps.html">Collections</a>
+      <a href="index.html" class="logo">MUSE<span>ARCHIVE</span></a>
+
+      <nav class="nav-links">
+        <a href="index.html#home">Home</a>
+        <a href="index.html#categories">Collections</a>
         <a href="gallery.html">Gallery</a>
         <a href="dashboard.html">Dashboard</a>
+      </nav>
+
+      <div class="nav-account">
+        <button type="button" class="login-button">Log in</button>
+        <button type="button" class="signup-button">Create account</button>
       </div>
-    </nav>
+
+    </div>
   </header>
 
   <main class="dashboard" id="dashboard-container">
@@ -285,18 +337,112 @@
   </main>
 
   <script>
-    window.addEventListener("load", async () => {
-      const container =
-        document.getElementById("dashboard-container");
+    let navClerk = null;
+
+    async function updateNavigationAccount() {
+      const accountArea = document.querySelector(".nav-account");
+
+      if (!accountArea || !navClerk) return;
+
+      const existingProfile = document.getElementById("nav-profile-link");
+
+      if (existingProfile) {
+        existingProfile.remove();
+      }
+
+      if (!navClerk.isSignedIn || !navClerk.user) {
+        accountArea.innerHTML = `
+          <button type="button" class="login-button">Log in</button>
+          <button type="button" class="signup-button">Create account</button>
+        `;
+
+        accountArea.querySelector(".login-button").addEventListener("click", () => {
+          navClerk.openSignIn();
+        });
+
+        accountArea.querySelector(".signup-button").addEventListener("click", () => {
+          navClerk.openSignUp();
+        });
+
+        return;
+      }
+
+      accountArea.innerHTML = "";
 
       try {
-        const clerk = window.Clerk;
+        const token = await navClerk.session.getToken();
 
-        if (!clerk) {
+        const response = await fetch("/api/profile", {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        const result = await response.json();
+        const profile = result.profile || result;
+
+        const username = profile.username || navClerk.user.username || "Member";
+        const avatarUrl = profile.avatar_url;
+
+        const link = document.createElement("a");
+
+        link.id = "nav-profile-link";
+        link.className = "nav-profile-link";
+        link.href = `user.html?username=${encodeURIComponent(username)}`;
+        link.title = username;
+
+        if (avatarUrl && /^https?:\/\//i.test(avatarUrl)) {
+          const image = document.createElement("img");
+
+          image.src = avatarUrl;
+          image.alt = username;
+
+          image.onerror = () => {
+            link.textContent = username.charAt(0).toUpperCase();
+          };
+
+          link.appendChild(image);
+        } else {
+          link.textContent = username.charAt(0).toUpperCase();
+        }
+
+        accountArea.appendChild(link);
+
+      } catch (error) {
+        console.error("Navigation account error:", error);
+      }
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[character]);
+    }
+
+    window.addEventListener("load", async () => {
+      const container = document.getElementById("dashboard-container");
+
+      try {
+        navClerk = window.Clerk;
+
+        if (!navClerk) {
           throw new Error("Sign-in could not be loaded.");
         }
 
-        await clerk.load();
+        await navClerk.load({
+          ui: {
+            ClerkUI: window.__internal_ClerkUICtor
+          }
+        });
+
+        await updateNavigationAccount();
+        navClerk.addListener(updateNavigationAccount);
+
+        const clerk = navClerk;
 
         if (!clerk.user || !clerk.session) {
           container.innerHTML = `
@@ -309,9 +455,7 @@
           return;
         }
 
-        const username =
-          clerk.user.username || "Member";
-
+        const username = clerk.user.username || "Member";
         const token = await clerk.session.getToken();
 
         /* LOAD PROFILE AND DASHBOARD BANNER */
@@ -329,7 +473,6 @@
 
           if (profileResponse.ok && profileData.profile) {
             const profile = profileData.profile;
-
             const bannerURL = profile.dashboard_banner_url;
 
             if (bannerURL) {
@@ -627,7 +770,9 @@
           updatesContainer.innerHTML = updatesHTML;
         }
 
-                const logoutButton = document.getElementById("logout-button");
+        /* LOG OUT */
+
+        const logoutButton = document.getElementById("logout-button");
 
         if (logoutButton) {
           logoutButton.addEventListener("click", async () => {
@@ -645,7 +790,7 @@
             }
           });
         }
-        
+
       } catch (error) {
         container.innerHTML = `
           <div class="dashboard-error">
@@ -655,16 +800,6 @@
         `;
       }
     });
-
-    function escapeHTML(value) {
-      return String(value ?? "").replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-      })[character]);
-    }
   </script>
 
 </body>
