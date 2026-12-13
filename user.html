@@ -26,7 +26,9 @@
 
 .site-header .navbar {
   position: relative;
+  display: flex;
   justify-content: center;
+  align-items: center;
 }
 
 .site-header .navbar .logo {
@@ -34,7 +36,7 @@
   left: 0;
 }
 
-.site-header .nav-links {
+.site-header .navbar .nav-links {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -500,6 +502,21 @@
         height: 180px;
       }
 
+  .site-header .navbar {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .site-header .navbar .logo {
+    position: static;
+  }
+
+  .site-header .navbar .nav-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+  }
+      
       .profile-heading {
         padding: 0 12px;
         gap: 12px;
