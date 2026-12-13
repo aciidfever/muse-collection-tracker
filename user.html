@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+    <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -120,10 +120,9 @@
     .profile-heading {
       display: flex;
       align-items: flex-end;
-      gap: 22px;
-      padding: 0 28px;
-      margin-top: -45px;
-      position: relative;
+      padding: 0 12px;
+      gap: 12px;
+      margin-top: -15px;
     }
 
     .profile-avatar {
@@ -348,7 +347,7 @@
     .profile-decorations {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 2px;
     }
 
     .decoration-group h3 {
@@ -359,16 +358,17 @@
     }
 
     .stamps-gallery {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 90px));
+      justify-content: center;
       align-items: center;
-      gap: 5px;
+      gap: 3px;
     }
 
     .stamps-gallery img {
+      width: 100%;
       max-width: 90px;
       max-height: 90px;
-      width: auto;
       height: auto;
       object-fit: contain;
     }
@@ -385,7 +385,8 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
+      gap: 2px;
     }
 
     .blinkies-gallery img {
@@ -569,7 +570,8 @@
 
     @media (max-width: 700px) {
       .showcase-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
       }
     }
 
@@ -583,43 +585,43 @@
         background-position: center -30px;
       }
 
-.site-header .navbar {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-}
+    .site-header .navbar {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+    }
 
-.site-header .navbar .logo {
-  position: static;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-}
+    .site-header .navbar .logo {
+      position: static;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
 
-.site-header .navbar .nav-links {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  width: auto;
-  margin: 0;
-}
+    .site-header .navbar .nav-links {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      width: auto;
+      margin: 0;
+    }
 
-.site-header .navbar .nav-account {
-  position: static;
-  display: contents;
-}
+    .site-header .navbar .nav-account {
+      position: static;
+      display: contents;
+    }
 
-.site-header .navbar .nav-profile-link {
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
-}
+    .site-header .navbar .nav-profile-link {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+    }
       
       .profile-heading {
         padding: 0 12px;
@@ -634,47 +636,41 @@
         flex-shrink: 0;
       }
 
-      .profile-details {
-        display: grid;
-        align-self: center;
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-areas:
-          "name tags"
-          "username follow";
-        align-items: center;
-        column-gap: 8px;
-        row-gap: 5px;
-        min-width: 0;
-        flex: 1;
-      }
+    .profile-details {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      align-self: flex-end;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
 
-      .profile-details h1 {
-        grid-area: name;
-        font-size: 23px;
-        overflow-wrap: anywhere;
-        min-width: 0;
-        margin: 0;
-      }
+    .profile-details h1 {
+      font-size: 23px;
+      overflow-wrap: anywhere;
+      min-width: 0;
+      margin: 0;
+    }
 
-      .profile-details .profile-username {
-        grid-area: username;
-        margin-bottom: 0;
-        overflow-wrap: anywhere;
-      }
+    .profile-details .profile-username {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
 
-      .profile-details .profile-tags {
-        grid-area: tags;
-        justify-content: flex-end;
-        margin: 0;
-      }
+    .profile-details .profile-tags {
+      justify-content: flex-start;
+      margin: 0;
+    }
 
-      #follow-button-container {
-        grid-area: follow;
-        justify-self: end;
-        width: 100px;
-        display: flex;
-        justify-content: flex-end;
-      }
+    #follow-button-container {
+      position: absolute;
+      right: 12px;
+      bottom: 0;
+      width: 100px;
+      display: flex;
+      justify-content: flex-end;
+    }
 
       #follow-button-container .follow-button {
         margin-top: 0;
@@ -684,21 +680,32 @@
         white-space: nowrap;
       }
 
-      .profile-details.has-tag-and-unfollow h1 {
-        transform: translateY(10px);
-      }
-
-      .profile-details.has-tag-and-unfollow .profile-tags {
-        transform: translateY(4px);
-      }
-
       .profile-content {
         padding: 20px;
       }
 
-      .profile-stats {
-        grid-template-columns: 1fr;
-      }
+    .profile-stats {
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .profile-stat {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 15px;
+      text-align: left;
+    }
+
+    .profile-stat strong {
+      font-size: 22px;
+      margin: 0;
+    }
+
+    .profile-stat span {
+      text-align: right;
+    }
 
       .comment-card {
         padding: 12px;
@@ -1074,7 +1081,6 @@
         const collectionUsername = encodeURIComponent(profile.username);
 
         // PROFILE HTML
-
         container.innerHTML = `
           <div class="profile-cover"
             style="${safeImage(profile.banner_url) ? `background-image:url('${safeImage(profile.banner_url).replace(/'/g, "%27")}')` : ""}">
@@ -1100,6 +1106,9 @@
             </div>
           </div>
 
+        <section class="profile-content">
+      <h2 class="profile-section-title">About</h2>
+
           ${socialLinksHTML}
 
           <section class="profile-content">
@@ -1116,6 +1125,8 @@
               </div>
             ` : ""}
           </section>
+
+          ${socialLinksHTML}
 
           ${decorationsHTML}
 
