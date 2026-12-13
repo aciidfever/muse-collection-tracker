@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Merchandise Details | Muse Archive</title>
 
   <link rel="stylesheet" href="style.css">
 
+  <!-- Clerk authentication -->
   <script
     defer
     crossorigin="anonymous"
@@ -27,6 +29,57 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
   <style>
+    /* NAVIGATION */
+
+    .site-header .navbar {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .site-header .navbar .logo {
+      position: absolute;
+      left: 0;
+    }
+
+    .site-header .navbar .nav-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: none;
+      margin: 0 auto;
+      gap: 28px;
+    }
+
+    .site-header .navbar .nav-account {
+      position: absolute;
+      right: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-profile-link {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #873b49;
+      color: #873b49;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .nav-profile-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
     .merch-detail-page {
       max-width: 1200px;
       margin: 50px auto;
@@ -136,6 +189,7 @@
     }
 
     /* MERCHANDISE WANTLIST */
+
     .merch-detail-wantlist {
       margin-top: 25px;
     }
@@ -178,68 +232,82 @@
     }
 
     /* MERCHANDISE COMMUNITY */
-.merch-community {
-  margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px solid #ddd5ce;
-}
 
-.merch-community h3 {
-  margin: 0 0 14px;
-  color: #873b49;
-  font-family: "Playfair Display", serif;
-}
+    .merch-community {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid #ddd5ce;
+    }
 
-.merch-community-counts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
+    .merch-community-counts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
 
-.merch-community-count {
-  padding: 9px 14px;
-  border: 1px solid #d9c6c3;
-  border-radius: 7px;
-  background: transparent;
-  color: #873b49;
-  font: inherit;
-  cursor: pointer;
-}
+    .merch-community-count {
+      padding: 9px 14px;
+      border: 1px solid #d9c6c3;
+      border-radius: 7px;
+      background: transparent;
+      color: #873b49;
+      font: inherit;
+      cursor: pointer;
+    }
 
-.merch-community-count:hover {
-  background: #eee7e2;
-}
+    .merch-community-count:hover {
+      background: #eee7e2;
+    }
 
-.merch-community-members {
-  margin-top: 15px;
-}
+    .merch-community-members {
+      margin-top: 15px;
+    }
 
-.merch-community-member {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid #eee5df;
-  color: #873b49;
-  text-decoration: none;
-}
+    .merch-community-member {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee5df;
+      color: #873b49;
+      text-decoration: none;
+    }
 
-.merch-community-member img,
-.merch-community-avatar {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: #eee7e2;
-  display: grid;
-  place-items: center;
-}
+    .merch-community-member img,
+    .merch-community-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #eee7e2;
+      display: grid;
+      place-items: center;
+    }
 
-.merch-community-empty {
-  color: #77706a;
-  font-size: 14px;
-}
-    
+    .merch-community-empty {
+      color: #77706a;
+      font-size: 14px;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 800px) {
+      .site-header .navbar {
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .site-header .navbar .logo,
+      .site-header .navbar .nav-account {
+        position: static;
+      }
+
+      .site-header .navbar .nav-links {
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+    }
+
     @media (max-width: 750px) {
       .merch-detail-layout {
         grid-template-columns: 1fr;
@@ -254,21 +322,44 @@
         grid-template-columns: 120px 1fr;
       }
     }
+
+    @media (max-width: 600px) {
+      .site-header .navbar {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .site-header .navbar .nav-links,
+      .site-header .navbar .nav-account {
+        justify-content: center;
+      }
+    }
   </style>
 </head>
 
 <body>
 
-  <header class="navbar">
-    <div class="logo">MUSE ARCHIVE</div>
+  <!-- NAVIGATION -->
 
-    <nav>
-      <a href="index.html">Home</a>
-      <a href="collections.html">Collections</a>
-      <a href="gallery.html">Gallery</a>
-      <a href="merchandise.html">Merchandise</a>
-      <a href="my-collection.html">My Collection</a>
-      <a href="about.html">About</a>
+  <header class="site-header">
+    <nav class="navbar">
+
+      <a href="index.html" class="logo">
+        MUSE ARCHIVE
+      </a>
+
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="singles-eps.html">Collections</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+
+      <div class="nav-account">
+        <button type="button" class="login-button">Log in</button>
+        <button type="button" class="signup-button">Create account</button>
+      </div>
+
     </nav>
   </header>
 
@@ -285,17 +376,101 @@
   </main>
 
   <script>
+    let detailClerk;
+    let detailToken = null;
+    let detailWantlistIds = new Set();
+
     const merchandiseContent =
       document.getElementById("merchandiseContent");
 
     const params = new URLSearchParams(window.location.search);
     const merchandiseId = params.get("id");
 
-    let detailClerk;
-    let detailToken = null;
-    let detailWantlistIds = new Set();
+    /* NAVIGATION ACCOUNT */
 
-    // SET UP WANTLIST
+    async function setupNavigation(clerk) {
+      const accountArea = document.querySelector(".nav-account");
+
+      async function updateAccount() {
+        if (!accountArea) return;
+
+        const existingProfile =
+          document.getElementById("nav-profile-link");
+
+        if (existingProfile) {
+          existingProfile.remove();
+        }
+
+        if (!clerk.isSignedIn || !clerk.user) {
+          accountArea.innerHTML = `
+            <button type="button" class="login-button">Log in</button>
+            <button type="button" class="signup-button">Create account</button>
+          `;
+
+          accountArea.querySelector(".login-button")
+            .addEventListener("click", () => clerk.openSignIn());
+
+          accountArea.querySelector(".signup-button")
+            .addEventListener("click", () => clerk.openSignUp());
+
+          return;
+        }
+
+        accountArea.innerHTML = "";
+
+        try {
+          const token = await clerk.session.getToken();
+
+          const response = await fetch("/api/profile", {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          });
+
+          const result = await response.json();
+          const profile = result.profile || result;
+
+          const username =
+            profile.username || clerk.user.username || "Member";
+
+          const link = document.createElement("a");
+
+          link.id = "nav-profile-link";
+          link.className = "nav-profile-link";
+          link.href = `user.html?username=${encodeURIComponent(username)}`;
+          link.title = username;
+
+          if (
+            profile.avatar_url &&
+            /^https?:\/\//i.test(profile.avatar_url)
+          ) {
+            const image = document.createElement("img");
+
+            image.src = profile.avatar_url;
+            image.alt = username;
+
+            image.onerror = () => {
+              link.textContent = username.charAt(0).toUpperCase();
+            };
+
+            link.appendChild(image);
+          } else {
+            link.textContent = username.charAt(0).toUpperCase();
+          }
+
+          accountArea.appendChild(link);
+
+        } catch (error) {
+          console.error("Could not load profile navigation:", error);
+        }
+      }
+
+      await updateAccount();
+      clerk.addListener(updateAccount);
+    }
+
+    /* SET UP WANTLIST */
+
     async function setupDetailWantlist() {
       const button = document.getElementById(
         "merchDetailWantlistButton"
@@ -314,13 +489,15 @@
           throw new Error("Authentication could not load.");
         }
 
-        await detailClerk.load({
-          ui: {
-            ClerkUI: window.__internal_ClerkUICtor
-          }
-        });
+        if (!detailClerk.isLoaded()) {
+          await detailClerk.load({
+            ui: {
+              ClerkUI: window.__internal_ClerkUICtor
+            }
+          });
+        }
 
-        if (!detailClerk.user) {
+        if (!detailClerk.user || !detailClerk.session) {
           button.textContent = "+ Add to Wantlist";
           button.disabled = true;
           status.textContent = "Sign in to save items to your Wantlist.";
@@ -359,7 +536,8 @@
       }
     }
 
-    // UPDATE BUTTON APPEARANCE
+    /* UPDATE BUTTON APPEARANCE */
+
     function updateDetailWantlistButton(button, status) {
       const isAdded = detailWantlistIds.has(String(merchandiseId));
 
@@ -374,7 +552,8 @@
         : "";
     }
 
-    // ADD OR REMOVE FROM WANTLIST
+    /* ADD OR REMOVE FROM WANTLIST */
+
     async function updateDetailWantlist() {
       const button = document.getElementById(
         "merchDetailWantlistButton"
@@ -428,90 +607,91 @@
       }
     }
 
-    
-// LOAD MERCHANDISE COMMUNITY
-async function loadMerchandiseCommunity() {
-  const ownersButton = document.getElementById("merchOwnersButton");
-  const wantlistButton = document.getElementById("merchWantlistButton");
-  const membersContainer = document.getElementById("merchCommunityMembers");
+    /* LOAD MERCHANDISE COMMUNITY */
 
-  if (!ownersButton || !wantlistButton || !membersContainer) return;
+    async function loadMerchandiseCommunity() {
+      const ownersButton = document.getElementById("merchOwnersButton");
+      const wantlistButton = document.getElementById("merchWantlistButton");
+      const membersContainer = document.getElementById("merchCommunityMembers");
 
-  try {
-    const response = await fetch(
-      `/api/merchandise-community?id=${encodeURIComponent(merchandiseId)}`
-    );
+      if (!ownersButton || !wantlistButton || !membersContainer) return;
 
-    const result = await response.json();
+      try {
+        const response = await fetch(
+          `/api/merchandise-community?id=${encodeURIComponent(merchandiseId)}`
+        );
 
-    if (!response.ok) {
-      throw new Error(result.error || "Could not load community.");
-    }
+        const result = await response.json();
 
-    const owners = result.owners || [];
-    const wantlist = result.wantlist || [];
+        if (!response.ok) {
+          throw new Error(result.error || "Could not load community.");
+        }
 
-    ownersButton.textContent = `Owned by ${result.owner_count} members`;
-    wantlistButton.textContent = `Wanted by ${result.wantlist_count} members`;
+        const owners = result.owners || [];
+        const wantlist = result.wantlist || [];
 
-    function showMembers(members, heading) {
-      membersContainer.hidden = false;
+        ownersButton.textContent = `Owned by ${result.owner_count} members`;
+        wantlistButton.textContent = `Wanted by ${result.wantlist_count} members`;
 
-      if (!members.length) {
-        membersContainer.innerHTML = `
-          <p class="merch-community-empty">
-            No public members ${heading.toLowerCase()} this item yet.
-          </p>
-        `;
-        return;
-      }
+        function showMembers(members, heading) {
+          membersContainer.hidden = false;
 
-      membersContainer.innerHTML = `
-        <strong>${heading}</strong>
-        ${members.map(member => {
-          const username = escapeHTML(member.username);
-          const displayName = escapeHTML(member.display_name || member.username);
-          const avatar = member.avatar_url
-            ? `<img src="${escapeHTML(member.avatar_url)}" alt="">`
-            : `<span class="merch-community-avatar">${escapeHTML(
-                (member.display_name || member.username).charAt(0).toUpperCase()
-              )}</span>`;
+          if (!members.length) {
+            membersContainer.innerHTML = `
+              <p class="merch-community-empty">
+                No public members ${heading.toLowerCase()} this item yet.
+              </p>
+            `;
+            return;
+          }
 
-          return `
-            <a
-              class="merch-community-member"
-              href="user.html?username=${encodeURIComponent(member.username)}"
-            >
-              ${avatar}
-              <span>
-                <strong>${displayName}</strong><br>
-                <small>@${username}</small>
-              </span>
-            </a>
+          membersContainer.innerHTML = `
+            <strong>${heading}</strong>
+            ${members.map(member => {
+              const username = escapeHTML(member.username);
+              const displayName = escapeHTML(member.display_name || member.username);
+              const avatar = member.avatar_url
+                ? `<img src="${escapeHTML(member.avatar_url)}" alt="">`
+                : `<span class="merch-community-avatar">${escapeHTML(
+                    (member.display_name || member.username).charAt(0).toUpperCase()
+                  )}</span>`;
+
+              return `
+                <a
+                  class="merch-community-member"
+                  href="user.html?username=${encodeURIComponent(member.username)}"
+                >
+                  ${avatar}
+                  <span>
+                    <strong>${displayName}</strong><br>
+                    <small>@${username}</small>
+                  </span>
+                </a>
+              `;
+            }).join("")}
           `;
-        }).join("")}
-      `;
+        }
+
+        ownersButton.addEventListener("click", () => {
+          showMembers(owners, "Members who own this item");
+        });
+
+        wantlistButton.addEventListener("click", () => {
+          showMembers(wantlist, "Members who want this item");
+        });
+
+      } catch (error) {
+        console.error("Merchandise community error:", error);
+
+        ownersButton.textContent = "Owners unavailable";
+        wantlistButton.textContent = "Wantlist unavailable";
+      }
     }
 
-    ownersButton.addEventListener("click", () => {
-      showMembers(owners, "Members who own this item");
-    });
+    /* HTML ESCAPING */
 
-    wantlistButton.addEventListener("click", () => {
-      showMembers(wantlist, "Members who want this item");
-    });
-
-  } catch (error) {
-    console.error("Merchandise community error:", error);
-
-    ownersButton.textContent = "Owners unavailable";
-    wantlistButton.textContent = "Wantlist unavailable";
-  }
-}
-    
-    // HTML ESCAPING
     function escapeHTML(value) {
-      return String(value).replace(/[&<>"']/g, character => ({
+      return String(value ?? "").replace(/[&<>"']/g, character => ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
@@ -520,7 +700,8 @@ async function loadMerchandiseCommunity() {
       })[character]);
     }
 
-    // DETAIL ROW
+    /* DETAIL ROW */
+
     function addDetailRow(label, value) {
       if (
         value === null ||
@@ -543,7 +724,8 @@ async function loadMerchandiseCommunity() {
       `;
     }
 
-    // CHANGE MAIN IMAGE
+    /* CHANGE MAIN IMAGE */
+
     function changeMainImage(thumbnail) {
       const mainImage =
         document.getElementById("mainMerchImage");
@@ -558,7 +740,8 @@ async function loadMerchandiseCommunity() {
       thumbnail.classList.add("active");
     }
 
-    // LOAD MERCHANDISE
+    /* LOAD MERCHANDISE */
+
     async function loadMerchandise() {
       if (!merchandiseId) {
         merchandiseContent.innerHTML = `
@@ -682,7 +865,9 @@ async function loadMerchandiseCommunity() {
               </div>
 
               <!-- WANTLIST BUTTON -->
+
               <div class="merch-detail-wantlist">
+
                 <button
                   type="button"
                   id="merchDetailWantlistButton"
@@ -698,32 +883,36 @@ async function loadMerchandiseCommunity() {
                   role="status"
                 ></small>
 
+                <!-- COMMUNITY COUNTS -->
+
                 <div class="merch-community" id="merchCommunity">
 
-  <div class="merch-community-counts">
-    <button
-      type="button"
-      class="merch-community-count"
-      id="merchOwnersButton"
-    >
-      Owned by 0 members
-    </button>
+                  <div class="merch-community-counts">
+                    <button
+                      type="button"
+                      class="merch-community-count"
+                      id="merchOwnersButton"
+                    >
+                      Owned by 0 members
+                    </button>
 
-    <button
-      type="button"
-      class="merch-community-count"
-      id="merchWantlistButton"
-    >
-      Wanted by 0 members
-    </button>
-  </div>
+                    <button
+                      type="button"
+                      class="merch-community-count"
+                      id="merchWantlistButton"
+                    >
+                      Wanted by 0 members
+                    </button>
+                  </div>
 
-  <div
-    class="merch-community-members"
-    id="merchCommunityMembers"
-    hidden
-  ></div>
-</div>
+                  <div
+                    class="merch-community-members"
+                    id="merchCommunityMembers"
+                    hidden
+                  ></div>
+
+                </div>
+
               </div>
 
               ${
@@ -742,13 +931,9 @@ async function loadMerchandiseCommunity() {
           </div>
         `;
 
-        // INITIALISE WANTLIST BUTTON
         await setupDetailWantlist();
-
-        // LOAD COMMUNITY COUNTS AND MEMBERS
         await loadMerchandiseCommunity();
 
-        // ATTACH THUMBNAIL CLICK EVENTS
         document.querySelectorAll(".merch-image-gallery img")
           .forEach(thumbnail => {
             thumbnail.addEventListener("click", () => {
@@ -767,7 +952,37 @@ async function loadMerchandiseCommunity() {
       }
     }
 
-    loadMerchandise();
+    /* INITIALISE CLERK AND PAGE */
+
+    window.addEventListener("load", async () => {
+      try {
+        const clerk = window.Clerk;
+
+        if (!clerk) {
+          throw new Error("Authentication could not load.");
+        }
+
+        await clerk.load({
+          ui: {
+            ClerkUI: window.__internal_ClerkUICtor
+          }
+        });
+
+        await setupNavigation(clerk);
+        await loadMerchandise();
+
+      } catch (error) {
+        console.error("Page initialization error:", error);
+
+        if (!merchandiseContent.innerHTML.includes("Unable to load")) {
+          merchandiseContent.innerHTML = `
+            <p class="merch-error">
+              Unable to initialize this page. Please refresh.
+            </p>
+          `;
+        }
+      }
+    });
   </script>
 
 </body>
