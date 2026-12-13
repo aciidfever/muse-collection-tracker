@@ -52,8 +52,24 @@
       padding: 0 20px;
     }
 
-    .dashboard-heading {
+    /* DASHBOARD HEADING AND BANNER */
+
+    .dashboard-heading-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      grid-template-areas: "heading banner";
+      align-items: stretch;
+      gap: 25px;
       margin-bottom: 30px;
+    }
+
+    .dashboard-heading {
+      grid-area: heading;
+      min-width: 0;
+      min-height: 78px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
     .dashboard-heading h1 {
@@ -66,6 +82,26 @@
     .dashboard-heading p {
       color: #777;
       margin: 0;
+    }
+
+    .dashboard-banner-display {
+      grid-area: banner;
+      width: 100%;
+      height: 78px;
+      overflow: hidden;
+      border-radius: 10px;
+      background: #f0ebe6;
+      position: relative;
+    }
+
+    .dashboard-banner-display img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      max-width: none;
+      max-height: none;
+      transform-origin: center;
     }
 
     .dashboard-section {
@@ -139,12 +175,7 @@
       line-height: 1.6;
     }
 
-    .dashboard-loading {
-      text-align: center;
-      padding: 70px 20px;
-      color: #777;
-    }
-
+    .dashboard-loading,
     .dashboard-error {
       text-align: center;
       padding: 70px 20px;
@@ -161,6 +192,22 @@
     @media (max-width: 650px) {
       .dashboard-grid {
         grid-template-columns: 1fr;
+      }
+
+      .dashboard-heading-layout {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "banner"
+          "heading";
+        gap: 16px;
+      }
+
+      .dashboard-banner-display {
+        height: 150px;
+      }
+
+      .dashboard-heading {
+        min-height: auto;
       }
 
       .dashboard-heading h1 {
@@ -243,6 +290,70 @@
 
         const token = await clerk.session.getToken();
 
+        /* LOAD PROFILE AND DASHBOARD BANNER */
+
+        let dashboardBannerHTML = "";
+
+        try {
+          const profileResponse = await fetch("/api/profile", {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          });
+
+          const profileData = await profileResponse.json();
+
+          if (profileResponse.ok && profileData.profile) {
+            const profile = profileData.profile;
+
+            const bannerURL = profile.dashboard_banner_url;
+
+            if (bannerURL) {
+              const positionX = Math.max(
+                0,
+                Math.min(100, Number(profile.dashboard_banner_position_x ?? 50))
+              );
+
+              const positionY = Math.max(
+                0,
+                Math.min(100, Number(profile.dashboard_banner_position_y ?? 50))
+              );
+
+              const zoom = Math.max(
+                1,
+                Math.min(3, Number(profile.dashboard_banner_zoom ?? 1))
+              );
+
+              const safeURL = new URL(
+                bannerURL,
+                window.location.origin
+              );
+
+              if (
+                safeURL.protocol === "https:" ||
+                safeURL.protocol === "http:"
+              ) {
+                dashboardBannerHTML = `
+                  <div class="dashboard-banner-display">
+                    <img
+                      src="${escapeHTML(safeURL.href)}"
+                      alt="Your dashboard banner"
+                      style="
+                        object-position: ${positionX}% ${positionY}%;
+                        transform: scale(${zoom});
+                      "
+                    >
+                  </div>
+                `;
+              }
+            }
+          }
+        } catch (error) {
+          console.error("Could not load dashboard banner:", error);
+        }
+
+        /* LOAD FOLLOW COUNTS */
+
         const followResponse = await fetch(
           "/api/follows?summary=1",
           {
@@ -259,6 +370,8 @@
             followCounts.error || "Could not load follow counts."
           );
         }
+
+        /* LOAD COMMENTS */
 
         const commentsResponse = await fetch(
           "/api/dashboard-comments",
@@ -310,6 +423,8 @@
             `).join("")
           : "<p>You haven't received any profile comments yet.</p>";
 
+        /* LOAD SITE UPDATES */
+
         const updatesResponse = await fetch("/api/site-updates");
 
         const updatesData = await updatesResponse.json();
@@ -351,10 +466,18 @@
             `).join("")
           : "<p>There are no site updates yet.</p>";
 
+        /* DISPLAY DASHBOARD */
+
         container.innerHTML = `
-          <div class="dashboard-heading">
-            <h1>My Dashboard</h1>
-            <p>Welcome back, ${escapeHTML(username)}!</p>
+          <div class="dashboard-heading-layout">
+
+            ${dashboardBannerHTML}
+
+            <div class="dashboard-heading">
+              <h1>My Dashboard</h1>
+              <p>Welcome back, ${escapeHTML(username)}!</p>
+            </div>
+
           </div>
 
           <!-- FOLLOWING AND FOLLOWERS -->
