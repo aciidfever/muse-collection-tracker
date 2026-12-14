@@ -27,7 +27,6 @@
     }
 
     /* NAVIGATION */
-
     .site-header .navbar {
       position: relative;
       display: flex;
@@ -296,7 +295,6 @@
     }
 
     /* DASHBOARD BANNER EDITOR */
-
     #dashboard-banner-crop {
       width: 100%;
       max-width: 650px;
@@ -355,7 +353,6 @@
     }
 
     /* PROFILE DECORATIONS */
-
     .decoration-card {
       border: 1px solid #e8e1d9;
       border-radius: 10px;
@@ -412,7 +409,6 @@
     }
 
     /* PAGINATION */
-
     .decoration-pagination,
     .showcase-pagination {
       grid-column: 1 / -1;
@@ -536,7 +532,8 @@
       }
     }
   </style>
-</head>
+
+  </head>
 
 <body>
 
@@ -745,7 +742,6 @@
     </form>
 
     <!-- DASHBOARD BANNER MANAGER -->
-
     <section class="showcase-section" id="dashboard-banner-section">
 
       <h2>Dashboard Banner</h2>
@@ -808,7 +804,7 @@
         id="dashboard-banner-save"
         disabled
       >
-        Save Dashboard Banner
+        Upload Dashboard Banner
       </button>
 
       <button
@@ -825,7 +821,6 @@
     </section>
 
     <!-- STAMPS AND BLINKIES MANAGER -->
-
     <section class="showcase-section" id="decorations-section">
 
       <h2>Your Stamps & Blinkies</h2>
@@ -851,7 +846,6 @@
     </section>
 
     <!-- SHOWCASE MANAGER -->
-
     <section class="showcase-section">
 
       <h2>Your Profile Showcase</h2>
@@ -908,6 +902,7 @@
       let selectedDecorations = [];
 
       let dashboardBannerUrl = "";
+      let pendingDashboardBannerDeleteUrls = [];
       let dashboardBannerPositionX = 50;
       let dashboardBannerPositionY = 50;
       let dashboardBannerZoom = 1;
@@ -935,7 +930,6 @@
       });
 
       // NAVIGATION ACCOUNT
-
       async function updateNavigationAccount() {
         const account = document.querySelector(".nav-account");
         if (!account) return;
@@ -1110,7 +1104,6 @@
       );
 
       // AVATAR UPLOAD
-
       const avatarUploadInput = document.getElementById("avatar-upload");
       const uploadAvatarButton = document.getElementById("upload-avatar-button");
       const avatarUploadMessage = document.getElementById("avatar-upload-message");
@@ -1173,8 +1166,7 @@
 
           avatarInput.dispatchEvent(new Event("input", { bubbles: true }));
 
-          avatarUploadMessage.textContent =
-            "Avatar uploaded!";
+          avatarUploadMessage.textContent = "Avatar uploaded!";
 
           avatarUploadInput.value = "";
         } catch (error) {
@@ -1185,17 +1177,190 @@
           uploadAvatarButton.textContent = "Upload Avatar";
         }
       });
+      
+      // PROFILE DATA PAYLOAD
+      function getProfilePayload() {
+        return {
+          username: document.getElementById("username").value.trim(),
+          display_name: document.getElementById("display-name").value.trim(),
+          avatar_url: avatarInput.value.trim(),
+          banner_url: bannerInput.value.trim(),
+          bio: document.getElementById("bio").value.trim(),
+          favourite_album: document.getElementById("favourite-album").value,
 
-      // DASHBOARD BANNER ELEMENTS
-      const dashboardBannerUpload = document.getElementById("dashboard-banner-upload");
-      const dashboardBannerEditor = document.getElementById("dashboard-banner-editor");
-      const dashboardBannerCrop = document.getElementById("dashboard-banner-crop");
-      const dashboardBannerCropImage = document.getElementById("dashboard-banner-crop-image");
-      const dashboardBannerZoomInput = document.getElementById("dashboard-banner-zoom");
-      const dashboardBannerSave = document.getElementById("dashboard-banner-save");
-      const dashboardBannerRemove = document.getElementById("dashboard-banner-remove");
-      const dashboardBannerCurrent = document.getElementById("dashboard-banner-current");
-      const dashboardBannerMessage = document.getElementById("dashboard-banner-message");
+          instagram: document.getElementById("instagram").value.trim(),
+          twitter: document.getElementById("twitter").value.trim(),
+          tiktok: document.getElementById("tiktok").value.trim(),
+          airbuds: document.getElementById("airbuds").value.trim(),
+          tumblr: document.getElementById("tumblr").value.trim(),
+          ao3: document.getElementById("ao3").value.trim(),
+
+          is_public:
+            document.getElementById("visibility").value === "1",
+
+          dashboard_banner_url: dashboardBannerUrl,
+          dashboard_banner_position_x: dashboardBannerPositionX,
+          dashboard_banner_position_y: dashboardBannerPositionY,
+          dashboard_banner_zoom: dashboardBannerZoom
+        };
+      }
+
+      async function saveProfileData() {
+        return await apiRequest("/api/profile", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(getProfilePayload())
+        });
+      }
+
+      // LOAD PROFILE
+
+      async function loadProfile() {
+        const data = await apiRequest("/api/profile");
+        const profile = data.profile || data;
+
+        document.getElementById("username").value =
+          profile.username || "";
+
+        document.getElementById("display-name").value =
+          profile.display_name || "";
+
+        avatarInput.value = profile.avatar_url || "";
+        bannerInput.value = profile.banner_url || "";
+
+        document.getElementById("bio").value =
+          profile.bio || "";
+
+        document.getElementById("favourite-album").value =
+          profile.favourite_album || "";
+
+        document.getElementById("instagram").value =
+          profile.instagram || "";
+
+        document.getElementById("twitter").value =
+          profile.twitter || "";
+
+        document.getElementById("tiktok").value =
+          profile.tiktok || "";
+
+        document.getElementById("airbuds").value =
+          profile.airbuds || "";
+
+        document.getElementById("tumblr").value =
+          profile.tumblr || "";
+
+        document.getElementById("ao3").value =
+          profile.ao3 || "";
+
+        document.getElementById("visibility").value =
+          profile.is_public === false || profile.is_public === 0
+            ? "0"
+            : "1";
+
+        avatarInput.dispatchEvent(new Event("input", { bubbles: true }));
+        bannerInput.dispatchEvent(new Event("input", { bubbles: true }));
+
+        dashboardBannerUrl =
+          profile.dashboard_banner_url || "";
+
+        dashboardBannerPositionX =
+          Number(profile.dashboard_banner_position_x ?? 50);
+
+        dashboardBannerPositionY =
+          Number(profile.dashboard_banner_position_y ?? 50);
+
+        dashboardBannerZoom =
+          Number(profile.dashboard_banner_zoom ?? 1);
+
+        dashboardBannerZoomInput.value = dashboardBannerZoom;
+
+        showCurrentDashboardBanner();
+      }
+
+      // MAIN PROFILE SAVE
+
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        message.textContent = "Saving profile...";
+
+        try {
+          await saveProfileData();
+
+          const urlsToDelete = [
+            ...pendingDashboardBannerDeleteUrls
+          ];
+
+          for (const url of urlsToDelete) {
+            try {
+              const oldUrl = new URL(url, window.location.origin);
+              const key = oldUrl.searchParams.get("key");
+
+              if (key) {
+                await apiRequest(
+                  `/api/dashboard-banner?key=${encodeURIComponent(key)}`,
+                  { method: "DELETE" }
+                );
+              }
+
+              pendingDashboardBannerDeleteUrls =
+                pendingDashboardBannerDeleteUrls.filter(
+                  item => item !== url
+                );
+
+            } catch (deleteError) {
+              console.error(
+                "Banner file cleanup error:",
+                deleteError
+              );
+            }
+          }
+
+          message.textContent = "Profile saved!";
+
+        } catch (error) {
+          message.textContent = error.message;
+        }
+      });
+
+      // DASHBOARD BANNER EDITOR
+
+      const dashboardBannerUpload =
+        document.getElementById("dashboard-banner-upload");
+
+      const dashboardBannerEditor =
+        document.getElementById("dashboard-banner-editor");
+
+      const dashboardBannerCrop =
+        document.getElementById("dashboard-banner-crop");
+
+      const dashboardBannerCropImage =
+        document.getElementById("dashboard-banner-crop-image");
+
+      const dashboardBannerZoomInput =
+        document.getElementById("dashboard-banner-zoom");
+
+      const dashboardBannerSave =
+        document.getElementById("dashboard-banner-save");
+
+      const dashboardBannerRemove =
+        document.getElementById("dashboard-banner-remove");
+
+      const dashboardBannerCurrent =
+        document.getElementById("dashboard-banner-current");
+
+      const dashboardBannerMessage =
+        document.getElementById("dashboard-banner-message");
+
+      function queueDashboardBannerDeletion(url) {
+        if (!url) return;
+
+        if (!pendingDashboardBannerDeleteUrls.includes(url)) {
+          pendingDashboardBannerDeleteUrls.push(url);
+        }
+      }
 
       function renderDashboardBannerCrop() {
         dashboardBannerCropImage.style.objectPosition =
@@ -1203,22 +1368,23 @@
 
         dashboardBannerCropImage.style.transform =
           `scale(${dashboardBannerZoom})`;
-
-        dashboardBannerZoomInput.value = dashboardBannerZoom;
       }
 
       function showCurrentDashboardBanner() {
         if (!dashboardBannerUrl) {
-          dashboardBannerCurrent.textContent = "No Dashboard Banner saved.";
+          dashboardBannerCurrent.innerHTML =
+            "<p>No Dashboard Banner saved.</p>";
+
           dashboardBannerRemove.hidden = true;
           return;
         }
 
         dashboardBannerCurrent.innerHTML = `
-          <span>Current Dashboard Banner:</span>
+          <p>Current Dashboard Banner</p>
           <img
             src="${escapeHTML(safeImage(dashboardBannerUrl))}"
-            alt="Current Dashboard Banner"
+            alt="Current dashboard banner"
+            class="dashboard-banner-current-image"
           >
         `;
 
@@ -1226,12 +1392,10 @@
       }
 
       function setDashboardBannerPreview(url) {
-        dashboardBannerCropImage.src = url.startsWith("blob:")
-          ? url
-          : safeImage(url);
-
+        dashboardBannerCropImage.src = url;
         dashboardBannerEditor.hidden = false;
         dashboardBannerSave.disabled = false;
+
         renderDashboardBannerCrop();
       }
 
@@ -1250,6 +1414,7 @@
         if (!allowedTypes.includes(file.type)) {
           dashboardBannerMessage.textContent =
             "Please choose a GIF, PNG, JPG or WebP image.";
+
           dashboardBannerUpload.value = "";
           return;
         }
@@ -1257,6 +1422,7 @@
         if (file.size > 2 * 1024 * 1024) {
           dashboardBannerMessage.textContent =
             "The image must be smaller than 2 MB.";
+
           dashboardBannerUpload.value = "";
           return;
         }
@@ -1272,30 +1438,41 @@
         dashboardBannerPositionY = 50;
         dashboardBannerZoom = 1;
 
+        dashboardBannerZoomInput.value = 1;
         dashboardBannerMessage.textContent = "";
+
         setDashboardBannerPreview(dashboardBannerObjectUrl);
       });
 
       dashboardBannerZoomInput.addEventListener("input", () => {
-        dashboardBannerZoom = Number(dashboardBannerZoomInput.value);
+        dashboardBannerZoom =
+          Number(dashboardBannerZoomInput.value);
+
         renderDashboardBannerCrop();
         dashboardBannerSave.disabled = false;
       });
 
-      // DRAG TO POSITION THE BANNER
+      // DRAG TO POSITION BANNER
 
       let bannerDragging = false;
-      let bannerLastX = 0;
-      let bannerLastY = 0;
+      let bannerDragStartX = 0;
+      let bannerDragStartY = 0;
+      let bannerStartPositionX = 50;
+      let bannerStartPositionY = 50;
 
       dashboardBannerCrop.addEventListener("pointerdown", event => {
-        if (dashboardBannerEditor.hidden) return;
+        if (!dashboardBannerFile && !dashboardBannerUrl) return;
 
         bannerDragging = true;
-        bannerLastX = event.clientX;
-        bannerLastY = event.clientY;
+
+        bannerDragStartX = event.clientX;
+        bannerDragStartY = event.clientY;
+
+        bannerStartPositionX = dashboardBannerPositionX;
+        bannerStartPositionY = dashboardBannerPositionY;
 
         dashboardBannerCrop.setPointerCapture(event.pointerId);
+        dashboardBannerCrop.classList.add("dragging");
       });
 
       dashboardBannerCrop.addEventListener("pointermove", event => {
@@ -1303,20 +1480,20 @@
 
         const rect = dashboardBannerCrop.getBoundingClientRect();
 
-        const deltaX = event.clientX - bannerLastX;
-        const deltaY = event.clientY - bannerLastY;
+        const deltaX =
+          ((event.clientX - bannerDragStartX) / rect.width) * 100;
 
-        bannerLastX = event.clientX;
-        bannerLastY = event.clientY;
+        const deltaY =
+          ((event.clientY - bannerDragStartY) / rect.height) * 100;
 
         dashboardBannerPositionX = Math.max(
           0,
-          Math.min(100, dashboardBannerPositionX - (deltaX / rect.width) * 100)
+          Math.min(100, bannerStartPositionX - deltaX)
         );
 
         dashboardBannerPositionY = Math.max(
           0,
-          Math.min(100, dashboardBannerPositionY - (deltaY / rect.height) * 100)
+          Math.min(100, bannerStartPositionY - deltaY)
         );
 
         renderDashboardBannerCrop();
@@ -1325,147 +1502,65 @@
 
       function stopBannerDragging() {
         bannerDragging = false;
+        dashboardBannerCrop.classList.remove("dragging");
       }
 
-      dashboardBannerCrop.addEventListener("pointerup", stopBannerDragging);
-      dashboardBannerCrop.addEventListener("pointercancel", stopBannerDragging);
-      dashboardBannerCrop.addEventListener("lostpointercapture", stopBannerDragging);
+      dashboardBannerCrop.addEventListener(
+        "pointerup",
+        stopBannerDragging
+      );
 
-      // PROFILE DATA PAYLOAD
+      dashboardBannerCrop.addEventListener(
+        "pointercancel",
+        stopBannerDragging
+      );
 
-      function getProfilePayload() {
-        return {
-          username: document.getElementById("username").value.trim(),
-          display_name: document.getElementById("display-name").value.trim(),
-          avatar_url: avatarInput.value.trim(),
-          banner_url: bannerInput.value.trim(),
-          bio: document.getElementById("bio").value.trim(),
-          favourite_album: document.getElementById("favourite-album").value,
-          instagram: document.getElementById("instagram").value.trim(),
-          twitter: document.getElementById("twitter").value.trim(),
-          tiktok: document.getElementById("tiktok").value.trim(),
-          airbuds: document.getElementById("airbuds").value.trim(),
-          tumblr: document.getElementById("tumblr").value.trim(),
-          ao3: document.getElementById("ao3").value.trim(),
-          is_public: Number(document.getElementById("visibility").value),
+      dashboardBannerCrop.addEventListener(
+        "lostpointercapture",
+        stopBannerDragging
+      );
 
-          dashboard_banner_url: dashboardBannerUrl,
-          dashboard_banner_position_x: dashboardBannerPositionX,
-          dashboard_banner_position_y: dashboardBannerPositionY,
-          dashboard_banner_zoom: dashboardBannerZoom
-        };
-      }
-
-      async function saveProfileData() {
-        return apiRequest("/api/profile", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(getProfilePayload())
-        });
-      }
-
-      // LOAD PROFILE
-
-      async function loadProfile() {
-        const data = await apiRequest("/api/profile");
-
-        if (!data.profile) return;
-
-        const profile = data.profile;
-
-        document.getElementById("username").value = profile.username || "";
-        document.getElementById("display-name").value = profile.display_name || "";
-
-        avatarInput.value = profile.avatar_url || "";
-        bannerInput.value = profile.banner_url || "";
-
-        document.getElementById("bio").value = profile.bio || "";
-        document.getElementById("favourite-album").value = profile.favourite_album || "";
-        document.getElementById("instagram").value = profile.instagram || "";
-        document.getElementById("twitter").value = profile.twitter || "";
-        document.getElementById("tiktok").value = profile.tiktok || "";
-        document.getElementById("airbuds").value = profile.airbuds || "";
-        document.getElementById("tumblr").value = profile.tumblr || "";
-        document.getElementById("ao3").value = profile.ao3 || "";
-        document.getElementById("visibility").value = String(profile.is_public ?? 1);
-
-        dashboardBannerUrl = profile.dashboard_banner_url || "";
-        dashboardBannerPositionX = Number(profile.dashboard_banner_position_x ?? 50);
-        dashboardBannerPositionY = Number(profile.dashboard_banner_position_y ?? 50);
-        dashboardBannerZoom = Number(profile.dashboard_banner_zoom ?? 1);
-
-        avatarInput.dispatchEvent(new Event("input"));
-        bannerInput.dispatchEvent(new Event("input"));
-
-        showCurrentDashboardBanner();
-
-        if (dashboardBannerUrl) {
-          setDashboardBannerPreview(dashboardBannerUrl);
-          dashboardBannerSave.disabled = true;
-        }
-      }
-
-      // SAVE PROFILE
-      form.addEventListener("submit", async event => {
-        event.preventDefault();
-
-        message.textContent = "Saving profile...";
-
-        try {
-          await saveProfileData();
-          message.textContent = "Profile saved!";
-        } catch (error) {
-          message.textContent = error.message;
-        }
-      });
-
-      // SAVE DASHBOARD BANNER
+      // UPLOAD DASHBOARD BANNER
 
       dashboardBannerSave.addEventListener("click", async () => {
+        if (!dashboardBannerFile) {
+          dashboardBannerMessage.textContent =
+            "Please choose an image first.";
+
+          return;
+        }
+
         dashboardBannerSave.disabled = true;
-        dashboardBannerSave.textContent = "Saving...";
+        dashboardBannerSave.textContent = "Uploading...";
+
         dashboardBannerMessage.textContent = "";
 
         try {
-          if (dashboardBannerFile) {
-            const formData = new FormData();
-            formData.append("file", dashboardBannerFile);
+          const formData = new FormData();
+          formData.append("file", dashboardBannerFile);
 
-            const currentToken = await clerk.session.getToken();
+          const data = await apiRequest("/api/dashboard-banner", {
+            method: "POST",
+            body: formData
+          });
 
-            const response = await fetch("/api/dashboard-banner", {
-              method: "POST",
-              headers: {
-                Authorization: `Bearer ${currentToken}`
-              },
-              body: formData
-            });
+          const uploadedUrl =
+            data.dashboard_banner_url ||
+            data.banner_url ||
+            data.url;
 
-            const data = await response.json();
-
-            if (!response.ok) {
-              throw new Error(data.error || "Could not upload the Dashboard Banner.");
-            }
-
-            const uploadedUrl =
-              data.dashboard_banner_url ||
-              data.banner_url ||
-              data.url;
-
-            if (!uploadedUrl) {
-              throw new Error("The upload succeeded but no banner URL was returned.");
-            }
-
-            dashboardBannerUrl = uploadedUrl;
+          if (!uploadedUrl) {
+            throw new Error("The uploaded banner URL was not returned.");
           }
 
-          if (!dashboardBannerUrl) {
-            throw new Error("Please choose an image first.");
+          if (
+            dashboardBannerUrl &&
+            dashboardBannerUrl !== uploadedUrl
+          ) {
+            queueDashboardBannerDeletion(dashboardBannerUrl);
           }
 
-          await saveProfileData();
+          dashboardBannerUrl = uploadedUrl;
 
           dashboardBannerFile = null;
           dashboardBannerUpload.value = "";
@@ -1477,97 +1572,79 @@
 
           showCurrentDashboardBanner();
 
-          dashboardBannerMessage.textContent =
-            "Your Dashboard Banner has been saved!";
-
         } catch (error) {
+          console.error("Dashboard banner upload error:", error);
           dashboardBannerMessage.textContent = error.message;
-          dashboardBannerSave.disabled = false;
+
         } finally {
-          dashboardBannerSave.textContent = "Save Dashboard Banner";
+          dashboardBannerSave.disabled = false;
+          dashboardBannerSave.textContent =
+            "Upload Dashboard Banner";
         }
       });
 
       // REMOVE DASHBOARD BANNER
+      // This only stages the removal. The main profile save commits it.
 
-      dashboardBannerRemove.addEventListener("click", async () => {
-        if (!dashboardBannerUrl) return;
+      dashboardBannerRemove.addEventListener("click", () => {
+        if (!dashboardBannerUrl && !dashboardBannerFile) return;
 
-        const oldBannerUrl = dashboardBannerUrl;
+        queueDashboardBannerDeletion(dashboardBannerUrl);
 
-        dashboardBannerRemove.disabled = true;
-        dashboardBannerMessage.textContent = "Removing Dashboard Banner...";
+        dashboardBannerUrl = "";
 
-        try {
-          dashboardBannerUrl = "";
-          dashboardBannerPositionX = 50;
-          dashboardBannerPositionY = 50;
-          dashboardBannerZoom = 1;
+        dashboardBannerPositionX = 50;
+        dashboardBannerPositionY = 50;
+        dashboardBannerZoom = 1;
 
-          await saveProfileData();
+        dashboardBannerFile = null;
+        dashboardBannerUpload.value = "";
+        dashboardBannerZoomInput.value = 1;
 
-          try {
-            const oldUrl = new URL(oldBannerUrl, window.location.origin);
-            const key = oldUrl.searchParams.get("key");
+        dashboardBannerEditor.hidden = true;
+        dashboardBannerSave.disabled = true;
 
-            if (key) {
-              await apiRequest(
-                `/api/dashboard-banner?key=${encodeURIComponent(key)}`,
-                { method: "DELETE" }
-              );
-            }
-          } catch (deleteError) {
-            console.error("Banner file cleanup error:", deleteError);
-          }
+        dashboardBannerCropImage.removeAttribute("src");
 
-          dashboardBannerFile = null;
-          dashboardBannerUpload.value = "";
-          dashboardBannerEditor.hidden = true;
-          dashboardBannerSave.disabled = true;
-          dashboardBannerCropImage.removeAttribute("src");
-
-          if (dashboardBannerObjectUrl) {
-            URL.revokeObjectURL(dashboardBannerObjectUrl);
-            dashboardBannerObjectUrl = null;
-          }
-
-          showCurrentDashboardBanner();
-
-          dashboardBannerMessage.textContent =
-            "Your Dashboard Banner has been removed.";
-
-        } catch (error) {
-          dashboardBannerUrl = oldBannerUrl;
-          dashboardBannerMessage.textContent = error.message;
-        } finally {
-          dashboardBannerRemove.disabled = false;
+        if (dashboardBannerObjectUrl) {
+          URL.revokeObjectURL(dashboardBannerObjectUrl);
+          dashboardBannerObjectUrl = null;
         }
+
+        showCurrentDashboardBanner();
+        dashboardBannerMessage.textContent = "";
       });
 
-      // LOAD COLLECTIONS AND SHOWCASE
+      // SHOWCASE DATA
 
       async function loadShowcaseData() {
-        showcaseMessage.textContent = "Loading your collections...";
-
-        const [musicData, merchData, showcaseData] = await Promise.all([
+        const [
+          collectionData,
+          merchandiseData,
+          showcaseData
+        ] = await Promise.all([
           apiRequest("/api/collection"),
           apiRequest("/api/merchandise-collection"),
           apiRequest("/api/profile-showcase")
         ]);
 
-        musicCollection = musicData.collection || [];
-        merchandiseCollection = merchData.collection || [];
+        musicCollection = collectionData.collection || [];
+        merchandiseCollection = merchandiseData.collection || [];
         showcase = showcaseData.showcase || [];
 
-        renderShowcaseOptions();
-
-        showcaseMessage.textContent = "";
+        updateShowcaseCount();
+        renderMusicOptions();
+        renderMerchOptions();
       }
 
-      function getShowcaseEntry(type, id) {
-        return showcase.find(item =>
-          item.item_type === type && item.item_id === id
-        );
+      function getShowcaseEntry(type, itemId) {
+        return showcase.find(item => {
+          if (type === "music") {
+            return Number(item.edition_id) === Number(itemId);
+          }
+
+          return Number(item.merchandise_id) === Number(itemId);
+        });
       }
 
       function updateShowcaseCount() {
@@ -1576,313 +1653,276 @@
       }
 
       function renderShowcaseOptions() {
-        updateShowcaseCount();
         renderMusicOptions();
         renderMerchOptions();
       }
 
-      // MUSIC SHOWCASE PAGINATION
-
       function renderMusicOptions() {
         renderShowcaseGroup(
-          "music",
-          musicCollection,
           musicContainer,
+          musicCollection,
+          "music",
           musicPage
         );
       }
 
-      // MERCHANDISE SHOWCASE PAGINATION
-
       function renderMerchOptions() {
         renderShowcaseGroup(
-          "merchandise",
-          merchandiseCollection,
           merchContainer,
+          merchandiseCollection,
+          "merch",
           merchPage
         );
       }
 
-      // DISPLAY PAGINATED SHOWCASE ITEMS
-
-      function renderShowcaseGroup(type, items, container, currentPage) {
+      function renderShowcaseGroup(container, items, type, page) {
         if (!items.length) {
-          container.innerHTML = type === "music"
-            ? '<p class="showcase-empty">You have no music editions in your collection yet.</p>'
-            : '<p class="showcase-empty">You have no merchandise in your collection yet.</p>';
+          container.innerHTML =
+            "<p>No items found in this collection yet.</p>";
+
           return;
         }
 
-        const totalPages = Math.ceil(
-          items.length / SHOWCASE_ITEMS_PER_PAGE
-        );
-
-        currentPage = Math.min(
-          Math.max(1, currentPage),
-          totalPages
-        );
-
-        if (type === "music") {
-          musicPage = currentPage;
-        } else {
-          merchPage = currentPage;
-        }
-
-        const start = (currentPage - 1) * SHOWCASE_ITEMS_PER_PAGE;
-
+        const start = (page - 1) * SHOWCASE_ITEMS_PER_PAGE;
         const pageItems = items.slice(
           start,
           start + SHOWCASE_ITEMS_PER_PAGE
         );
 
-        const cardsHTML = pageItems.map(item => {
-          if (type === "music") {
-            const existing = getShowcaseEntry(
-              "music",
-              item.edition_id
-            );
+        container.innerHTML = pageItems.map(item => {
+          const itemId = type === "music"
+            ? item.edition_id || item.id
+            : item.merchandise_id || item.id;
 
-            const title = [
-              item.release_title,
-              item.edition_name || item.format
-            ].filter(Boolean).join(" — ");
+          const selected = getShowcaseEntry(type, itemId);
 
-            const image = safeImage(item.release_image);
+          const title = type === "music"
+            ? item.release_title || item.title || "Untitled release"
+            : item.name || item.title || "Untitled merchandise";
 
-            return `
-              <article class="showcase-card">
-                <img
-                  src="${escapeHTML(image)}"
-                  alt="${escapeHTML(title)}"
-                  loading="lazy"
-                  onerror="this.src='https://placehold.co/300x200?text=Muse+Archive'"
-                >
+          const subtitle = type === "music"
+            ? item.edition_name || item.format || ""
+            : item.description || "";
 
-                <h4>${escapeHTML(title)}</h4>
-                <p>${escapeHTML(item.format || "Music edition")}</p>
-
-                ${
-                  existing
-                    ? `<button
-                         class="showcase-remove-button"
-                         data-showcase-id="${existing.showcase_id}">
-                         Remove from Showcase
-                       </button>`
-                    : `<button
-                         class="showcase-add-button"
-                         data-type="music"
-                         data-item-id="${escapeHTML(item.edition_id)}"
-                         ${showcase.length >= MAX_SHOWCASE_ITEMS ? "disabled" : ""}>
-                         Add to Showcase
-                       </button>`
-                }
-              </article>
-            `;
-          }
-
-          const existing = getShowcaseEntry(
-            "merchandise",
-            item.merchandise_id
-          );
-
-          const title = item.name || "Merchandise item";
-          const image = safeImage(item.images?.[0]?.image_path);
+          const image = type === "music"
+            ? item.image_path || item.cover_image || ""
+            : item.images?.[0]?.image_path || item.image_path || "";
 
           return `
-            <article class="showcase-card">
-              <img
-                src="${escapeHTML(image)}"
-                alt="${escapeHTML(title)}"
-                loading="lazy"
-                onerror="this.src='https://placehold.co/300x200?text=Muse+Archive'"
-              >
+  <div class="showcase-card">
+    <img
+      src="${escapeHTML(safeImage(image))}"
+      alt="${escapeHTML(title)}"
+      loading="lazy"
+    >
 
-              <h4>${escapeHTML(title)}</h4>
-              <p>${escapeHTML(item.category || "Merchandise")}</p>
+    <h4>${escapeHTML(title)}</h4>
+    <p>${escapeHTML(subtitle)}</p>
 
-              ${
-                existing
-                  ? `<button
-                       class="showcase-remove-button"
-                       data-showcase-id="${existing.showcase_id}">
-                       Remove from Showcase
-                     </button>`
-                  : `<button
-                       class="showcase-add-button"
-                       data-type="merchandise"
-                       data-item-id="${escapeHTML(item.merchandise_id)}"
-                       ${showcase.length >= MAX_SHOWCASE_ITEMS ? "disabled" : ""}>
-                       Add to Showcase
-                     </button>`
-              }
-            </article>
-          `;
+    ${
+      selected
+        ? `
+          <button
+            type="button"
+            class="showcase-remove-button"
+            data-showcase-action="remove"
+            data-showcase-type="${type}"
+            data-showcase-id="${escapeHTML(selected.id)}"
+          >
+            Remove
+          </button>
+        `
+        : `
+          <button
+            type="button"
+            class="showcase-add-button"
+            data-showcase-action="add"
+            data-showcase-type="${type}"
+            data-item-id="${escapeHTML(itemId)}"
+            ${showcase.length >= MAX_SHOWCASE_ITEMS ? "disabled" : ""}
+          >
+            Add
+          </button>
+        `
+    }
+  </div>
+`;
         }).join("");
 
-        const paginationHTML = totalPages > 1 ? `
-          <div class="showcase-pagination">
-            <button
-              type="button"
-              data-showcase-page="${type}"
-              data-page="${currentPage - 1}"
-              ${currentPage === 1 ? "disabled" : ""}
-            >
-              Previous
-            </button>
+        const totalPages = Math.ceil(
+          items.length / SHOWCASE_ITEMS_PER_PAGE
+        );
 
-            <span class="showcase-page-info">
-              Page ${currentPage} of ${totalPages}
-            </span>
+        if (totalPages > 1) {
+          container.innerHTML += `
+            <div class="showcase-pagination">
+              <button
+                type="button"
+                data-showcase-page="${type}"
+                data-page="${page - 1}"
+                ${page <= 1 ? "disabled" : ""}
+              >
+                Previous
+              </button>
 
-            <button
-              type="button"
-              data-showcase-page="${type}"
-              data-page="${currentPage + 1}"
-              ${currentPage === totalPages ? "disabled" : ""}
-            >
-              Next
-            </button>
-          </div>
-        ` : "";
+              <span>Page ${page} of ${totalPages}</span>
 
-        container.innerHTML = cardsHTML + paginationHTML;
+              <button
+                type="button"
+                data-showcase-page="${type}"
+                data-page="${page + 1}"
+                ${page >= totalPages ? "disabled" : ""}
+              >
+                Next
+              </button>
+            </div>
+          `;
+        }
       }
-
-      // ADD OR REMOVE SHOWCASE ITEMS
 
       async function addShowcaseItem(type, itemId) {
         if (showcase.length >= MAX_SHOWCASE_ITEMS) {
           showcaseMessage.textContent =
-            "Your showcase is full. Remove an item before adding another.";
+            "Your showcase can contain up to 8 items.";
+
           return;
         }
 
-        showcaseMessage.textContent = "Adding item...";
+        const payload = type === "music"
+          ? { edition_id: Number(itemId) }
+          : { merchandise_id: Number(itemId) };
 
-        const body = type === "music"
-          ? { edition_id: itemId }
-          : { merchandise_id: itemId };
+        await apiRequest("/api/profile-showcase", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
 
-        try {
-          await apiRequest("/api/profile-showcase", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify(body)
-          });
-
-          await loadShowcaseData();
-          showcaseMessage.textContent = "Item added to your showcase!";
-        } catch (error) {
-          showcaseMessage.textContent = error.message;
-        }
+        await loadShowcaseData();
       }
 
       async function removeShowcaseItem(showcaseId) {
-        showcaseMessage.textContent = "Removing item...";
+        await apiRequest("/api/profile-showcase", {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            showcase_id: Number(showcaseId)
+          })
+        });
 
-        try {
-          await apiRequest("/api/profile-showcase", {
-            method: "DELETE",
-            headers: {
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              showcase_id: Number(showcaseId)
-            })
-          });
-
-          await loadShowcaseData();
-          showcaseMessage.textContent = "Item removed from your showcase.";
-        } catch (error) {
-          showcaseMessage.textContent = error.message;
-        }
+        await loadShowcaseData();
       }
 
-      // SHOWCASE BUTTON EVENTS
-
-      function handleShowcaseClick(event, type) {
-        const pageButton = event.target.closest("[data-showcase-page]");
+      function handleShowcaseClick(event) {
+        const pageButton = event.target.closest(
+          "[data-showcase-page]"
+        );
 
         if (pageButton) {
-          const newPage = Number(pageButton.dataset.page);
+          const type = pageButton.dataset.showcasePage;
+          const page = Number(pageButton.dataset.page);
 
           if (type === "music") {
-            musicPage = newPage;
+            musicPage = page;
             renderMusicOptions();
           } else {
-            merchPage = newPage;
+            merchPage = page;
             renderMerchOptions();
           }
 
           return;
         }
 
-        const addButton = event.target.closest(".showcase-add-button");
-        const removeButton = event.target.closest(".showcase-remove-button");
+        const actionButton = event.target.closest(
+          "[data-showcase-action]"
+        );
 
-        if (addButton) {
-          addShowcaseItem(
-            addButton.dataset.type,
-            addButton.dataset.itemId
-          );
-        }
+        if (!actionButton) return;
 
-        if (removeButton) {
-          removeShowcaseItem(removeButton.dataset.showcaseId);
-        }
+        const action = actionButton.dataset.showcaseAction;
+
+        actionButton.disabled = true;
+        showcaseMessage.textContent = "";
+
+        const request = action === "add"
+          ? addShowcaseItem(
+              actionButton.dataset.showcaseType,
+              actionButton.dataset.itemId
+            )
+          : removeShowcaseItem(
+              actionButton.dataset.showcaseId
+            );
+
+        request.catch(error => {
+          console.error("Showcase update error:", error);
+          showcaseMessage.textContent = error.message;
+        });
       }
 
-      musicContainer.addEventListener("click", event => {
-        handleShowcaseClick(event, "music");
-      });
+      musicContainer.addEventListener(
+        "click",
+        handleShowcaseClick
+      );
 
-      merchContainer.addEventListener("click", event => {
-        handleShowcaseClick(event, "merchandise");
-      });
+      merchContainer.addEventListener(
+        "click",
+        handleShowcaseClick
+      );
 
-      // LOAD PROFILE DECORATIONS
+            // STAMPS AND BLINKIES
 
       async function loadDecorations() {
-        decorationsMessage.textContent = "Loading decorations...";
+        const data = await apiRequest("/api/profile-decorations");
 
-        try {
-          const data = await apiRequest("/api/profile-decorations");
+        availableDecorations = data.available || data.decorations || [];
+        selectedDecorations = data.selected || [];
 
-          availableDecorations = data.available || [];
-
-          selectedDecorations = (data.selected || []).map(item =>
-            typeof item === "string" ? item : item.decoration_id || item.id
-          ).filter(Boolean);
-
-          renderDecorations();
-
-          decorationsMessage.textContent = "";
-        } catch (error) {
-          decorationsMessage.textContent = error.message;
-        }
+        renderDecorations();
       }
-
-      // DISPLAY STAMPS AND BLINKIES
 
       function renderDecorations() {
-        renderDecorationGroup("stamp", stampContainer, stampPage);
-        renderDecorationGroup("blinky", blinkyContainer, blinkyPage);
+        renderDecorationGroup(
+          stampContainer,
+          "stamp",
+          stampPage
+        );
+
+        renderDecorationGroup(
+          blinkyContainer,
+          "blinky",
+          blinkyPage
+        );
       }
 
-      function renderDecorationGroup(type, container, currentPage) {
-        const items = availableDecorations.filter(item => item.type === type);
+      function renderDecorationGroup(container, type, page) {
+        const decorations = availableDecorations.filter(item => {
+          const category = String(
+            item.type || item.category || item.decoration_type || ""
+          ).toLowerCase();
 
-        if (!items.length) {
+          return category === type ||
+            category === `${type}s`;
+        });
+
+        if (!decorations.length) {
           container.innerHTML =
-            '<p class="showcase-empty">No decorations available yet.</p>';
+            `<p>No ${type}s are available yet.</p>`;
+
           return;
         }
 
-        const totalPages = Math.ceil(items.length / DECORATIONS_PER_PAGE);
+        const totalPages = Math.ceil(
+          decorations.length / DECORATIONS_PER_PAGE
+        );
 
-        currentPage = Math.min(Math.max(1, currentPage), totalPages);
+        const currentPage = Math.min(
+          Math.max(1, page),
+          totalPages
+        );
 
         if (type === "stamp") {
           stampPage = currentPage;
@@ -1890,133 +1930,143 @@
           blinkyPage = currentPage;
         }
 
-        const start = (currentPage - 1) * DECORATIONS_PER_PAGE;
-        const pageItems = items.slice(start, start + DECORATIONS_PER_PAGE);
+        const start =
+          (currentPage - 1) * DECORATIONS_PER_PAGE;
 
-        const cardsHTML = pageItems.map(item => {
-          const isSelected = selectedDecorations.includes(item.id);
+        const pageItems = decorations.slice(
+          start,
+          start + DECORATIONS_PER_PAGE
+        );
 
-          return `
-            <article class="decoration-card ${isSelected ? "decoration-selected" : ""}">
-              <img
-                src="${escapeHTML(safeImage(item.image_path))}"
-                alt="${escapeHTML(item.name)}"
-                loading="lazy"
+        container.innerHTML = pageItems.map(item => {
+          const decorationId = item.id || item.decoration_id;
+
+          const selected = selectedDecorations.some(selectedItem => {
+            const selectedId =
+              typeof selectedItem === "object"
+                ? selectedItem.id || selectedItem.decoration_id
+                : selectedItem;
+
+            return String(selectedId) === String(decorationId);
+          });
+
+          const image = item.image_path || item.image_url || "";
+          const name = item.name || item.title || type;
+
+return `
+  <div class="decoration-card ${selected ? "decoration-selected" : ""}">
+    <img
+      src="${escapeHTML(safeImage(image))}"
+      alt="${escapeHTML(name)}"
+      loading="lazy"
+    >
+
+    <h4>${escapeHTML(name)}</h4>
+
+    <button
+      type="button"
+      class="${selected ? "decoration-remove-button" : "decoration-add-button"}"
+      data-decoration-action="${selected ? "remove" : "add"}"
+      data-decoration-id="${escapeHTML(decorationId)}"
+    >
+      ${selected ? "Remove" : "Add"}
+    </button>
+  </div>
+`;
+        }).join("");
+
+        if (totalPages > 1) {
+          container.innerHTML += `
+            <div class="decoration-pagination">
+              <button
+                type="button"
+                data-decoration-page="${type}"
+                data-page="${currentPage - 1}"
+                ${currentPage <= 1 ? "disabled" : ""}
               >
+                Previous
+              </button>
 
-              <h4>${escapeHTML(item.name)}</h4>
+              <span class="decoration-page-info">
+  Page ${currentPage} of ${totalPages}
+</span>
 
               <button
                 type="button"
-                class="${isSelected ? "decoration-remove-button" : "decoration-add-button"}"
-                data-decoration-id="${escapeHTML(item.id)}"
-                data-selected="${isSelected}"
+                data-decoration-page="${type}"
+                data-page="${currentPage + 1}"
+                ${currentPage >= totalPages ? "disabled" : ""}
               >
-                ${isSelected ? "Remove" : "Add to Profile"}
+                Next
               </button>
-            </article>
+            </div>
           `;
-        }).join("");
-
-        const paginationHTML = totalPages > 1 ? `
-          <div class="decoration-pagination">
-            <button
-              type="button"
-              data-decoration-page="${type}"
-              data-page="${currentPage - 1}"
-              ${currentPage === 1 ? "disabled" : ""}
-            >
-              Previous
-            </button>
-
-            <span class="decoration-page-info">
-              Page ${currentPage} of ${totalPages}
-            </span>
-
-            <button
-              type="button"
-              data-decoration-page="${type}"
-              data-page="${currentPage + 1}"
-              ${currentPage === totalPages ? "disabled" : ""}
-            >
-              Next
-            </button>
-          </div>
-        ` : "";
-
-        container.innerHTML = cardsHTML + paginationHTML;
-      }
-
-      // ADD OR REMOVE DECORATIONS
-
-      async function toggleDecoration(id, isSelected) {
-        decorationsMessage.textContent = "Saving...";
-
-        try {
-          if (isSelected) {
-            await apiRequest(
-              `/api/profile-decorations?id=${encodeURIComponent(id)}`,
-              { method: "DELETE" }
-            );
-          } else {
-            await apiRequest("/api/profile-decorations", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json"
-              },
-              body: JSON.stringify({
-                decoration_id: id
-              })
-            });
-          }
-
-          await loadDecorations();
-
-          decorationsMessage.textContent = isSelected
-            ? "Decoration removed from your profile."
-            : "Decoration added to your profile!";
-
-        } catch (error) {
-          decorationsMessage.textContent = error.message;
         }
       }
 
-      // DECORATION BUTTON EVENTS
+      async function toggleDecoration(decorationId, action) {
+        const method = action === "add" ? "POST" : "DELETE";
+
+        await apiRequest("/api/profile-decorations", {
+          method,
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            decoration_id: Number(decorationId)
+          })
+        });
+
+        await loadDecorations();
+      }
 
       function handleDecorationClick(event) {
-        const button = event.target.closest("[data-decoration-id]");
-
-        if (!button) return;
-
-        toggleDecoration(
-          button.dataset.decorationId,
-          button.dataset.selected === "true"
+        const pageButton = event.target.closest(
+          "[data-decoration-page]"
         );
+
+        if (pageButton) {
+          const type = pageButton.dataset.decorationPage;
+          const page = Number(pageButton.dataset.page);
+
+          if (type === "stamp") {
+            stampPage = page;
+          } else {
+            blinkyPage = page;
+          }
+
+          renderDecorations();
+          return;
+        }
+
+        const actionButton = event.target.closest(
+          "[data-decoration-action]"
+        );
+
+        if (!actionButton) return;
+
+        const action = actionButton.dataset.decorationAction;
+        const decorationId = actionButton.dataset.decorationId;
+
+        actionButton.disabled = true;
+        decorationsMessage.textContent = "";
+
+        toggleDecoration(decorationId, action).catch(error => {
+          console.error("Decoration update error:", error);
+          decorationsMessage.textContent = error.message;
+          actionButton.disabled = false;
+        });
       }
 
-      stampContainer.addEventListener("click", event => {
-        const pageButton = event.target.closest("[data-decoration-page]");
+      stampContainer.addEventListener(
+        "click",
+        handleDecorationClick
+      );
 
-        if (pageButton) {
-          stampPage = Number(pageButton.dataset.page);
-          renderDecorations();
-          return;
-        }
-
-        handleDecorationClick(event);
-      });
-
-      blinkyContainer.addEventListener("click", event => {
-        const pageButton = event.target.closest("[data-decoration-page]");
-
-        if (pageButton) {
-          blinkyPage = Number(pageButton.dataset.page);
-          renderDecorations();
-          return;
-        }
-
-        handleDecorationClick(event);
-      });
+      blinkyContainer.addEventListener(
+        "click",
+        handleDecorationClick
+      );
 
       // INITIAL LOAD
 
@@ -2028,12 +2078,16 @@
         await loadDecorations();
 
       } catch (error) {
+        console.error("Profile editor loading error:", error);
+
         message.textContent = error.message;
         showcaseMessage.textContent = error.message;
         decorationsMessage.textContent = error.message;
       }
+
     });
   </script>
 
 </body>
 </html>
+    
