@@ -445,9 +445,10 @@
             `;
 
             accountArea.querySelector(".login-button")
-              .addEventListener("click", () => {
-                clerk.openSignIn();
-              });
+  .addEventListener("click", () => {
+    alert("Login button clicked!");
+    clerk.openSignIn();
+  });
 
             accountArea.querySelector(".signup-button")
               .addEventListener("click", () => {
