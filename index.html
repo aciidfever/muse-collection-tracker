@@ -451,14 +451,9 @@
             `;
 
             accountArea.querySelector(".login-button")
-.addEventListener("click", async () => {
-  alert("Opening Clerk sign-in...");
-try {
-  await clerk.openSignIn();
-} catch (error) {
-  alert("Clerk sign-in error: " + error.message);
-}
-  });
+              .addEventListener("click", async () => {
+                  await clerk.openSignIn();
+                });
 
             accountArea.querySelector(".signup-button")
               .addEventListener("click", () => {
