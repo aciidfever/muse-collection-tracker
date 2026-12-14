@@ -146,21 +146,39 @@ function errorResponse(error, message) {
   );
 }
 
-function validateSocialUrl(value) {
-  if (typeof value !== "string" || value.length > 2048) {
-    return false;
+function convertSocialUsername(field, value) {
+  if (typeof value !== "string") {
+    return null;
   }
 
-  if (value === "") {
-    return true;
+  const username = value.trim();
+
+  if (!username) {
+    return "";
   }
 
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:";
-  } catch {
-    return false;
+  // Accept usernames only, not full URLs.
+  if (
+    username.length > 100 ||
+    /[/:?#\s]/.test(username)
+  ) {
+    return null;
   }
+
+  const urls = {
+    instagram: `https://www.instagram.com/${username}/`,
+    twitter: `https://x.com/${username}`,
+    tiktok: `https://www.tiktok.com/@${username}`,
+    airbuds: `https://airbuds.fm/${username}`,
+    tumblr: `https://${username}.tumblr.com`,
+    ao3: `https://archiveofourown.org/users/${username}`
+  };
+
+  if (!Object.hasOwn(urls, field)) {
+    return null;
+  }
+
+  return urls[field];
 }
 
 function getAvatarKey(avatarUrl, requestUrl) {
@@ -337,16 +355,21 @@ export async function onRequestPost({ request, env }) {
 
     const socialLinks = {};
 
-    for (const field of SOCIAL_FIELDS) {
-      socialLinks[field] = body[field] ?? "";
+for (const field of SOCIAL_FIELDS) {
+  const convertedLink = convertSocialUsername(
+    field,
+    body[field] ?? ""
+  );
 
-      if (!validateSocialUrl(socialLinks[field])) {
-        return Response.json(
-          { error: `Please enter a valid HTTPS link for ${field}.` },
-          { status: 400 }
-        );
-      }
-    }
+  if (convertedLink === null) {
+    return Response.json(
+      { error: `Please enter a valid ${field} username.` },
+      { status: 400 }
+    );
+  }
+
+  socialLinks[field] = convertedLink;
+}
 
     if (
       typeof username !== "string" ||
