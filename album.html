@@ -11,95 +11,134 @@
 <script
   defer
   crossorigin="anonymous"
-  src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@5/dist/clerk.browser.js"
-  data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ">
-</script>
+  src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+></script>
+
+<script
+  defer
+  crossorigin="anonymous"
+  data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
+  src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+></script>
 
   <style>
     
-/* GALLERY-STYLE NAVIGATION */
+/* NAVIGATION */
+
 .site-header .navbar {
   position: relative;
   display: flex;
-  align-items: center;
   justify-content: center;
-  min-height: 76px;
+  align-items: center;
+  padding: 0;
 }
 
-.site-header .logo {
+.site-header .navbar .logo {
   position: absolute;
-  left: 0;
-}
-
-.site-header .nav-links {
+  left: 25px;
   display: flex;
   align-items: center;
+}
+
+.site-header .navbar .nav-links {
+  display: flex;
   justify-content: center;
+  align-items: center;
+  flex: none;
+  margin: 0 auto;
   gap: 28px;
 }
 
-.site-header .nav-account {
+.site-header .navbar .nav-account {
   position: absolute;
-  right: 0;
+  right: 35px;
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.site-header .login-button,
-.site-header .signup-button {
+.nav-account button {
+  padding: 9px 16px;
+  border: 1px solid #873b49;
+  border-radius: 20px;
+  background: transparent;
+  color: #873b49;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
 }
 
-.site-header .nav-profile-link {
+.nav-account .signup-button {
+  background: #873b49;
+  color: white;
+}
+
+.nav-account button:hover {
+  background: #a51d29;
+  border-color: #a51d29;
+  color: white;
+}
+
+.nav-profile-link {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
-  overflow: hidden;
   border: 2px solid #873b49;
-  border-radius: 50%;
-  text-decoration: none;
   color: #873b49;
+  text-decoration: none;
   font-weight: 700;
+  flex-shrink: 0;
 }
 
-.site-header .nav-profile-link img {
+.nav-profile-link img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-
+    
 @media (max-width: 800px) {
   .site-header .navbar {
     flex-wrap: wrap;
-    justify-content: space-between;
     gap: 15px;
   }
 
-  .site-header .logo,
-  .site-header .nav-account {
+  .site-header .navbar .logo {
     position: static;
   }
 
-  .site-header .nav-links {
+  .site-header .navbar .nav-links {
     flex-wrap: wrap;
-    gap: 18px;
+    justify-content: center;
+  }
+
+  .site-header .navbar .nav-account {
+    position: static;
   }
 }
 
 @media (max-width: 600px) {
   .site-header .navbar {
     flex-direction: column;
-    justify-content: center;
+    gap: 15px;
   }
 
-  .site-header .nav-links {
-    justify-content: center;
+  .site-header .navbar .logo {
+    position: static;
   }
 
-  .site-header .nav-account {
+  .site-header .navbar .nav-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+  }
+
+  .site-header .navbar .nav-account {
     justify-content: center;
   }
 }
@@ -224,23 +263,27 @@
 <body>
 
 <header class="site-header">
-  <div class="navbar">
-    <a href="index.html" class="logo">MUSE<span>ARCHIVE</span></a>
+  <nav class="navbar">
 
-    <nav class="nav-links">
-      <a href="index.html#home">Home</a>
-      <a href="index.html#categories">Collections</a>
+    <a href="index.html" class="logo">
+      <img src="images/muse-archive-logo.png" alt="Muse Archive" class="nav-logo">
+    </a>
+
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="singles-eps.html">Collections</a>
       <a href="gallery.html">Gallery</a>
       <a href="dashboard.html">Dashboard</a>
-    </nav>
+    </div>
 
-    <div class="nav-account">
+    <div class="nav-account" id="navAccount">
       <button type="button" class="login-button">Log in</button>
       <button type="button" class="signup-button">Create account</button>
     </div>
-  </div>
-</header>
 
+  </nav>
+</header>
+  
   <main>
     <section class="categories-section">
 
