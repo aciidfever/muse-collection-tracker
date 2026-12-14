@@ -623,4 +623,49 @@ footer .copyright {
   #edition-list .category-grid {
     grid-template-columns: 1fr;
   }
+
+  .social-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.social-dropdown {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.social-dropdown summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 500;
+}
+
+.social-dropdown summary::-webkit-details-marker {
+  display: none;
+}
+
+.social-dropdown summary::after {
+  content: "⌄";
+  font-size: 18px;
+  transition: transform 0.2s ease;
+}
+
+.social-dropdown[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.social-dropdown .profile-field {
+  padding: 0 14px 12px;
+  margin: 0;
+}
+
+.social-dropdown input {
+  width: 100%;
+}
 }
