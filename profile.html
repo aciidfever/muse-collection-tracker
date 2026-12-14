@@ -13,11 +13,17 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
   <script
-    defer
-    crossorigin="anonymous"
-    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@5/dist/clerk.browser.js"
-    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ">
-  </script>
+  defer
+  crossorigin="anonymous"
+  src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+></script>
+
+<script
+  defer
+  crossorigin="anonymous"
+  data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
+  src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+></script>
 
   <style>
     .profile-editor {
@@ -1280,21 +1286,6 @@ uploadBannerButton.addEventListener("click", () => {
       }
 
 async function saveProfileData() {
-  try {
-    return await apiRequest("/api/profile", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(getProfilePayload())
-    });
-  } catch (error) {
-    alert("Profile save error: " + error.message);
-    throw error;
-  }
-}
-  alert("Banner URL: " + bannerInput.value);
-
   return await apiRequest("/api/profile", {
     method: "POST",
     headers: {
@@ -1303,7 +1294,6 @@ async function saveProfileData() {
     body: JSON.stringify(getProfilePayload())
   });
 }
-
       // LOAD PROFILE
       async function loadProfile() {
         const data = await apiRequest("/api/profile");
