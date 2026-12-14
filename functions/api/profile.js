@@ -163,6 +163,33 @@ function validateSocialUrl(value) {
   }
 }
 
+function getAvatarKey(avatarUrl, requestUrl) {
+  try {
+    const url = new URL(avatarUrl, requestUrl);
+    const requestOrigin = new URL(requestUrl).origin;
+
+    if (
+      url.origin !== requestOrigin ||
+      url.pathname !== "/api/avatar"
+    ) {
+      return null;
+    }
+
+    const key = url.searchParams.get("key");
+
+    if (
+      !key ||
+      !/^avatars\/[a-f0-9-]+\.(gif|png|jpg|webp)$/i.test(key)
+    ) {
+      return null;
+    }
+
+    return key;
+  } catch {
+    return null;
+  }
+}
+
 // GET YOUR PROFILE OR A PUBLIC PROFILE
 export async function onRequestGet({ request, env }) {
   try {
@@ -293,12 +320,12 @@ export async function onRequestPost({ request, env }) {
     const favouriteAlbum = body.favourite_album ?? "";
 
     const isPublic = body.is_public === undefined
-  ? 1
-  : body.is_public === true
-    ? 1
-    : body.is_public === false
-      ? 0
-      : body.is_public;
+      ? 1
+      : body.is_public === true
+        ? 1
+        : body.is_public === false
+          ? 0
+          : body.is_public;
 
     const dashboardBannerUrl = body.dashboard_banner_url ?? "";
     const dashboardBannerPositionX =
@@ -366,6 +393,14 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
+    // Get the currently saved avatar before updating the profile.
+    const previousProfile = await env.DB.prepare(`
+      SELECT avatar_url
+      FROM user_profiles
+      WHERE user_id = ?
+    `).bind(userId).first();
+
+    // Save the updated profile.
     await env.DB.prepare(`
       INSERT INTO user_profiles (
         user_id,
@@ -431,6 +466,33 @@ export async function onRequestPost({ request, env }) {
       socialLinks.ao3,
       isPublic
     ).run();
+
+    // Clean up the previous avatar if it has been replaced or removed.
+    const oldAvatarKey = getAvatarKey(
+      previousProfile?.avatar_url || "",
+      request.url
+    );
+
+    const newAvatarKey = getAvatarKey(
+      avatarUrl,
+      request.url
+    );
+
+    if (
+      oldAvatarKey &&
+      oldAvatarKey !== newAvatarKey &&
+      env.AVATARS
+    ) {
+      try {
+        const oldAvatar = await env.AVATARS.get(oldAvatarKey);
+
+        if (oldAvatar?.customMetadata?.owner === userId) {
+          await env.AVATARS.delete(oldAvatarKey);
+        }
+      } catch (cleanupError) {
+        console.error("Old avatar cleanup error:", cleanupError);
+      }
+    }
 
     return Response.json({
       success: true,
