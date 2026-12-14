@@ -293,7 +293,11 @@ export async function onRequestPost({ request, env }) {
     const favouriteAlbum = body.favourite_album ?? "";
 
     const isPublic = body.is_public === undefined
-      ? 1
+  ? 1
+  : body.is_public === true
+    ? 1
+    : body.is_public === false
+      ? 0
       : body.is_public;
 
     const dashboardBannerUrl = body.dashboard_banner_url ?? "";
