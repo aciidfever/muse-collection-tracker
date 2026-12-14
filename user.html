@@ -185,6 +185,15 @@
       margin-top: 25px;
     }
 
+    .profile-stats-section {
+      width: 100%;
+      margin-top: 25px;
+      padding: 0;
+      background: transparent;
+      border: none;
+      box-sizing: border-box;
+    }
+
     .profile-decoration-content {
       padding: 8px 16px;
     }
@@ -250,9 +259,11 @@
 
     .profile-stats {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 18px;
-      margin-top: 25px;
+      margin-top: 0;
+      width: 100%;
+      box-sizing: border-box;
     }
 
     .profile-stat {
@@ -704,7 +715,8 @@
     .profile-stats {
       grid-template-columns: 1fr;
       gap: 8px;
-      margin-top: 15px;
+      margin-top: 0;
+      width: 100%;
     }
 
     .profile-stat {
@@ -1168,11 +1180,8 @@
         </div>
 
           <section class="profile-content">
-            <h2 class="profile-section-title">About</h2>
 
-            <div class="profile-bio">
-              ${escapeHTML(profile.bio || "This member hasn't added a biography yet.")}
-            </div>
+            <div class="profile-bio">${escapeHTML(profile.bio || "This member hasn't added a biography yet.")}</div>
 
             ${profile.favourite_album ? `
               <div class="profile-favourite">
@@ -1186,7 +1195,7 @@
 
           ${decorationsHTML}
 
-          <section class="profile-content">
+          <section class="profile-stats-section">
 
             <div class="profile-stats">
 
@@ -1217,9 +1226,7 @@
           <section class="profile-content">
             <h2 class="profile-section-title">Showcase</h2>
 
-            <div class="showcase-grid">
-              ${showcaseHTML}
-            </div>
+            <div class="showcase-grid">${showcaseHTML}</div>
           </section>
 
           <section class="profile-content" id="comments-section">
