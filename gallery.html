@@ -13,75 +13,106 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
   <script
-    defer
-    crossorigin="anonymous"
-    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@5/dist/clerk.browser.js"
-    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ">
-  </script>
+  defer
+  crossorigin="anonymous"
+  src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+></script>
+
+<script
+  defer
+  crossorigin="anonymous"
+  data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
+  src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+></script>
 
   <style>
-    /* CENTERED NAVIGATION */
+    
+/* NAVIGATION */
 
-    .site-header .navbar {
-      position: relative;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
+.site-header .navbar {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+}
 
-    .site-header .navbar .logo {
-      position: absolute;
-      left: 0;
-    }
+.site-header .navbar .logo {
+  position: absolute;
+  left: 25px;
+  display: flex;
+  align-items: center;
+}
 
-    .site-header .navbar .nav-links {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex: none;
-      margin: 0 auto;
-      gap: 28px;
-    }
+.site-header .navbar .nav-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: none;
+  margin: 0 auto;
+  gap: 28px;
+}
 
-    .site-header .navbar .nav-account {
-      position: absolute;
-      right: 0;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+.site-header .navbar .nav-account {
+  position: absolute;
+  right: 35px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 
-    /* SIGNED-IN PROFILE AVATAR */
+.nav-account button {
+  padding: 9px 16px;
+  border: 1px solid #873b49;
+  border-radius: 20px;
+  background: transparent;
+  color: #873b49;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
 
-    .nav-profile-link {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      overflow: hidden;
-      border: 2px solid #873b49;
-      text-decoration: none;
-      background: #873b49;
-      color: white;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
+.nav-account .signup-button {
+  background: #873b49;
+  color: white;
+}
 
-    .nav-profile-link img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+.nav-account button:hover {
+  background: #a51d29;
+  border-color: #a51d29;
+  color: white;
+}
 
-    .nav-profile-fallback {
-      font-size: 17px;
-      text-transform: uppercase;
-    }
+/* SIGNED-IN PROFILE AVATAR */
+.nav-profile-link {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #873b49;
+  color: #873b49;
+  font-weight: 700;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.nav-profile-link img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nav-profile-fallback {
+  font-size: 17px;
+  text-transform: uppercase;
+}
 
     /* GALLERY */
-
     .gallery-page {
       max-width: 1400px;
       width: 100%;
@@ -359,7 +390,7 @@
 
       .site-header .navbar .nav-links {
         flex-wrap: wrap;
-        gap: 15px;
+        justify-content: center;
       }
 
       .site-header .navbar .nav-account {
@@ -369,17 +400,23 @@
 
     @media (max-width: 600px) {
       .site-header .navbar {
-        flex-direction: column;
-        gap: 15px;
-      }
+  flex-direction: column;
+  gap: 15px;
+}
 
-      .site-header .navbar .nav-links {
-        justify-content: center;
-      }
+.site-header .navbar .logo {
+  position: static;
+}
 
-      .site-header .navbar .nav-account {
-        justify-content: center;
-      }
+.site-header .navbar .nav-links {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px;
+}
+
+.site-header .navbar .nav-account {
+  justify-content: center;
+}
 
       .gallery-page {
         padding: 50px 5%;
@@ -404,31 +441,29 @@
 <body>
 
   <!-- NAVIGATION -->
+<header class="site-header">
+  <nav class="navbar">
 
-  <header class="site-header">
-    <nav class="navbar">
+    <a href="index.html" class="logo">
+      <img src="images/muse-archive-logo.png" alt="Muse Archive" class="nav-logo">
+    </a>
 
-      <a href="index.html" class="logo">
-        MUSE ARCHIVE
-      </a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="singles-eps.html">Collections</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="dashboard.html">Dashboard</a>
+    </div>
 
-      <div class="nav-links">
-        <a href="index.html">Home</a>
-        <a href="singles-eps.html">Collections</a>
-        <a href="gallery.html">Gallery</a>
-        <a href="dashboard.html">Dashboard</a>
-      </div>
+    <div class="nav-account" id="navAccount">
+      <button type="button" class="login-button">Log in</button>
+      <button type="button" class="signup-button">Create account</button>
+    </div>
 
-      <div class="nav-account" id="navAccount">
-        <a href="index.html#account" class="login-button">Log in</a>
-        <a href="index.html#account" class="signup-button">Create account</a>
-      </div>
-
-    </nav>
-  </header>
-
+  </nav>
+</header>
+  
   <!-- GALLERY -->
-
   <main class="gallery-page">
 
     <section class="gallery-intro">
