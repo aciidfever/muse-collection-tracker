@@ -127,9 +127,9 @@ export async function onRequestPost({ request, env }) {
     });
 
     return Response.json({
-      success: true,
-      avatar_url: `/api/avatar?key=${encodeURIComponent(key)}`
-    });
+  success: true,
+  image_url: `/api/avatar?key=${encodeURIComponent(key)}`
+});
   } catch (error) {
     console.error("Avatar upload error:", error);
 
