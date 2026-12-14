@@ -1,0 +1,664 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Suggest Merchandise | Muse Archive</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <script
+    defer
+    crossorigin="anonymous"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+  ></script>
+
+  <script
+    defer
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+  ></script>
+
+  <style>
+    /* NAVIGATION */
+
+    .site-header .navbar {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0;
+    }
+
+    .site-header .navbar .logo {
+      position: absolute;
+      left: 25px;
+      display: flex;
+      align-items: center;
+    }
+
+    .site-header .navbar .nav-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: none;
+      margin: 0 auto;
+      gap: 28px;
+    }
+
+    .site-header .navbar .nav-account {
+      position: absolute;
+      right: 35px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-account button {
+      padding: 9px 16px;
+      border: 1px solid #873b49;
+      border-radius: 20px;
+      background: transparent;
+      color: #873b49;
+      font-family: "DM Sans", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-account .signup-button {
+      background: #873b49;
+      color: white;
+    }
+
+    .nav-account button:hover {
+      background: #a51d29;
+      border-color: #a51d29;
+      color: white;
+    }
+
+    .nav-profile-link {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #873b49;
+      color: #873b49;
+      font-weight: 700;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .nav-profile-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @media (max-width: 800px) {
+      .site-header .navbar {
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .site-header .navbar .logo {
+        position: static;
+      }
+
+      .site-header .navbar .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .site-header .navbar .nav-account {
+        position: static;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .site-header .navbar {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .site-header .navbar .logo {
+        position: static;
+      }
+
+      .site-header .navbar .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+      }
+
+      .site-header .navbar .nav-account {
+        justify-content: center;
+      }
+    }
+
+    /* SUBMISSION PAGE */
+
+    .submission-page {
+      max-width: 850px;
+      margin: 45px auto;
+      padding: 0 20px;
+    }
+
+    .submission-heading {
+      margin-bottom: 28px;
+    }
+
+    .submission-heading h1 {
+      font-family: "Playfair Display", serif;
+      color: #873b49;
+      font-size: 34px;
+      margin: 0 0 10px;
+    }
+
+    .submission-heading p {
+      color: #777;
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .submission-card {
+      background: white;
+      border: 1px solid #e8e1d9;
+      border-radius: 12px;
+      padding: 28px;
+    }
+
+    .submission-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .form-field.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      color: #873b49;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .optional-label {
+      font-size: 11px;
+      font-weight: 400;
+      color: #999;
+      margin-left: 6px;
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 13px;
+      border: 1px solid #e1d9d1;
+      border-radius: 8px;
+      background: #fff;
+      color: #333;
+      font-family: "DM Sans", sans-serif;
+      font-size: 14px;
+    }
+
+    .form-field textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+      outline: none;
+      border-color: #873b49;
+    }
+
+    .form-field input[type="file"] {
+      background: #f7f5f1;
+    }
+
+    .field-help {
+      color: #999;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .submission-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 15px;
+      margin-top: 5px;
+    }
+
+    .submit-button {
+      border: none;
+      border-radius: 25px;
+      padding: 13px 28px;
+      background: #873b49;
+      color: white;
+      font-family: "DM Sans", sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .submit-button:hover {
+      background: #a51d29;
+    }
+
+    .submit-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .submission-status {
+      grid-column: 1 / -1;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .submission-status.success {
+      display: block;
+      background: #edf5ed;
+      color: #356b3b;
+    }
+
+    .submission-status.error {
+      display: block;
+      background: #f9eeee;
+      color: #a51d29;
+    }
+
+    .submission-links {
+      margin-top: 22px;
+      text-align: center;
+    }
+
+    .submission-links a {
+      color: #873b49;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .submission-links a:hover {
+      text-decoration: underline;
+    }
+
+    .submission-loading {
+      text-align: center;
+      padding: 70px 20px;
+      color: #777;
+    }
+
+    @media (max-width: 600px) {
+      .submission-page {
+        margin: 30px auto;
+      }
+
+      .submission-heading h1 {
+        font-size: 28px;
+      }
+
+      .submission-card {
+        padding: 20px;
+      }
+
+      .submission-form {
+        grid-template-columns: 1fr;
+      }
+
+      .form-field.full-width,
+      .submission-actions,
+      .submission-status {
+        grid-column: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="site-header">
+    <nav class="navbar">
+
+      <a href="index.html" class="logo">
+        <img src="images/muse-archive-logo.png" alt="Muse Archive" class="nav-logo">
+      </a>
+
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="singles-eps.html">Collections</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+
+      <div class="nav-account">
+        <button type="button" class="login-button">Log in</button>
+        <button type="button" class="signup-button">Create account</button>
+      </div>
+
+    </nav>
+  </header>
+
+  <main class="submission-page" id="submission-container">
+    <div class="submission-loading">
+      Loading merchandise submission form...
+    </div>
+  </main>
+
+  <script>
+    
+const categories = {
+  "Accessories": [
+    "Badges", "Bags", "Keychains", "Patches", "Pins",
+    "Socks", "Wristbands & Necklaces"
+  ],
+  "Books & Magazines": ["Tour Programmes"],
+  "Collectibles": ["Bottles & Cups", "Memorabilia", "Postcards"],
+  "Hats": ["Baseball Caps", "Beanies", "Trucker Hats"],
+  "Jackets": [
+    "Crewnecks", "Hoodies", "Sweatshirts",
+    "Track Jackets", "Windbreakers"
+  ],
+  "Other": ["Miscellaneous"],
+  "Posters": ["Album Posters", "Tour Posters"],
+  "Shirts": ["Long-Sleeve Shirts", "T-Shirts", "Tank Tops"]
+};
+
+const container = document.getElementById("submission-container");
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function showMessage(message, type = "error") {
+  const element = document.getElementById("submission-message");
+  element.textContent = message;
+  element.className = `submission-message ${type}`;
+  element.style.display = "block";
+}
+
+function renderForm() {
+  const categoryOptions = Object.keys(categories)
+    .map(category => `<option value="${escapeHTML(category)}">${escapeHTML(category)}</option>`)
+    .join("");
+
+  container.innerHTML = `
+    <div class="submission-form-wrapper">
+      <h1>Submit Merchandise</h1>
+      <p>Suggest a Muse merchandise item for the archive. Submissions are reviewed before anything is added to the catalogue.</p>
+
+      <form id="merch-submission-form">
+        <div class="form-group">
+          <label for="name">Merchandise Name</label>
+          <input id="name" name="name" type="text" required maxlength="200">
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" name="category" required>
+              <option value="">Choose a category</option>
+              ${categoryOptions}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="subcategory">Subcategory</label>
+            <select id="subcategory" name="subcategory" required disabled>
+              <option value="">Choose a category first</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="authenticity">Authenticity</label>
+          <select id="authenticity" name="authenticity" required>
+            <option value="">Choose an option</option>
+            <option value="Official">Official</option>
+            <option value="Unofficial">Unofficial</option>
+            <option value="Unsure">Unsure</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description <span class="optional-label">Optional</span></label>
+          <textarea id="description" name="description" rows="4"></textarea>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="release_year">Release Year <span class="optional-label">Optional</span></label>
+            <input id="release_year" name="release_year" type="number" min="1800" max="2200">
+          </div>
+
+          <div class="form-group">
+            <label for="tour_or_album">Tour or Album <span class="optional-label">Optional</span></label>
+            <input id="tour_or_album" name="tour_or_album" type="text">
+          </div>
+
+          <div class="form-group">
+            <label for="manufacturer">Manufacturer <span class="optional-label">Optional</span></label>
+            <input id="manufacturer" name="manufacturer" type="text">
+          </div>
+
+          <div class="form-group">
+            <label for="exclusive_to">Exclusive To <span class="optional-label">Optional</span></label>
+            <input id="exclusive_to" name="exclusive_to" type="text">
+          </div>
+
+          <div class="form-group">
+            <label for="limited_quantity">Limited Quantity <span class="optional-label">Optional</span></label>
+            <input id="limited_quantity" name="limited_quantity" type="text">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="notes">Additional Notes <span class="optional-label">Optional</span></label>
+          <textarea id="notes" name="notes" rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="images">Images <span class="optional-label">Optional</span></label>
+          <input id="images" name="images" type="file" accept="image/gif,image/png,image/jpeg,image/webp" multiple>
+          <p class="field-help">Maximum 5 images. GIF, PNG, JPG and WebP formats. Maximum 2MB per image.</p>
+          <p id="image-selection" class="field-help"></p>
+        </div>
+
+        <div id="submission-message" class="submission-message" style="display:none;"></div>
+
+        <button type="submit" id="submit-button" class="submit-button">
+          Submit Merchandise
+        </button>
+      </form>
+    </div>
+  `;
+
+  const categorySelect = document.getElementById("category");
+  const subcategorySelect = document.getElementById("subcategory");
+  const imageInput = document.getElementById("images");
+  const form = document.getElementById("merch-submission-form");
+
+  categorySelect.addEventListener("change", () => {
+    const selected = categories[categorySelect.value] || [];
+
+    subcategorySelect.innerHTML = selected.length
+      ? `<option value="">Choose a subcategory</option>` +
+        selected.map(item =>
+          `<option value="${escapeHTML(item)}">${escapeHTML(item)}</option>`
+        ).join("")
+      : `<option value="">Choose a category first</option>`;
+
+    subcategorySelect.disabled = selected.length === 0;
+  });
+
+  imageInput.addEventListener("change", () => {
+    const files = Array.from(imageInput.files);
+
+    if (files.length > 5) {
+      imageInput.value = "";
+      document.getElementById("image-selection").textContent =
+        "Please select no more than 5 images.";
+      return;
+    }
+
+    const allowedTypes = [
+      "image/gif",
+      "image/png",
+      "image/jpeg",
+      "image/webp"
+    ];
+
+    const invalidFile = files.find(file =>
+      !allowedTypes.includes(file.type) || file.size > 2 * 1024 * 1024
+    );
+
+    if (invalidFile) {
+      imageInput.value = "";
+      document.getElementById("image-selection").textContent =
+        "One or more files have an unsupported format or exceed 2MB.";
+      return;
+    }
+
+    document.getElementById("image-selection").textContent =
+      files.length
+        ? `${files.length} image${files.length === 1 ? "" : "s"} selected.`
+        : "";
+  });
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const button = document.getElementById("submit-button");
+    button.disabled = true;
+    button.textContent = "Submitting...";
+
+    try {
+      const clerk = window.Clerk;
+
+      if (!clerk || !clerk.user || !clerk.session) {
+        throw new Error("Please sign in before submitting merchandise.");
+      }
+
+      const token = await clerk.session.getToken();
+
+      if (!token) {
+        throw new Error("Unable to verify your account. Please sign in again.");
+      }
+
+      const formData = new FormData(form);
+
+      const response = await fetch("/api/merch-submissions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`
+        },
+        body: formData
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "Your submission could not be saved.");
+      }
+
+      container.innerHTML = `
+        <div class="submission-success">
+          <h1>Submission Received</h1>
+          <p>Your merchandise suggestion has been submitted successfully.</p>
+          <p>Its current status is <strong>Pending Review</strong>.</p>
+          <p>You can check its progress in your submission history.</p>
+          <a href="my-merch-submissions.html" class="submit-button">
+            View Submission History
+          </a>
+        </div>
+      `;
+    } catch (error) {
+      showMessage(error.message || "Something went wrong.");
+      button.disabled = false;
+      button.textContent = "Submit Merchandise";
+    }
+  });
+}
+
+async function initialiseSubmissionPage() {
+  try {
+    const clerk = window.Clerk;
+
+    if (!clerk) {
+      throw new Error("Sign-in services could not be loaded. Please refresh the page.");
+    }
+
+    await clerk.load({
+      ui: {
+        ClerkUI: window.__internal_ClerkUICtor
+      }
+    });
+
+    if (!clerk.user || !clerk.session) {
+      container.innerHTML = `
+        <div class="submission-form-wrapper">
+          <h1>Sign In Required</h1>
+          <p>Please sign in to submit merchandise suggestions.</p>
+          <button type="button" id="sign-in-button" class="submit-button">
+            Sign In
+          </button>
+        </div>
+      `;
+
+      document.getElementById("sign-in-button").addEventListener("click", () => {
+        clerk.openSignIn();
+      });
+
+      return;
+    }
+
+    renderForm();
+  } catch (error) {
+    container.innerHTML = `
+      <div class="submission-form-wrapper">
+        <h1>Unable to Load Form</h1>
+        <p>${escapeHTML(error.message)}</p>
+      </div>
+    `;
+  }
+}
+
+window.addEventListener("load", initialiseSubmissionPage);
+  </script>
+
+</body>
+</html>
