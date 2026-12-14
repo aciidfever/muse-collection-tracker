@@ -648,57 +648,81 @@
   name="banner_url"
   type="hidden"
 >
-      </div>
+<div class="social-links">
 
-      <div class="profile-field">
-        <label for="twitter">Twitter / X</label>
-        <input
-          id="twitter"
-          name="twitter"
-          type="url"
-          placeholder="https://twitter.com/yourusername"
-        >
-      </div>
+  <details class="social-dropdown">
+    <summary>Twitter / X</summary>
+    <div class="profile-field">
+      <input
+        id="twitter"
+        name="twitter"
+        type="url"
+        placeholder="https://twitter.com/yourusername"
+      >
+    </div>
+  </details>
 
-      <div class="profile-field">
-        <label for="tiktok">TikTok</label>
-        <input
-          id="tiktok"
-          name="tiktok"
-          type="url"
-          placeholder="https://www.tiktok.com/@yourusername"
-        >
-      </div>
+  <details class="social-dropdown">
+    <summary>TikTok</summary>
+    <div class="profile-field">
+      <input
+        id="tiktok"
+        name="tiktok"
+        type="url"
+        placeholder="https://www.tiktok.com/@yourusername"
+      >
+    </div>
+  </details>
 
-      <div class="profile-field">
-        <label for="airbuds">Airbuds</label>
-        <input
-          id="airbuds"
-          name="airbuds"
-          type="url"
-          placeholder="https://airbuds.fm/yourusername"
-        >
-      </div>
+  <details class="social-dropdown">
+    <summary>Airbuds</summary>
+    <div class="profile-field">
+      <input
+        id="airbuds"
+        name="airbuds"
+        type="url"
+        placeholder="https://airbuds.fm/yourusername"
+      >
+    </div>
+  </details>
 
-      <div class="profile-field">
-        <label for="tumblr">Tumblr</label>
-        <input
-          id="tumblr"
-          name="tumblr"
-          type="url"
-          placeholder="https://yourusername.tumblr.com"
-        >
-      </div>
+  <details class="social-dropdown">
+    <summary>Tumblr</summary>
+    <div class="profile-field">
+      <input
+        id="tumblr"
+        name="tumblr"
+        type="url"
+        placeholder="https://yourusername.tumblr.com"
+      >
+    </div>
+  </details>
 
-      <div class="profile-field">
-        <label for="ao3">Archive of Our Own (AO3)</label>
-        <input
-          id="ao3"
-          name="ao3"
-          type="url"
-          placeholder="https://archiveofourown.org/users/yourusername"
-        >
-      </div>
+  <details class="social-dropdown">
+    <summary>Archive of Our Own (AO3)</summary>
+    <div class="profile-field">
+      <input
+        id="ao3"
+        name="ao3"
+        type="url"
+        placeholder="https://archiveofourown.org/users/yourusername"
+      >
+    </div>
+  </details>
+
+  <details class="social-dropdown">
+  <summary>Instagram</summary>
+  <div class="profile-field">
+    <input
+      id="instagram"
+      name="instagram"
+      type="url"
+      placeholder="https://www.instagram.com/yourusername"
+    >
+  </div>
+</details>
+
+</div>
 
       <p class="profile-help">
         All social links are optional. Leave any fields blank if you don't use that platform.
@@ -1238,12 +1262,12 @@ uploadBannerButton.addEventListener("click", () => {
           bio: document.getElementById("bio").value.trim(),
           favourite_album: document.getElementById("favourite-album").value,
 
-          instagram: document.getElementById("instagram").value.trim(),
           twitter: document.getElementById("twitter").value.trim(),
           tiktok: document.getElementById("tiktok").value.trim(),
           airbuds: document.getElementById("airbuds").value.trim(),
           tumblr: document.getElementById("tumblr").value.trim(),
           ao3: document.getElementById("ao3").value.trim(),
+          instagram: document.getElementById("instagram").value.trim(),
 
           is_public:
             document.getElementById("visibility").value === "1",
@@ -1286,9 +1310,6 @@ uploadBannerButton.addEventListener("click", () => {
         document.getElementById("favourite-album").value =
           profile.favourite_album || "";
 
-        document.getElementById("instagram").value =
-          profile.instagram || "";
-
         document.getElementById("twitter").value =
           profile.twitter || "";
 
@@ -1303,6 +1324,9 @@ uploadBannerButton.addEventListener("click", () => {
 
         document.getElementById("ao3").value =
           profile.ao3 || "";
+
+        document.getElementById("instagram").value =
+          profile.instagram || "";
 
         document.getElementById("visibility").value =
           profile.is_public === false || profile.is_public === 0
