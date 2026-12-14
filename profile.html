@@ -614,33 +614,40 @@
       </div>
 
       <div class="profile-field">
-        <label for="avatar-url">Or use a Profile Picture URL</label>
         <input
           id="avatar-url"
           name="avatar_url"
-          type="url"
-          placeholder="https://example.com/avatar.jpg"
+          type="hidden"
         >
       </div>
 
       <div class="profile-field">
-        <label for="banner-url">Profile Banner URL</label>
-        <input
-          id="banner-url"
-          name="banner_url"
-          type="url"
-          placeholder="https://example.com/banner.jpg"
-        >
-      </div>
+  <label for="banner-upload">Upload Profile Banner</label>
+  <input
+    id="banner-upload"
+    type="file"
+    accept="image/gif,image/png,image/jpeg,image/webp"
+  >
+  <div class="profile-help">
+    GIF, PNG, JPG or WebP. Maximum file size: 2 MB.
+  </div>
 
-      <div class="profile-field">
-        <label for="instagram">Instagram</label>
-        <input
-          id="instagram"
-          name="instagram"
-          type="url"
-          placeholder="https://www.instagram.com/yourusername/"
-        >
+  <button
+    type="button"
+    id="upload-banner-button"
+    class="profile-save-button"
+  >
+    Upload Banner
+  </button>
+
+  <div id="banner-upload-message"></div>
+</div>
+
+<input
+  id="banner-url"
+  name="banner_url"
+  type="hidden"
+>
       </div>
 
       <div class="profile-field">
@@ -1103,80 +1110,123 @@
         true
       );
 
-      // AVATAR UPLOAD
-      const avatarUploadInput = document.getElementById("avatar-upload");
-      const uploadAvatarButton = document.getElementById("upload-avatar-button");
-      const avatarUploadMessage = document.getElementById("avatar-upload-message");
+      // IMAGE UPLOADS
 
-      uploadAvatarButton.addEventListener("click", async () => {
-        const file = avatarUploadInput.files[0];
+async function uploadProfileImage(file, messageElement, button, input, urlInput, preview, isBanner) {
+  const allowedTypes = [
+    "image/gif",
+    "image/png",
+    "image/jpeg",
+    "image/webp"
+  ];
 
-        if (!file) {
-          avatarUploadMessage.textContent = "Please choose an image first.";
-          return;
-        }
+  if (!file) {
+    messageElement.textContent = "Please choose an image first.";
+    return;
+  }
 
-        const allowedTypes = [
-          "image/gif",
-          "image/png",
-          "image/jpeg",
-          "image/webp"
-        ];
+  if (!allowedTypes.includes(file.type)) {
+    messageElement.textContent =
+      "Please choose a GIF, PNG, JPG or WebP image.";
+    return;
+  }
 
-        if (!allowedTypes.includes(file.type)) {
-          avatarUploadMessage.textContent =
-            "Please choose a GIF, PNG, JPG or WebP image.";
-          return;
-        }
+  if (file.size > 2 * 1024 * 1024) {
+    messageElement.textContent =
+      "The image must be smaller than 2 MB.";
+    return;
+  }
 
-        if (file.size > 2 * 1024 * 1024) {
-          avatarUploadMessage.textContent =
-            "The image must be smaller than 2 MB.";
-          return;
-        }
+  button.disabled = true;
+  button.textContent = "Uploading...";
+  messageElement.textContent = "";
 
-        uploadAvatarButton.disabled = true;
-        uploadAvatarButton.textContent = "Uploading...";
-        avatarUploadMessage.textContent = "";
+  try {
+    const formData = new FormData();
+    formData.append("file", file);
 
-        try {
-          const formData = new FormData();
-          formData.append("file", file);
+    const currentToken = await clerk.session.getToken();
 
-          const currentToken = await clerk.session.getToken();
+    const response = await fetch("/api/avatar", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${currentToken}`
+      },
+      body: formData
+    });
 
-          const response = await fetch("/api/avatar", {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${currentToken}`
-            },
-            body: formData
-          });
+    const data = await response.json();
 
-          const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || "Could not upload your image.");
+    }
 
-          if (!response.ok) {
-            throw new Error(data.error || "Could not upload your avatar.");
-          }
+    const uploadedUrl = new URL(
+      data.avatar_url,
+      window.location.origin
+    ).href;
 
-          avatarInput.value = new URL(
-            data.avatar_url,
-            window.location.origin
-          ).href;
+    urlInput.value = uploadedUrl;
 
-          avatarInput.dispatchEvent(new Event("input", { bubbles: true }));
+    if (isBanner) {
+      preview.style.backgroundImage = `url("${uploadedUrl}")`;
+    } else {
+      preview.src = uploadedUrl;
+    }
 
-          avatarUploadMessage.textContent = "Avatar uploaded!";
+    messageElement.textContent = isBanner
+      ? "Banner uploaded!"
+      : "Avatar uploaded!";
 
-          avatarUploadInput.value = "";
-        } catch (error) {
-          console.error("Avatar upload error:", error);
-          avatarUploadMessage.textContent = error.message;
-        } finally {
-          uploadAvatarButton.disabled = false;
-          uploadAvatarButton.textContent = "Upload Avatar";
-        }
-      });
+    input.value = "";
+
+  } catch (error) {
+    console.error("Profile image upload error:", error);
+    messageElement.textContent = error.message;
+
+  } finally {
+    button.disabled = false;
+    button.textContent = isBanner
+      ? "Upload Banner"
+      : "Upload Avatar";
+  }
+}
+
+// AVATAR UPLOAD
+
+const avatarUploadInput = document.getElementById("avatar-upload");
+const uploadAvatarButton = document.getElementById("upload-avatar-button");
+const avatarUploadMessage = document.getElementById("avatar-upload-message");
+
+uploadAvatarButton.addEventListener("click", () => {
+  uploadProfileImage(
+    avatarUploadInput.files[0],
+    avatarUploadMessage,
+    uploadAvatarButton,
+    avatarUploadInput,
+    avatarInput,
+    document.getElementById("avatar-preview"),
+    false
+  );
+});
+
+// PROFILE BANNER UPLOAD
+
+const bannerUploadInput = document.getElementById("banner-upload");
+const uploadBannerButton = document.getElementById("upload-banner-button");
+const bannerUploadMessage = document.getElementById("banner-upload-message");
+
+uploadBannerButton.addEventListener("click", () => {
+  uploadProfileImage(
+    bannerUploadInput.files[0],
+    bannerUploadMessage,
+    uploadBannerButton,
+    bannerUploadInput,
+    bannerInput,
+    document.getElementById("banner-preview"),
+    true
+  );
+});
       
       // PROFILE DATA PAYLOAD
       function getProfilePayload() {
