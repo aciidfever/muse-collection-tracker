@@ -1162,9 +1162,9 @@ async function uploadProfileImage(file, messageElement, button, input, urlInput,
     }
 
     const uploadedUrl = new URL(
-      data.avatar_url,
-      window.location.origin
-    ).href;
+  data.image_url,
+  window.location.origin
+).href;
 
     urlInput.value = uploadedUrl;
 
