@@ -415,9 +415,9 @@
       const clerk = window.Clerk;
 
       if (!clerk) {
-        console.error("Clerk failed to load.");
-        return;
-      }
+  alert("Clerk failed to load. Please refresh the page.");
+  return;
+}
 
       try {
         await clerk.load({
