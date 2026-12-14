@@ -1279,7 +1279,20 @@ uploadBannerButton.addEventListener("click", () => {
         };
       }
 
-      async function saveProfileData() {
+async function saveProfileData() {
+  try {
+    return await apiRequest("/api/profile", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(getProfilePayload())
+    });
+  } catch (error) {
+    alert("Profile save error: " + error.message);
+    throw error;
+  }
+}
   alert("Banner URL: " + bannerInput.value);
 
   return await apiRequest("/api/profile", {
