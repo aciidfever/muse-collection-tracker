@@ -147,175 +147,187 @@
       }
     }
 
-    /* SUBMISSION PAGE */
 
-    .submission-page {
-      max-width: 850px;
-      margin: 45px auto;
-      padding: 0 20px;
-    }
+/* SUBMISSION PAGE */
 
-    .submission-heading {
-      margin-bottom: 28px;
-    }
+.submission-page {
+  max-width: 1000px;
+  margin: 45px auto;
+  padding: 0 20px;
+}
 
-    .submission-heading h1 {
-      font-family: "Playfair Display", serif;
-      color: #873b49;
-      font-size: 34px;
-      margin: 0 0 10px;
-    }
+.submission-form-wrapper {
+  width: 100%;
+}
 
-    .submission-heading p {
-      color: #777;
-      line-height: 1.7;
-      margin: 0;
-    }
+.submission-form-wrapper > h1 {
+  font-family: "Playfair Display", serif;
+  color: #873b49;
+  font-size: 34px;
+  margin: 0 0 10px;
+}
 
-    .submission-card {
-      background: white;
-      border: 1px solid #e8e1d9;
-      border-radius: 12px;
-      padding: 28px;
-    }
+.submission-form-wrapper > p {
+  color: #777;
+  line-height: 1.7;
+  margin: 0 0 28px;
+}
 
-    .submission-form {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-    }
+#merch-submission-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 
-    .form-field {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 0;
-    }
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #e8e1d9;
+  border-radius: 12px;
+}
 
-    .form-field.full-width {
-      grid-column: 1 / -1;
-    }
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
 
-    .form-field label {
-      color: #873b49;
-      font-size: 14px;
-      font-weight: 700;
-    }
+.form-group label {
+  color: #873b49;
+  font-size: 14px;
+  font-weight: 700;
+}
 
-    .optional-label {
-      font-size: 11px;
-      font-weight: 400;
-      color: #999;
-      margin-left: 6px;
-    }
+.optional-label {
+  font-size: 11px;
+  font-weight: 400;
+  color: #999;
+  margin-left: 6px;
+}
 
-    .form-field input,
-    .form-field select,
-    .form-field textarea {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 12px 13px;
-      border: 1px solid #e1d9d1;
-      border-radius: 8px;
-      background: #fff;
-      color: #333;
-      font-family: "DM Sans", sans-serif;
-      font-size: 14px;
-    }
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 13px;
+  border: 1px solid #e1d9d1;
+  border-radius: 8px;
+  background: #fff;
+  color: #333;
+  font-family: "DM Sans", sans-serif;
+  font-size: 14px;
+}
 
-    .form-field textarea {
-      min-height: 110px;
-      resize: vertical;
-    }
+.form-group textarea {
+  min-height: 110px;
+  resize: vertical;
+}
 
-    .form-field input:focus,
-    .form-field select:focus,
-    .form-field textarea:focus {
-      outline: none;
-      border-color: #873b49;
-    }
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: #873b49;
+}
 
-    .form-field input[type="file"] {
-      background: #f7f5f1;
-    }
+.form-group input[type="file"] {
+  background: #f7f5f1;
+}
 
-    .field-help {
-      color: #999;
-      font-size: 12px;
-      line-height: 1.5;
-    }
+.field-help {
+  color: #999;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0;
+}
 
-    .submission-actions {
-      grid-column: 1 / -1;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 15px;
-      margin-top: 5px;
-    }
+.submit-button {
+  display: inline-block;
+  width: fit-content;
+  border: none;
+  border-radius: 25px;
+  padding: 13px 28px;
+  background: #873b49;
+  color: white;
+  font-family: "DM Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+}
 
-    .submit-button {
-      border: none;
-      border-radius: 25px;
-      padding: 13px 28px;
-      background: #873b49;
-      color: white;
-      font-family: "DM Sans", sans-serif;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+.submit-button:hover {
+  background: #a51d29;
+}
 
-    .submit-button:hover {
-      background: #a51d29;
-    }
+.submit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 
-    .submit-button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
+.submission-message {
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  display: none;
+}
 
-    .submission-status {
-      grid-column: 1 / -1;
-      padding: 14px;
-      border-radius: 8px;
-      font-size: 14px;
-      display: none;
-    }
+.submission-message.success {
+  display: block;
+  background: #edf5ed;
+  color: #356b3b;
+}
 
-    .submission-status.success {
-      display: block;
-      background: #edf5ed;
-      color: #356b3b;
-    }
+.submission-message.error {
+  display: block;
+  background: #f9eeee;
+  color: #a51d29;
+}
 
-    .submission-status.error {
-      display: block;
-      background: #f9eeee;
-      color: #a51d29;
-    }
+.submission-success,
+.submission-form-wrapper:has(#sign-in-button) {
+  background: white;
+  border: 1px solid #e8e1d9;
+  border-radius: 12px;
+  padding: 28px;
+}
 
-    .submission-links {
-      margin-top: 22px;
-      text-align: center;
-    }
+@media (max-width: 600px) {
+  .submission-page {
+    margin: 30px auto;
+    padding: 0 14px;
+  }
 
-    .submission-links a {
-      color: #873b49;
-      font-size: 13px;
-      font-weight: 700;
-      text-decoration: none;
-    }
+  .submission-form-wrapper > h1 {
+    font-size: 28px;
+  }
 
-    .submission-links a:hover {
-      text-decoration: underline;
-    }
+  #merch-submission-form {
+    gap: 12px;
+  }
 
-    .submission-loading {
-      text-align: center;
-      padding: 70px 20px;
-      color: #777;
-    }
+  .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .form-group {
+    padding: 13px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    padding: 10px;
+    font-size: 13px;
+  }
+}
 
     @media (max-width: 600px) {
       .submission-page {
@@ -416,17 +428,21 @@ function renderForm() {
     .map(category => `<option value="${escapeHTML(category)}">${escapeHTML(category)}</option>`)
     .join("");
 
+  
   container.innerHTML = `
     <div class="submission-form-wrapper">
       <h1>Submit Merchandise</h1>
       <p>Suggest a Muse merchandise item for the archive. Submissions are reviewed before anything is added to the catalogue.</p>
 
       <form id="merch-submission-form">
+
+        <!-- 1. MERCHANDISE NAME -->
         <div class="form-group">
           <label for="name">Merchandise Name</label>
           <input id="name" name="name" type="text" required maxlength="200">
         </div>
 
+        <!-- 2. CATEGORY AND SUBCATEGORY -->
         <div class="form-grid">
           <div class="form-group">
             <label for="category">Category</label>
@@ -444,6 +460,7 @@ function renderForm() {
           </div>
         </div>
 
+        <!-- 3. AUTHENTICITY -->
         <div class="form-group">
           <label for="authenticity">Authenticity</label>
           <select id="authenticity" name="authenticity" required>
@@ -454,11 +471,13 @@ function renderForm() {
           </select>
         </div>
 
+        <!-- 4. DESCRIPTION -->
         <div class="form-group">
           <label for="description">Description <span class="optional-label">Optional</span></label>
           <textarea id="description" name="description" rows="4"></textarea>
         </div>
 
+        <!-- 5. RELEASE YEAR AND TOUR OR ALBUM -->
         <div class="form-grid">
           <div class="form-group">
             <label for="release_year">Release Year <span class="optional-label">Optional</span></label>
@@ -469,7 +488,10 @@ function renderForm() {
             <label for="tour_or_album">Tour or Album <span class="optional-label">Optional</span></label>
             <input id="tour_or_album" name="tour_or_album" type="text">
           </div>
+        </div>
 
+        <!-- 6. MANUFACTURER AND EXCLUSIVE TO -->
+        <div class="form-grid">
           <div class="form-group">
             <label for="manufacturer">Manufacturer <span class="optional-label">Optional</span></label>
             <input id="manufacturer" name="manufacturer" type="text">
@@ -479,18 +501,21 @@ function renderForm() {
             <label for="exclusive_to">Exclusive To <span class="optional-label">Optional</span></label>
             <input id="exclusive_to" name="exclusive_to" type="text">
           </div>
-
-          <div class="form-group">
-            <label for="limited_quantity">Limited Quantity <span class="optional-label">Optional</span></label>
-            <input id="limited_quantity" name="limited_quantity" type="text">
-          </div>
         </div>
 
+        <!-- 7. LIMITED QUANTITY -->
+        <div class="form-group">
+          <label for="limited_quantity">Limited Quantity <span class="optional-label">Optional</span></label>
+          <input id="limited_quantity" name="limited_quantity" type="text">
+        </div>
+
+        <!-- 8. ADDITIONAL NOTES -->
         <div class="form-group">
           <label for="notes">Additional Notes <span class="optional-label">Optional</span></label>
           <textarea id="notes" name="notes" rows="3"></textarea>
         </div>
 
+        <!-- 9. IMAGES -->
         <div class="form-group">
           <label for="images">Images <span class="optional-label">Optional</span></label>
           <input id="images" name="images" type="file" accept="image/gif,image/png,image/jpeg,image/webp" multiple>
