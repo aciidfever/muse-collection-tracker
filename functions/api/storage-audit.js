@@ -216,3 +216,119 @@ export async function onRequestGet({ request, env }) {
     );
   }
 }
+
+export async function onRequestDelete({ request, env }) {
+  try {
+    if (!(await verifyAdmin(request))) {
+      return Response.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    if (!env.AVATARS || !env.DB) {
+      return Response.json(
+        { success: false, error: "Storage or database binding is missing." },
+        { status: 500 }
+      );
+    }
+
+    const url = new URL(request.url);
+    const key = url.searchParams.get("key");
+
+    if (
+      !key ||
+      !(
+        /^avatars\/[a-f0-9-]+\.(gif|png|jpg|webp)$/i.test(key) ||
+        /^dashboard-banners\/[A-Za-z0-9_-]+\/[a-f0-9-]+\.(gif|png|jpg|webp)$/i.test(key)
+      )
+    ) {
+      return Response.json(
+        { success: false, error: "Invalid file key." },
+        { status: 400 }
+      );
+    }
+
+    // Recheck all profiles before deleting.
+    const profiles = await env.DB.prepare(`
+      SELECT avatar_url, banner_url, dashboard_banner_url
+      FROM user_profiles
+    `).all();
+
+    for (const profile of profiles.results || []) {
+      const activeKeys = [
+        getStoredKey(profile.avatar_url, request.url, "/api/avatar", "avatars/"),
+        getStoredKey(profile.banner_url, request.url, "/api/avatar", "avatars/"),
+        getStoredKey(
+          profile.dashboard_banner_url,
+          request.url,
+          "/api/dashboard-banner",
+          "dashboard-banners/"
+        )
+      ];
+
+      if (activeKeys.includes(key)) {
+        return Response.json(
+          {
+            success: false,
+            error: "This file is currently used by a profile and cannot be deleted."
+          },
+          { status: 409 }
+        );
+      }
+    }
+
+    // Verify the file and its ownership metadata.
+    const object = await env.AVATARS.get(key);
+
+    if (!object) {
+      return Response.json(
+        { success: false, error: "File not found." },
+        { status: 404 }
+      );
+    }
+
+    const owner = object.customMetadata?.owner;
+
+    if (!owner || typeof owner !== "string") {
+      return Response.json(
+        {
+          success: false,
+          error: "File ownership could not be verified. Nothing was deleted."
+        },
+        { status: 403 }
+      );
+    }
+
+    if (
+      key.startsWith("dashboard-banners/") &&
+      !key.startsWith(`dashboard-banners/${owner}/`)
+    ) {
+      return Response.json(
+        {
+          success: false,
+          error: "File ownership does not match its folder. Nothing was deleted."
+        },
+        { status: 403 }
+      );
+    }
+
+    await env.AVATARS.delete(key);
+
+    return Response.json({
+      success: true,
+      deleted: key
+    });
+
+  } catch (error) {
+    console.error("Storage cleanup error:", error);
+
+    return Response.json(
+      {
+        success: false,
+        error: "The file could not be safely deleted."
+      },
+      { status: 500 }
+    );
+  }
+}
