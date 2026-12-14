@@ -303,6 +303,28 @@
       border: 0;
       border-top: 1px solid #ddd5ce;
     }
+
+    .submission-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.submission-image {
+  max-width: 220px;
+}
+
+.submission-image-preview {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #f7f5f1;
+}
   </style>
 </head>
 
@@ -537,6 +559,18 @@ window.addEventListener("load", async () => {
 
           <div class="admin-message" id="merch-editor-message"></div>
         </div>
+      </section>
+
+      
+      <section class="admin-section" id="merch-submissions-section">
+        <h2>Community Merchandise Submissions</h2>
+        <p>Review merchandise suggestions submitted by community members.</p>
+
+        <div id="merch-submissions-message" class="admin-message">
+          Loading submissions...
+        </div>
+
+        <div id="merch-submissions-list"></div>
       </section>
 
       <section class="admin-section" id="admin-tags-section">
@@ -1175,9 +1209,153 @@ merchSearchResults.addEventListener("click", event => {
 
     memberSearch.addEventListener("change", loadAdminMemberTags);
 
+    // COMMUNITY MERCHANDISE SUBMISSIONS
+
+async function loadMerchSubmissions() {
+  const message = document.getElementById("merch-submissions-message");
+  const list = document.getElementById("merch-submissions-list");
+
+  message.textContent = "Loading submissions...";
+  list.innerHTML = "";
+
+  try {
+    const data = await apiRequest("/api/admin-merch-submissions");
+    const submissions = data.submissions || [];
+
+    if (!submissions.length) {
+      message.textContent = "There are no merchandise submissions yet.";
+      return;
+    }
+
+    message.textContent = "";
+
+    list.innerHTML = submissions.map(submission => `
+      <div class="admin-card">
+        <h3>${escapeHTML(submission.name)}</h3>
+        <p><strong>Category:</strong> ${escapeHTML(submission.category)} — ${escapeHTML(submission.subcategory)}</p>
+        <p><strong>Authenticity:</strong> ${escapeHTML(submission.authenticity)}</p>
+        <p><strong>Status:</strong> ${escapeHTML(submission.status)}</p>
+        ${submission.description ? `<p><strong>Description:</strong> ${escapeHTML(submission.description)}</p>` : ""}
+        ${submission.release_year ? `<p><strong>Release year:</strong> ${escapeHTML(String(submission.release_year))}</p>` : ""}
+        ${submission.tour_or_album ? `<p><strong>Tour or album:</strong> ${escapeHTML(submission.tour_or_album)}</p>` : ""}
+        ${submission.manufacturer ? `<p><strong>Manufacturer:</strong> ${escapeHTML(submission.manufacturer)}</p>` : ""}
+        ${submission.exclusive_to ? `<p><strong>Exclusive to:</strong> ${escapeHTML(submission.exclusive_to)}</p>` : ""}
+        ${submission.limited_quantity ? `<p><strong>Limited quantity:</strong> ${escapeHTML(submission.limited_quantity)}</p>` : ""}
+        ${submission.notes ? `<p><strong>Notes:</strong> ${escapeHTML(submission.notes)}</p>` : ""}
+        <p><strong>Submitted:</strong> ${escapeHTML(submission.submitted_at || "")}</p>
+
+        ${submission.admin_note ? `<p><strong>Admin note:</strong> ${escapeHTML(submission.admin_note)}</p>` : ""}
+
+        ${submission.images?.length ? `
+          <div class="submission-images">
+            ${submission.images.map((image, index) => `
+              <div class="submission-image">
+                <p>Image ${index + 1}</p>
+                  <img
+                    class="submission-image-preview"
+                    data-key="${escapeHTML(image.image_path)}"
+                    alt="Submitted image ${index + 1}"
+                  >
+                </div>
+              `).join("")}
+          </div>
+        ` : "<p>No images uploaded.</p>"}
+
+        ${submission.status === "pending" ? `
+          <div class="submission-review">
+            <label>Admin note</label>
+            <textarea class="submission-admin-note" data-id="${escapeHTML(submission.id)}"
+              placeholder="Add a note (required when denying)..."></textarea>
+            <button type="button" class="approve-submission" data-id="${escapeHTML(submission.id)}">
+              Approve
+            </button>
+            <button type="button" class="deny-submission" data-id="${escapeHTML(submission.id)}">
+              Deny
+            </button>
+          </div>
+        ` : ""}
+      </div>
+    `).join("");
+
+        // LOAD PRIVATE SUBMISSION IMAGE PREVIEWS
+    const imagePreviews = list.querySelectorAll(".submission-image-preview");
+
+    for (const img of imagePreviews) {
+      try {
+        const response = await fetch(
+          `/api/merch-submission-image?key=${encodeURIComponent(img.dataset.key)}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Image could not be loaded.");
+        }
+
+        const blob = await response.blob();
+        img.src = URL.createObjectURL(blob);
+
+      } catch (error) {
+        img.alt = "Could not load this submitted image.";
+      }
+    }
+
+  } catch (error) {
+    message.textContent = error.message || "Could not load submissions.";
+  }
+}
+
+    // HANDLE SUBMISSION REVIEWS
+document.getElementById("merch-submissions-list").addEventListener("click", async (event) => {
+  const approveButton = event.target.closest(".approve-submission");
+  const denyButton = event.target.closest(".deny-submission");
+
+  if (!approveButton && !denyButton) return;
+
+  const button = approveButton || denyButton;
+  const id = button.dataset.id;
+  const action = approveButton ? "approved" : "denied";
+
+  const noteField = document.querySelector(
+    `.submission-admin-note[data-id="${id}"]`
+  );
+
+  const admin_note = noteField ? noteField.value.trim() : "";
+
+  if (action === "denied" && !admin_note) {
+    alert("Please enter an admin note explaining why this submission is being denied.");
+    return;
+  }
+
+  button.disabled = true;
+
+  try {
+    await apiRequest("/api/admin-merch-submissions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        id,
+        action,
+        admin_note
+      })
+    });
+
+    await loadMerchSubmissions();
+  } catch (error) {
+    alert(error.message || "Could not update submission.");
+    button.disabled = false;
+  }
+});
+    
     // INITIAL PAGE LOAD
 
-    await loadUpdates();
+await loadUpdates();
+await loadMerchSubmissions();
 
   } catch (error) {
     container.innerHTML = `
