@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>My Merchandise Submissions | Muse Archive</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <script
+    defer
+    crossorigin="anonymous"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+  ></script>
+  <script
+    defer
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+  ></script>
+
+  <style>
+    .history-page {
+      max-width: 1100px;
+      margin: 60px auto;
+      padding: 0 24px;
+    }
+
+    .history-page h1 {
+      font-family: "Playfair Display", serif;
+      margin-bottom: 10px;
+    }
+
+    .history-intro {
+      color: #999;
+      margin-bottom: 35px;
+    }
+
+    .submission-list {
+      display: grid;
+      gap: 20px;
+    }
+
+    .submission-card {
+      background: #111;
+      border: 1px solid #292929;
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .submission-card h2 {
+      font-size: 20px;
+      margin: 0 0 12px;
+    }
+
+    .submission-meta {
+      color: #aaa;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .submission-status {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 12px;
+      background: #292929;
+      color: #ddd;
+    }
+
+    .submission-status.pending {
+      background: #55451f;
+      color: #f5d98a;
+    }
+
+    .submission-status.approved {
+      background: #1d4930;
+      color: #9be0b2;
+    }
+
+    .submission-status.denied {
+      background: #54252a;
+      color: #ffadb5;
+    }
+
+    .admin-note {
+      margin-top: 18px;
+      padding: 16px;
+      border-left: 3px solid #a51d29;
+      background: #191919;
+      border-radius: 4px;
+    }
+
+    .admin-note strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .history-message {
+      padding: 24px;
+      background: #111;
+      border: 1px solid #292929;
+      border-radius: 10px;
+      color: #aaa;
+    }
+
+    .history-actions {
+      margin-top: 30px;
+    }
+
+    .history-actions a {
+      display: inline-block;
+      background: #873b49;
+      color: white;
+      text-decoration: none;
+      padding: 12px 20px;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 600px) {
+      .history-page {
+        margin: 35px auto;
+        padding: 0 16px;
+      }
+
+      .submission-card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="site-header">
+    <nav class="navbar">
+      <a href="index.html" class="logo">
+        <img src="images/muse-archive-logo.png" alt="Muse Archive" class="nav-logo">
+      </a>
+
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="singles-eps.html">Collections</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+
+      <div class="nav-account">
+        <button type="button" class="login-button">Log in</button>
+        <button type="button" class="signup-button">Create account</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="history-page">
+    <h1>My Merchandise Submissions</h1>
+    <p class="history-intro">
+      Track your merchandise suggestions and see updates from the Muse Archive team.
+    </p>
+
+    <div id="history-container">
+      <div class="history-message">Loading your submissions...</div>
+    </div>
+
+    <div class="history-actions">
+      <a href="submit-merch.html">Submit More Merchandise</a>
+    </div>
+  </main>
+
+  <script>
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function formatDate(value) {
+  if (!value) return "Unknown date";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "Unknown date";
+
+  return date.toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "long",
+    day: "numeric"
+  });
+}
+
+function renderSubmissions(submissions) {
+  const container = document.getElementById("history-container");
+
+  if (!submissions.length) {
+    container.innerHTML = `
+      <div class="history-message">
+        You haven't submitted any merchandise suggestions yet.
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="submission-list">
+      ${submissions.map(item => {
+        const status = String(item.status || "pending").toLowerCase();
+        const statusClass = ["pending", "approved", "denied"].includes(status)
+          ? status
+          : "pending";
+
+        return `
+          <article class="submission-card">
+            <h2>${escapeHTML(item.name)}</h2>
+
+            <div class="submission-meta">
+              <div>${escapeHTML(item.category)} · ${escapeHTML(item.subcategory)}</div>
+              <div>Authenticity: ${escapeHTML(item.authenticity)}</div>
+              <div>Submitted: ${formatDate(item.submitted_at)}</div>
+              ${item.reviewed_at
+                ? `<div>Reviewed: ${formatDate(item.reviewed_at)}</div>`
+                : ""}
+              <div>${Number(item.image_count) || 0} uploaded image(s)</div>
+            </div>
+
+            <span class="submission-status ${statusClass}">
+              ${escapeHTML(status.charAt(0).toUpperCase() + status.slice(1))}
+            </span>
+
+            ${status === "denied" && item.admin_note
+              ? `
+                <div class="admin-note">
+                  <strong>Admin Note</strong>
+                  <p>${escapeHTML(item.admin_note)}</p>
+                </div>
+              `
+              : ""}
+          </article>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+async function initialiseHistoryPage() {
+  const container = document.getElementById("history-container");
+
+  try {
+    const clerk = window.Clerk;
+
+    if (!clerk) {
+      throw new Error("Sign-in services could not be loaded. Please refresh the page.");
+    }
+
+    await clerk.load({
+      ui: {
+        ClerkUI: window.__internal_ClerkUICtor
+      }
+    });
+
+    if (!clerk.user || !clerk.session) {
+      container.innerHTML = `
+        <div class="history-message">
+          <p>Please sign in to view your merchandise submissions.</p>
+          <button type="button" id="history-sign-in" class="login-button">
+            Sign In
+          </button>
+        </div>
+      `;
+
+      document.getElementById("history-sign-in").addEventListener("click", () => {
+        clerk.openSignIn();
+      });
+
+      return;
+    }
+
+    const token = await clerk.session.getToken();
+
+    if (!token) {
+      throw new Error("Unable to verify your account. Please sign in again.");
+    }
+
+    const response = await fetch("/api/my-merch-submissions", {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Could not load your submissions.");
+    }
+
+    renderSubmissions(result.submissions || []);
+
+  } catch (error) {
+    console.error("Submission history error:", error);
+
+    container.innerHTML = `
+      <div class="history-message">
+        ${escapeHTML(error.message || "Could not load your submissions.")}
+      </div>
+    `;
+  }
+}
+
+window.addEventListener("load", initialiseHistoryPage);
+  </script>
+
+</body>
+</html>
