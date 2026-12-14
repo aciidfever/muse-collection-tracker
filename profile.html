@@ -736,8 +736,8 @@
         </select>
       </div>
 
-      <button class="profile-save-button" type="submit">
-        Save Profile
+      <button type="submit" class="profile-save-button">
+        Save All Profile Changes
       </button>
 
       <div id="profile-message"></div>
@@ -1174,7 +1174,7 @@
           avatarInput.dispatchEvent(new Event("input", { bubbles: true }));
 
           avatarUploadMessage.textContent =
-            "Avatar uploaded! Click Save Profile to apply it.";
+            "Avatar uploaded!";
 
           avatarUploadInput.value = "";
         } catch (error) {
@@ -1187,7 +1187,6 @@
       });
 
       // DASHBOARD BANNER ELEMENTS
-
       const dashboardBannerUpload = document.getElementById("dashboard-banner-upload");
       const dashboardBannerEditor = document.getElementById("dashboard-banner-editor");
       const dashboardBannerCrop = document.getElementById("dashboard-banner-crop");
@@ -1409,7 +1408,6 @@
       }
 
       // SAVE PROFILE
-
       form.addEventListener("submit", async event => {
         event.preventDefault();
 
@@ -1417,7 +1415,7 @@
 
         try {
           await saveProfileData();
-          message.textContent = "Your profile has been saved!";
+          message.textContent = "Profile saved!";
         } catch (error) {
           message.textContent = error.message;
         }
