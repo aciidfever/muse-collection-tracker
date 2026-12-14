@@ -660,25 +660,31 @@ window.addEventListener("load", async () => {
       </section>
     `;
 
-    // SHARED API REQUEST
+// SHARED API REQUEST
 
-    async function apiRequest(url, options = {}) {
-      const response = await fetch(url, {
-        ...options,
-        headers: {
-          ...(options.headers || {}),
-          Authorization: `Bearer ${token}`
-        }
-      });
+async function apiRequest(url, options = {}) {
+  const freshToken = await navClerk.session.getToken();
 
-      const data = await response.json();
+  if (!freshToken) {
+    throw new Error("Your session has expired. Please sign in again.");
+  }
 
-      if (!response.ok) {
-        throw new Error(data.error || "Request failed.");
-      }
-
-      return data;
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      ...(options.headers || {}),
+      Authorization: `Bearer ${freshToken}`
     }
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Request failed.");
+  }
+
+  return data;
+}
 
     // ANNOUNCEMENTS
 
