@@ -1185,6 +1185,39 @@ window.addEventListener("load", async () => {
     });
   }
 
+  function extractSocialUsername(platform, value) {
+  if (!value) return "";
+
+  try {
+    const url = new URL(value);
+
+    switch (platform) {
+      case "twitter":
+        return url.pathname.replace(/^\/|\/$/g, "");
+
+      case "instagram":
+        return url.pathname.replace(/^\/|\/$/g, "");
+
+      case "tiktok":
+        return url.pathname.replace(/^\/@?/, "").replace(/\/$/, "");
+
+      case "airbuds":
+        return url.pathname.replace(/^\/|\/$/g, "");
+
+      case "tumblr":
+        return url.hostname.replace(/\.tumblr\.com$/i, "");
+
+      case "ao3":
+        return url.pathname.split("/").filter(Boolean).pop() || "";
+
+      default:
+        return value;
+    }
+  } catch {
+    return value;
+  }
+}
+  
   // LOAD PROFILE
   async function loadProfile() {
     const data = await apiRequest("/api/profile");
@@ -1199,12 +1232,23 @@ window.addEventListener("load", async () => {
     document.getElementById("bio").value = profile.bio || "";
     document.getElementById("favourite-album").value = profile.favourite_album || "";
 
-    document.getElementById("twitter").value = profile.twitter || "";
-    document.getElementById("tiktok").value = profile.tiktok || "";
-    document.getElementById("airbuds").value = profile.airbuds || "";
-    document.getElementById("tumblr").value = profile.tumblr || "";
-    document.getElementById("ao3").value = profile.ao3 || "";
-    document.getElementById("instagram").value = profile.instagram || "";
+    document.getElementById("twitter").value =
+  extractSocialUsername("twitter", profile.twitter);
+
+document.getElementById("tiktok").value =
+  extractSocialUsername("tiktok", profile.tiktok);
+
+document.getElementById("airbuds").value =
+  extractSocialUsername("airbuds", profile.airbuds);
+
+document.getElementById("tumblr").value =
+  extractSocialUsername("tumblr", profile.tumblr);
+
+document.getElementById("ao3").value =
+  extractSocialUsername("ao3", profile.ao3);
+
+document.getElementById("instagram").value =
+  extractSocialUsername("instagram", profile.instagram);
 
     document.getElementById("visibility").value =
       profile.is_public === false || profile.is_public === 0 ? "0" : "1";
