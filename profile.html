@@ -12,18 +12,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
-  <script
-  defer
-  crossorigin="anonymous"
-  src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
-></script>
+  <script defer crossorigin="anonymous" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"></script>
 
-<script
-  defer
-  crossorigin="anonymous"
-  data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
-  src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
-></script>
+  <script
+    defer
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+  ></script>
 
   <style>
     .profile-editor {
@@ -32,91 +28,91 @@
       padding: 0 20px;
     }
 
-/* NAVIGATION */
-.site-header .navbar {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 0;
-}
+    /* NAVIGATION */
+    .site-header .navbar {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0;
+    }
 
-.site-header .navbar .logo {
-  position: absolute;
-  left: 25px;
-  display: flex;
-  align-items: center;
-}
+    .site-header .navbar .logo {
+      position: absolute;
+      left: 25px;
+      display: flex;
+      align-items: center;
+    }
 
- .site-header .navbar .logo img {
-    display: block;
-    height: 44px;
-    width: auto;
-    object-fit: contain;
-  }
+    .site-header .navbar .logo img {
+      display: block;
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+    }
 
-.site-header .navbar .nav-links {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex: none;
-  margin: 0 auto;
-  gap: 28px;
-}
+    .site-header .navbar .nav-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: none;
+      margin: 0 auto;
+      gap: 28px;
+    }
 
-.site-header .navbar .nav-account {
-  position: absolute;
-  right: 35px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
+    .site-header .navbar .nav-account {
+      position: absolute;
+      right: 35px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-.nav-account button {
-  padding: 9px 16px;
-  border: 1px solid #873b49;
-  border-radius: 20px;
-  background: transparent;
-  color: #873b49;
-  font-family: "DM Sans", sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-}
+    .nav-account button {
+      padding: 9px 16px;
+      border: 1px solid #873b49;
+      border-radius: 20px;
+      background: transparent;
+      color: #873b49;
+      font-family: "DM Sans", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
 
-.nav-account .signup-button {
-  background: #873b49;
-  color: white;
-}
+    .nav-account .signup-button {
+      background: #873b49;
+      color: white;
+    }
 
-.nav-account button:hover {
-  background: #a51d29;
-  border-color: #a51d29;
-  color: white;
-}
+    .nav-account button:hover {
+      background: #a51d29;
+      border-color: #a51d29;
+      color: white;
+    }
 
-.nav-profile-link {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #873b49;
-  color: #873b49;
-  font-weight: 700;
-  text-decoration: none;
-  flex-shrink: 0;
-}
+    .nav-profile-link {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #873b49;
+      color: #873b49;
+      font-weight: 700;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
 
-.nav-profile-link img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-    
+    .nav-profile-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
     .profile-editor h1,
     .showcase-section h2 {
       font-family: "Playfair Display", serif;
@@ -547,14 +543,12 @@
       }
     }
   </style>
-
-  </head>
+</head>
 
 <body>
 
-  <header class="site-header">
+<header class="site-header">
   <nav class="navbar">
-
     <a href="index.html" class="logo">
       <img src="images/muse-archive-logo.png" alt="Muse Archive" class="nav-logo">
     </a>
@@ -570,1615 +564,1386 @@
       <button type="button" class="login-button">Log in</button>
       <button type="button" class="signup-button">Create account</button>
     </div>
-
   </nav>
 </header>
 
-  <main class="profile-editor">
+<main class="profile-editor">
 
-    <h1>Edit Your Profile</h1>
-    <p>Customise your Muse Archive profile.</p>
+  <h1>Edit Your Profile</h1>
+  <p>Customise your Muse Archive profile.</p>
 
-    <form class="profile-form" id="profile-form">
+  <form class="profile-form" id="profile-form">
 
-      <div class="profile-banner-preview" id="banner-preview"></div>
+    <div class="profile-banner-preview" id="banner-preview"></div>
 
-      <img
-        class="profile-avatar-preview"
-        id="avatar-preview"
-        src="https://placehold.co/110x110?text=Avatar"
-        alt="Profile picture preview"
-      >
-
-      <div class="profile-field">
-        <label for="username">Username</label>
-        <input
-          id="username"
-          name="username"
-          required
-          minlength="3"
-          maxlength="24"
-          pattern="[A-Za-z0-9_]+"
-          placeholder="YourUsername"
-        >
-        <div class="profile-help">
-          3–24 characters. Letters, numbers and underscores only.
-        </div>
-      </div>
-
-      <div class="profile-field">
-        <label for="display-name">Display Name</label>
-        <input
-          id="display-name"
-          name="display_name"
-          maxlength="50"
-          placeholder="Your display name"
-        >
-      </div>
-
-      <div class="profile-field">
-        <label for="avatar-upload">Upload Profile Picture</label>
-        <input
-          id="avatar-upload"
-          type="file"
-          accept="image/gif,image/png,image/jpeg,image/webp"
-        >
-        <div class="profile-help">
-          GIF, PNG, JPG or WebP. Maximum file size: 2 MB.
-        </div>
-        <button type="button" id="upload-avatar-button" class="profile-save-button">
-          Upload Avatar
-        </button>
-        <div id="avatar-upload-message"></div>
-      </div>
-
-      <div class="profile-field">
-        <input
-          id="avatar-url"
-          name="avatar_url"
-          type="hidden"
-        >
-      </div>
-
-      <div class="profile-field">
-  <label for="banner-upload">Upload Profile Banner</label>
-  <input
-    id="banner-upload"
-    type="file"
-    accept="image/gif,image/png,image/jpeg,image/webp"
-  >
-  <div class="profile-help">
-    GIF, PNG, JPG or WebP. Maximum file size: 2 MB.
-  </div>
-
-  <button
-    type="button"
-    id="upload-banner-button"
-    class="profile-save-button"
-  >
-    Upload Banner
-  </button>
-
-  <div id="banner-upload-message"></div>
-</div>
-
-<input
-  id="banner-url"
-  name="banner_url"
-  type="hidden"
->
-<div class="social-links">
-
-  <details class="social-dropdown">
-    <summary>Twitter / X</summary>
-    <div class="profile-field">
-      <input
-        id="twitter"
-        name="twitter"
-        type="url"
-        placeholder="https://twitter.com/yourusername"
-      >
-    </div>
-  </details>
-
-  <details class="social-dropdown">
-    <summary>TikTok</summary>
-    <div class="profile-field">
-      <input
-        id="tiktok"
-        name="tiktok"
-        type="url"
-        placeholder="https://www.tiktok.com/@yourusername"
-      >
-    </div>
-  </details>
-
-  <details class="social-dropdown">
-    <summary>Airbuds</summary>
-    <div class="profile-field">
-      <input
-        id="airbuds"
-        name="airbuds"
-        type="url"
-        placeholder="https://airbuds.fm/yourusername"
-      >
-    </div>
-  </details>
-
-  <details class="social-dropdown">
-    <summary>Tumblr</summary>
-    <div class="profile-field">
-      <input
-        id="tumblr"
-        name="tumblr"
-        type="url"
-        placeholder="https://yourusername.tumblr.com"
-      >
-    </div>
-  </details>
-
-  <details class="social-dropdown">
-    <summary>Archive of Our Own (AO3)</summary>
-    <div class="profile-field">
-      <input
-        id="ao3"
-        name="ao3"
-        type="url"
-        placeholder="https://archiveofourown.org/users/yourusername"
-      >
-    </div>
-  </details>
-
-  <details class="social-dropdown">
-  <summary>Instagram</summary>
-  <div class="profile-field">
-    <input
-      id="instagram"
-      name="instagram"
-      type="url"
-      placeholder="https://www.instagram.com/yourusername"
+    <img
+      class="profile-avatar-preview"
+      id="avatar-preview"
+      src="https://placehold.co/110x110?text=Avatar"
+      alt="Profile picture preview"
     >
-  </div>
-</details>
 
-</div>
+    <div class="profile-field">
+      <label for="username">Username</label>
+      <input id="username" name="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="YourUsername">
+      <div class="profile-help">3–24 characters. Letters, numbers and underscores only.</div>
+    </div>
 
-      <p class="profile-help">
-        All social links are optional. Leave any fields blank if you don't use that platform.
-      </p>
+    <div class="profile-field">
+      <label for="display-name">Display Name</label>
+      <input id="display-name" name="display_name" maxlength="50" placeholder="Your display name">
+    </div>
 
-      <div class="profile-field">
-        <label for="bio">Biography</label>
-        <textarea
-          id="bio"
-          name="bio"
-          maxlength="300"
-          placeholder="Tell everyone a little about yourself..."
-        ></textarea>
-        <div class="profile-help">Maximum 300 characters.</div>
-      </div>
+    <div class="profile-field">
+      <label for="avatar-upload">Upload Profile Picture</label>
+      <input id="avatar-upload" type="file" accept="image/gif,image/png,image/jpeg,image/webp">
+      <div class="profile-help">GIF, PNG, JPG or WebP. Maximum file size: 2 MB.</div>
+      <button type="button" id="upload-avatar-button" class="profile-save-button">Upload Avatar</button>
+      <div id="avatar-upload-message"></div>
+    </div>
 
-      <div class="profile-field">
-        <label for="favourite-album">Favourite Muse Album</label>
-        <select id="favourite-album" name="favourite_album">
-          <option value="">Select an album</option>
-          <option>Showbiz</option>
-          <option>Origin of Symmetry</option>
-          <option>Absolution</option>
-          <option>Black Holes and Revelations</option>
-          <option>The Resistance</option>
-          <option>The 2nd Law</option>
-          <option>Drones</option>
-          <option>Simulation Theory</option>
-          <option>Will of the People</option>
-          <option>The Wow! Signal</option>
-        </select>
-      </div>
+    <input id="avatar-url" name="avatar_url" type="hidden">
 
-      <div class="profile-field">
-        <label for="visibility">Profile Visibility</label>
-        <select id="visibility" name="is_public">
-          <option value="1">Public — Everyone can view my profile</option>
-          <option value="0">Private — Only I can view my profile</option>
-        </select>
-      </div>
+    <div class="profile-field">
+      <label for="banner-upload">Upload Profile Banner</label>
+      <input id="banner-upload" type="file" accept="image/gif,image/png,image/jpeg,image/webp">
+      <div class="profile-help">GIF, PNG, JPG or WebP. Maximum file size: 2 MB.</div>
+      <button type="button" id="upload-banner-button" class="profile-save-button">Upload Banner</button>
+      <div id="banner-upload-message"></div>
+    </div>
 
-      <button type="submit" class="profile-save-button">
-        Save All Profile Changes
-      </button>
+    <input id="banner-url" name="banner_url" type="hidden">
 
-      <div id="profile-message"></div>
-
-    </form>
-
-    <!-- DASHBOARD BANNER MANAGER -->
-    <section class="showcase-section" id="dashboard-banner-section">
-
-      <h2>Dashboard Banner</h2>
-
-      <p class="showcase-intro">
-        Upload an image to personalise the right side of your dashboard.
-        Drag the image to choose which part appears and adjust the zoom
-        before saving.
-      </p>
-
-      <div class="profile-field">
-        <label for="dashboard-banner-upload">Upload Dashboard Banner</label>
-        <input
-          id="dashboard-banner-upload"
-          type="file"
-          accept="image/gif,image/png,image/jpeg,image/webp"
-        >
-        <div class="profile-help">
-          GIF, PNG, JPG or WebP. Maximum file size: 2 MB.
-        </div>
-      </div>
-
-      <div id="dashboard-banner-editor" hidden>
-
+    <div class="social-links">
+      <details class="social-dropdown">
+        <summary>Twitter / X</summary>
         <div class="profile-field">
-          <label>Adjust your banner</label>
-
-          <div id="dashboard-banner-crop">
-            <img
-              id="dashboard-banner-crop-image"
-              alt="Dashboard banner crop preview"
-              draggable="false"
-            >
-          </div>
+          <input id="twitter" name="twitter" type="url" placeholder="https://twitter.com/yourusername">
         </div>
+      </details>
 
+      <details class="social-dropdown">
+        <summary>TikTok</summary>
         <div class="profile-field">
-          <label for="dashboard-banner-zoom">Zoom</label>
-          <input
-            id="dashboard-banner-zoom"
-            type="range"
-            min="1"
-            max="3"
-            step="0.05"
-            value="1"
-          >
+          <input id="tiktok" name="tiktok" type="url" placeholder="https://www.tiktok.com/@yourusername">
         </div>
+      </details>
 
-        <p class="profile-help">
-          Drag the image inside the preview to adjust its position.
-        </p>
+      <details class="social-dropdown">
+        <summary>Airbuds</summary>
+        <div class="profile-field">
+          <input id="airbuds" name="airbuds" type="url" placeholder="https://airbuds.fm/yourusername">
+        </div>
+      </details>
 
+      <details class="social-dropdown">
+        <summary>Tumblr</summary>
+        <div class="profile-field">
+          <input id="tumblr" name="tumblr" type="url" placeholder="https://yourusername.tumblr.com">
+        </div>
+      </details>
+
+      <details class="social-dropdown">
+        <summary>Archive of Our Own (AO3)</summary>
+        <div class="profile-field">
+          <input id="ao3" name="ao3" type="url" placeholder="https://archiveofourown.org/users/yourusername">
+        </div>
+      </details>
+
+      <details class="social-dropdown">
+        <summary>Instagram</summary>
+        <div class="profile-field">
+          <input id="instagram" name="instagram" type="url" placeholder="https://www.instagram.com/yourusername">
+        </div>
+      </details>
+    </div>
+
+    <p class="profile-help">
+      All social links are optional. Leave any fields blank if you don't use that platform.
+    </p>
+
+    <div class="profile-field">
+      <label for="bio">Biography</label>
+      <textarea id="bio" name="bio" maxlength="300" placeholder="Tell everyone a little about yourself..."></textarea>
+      <div class="profile-help">Maximum 300 characters.</div>
+    </div>
+
+    <div class="profile-field">
+      <label for="favourite-album">Favourite Muse Album</label>
+      <select id="favourite-album" name="favourite_album">
+        <option value="">Select an album</option>
+        <option>Showbiz</option>
+        <option>Origin of Symmetry</option>
+        <option>Absolution</option>
+        <option>Black Holes and Revelations</option>
+        <option>The Resistance</option>
+        <option>The 2nd Law</option>
+        <option>Drones</option>
+        <option>Simulation Theory</option>
+        <option>Will of the People</option>
+        <option>The Wow! Signal</option>
+      </select>
+    </div>
+
+    <div class="profile-field">
+      <label for="visibility">Profile Visibility</label>
+      <select id="visibility" name="is_public">
+        <option value="1">Public — Everyone can view my profile</option>
+        <option value="0">Private — Only I can view my profile</option>
+      </select>
+    </div>
+
+    <button type="submit" class="profile-save-button">Save All Profile Changes</button>
+    <div id="profile-message"></div>
+
+  </form>
+
+  <!-- DASHBOARD BANNER MANAGER -->
+  <section class="showcase-section" id="dashboard-banner-section">
+    <h2>Dashboard Banner</h2>
+
+    <p class="showcase-intro">
+      Upload an image to personalise the right side of your dashboard.
+      Drag the image to choose which part appears and adjust the zoom
+      before saving.
+    </p>
+
+    <div class="profile-field">
+      <label for="dashboard-banner-upload">Upload Dashboard Banner</label>
+      <input id="dashboard-banner-upload" type="file" accept="image/gif,image/png,image/jpeg,image/webp">
+      <div class="profile-help">GIF, PNG, JPG or WebP. Maximum file size: 2 MB.</div>
+    </div>
+
+    <div id="dashboard-banner-editor" hidden>
+      <div class="profile-field">
+        <label>Adjust your banner</label>
+        <div id="dashboard-banner-crop">
+          <img id="dashboard-banner-crop-image" alt="Dashboard banner crop preview" draggable="false">
+        </div>
       </div>
 
-      <div id="dashboard-banner-current"></div>
-
-      <button
-        type="button"
-        class="profile-save-button"
-        id="dashboard-banner-save"
-        disabled
-      >
-        Upload Dashboard Banner
-      </button>
-
-      <button
-        type="button"
-        class="showcase-remove-button"
-        id="dashboard-banner-remove"
-        hidden
-      >
-        Remove Dashboard Banner
-      </button>
-
-      <div id="dashboard-banner-message"></div>
-
-    </section>
-
-    <!-- STAMPS AND BLINKIES MANAGER -->
-    <section class="showcase-section" id="decorations-section">
-
-      <h2>Your Stamps & Blinkies</h2>
-
-      <p class="showcase-intro">
-        Choose as many stamps and animated blinkies as you'd like
-        to decorate your profile. Your selections will appear underneath
-        your About section.
-      </p>
-
-      <div id="decorations-message"></div>
-
-      <div class="showcase-category">
-        <h3>Stamps</h3>
-        <div class="showcase-grid" id="stamp-options"></div>
+      <div class="profile-field">
+        <label for="dashboard-banner-zoom">Zoom</label>
+        <input id="dashboard-banner-zoom" type="range" min="1" max="3" step="0.05" value="1">
       </div>
 
-      <div class="showcase-category">
-        <h3>Blinkies</h3>
-        <div class="showcase-grid" id="blinky-options"></div>
-      </div>
+      <p class="profile-help">Drag the image inside the preview to adjust its position.</p>
+    </div>
 
-    </section>
+    <div id="dashboard-banner-current"></div>
 
-    <!-- SHOWCASE MANAGER -->
-    <section class="showcase-section">
+    <button type="button" class="profile-save-button" id="dashboard-banner-save" disabled>
+      Upload Dashboard Banner
+    </button>
 
-      <h2>Your Profile Showcase</h2>
+    <button type="button" class="showcase-remove-button" id="dashboard-banner-remove" hidden>
+      Remove Dashboard Banner
+    </button>
 
-      <p class="showcase-intro">
-        Choose items from your collection to display on your public profile.
-        Your showcase can contain up to 8 items.
-      </p>
+    <div id="dashboard-banner-message"></div>
+  </section>
 
-      <div class="showcase-count" id="showcase-count">
-        0 / 8 items selected
-      </div>
+  <!-- STAMPS AND BLINKIES MANAGER -->
+  <section class="showcase-section" id="decorations-section">
+    <h2>Your Stamps & Blinkies</h2>
 
-      <div id="showcase-message"></div>
+    <p class="showcase-intro">
+      Choose as many stamps and animated blinkies as you'd like
+      to decorate your profile. Your selections will appear underneath
+      your About section.
+    </p>
 
-      <div class="showcase-category">
-        <h3>Music Collection</h3>
-        <div class="showcase-grid" id="music-showcase-options"></div>
-      </div>
+    <div id="decorations-message"></div>
 
-      <div class="showcase-category">
-        <h3>Merchandise Collection</h3>
-        <div class="showcase-grid" id="merch-showcase-options"></div>
-      </div>
+    <div class="showcase-category">
+      <h3>Stamps</h3>
+      <div class="showcase-grid" id="stamp-options"></div>
+    </div>
 
-    </section>
+    <div class="showcase-category">
+      <h3>Blinkies</h3>
+      <div class="showcase-grid" id="blinky-options"></div>
+    </div>
+  </section>
 
-  </main>
+  <!-- SHOWCASE MANAGER -->
+  <section class="showcase-section">
+    <h2>Your Profile Showcase</h2>
 
-  <script>
-    window.addEventListener("load", async () => {
-      const clerk = window.Clerk;
+    <p class="showcase-intro">
+      Choose items from your collection to display on your public profile.
+      Your showcase can contain up to 8 items.
+    </p>
 
-      const form = document.getElementById("profile-form");
-      const message = document.getElementById("profile-message");
-      const showcaseMessage = document.getElementById("showcase-message");
-      const decorationsMessage = document.getElementById("decorations-message");
+    <div class="showcase-count" id="showcase-count">0 / 8 items selected</div>
+    <div id="showcase-message"></div>
 
-      const avatarInput = document.getElementById("avatar-url");
-      const bannerInput = document.getElementById("banner-url");
+    <div class="showcase-category">
+      <h3>Music Collection</h3>
+      <div class="showcase-grid" id="music-showcase-options"></div>
+    </div>
 
-      const musicContainer = document.getElementById("music-showcase-options");
-      const merchContainer = document.getElementById("merch-showcase-options");
-      const showcaseCount = document.getElementById("showcase-count");
+    <div class="showcase-category">
+      <h3>Merchandise Collection</h3>
+      <div class="showcase-grid" id="merch-showcase-options"></div>
+    </div>
+  </section>
 
-      const stampContainer = document.getElementById("stamp-options");
-      const blinkyContainer = document.getElementById("blinky-options");
+</main>
 
-      let token = null;
-      let showcase = [];
-      let musicCollection = [];
-      let merchandiseCollection = [];
-      let availableDecorations = [];
-      let selectedDecorations = [];
+<script>
+window.addEventListener("load", async () => {
+  const clerk = window.Clerk;
 
-      let dashboardBannerUrl = "";
-      let pendingDashboardBannerDeleteUrls = [];
-      let dashboardBannerPositionX = 50;
-      let dashboardBannerPositionY = 50;
-      let dashboardBannerZoom = 1;
-      let dashboardBannerFile = null;
-      let dashboardBannerObjectUrl = null;
+  const form = document.getElementById("profile-form");
+  const message = document.getElementById("profile-message");
+  const showcaseMessage = document.getElementById("showcase-message");
+  const decorationsMessage = document.getElementById("decorations-message");
 
-      const DECORATIONS_PER_PAGE = 8;
-      const SHOWCASE_ITEMS_PER_PAGE = 8;
-      const MAX_SHOWCASE_ITEMS = 8;
+  const avatarInput = document.getElementById("avatar-url");
+  const bannerInput = document.getElementById("banner-url");
 
-      let stampPage = 1;
-      let blinkyPage = 1;
-      let musicPage = 1;
-      let merchPage = 1;
+  const musicContainer = document.getElementById("music-showcase-options");
+  const merchContainer = document.getElementById("merch-showcase-options");
+  const showcaseCount = document.getElementById("showcase-count");
 
-      if (!clerk) {
-        message.textContent = "Authentication could not be loaded.";
-        return;
-      }
+  const stampContainer = document.getElementById("stamp-options");
+  const blinkyContainer = document.getElementById("blinky-options");
 
-      await clerk.load({
-        ui: {
-          ClerkUI: window.__internal_ClerkUICtor
+  let showcase = [];
+  let musicCollection = [];
+  let merchandiseCollection = [];
+  let availableDecorations = [];
+  let selectedDecorations = [];
+
+  let decorationRequestInProgress = false;
+
+  let dashboardBannerUrl = "";
+  let pendingDashboardBannerDeleteUrls = [];
+  let dashboardBannerPositionX = 50;
+  let dashboardBannerPositionY = 50;
+  let dashboardBannerZoom = 1;
+  let dashboardBannerFile = null;
+  let dashboardBannerObjectUrl = null;
+
+  const DECORATIONS_PER_PAGE = 8;
+  const SHOWCASE_ITEMS_PER_PAGE = 8;
+  const MAX_SHOWCASE_ITEMS = 8;
+
+  let stampPage = 1;
+  let blinkyPage = 1;
+  let musicPage = 1;
+  let merchPage = 1;
+
+  if (!clerk) {
+    message.textContent = "Authentication could not be loaded.";
+    return;
+  }
+
+  await clerk.load({
+    ui: {
+      ClerkUI: window.__internal_ClerkUICtor
+    }
+  });
+
+  // NAVIGATION ACCOUNT
+  async function updateNavigationAccount() {
+    const account = document.querySelector(".nav-account");
+    if (!account) return;
+
+    const oldProfileLink = document.getElementById("nav-profile-link");
+    if (oldProfileLink) oldProfileLink.remove();
+
+    const loginButton = account.querySelector(".login-button");
+    const signupButton = account.querySelector(".signup-button");
+
+    if (!clerk.isSignedIn || !clerk.user || !clerk.session) {
+      if (loginButton) loginButton.hidden = false;
+      if (signupButton) signupButton.hidden = false;
+      return;
+    }
+
+    if (loginButton) loginButton.hidden = true;
+    if (signupButton) signupButton.hidden = true;
+
+    try {
+      const currentToken = await clerk.session.getToken();
+
+      const response = await fetch("/api/profile", {
+        headers: {
+          Authorization: `Bearer ${currentToken}`
         }
       });
 
-      // NAVIGATION ACCOUNT
-      async function updateNavigationAccount() {
-        const account = document.querySelector(".nav-account");
-        if (!account) return;
+      if (!response.ok) {
+        throw new Error("Could not load profile.");
+      }
 
-        const oldProfileLink = document.getElementById("nav-profile-link");
-        if (oldProfileLink) oldProfileLink.remove();
+      const result = await response.json();
+      const profile = result.profile || result;
 
-        const loginButton = account.querySelector(".login-button");
-        const signupButton = account.querySelector(".signup-button");
+      const username = profile.username || clerk.user.username || "";
+      const avatarUrl = profile.avatar_url || "";
 
-        if (!clerk.isSignedIn || !clerk.user || !clerk.session) {
-          if (loginButton) loginButton.hidden = false;
-          if (signupButton) signupButton.hidden = false;
-          return;
-        }
+      const profileLink = document.createElement("a");
+      profileLink.id = "nav-profile-link";
+      profileLink.className = "nav-profile-link";
+      profileLink.href = username
+        ? `user.html?username=${encodeURIComponent(username)}`
+        : "profile.html";
+      profileLink.title = "View your profile";
 
-        if (loginButton) loginButton.hidden = true;
-        if (signupButton) signupButton.hidden = true;
-
-        try {
-          const currentToken = await clerk.session.getToken();
-
-          const response = await fetch("/api/profile", {
-            headers: {
-              Authorization: `Bearer ${currentToken}`
-            }
-          });
-
-          if (!response.ok) {
-            throw new Error("Could not load profile.");
-          }
-
-          const result = await response.json();
-          const profile = result.profile || result;
-
-          const username = profile.username || clerk.user.username || "";
-          const avatarUrl = profile.avatar_url || "";
-
-          const profileLink = document.createElement("a");
-          profileLink.id = "nav-profile-link";
-          profileLink.className = "nav-profile-link";
-          profileLink.href = username
-            ? `user.html?username=${encodeURIComponent(username)}`
-            : "profile.html";
-          profileLink.title = "View your profile";
-
-          if (avatarUrl && /^https?:\/\//i.test(avatarUrl)) {
-            const avatar = document.createElement("img");
-            avatar.src = avatarUrl;
-            avatar.alt = "Your profile";
-            avatar.onerror = () => {
-              profileLink.textContent =
-                (username || clerk.user.username || "M").charAt(0).toUpperCase();
-            };
-            profileLink.appendChild(avatar);
-          } else {
-            profileLink.textContent =
-              (username || clerk.user.username || "M").charAt(0).toUpperCase();
-          }
-
-          account.appendChild(profileLink);
-
-        } catch (error) {
-          console.error("Navigation profile error:", error);
-
-          const profileLink = document.createElement("a");
-          profileLink.id = "nav-profile-link";
-          profileLink.className = "nav-profile-link";
-          profileLink.href = "profile.html";
-          profileLink.title = "Edit your profile";
+      if (avatarUrl) {
+        const avatar = document.createElement("img");
+        avatar.src = avatarUrl;
+        avatar.alt = "Your profile";
+        avatar.onerror = () => {
           profileLink.textContent =
-            (clerk.user.username || "M").charAt(0).toUpperCase();
-
-          account.appendChild(profileLink);
-        }
+            (username || clerk.user.username || "M").charAt(0).toUpperCase();
+        };
+        profileLink.appendChild(avatar);
+      } else {
+        profileLink.textContent =
+          (username || clerk.user.username || "M").charAt(0).toUpperCase();
       }
 
-      const loginButton = document.querySelector(".login-button");
-      const signupButton = document.querySelector(".signup-button");
+      account.appendChild(profileLink);
 
-      loginButton?.addEventListener("click", event => {
-        event.preventDefault();
-        clerk.openSignIn();
-      });
+    } catch (error) {
+      console.error("Navigation profile error:", error);
 
-      signupButton?.addEventListener("click", event => {
-        event.preventDefault();
-        clerk.openSignUp();
-      });
+      const profileLink = document.createElement("a");
+      profileLink.id = "nav-profile-link";
+      profileLink.className = "nav-profile-link";
+      profileLink.href = "profile.html";
+      profileLink.title = "Edit your profile";
+      profileLink.textContent =
+        (clerk.user.username || "M").charAt(0).toUpperCase();
 
-      await updateNavigationAccount();
-      clerk.addListener(updateNavigationAccount);
+      account.appendChild(profileLink);
+    }
+  }
 
-      if (!clerk.user) {
-        message.textContent = "Please sign in to edit your profile.";
-        return;
-      }
+  const loginButton = document.querySelector(".login-button");
+  const signupButton = document.querySelector(".signup-button");
 
-      async function apiRequest(url, options = {}) {
-        const response = await fetch(url, {
-          ...options,
-          headers: {
-            ...(options.headers || {}),
-            Authorization: `Bearer ${token}`
-          }
-        });
+  loginButton?.addEventListener("click", event => {
+    event.preventDefault();
+    clerk.openSignIn();
+  });
 
-        const data = await response.json();
+  signupButton?.addEventListener("click", event => {
+    event.preventDefault();
+    clerk.openSignUp();
+  });
 
-        if (!response.ok) {
-          throw new Error(data.error || "Something went wrong.");
-        }
+  await updateNavigationAccount();
+  clerk.addListener(updateNavigationAccount);
 
-        return data;
-      }
-
-      function safeImage(url) {
-        if (!url) {
-          return "https://placehold.co/300x200?text=Muse+Archive";
-        }
-
-        try {
-          const parsed = new URL(url, window.location.origin);
-
-          if (
-            parsed.protocol !== "https:" &&
-            parsed.protocol !== "http:"
-          ) {
-            return "https://placehold.co/300x200?text=Muse+Archive";
-          }
-
-          return parsed.href;
-        } catch {
-          return "https://placehold.co/300x200?text=Muse+Archive";
-        }
-      }
-
-      function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, character => ({
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#39;"
-        })[character]);
-      }
-
-      function updatePreview(input, preview, isBanner) {
-        input.addEventListener("input", () => {
-          const url = input.value.trim();
-
-          if (isBanner) {
-            preview.style.backgroundImage = url
-              ? `url("${safeImage(url).replace(/["\\]/g, "")}")`
-              : "none";
-          } else {
-            preview.src = safeImage(url);
-          }
-        });
-      }
-
-      updatePreview(
-        avatarInput,
-        document.getElementById("avatar-preview"),
-        false
-      );
-
-      updatePreview(
-        bannerInput,
-        document.getElementById("banner-preview"),
-        true
-      );
-
-      // IMAGE UPLOADS
-
-async function uploadProfileImage(file, messageElement, button, input, urlInput, preview, isBanner) {
-  const allowedTypes = [
-    "image/gif",
-    "image/png",
-    "image/jpeg",
-    "image/webp"
-  ];
-
-  if (!file) {
-    messageElement.textContent = "Please choose an image first.";
+  if (!clerk.user) {
+    message.textContent = "Please sign in to edit your profile.";
     return;
   }
 
-  if (!allowedTypes.includes(file.type)) {
-    messageElement.textContent =
-      "Please choose a GIF, PNG, JPG or WebP image.";
-    return;
-  }
+  // API REQUEST — GET A FRESH CLERK TOKEN FOR EVERY REQUEST
+  async function apiRequest(url, options = {}) {
+    const freshToken = await clerk.session.getToken();
 
-  if (file.size > 2 * 1024 * 1024) {
-    messageElement.textContent =
-      "The image must be smaller than 2 MB.";
-    return;
-  }
+    if (!freshToken) {
+      throw new Error("Your session has expired. Please sign in again.");
+    }
 
-  button.disabled = true;
-  button.textContent = "Uploading...";
-  messageElement.textContent = "";
-
-  try {
-    const formData = new FormData();
-    formData.append("file", file);
-
-    const currentToken = await clerk.session.getToken();
-
-    const response = await fetch("/api/avatar", {
-      method: "POST",
+    const response = await fetch(url, {
+      ...options,
       headers: {
-        Authorization: `Bearer ${currentToken}`
-      },
-      body: formData
+        ...(options.headers || {}),
+        Authorization: `Bearer ${freshToken}`
+      }
     });
 
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "Could not upload your image.");
+      throw new Error(data.error || "Something went wrong.");
     }
 
-    const uploadedUrl = new URL(
-  data.image_url,
-  window.location.origin
-).href;
-
-    urlInput.value = uploadedUrl;
-
-    if (isBanner) {
-      preview.style.backgroundImage = `url("${uploadedUrl}")`;
-    } else {
-      preview.src = uploadedUrl;
-    }
-
-    messageElement.textContent = isBanner
-      ? "Banner uploaded!"
-      : "Avatar uploaded!";
-
-    input.value = "";
-
-  } catch (error) {
-    console.error("Profile image upload error:", error);
-    messageElement.textContent = error.message;
-
-  } finally {
-    button.disabled = false;
-    button.textContent = isBanner
-      ? "Upload Banner"
-      : "Upload Avatar";
+    return data;
   }
-}
 
-// AVATAR UPLOAD
+  function safeImage(url) {
+    if (!url) {
+      return "https://placehold.co/300x200?text=Muse+Archive";
+    }
 
-const avatarUploadInput = document.getElementById("avatar-upload");
-const uploadAvatarButton = document.getElementById("upload-avatar-button");
-const avatarUploadMessage = document.getElementById("avatar-upload-message");
+    try {
+      const parsed = new URL(url, window.location.origin);
 
-uploadAvatarButton.addEventListener("click", () => {
-  uploadProfileImage(
-    avatarUploadInput.files[0],
-    avatarUploadMessage,
-    uploadAvatarButton,
-    avatarUploadInput,
+      if (
+        parsed.protocol !== "https:" &&
+        parsed.protocol !== "http:"
+      ) {
+        return "https://placehold.co/300x200?text=Muse+Archive";
+      }
+
+      return parsed.href;
+    } catch {
+      return "https://placehold.co/300x200?text=Muse+Archive";
+    }
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[character]);
+  }
+
+  function updatePreview(input, preview, isBanner) {
+    input.addEventListener("input", () => {
+      const url = input.value.trim();
+
+      if (isBanner) {
+        preview.style.backgroundImage = url
+          ? `url("${safeImage(url).replace(/["\\]/g, "")}")`
+          : "none";
+      } else {
+        preview.src = safeImage(url);
+      }
+    });
+  }
+
+  updatePreview(
     avatarInput,
     document.getElementById("avatar-preview"),
     false
   );
-});
 
-// PROFILE BANNER UPLOAD
-
-const bannerUploadInput = document.getElementById("banner-upload");
-const uploadBannerButton = document.getElementById("upload-banner-button");
-const bannerUploadMessage = document.getElementById("banner-upload-message");
-
-uploadBannerButton.addEventListener("click", () => {
-  uploadProfileImage(
-    bannerUploadInput.files[0],
-    bannerUploadMessage,
-    uploadBannerButton,
-    bannerUploadInput,
+  updatePreview(
     bannerInput,
     document.getElementById("banner-preview"),
     true
   );
-});
-      
-      // PROFILE DATA PAYLOAD
-      function getProfilePayload() {
-        return {
-          username: document.getElementById("username").value.trim(),
-          display_name: document.getElementById("display-name").value.trim(),
-          avatar_url: avatarInput.value.trim(),
-          banner_url: bannerInput.value.trim(),
-          bio: document.getElementById("bio").value.trim(),
-          favourite_album: document.getElementById("favourite-album").value,
 
-          twitter: document.getElementById("twitter").value.trim(),
-          tiktok: document.getElementById("tiktok").value.trim(),
-          airbuds: document.getElementById("airbuds").value.trim(),
-          tumblr: document.getElementById("tumblr").value.trim(),
-          ao3: document.getElementById("ao3").value.trim(),
-          instagram: document.getElementById("instagram").value.trim(),
-
-          is_public:
-            document.getElementById("visibility").value === "1",
-
-          dashboard_banner_url: dashboardBannerUrl,
-          dashboard_banner_position_x: dashboardBannerPositionX,
-          dashboard_banner_position_y: dashboardBannerPositionY,
-          dashboard_banner_zoom: dashboardBannerZoom
-        };
-      }
-
-async function saveProfileData() {
-  return await apiRequest("/api/profile", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(getProfilePayload())
-  });
-}
-      // LOAD PROFILE
-      async function loadProfile() {
-        const data = await apiRequest("/api/profile");
-        const profile = data.profile || data;
-
-        document.getElementById("username").value =
-          profile.username || "";
-
-        document.getElementById("display-name").value =
-          profile.display_name || "";
-
-        avatarInput.value = profile.avatar_url || "";
-        bannerInput.value = profile.banner_url || "";
-
-        document.getElementById("bio").value =
-          profile.bio || "";
-
-        document.getElementById("favourite-album").value =
-          profile.favourite_album || "";
-
-        document.getElementById("twitter").value =
-          profile.twitter || "";
-
-        document.getElementById("tiktok").value =
-          profile.tiktok || "";
-
-        document.getElementById("airbuds").value =
-          profile.airbuds || "";
-
-        document.getElementById("tumblr").value =
-          profile.tumblr || "";
-
-        document.getElementById("ao3").value =
-          profile.ao3 || "";
-
-        document.getElementById("instagram").value =
-          profile.instagram || "";
-
-        document.getElementById("visibility").value =
-          profile.is_public === false || profile.is_public === 0
-            ? "0"
-            : "1";
-
-        avatarInput.dispatchEvent(new Event("input", { bubbles: true }));
-        bannerInput.dispatchEvent(new Event("input", { bubbles: true }));
-
-        dashboardBannerUrl =
-          profile.dashboard_banner_url || "";
-
-        dashboardBannerPositionX =
-          Number(profile.dashboard_banner_position_x ?? 50);
-
-        dashboardBannerPositionY =
-          Number(profile.dashboard_banner_position_y ?? 50);
-
-        dashboardBannerZoom =
-          Number(profile.dashboard_banner_zoom ?? 1);
-
-        dashboardBannerZoomInput.value = dashboardBannerZoom;
-
-        showCurrentDashboardBanner();
-      }
-
-      // MAIN PROFILE SAVE
-
-      form.addEventListener("submit", async event => {
-        event.preventDefault();
-
-        message.textContent = "Saving profile...";
-
-        try {
-          await saveProfileData();
-
-          const urlsToDelete = [
-            ...pendingDashboardBannerDeleteUrls
-          ];
-
-          for (const url of urlsToDelete) {
-            try {
-              const oldUrl = new URL(url, window.location.origin);
-              const key = oldUrl.searchParams.get("key");
-
-              if (key) {
-                await apiRequest(
-                  `/api/dashboard-banner?key=${encodeURIComponent(key)}`,
-                  { method: "DELETE" }
-                );
-              }
-
-              pendingDashboardBannerDeleteUrls =
-                pendingDashboardBannerDeleteUrls.filter(
-                  item => item !== url
-                );
-
-            } catch (deleteError) {
-              console.error(
-                "Banner file cleanup error:",
-                deleteError
-              );
-            }
-          }
-
-          message.textContent = "Profile saved!";
-
-        } catch (error) {
-          message.textContent = error.message;
-        }
-      });
-
-      // DASHBOARD BANNER EDITOR
-
-      const dashboardBannerUpload =
-        document.getElementById("dashboard-banner-upload");
-
-      const dashboardBannerEditor =
-        document.getElementById("dashboard-banner-editor");
-
-      const dashboardBannerCrop =
-        document.getElementById("dashboard-banner-crop");
-
-      const dashboardBannerCropImage =
-        document.getElementById("dashboard-banner-crop-image");
-
-      const dashboardBannerZoomInput =
-        document.getElementById("dashboard-banner-zoom");
-
-      const dashboardBannerSave =
-        document.getElementById("dashboard-banner-save");
-
-      const dashboardBannerRemove =
-        document.getElementById("dashboard-banner-remove");
-
-      const dashboardBannerCurrent =
-        document.getElementById("dashboard-banner-current");
-
-      const dashboardBannerMessage =
-        document.getElementById("dashboard-banner-message");
-
-      function queueDashboardBannerDeletion(url) {
-        if (!url) return;
-
-        if (!pendingDashboardBannerDeleteUrls.includes(url)) {
-          pendingDashboardBannerDeleteUrls.push(url);
-        }
-      }
-
-      function renderDashboardBannerCrop() {
-        dashboardBannerCropImage.style.objectPosition =
-          `${dashboardBannerPositionX}% ${dashboardBannerPositionY}%`;
-
-        dashboardBannerCropImage.style.transform =
-          `scale(${dashboardBannerZoom})`;
-      }
-
-      function showCurrentDashboardBanner() {
-        if (!dashboardBannerUrl) {
-          dashboardBannerCurrent.innerHTML =
-            "<p>No Dashboard Banner saved.</p>";
-
-          dashboardBannerRemove.hidden = true;
-          return;
-        }
-
-        dashboardBannerCurrent.innerHTML = `
-          <p>Current Dashboard Banner</p>
-          <img
-            src="${escapeHTML(safeImage(dashboardBannerUrl))}"
-            alt="Current dashboard banner"
-            class="dashboard-banner-current-image"
-          >
-        `;
-
-        dashboardBannerRemove.hidden = false;
-      }
-
-      function setDashboardBannerPreview(url) {
-        dashboardBannerCropImage.src = url;
-        dashboardBannerEditor.hidden = false;
-        dashboardBannerSave.disabled = false;
-
-        renderDashboardBannerCrop();
-      }
-
-      dashboardBannerUpload.addEventListener("change", () => {
-        const file = dashboardBannerUpload.files[0];
-
-        if (!file) return;
-
-        const allowedTypes = [
-          "image/gif",
-          "image/png",
-          "image/jpeg",
-          "image/webp"
-        ];
-
-        if (!allowedTypes.includes(file.type)) {
-          dashboardBannerMessage.textContent =
-            "Please choose a GIF, PNG, JPG or WebP image.";
-
-          dashboardBannerUpload.value = "";
-          return;
-        }
-
-        if (file.size > 2 * 1024 * 1024) {
-          dashboardBannerMessage.textContent =
-            "The image must be smaller than 2 MB.";
-
-          dashboardBannerUpload.value = "";
-          return;
-        }
-
-        if (dashboardBannerObjectUrl) {
-          URL.revokeObjectURL(dashboardBannerObjectUrl);
-        }
-
-        dashboardBannerFile = file;
-        dashboardBannerObjectUrl = URL.createObjectURL(file);
-
-        dashboardBannerPositionX = 50;
-        dashboardBannerPositionY = 50;
-        dashboardBannerZoom = 1;
-
-        dashboardBannerZoomInput.value = 1;
-        dashboardBannerMessage.textContent = "";
-
-        setDashboardBannerPreview(dashboardBannerObjectUrl);
-      });
-
-      dashboardBannerZoomInput.addEventListener("input", () => {
-        dashboardBannerZoom =
-          Number(dashboardBannerZoomInput.value);
-
-        renderDashboardBannerCrop();
-        dashboardBannerSave.disabled = false;
-      });
-
-      // DRAG TO POSITION BANNER
-
-      let bannerDragging = false;
-      let bannerDragStartX = 0;
-      let bannerDragStartY = 0;
-      let bannerStartPositionX = 50;
-      let bannerStartPositionY = 50;
-
-      dashboardBannerCrop.addEventListener("pointerdown", event => {
-        if (!dashboardBannerFile && !dashboardBannerUrl) return;
-
-        bannerDragging = true;
-
-        bannerDragStartX = event.clientX;
-        bannerDragStartY = event.clientY;
-
-        bannerStartPositionX = dashboardBannerPositionX;
-        bannerStartPositionY = dashboardBannerPositionY;
-
-        dashboardBannerCrop.setPointerCapture(event.pointerId);
-        dashboardBannerCrop.classList.add("dragging");
-      });
-
-      dashboardBannerCrop.addEventListener("pointermove", event => {
-        if (!bannerDragging) return;
-
-        const rect = dashboardBannerCrop.getBoundingClientRect();
-
-        const deltaX =
-          ((event.clientX - bannerDragStartX) / rect.width) * 100;
-
-        const deltaY =
-          ((event.clientY - bannerDragStartY) / rect.height) * 100;
-
-        dashboardBannerPositionX = Math.max(
-          0,
-          Math.min(100, bannerStartPositionX - deltaX)
-        );
-
-        dashboardBannerPositionY = Math.max(
-          0,
-          Math.min(100, bannerStartPositionY - deltaY)
-        );
-
-        renderDashboardBannerCrop();
-        dashboardBannerSave.disabled = false;
-      });
-
-      function stopBannerDragging() {
-        bannerDragging = false;
-        dashboardBannerCrop.classList.remove("dragging");
-      }
-
-      dashboardBannerCrop.addEventListener(
-        "pointerup",
-        stopBannerDragging
-      );
-
-      dashboardBannerCrop.addEventListener(
-        "pointercancel",
-        stopBannerDragging
-      );
-
-      dashboardBannerCrop.addEventListener(
-        "lostpointercapture",
-        stopBannerDragging
-      );
-
-      // UPLOAD DASHBOARD BANNER
-
-      dashboardBannerSave.addEventListener("click", async () => {
-        if (!dashboardBannerFile) {
-          dashboardBannerMessage.textContent =
-            "Please choose an image first.";
-
-          return;
-        }
-
-        dashboardBannerSave.disabled = true;
-        dashboardBannerSave.textContent = "Uploading...";
-
-        dashboardBannerMessage.textContent = "";
-
-        try {
-          const formData = new FormData();
-          formData.append("file", dashboardBannerFile);
-
-          const data = await apiRequest("/api/dashboard-banner", {
-            method: "POST",
-            body: formData
-          });
-
-          const uploadedUrl =
-            data.dashboard_banner_url ||
-            data.banner_url ||
-            data.url;
-
-          if (!uploadedUrl) {
-            throw new Error("The uploaded banner URL was not returned.");
-          }
-
-          if (
-            dashboardBannerUrl &&
-            dashboardBannerUrl !== uploadedUrl
-          ) {
-            queueDashboardBannerDeletion(dashboardBannerUrl);
-          }
-
-          dashboardBannerUrl = uploadedUrl;
-
-          dashboardBannerFile = null;
-          dashboardBannerUpload.value = "";
-
-          if (dashboardBannerObjectUrl) {
-            URL.revokeObjectURL(dashboardBannerObjectUrl);
-            dashboardBannerObjectUrl = null;
-          }
-
-          showCurrentDashboardBanner();
-
-        } catch (error) {
-          console.error("Dashboard banner upload error:", error);
-          dashboardBannerMessage.textContent = error.message;
-
-        } finally {
-          dashboardBannerSave.disabled = false;
-          dashboardBannerSave.textContent =
-            "Upload Dashboard Banner";
-        }
-      });
-
-      // REMOVE DASHBOARD BANNER
-      // This only stages the removal. The main profile save commits it.
-
-      dashboardBannerRemove.addEventListener("click", () => {
-        if (!dashboardBannerUrl && !dashboardBannerFile) return;
-
-        queueDashboardBannerDeletion(dashboardBannerUrl);
-
-        dashboardBannerUrl = "";
-
-        dashboardBannerPositionX = 50;
-        dashboardBannerPositionY = 50;
-        dashboardBannerZoom = 1;
-
-        dashboardBannerFile = null;
-        dashboardBannerUpload.value = "";
-        dashboardBannerZoomInput.value = 1;
-
-        dashboardBannerEditor.hidden = true;
-        dashboardBannerSave.disabled = true;
-
-        dashboardBannerCropImage.removeAttribute("src");
-
-        if (dashboardBannerObjectUrl) {
-          URL.revokeObjectURL(dashboardBannerObjectUrl);
-          dashboardBannerObjectUrl = null;
-        }
-
-        showCurrentDashboardBanner();
-        dashboardBannerMessage.textContent = "";
-      });
-
-      // SHOWCASE DATA
-
-      async function loadShowcaseData() {
-        const [
-          collectionData,
-          merchandiseData,
-          showcaseData
-        ] = await Promise.all([
-          apiRequest("/api/collection"),
-          apiRequest("/api/merchandise-collection"),
-          apiRequest("/api/profile-showcase")
-        ]);
-
-        musicCollection = collectionData.collection || [];
-        merchandiseCollection = merchandiseData.collection || [];
-        showcase = showcaseData.showcase || [];
-
-        updateShowcaseCount();
-        renderMusicOptions();
-        renderMerchOptions();
-      }
-
-      function getShowcaseEntry(type, itemId) {
-        return showcase.find(item => {
-          if (type === "music") {
-            return Number(item.edition_id) === Number(itemId);
-          }
-
-          return Number(item.merchandise_id) === Number(itemId);
-        });
-      }
-
-      function updateShowcaseCount() {
-        showcaseCount.textContent =
-          `${showcase.length} / ${MAX_SHOWCASE_ITEMS} items selected`;
-      }
-
-      function renderShowcaseOptions() {
-        renderMusicOptions();
-        renderMerchOptions();
-      }
-
-      function renderMusicOptions() {
-        renderShowcaseGroup(
-          musicContainer,
-          musicCollection,
-          "music",
-          musicPage
-        );
-      }
-
-      function renderMerchOptions() {
-        renderShowcaseGroup(
-          merchContainer,
-          merchandiseCollection,
-          "merch",
-          merchPage
-        );
-      }
-
-      function renderShowcaseGroup(container, items, type, page) {
-        if (!items.length) {
-          container.innerHTML =
-            "<p>No items found in this collection yet.</p>";
-
-          return;
-        }
-
-        const start = (page - 1) * SHOWCASE_ITEMS_PER_PAGE;
-        const pageItems = items.slice(
-          start,
-          start + SHOWCASE_ITEMS_PER_PAGE
-        );
-
-        container.innerHTML = pageItems.map(item => {
-          const itemId = type === "music"
-            ? item.edition_id || item.id
-            : item.merchandise_id || item.id;
-
-          const selected = getShowcaseEntry(type, itemId);
-
-          const title = type === "music"
-            ? item.release_title || item.title || "Untitled release"
-            : item.name || item.title || "Untitled merchandise";
-
-          const subtitle = type === "music"
-            ? item.edition_name || item.format || ""
-            : item.description || "";
-
-          const image = type === "music"
-            ? item.image_path || item.cover_image || ""
-            : item.images?.[0]?.image_path || item.image_path || "";
-
-          return `
-  <div class="showcase-card">
-    <img
-      src="${escapeHTML(safeImage(image))}"
-      alt="${escapeHTML(title)}"
-      loading="lazy"
-    >
-
-    <h4>${escapeHTML(title)}</h4>
-    <p>${escapeHTML(subtitle)}</p>
-
-    ${
-      selected
-        ? `
-          <button
-            type="button"
-            class="showcase-remove-button"
-            data-showcase-action="remove"
-            data-showcase-type="${type}"
-            data-showcase-id="${escapeHTML(selected.id)}"
-          >
-            Remove
-          </button>
-        `
-        : `
-          <button
-            type="button"
-            class="showcase-add-button"
-            data-showcase-action="add"
-            data-showcase-type="${type}"
-            data-item-id="${escapeHTML(itemId)}"
-            ${showcase.length >= MAX_SHOWCASE_ITEMS ? "disabled" : ""}
-          >
-            Add
-          </button>
-        `
+  // IMAGE UPLOADS
+  async function uploadProfileImage(file, messageElement, button, input, urlInput, preview, isBanner) {
+    const allowedTypes = [
+      "image/gif",
+      "image/png",
+      "image/jpeg",
+      "image/webp"
+    ];
+
+    if (!file) {
+      messageElement.textContent = "Please choose an image first.";
+      return;
     }
-  </div>
-`;
-        }).join("");
 
-        const totalPages = Math.ceil(
-          items.length / SHOWCASE_ITEMS_PER_PAGE
-        );
+    if (!allowedTypes.includes(file.type)) {
+      messageElement.textContent =
+        "Please choose a GIF, PNG, JPG or WebP image.";
+      return;
+    }
 
-        if (totalPages > 1) {
-          container.innerHTML += `
-            <div class="showcase-pagination">
-              <button
-                type="button"
-                data-showcase-page="${type}"
-                data-page="${page - 1}"
-                ${page <= 1 ? "disabled" : ""}
-              >
-                Previous
-              </button>
+    if (file.size > 2 * 1024 * 1024) {
+      messageElement.textContent =
+        "The image must be smaller than 2 MB.";
+      return;
+    }
 
-              <span>Page ${page} of ${totalPages}</span>
+    button.disabled = true;
+    button.textContent = "Uploading...";
+    messageElement.textContent = "";
 
-              <button
-                type="button"
-                data-showcase-page="${type}"
-                data-page="${page + 1}"
-                ${page >= totalPages ? "disabled" : ""}
-              >
-                Next
-              </button>
-            </div>
-          `;
-        }
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const currentToken = await clerk.session.getToken();
+
+      const response = await fetch("/api/avatar", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${currentToken}`
+        },
+        body: formData
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Could not upload your image.");
       }
 
-      async function addShowcaseItem(type, itemId) {
-        if (showcase.length >= MAX_SHOWCASE_ITEMS) {
-          showcaseMessage.textContent =
-            "Your showcase can contain up to 8 items.";
+      const uploadedUrl = new URL(
+        data.image_url,
+        window.location.origin
+      ).href;
 
-          return;
-        }
+      urlInput.value = uploadedUrl;
 
-        const payload = type === "music"
-          ? { edition_id: Number(itemId) }
-          : { merchandise_id: Number(itemId) };
-
-        await apiRequest("/api/profile-showcase", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(payload)
-        });
-
-        await loadShowcaseData();
+      if (isBanner) {
+        preview.style.backgroundImage = `url("${uploadedUrl}")`;
+      } else {
+        preview.src = uploadedUrl;
       }
 
-      async function removeShowcaseItem(showcaseId) {
-        await apiRequest("/api/profile-showcase", {
-          method: "DELETE",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            showcase_id: Number(showcaseId)
-          })
-        });
+      messageElement.textContent = isBanner
+        ? "Banner uploaded!"
+        : "Avatar uploaded!";
 
-        await loadShowcaseData();
-      }
+      input.value = "";
 
-      function handleShowcaseClick(event) {
-        const pageButton = event.target.closest(
-          "[data-showcase-page]"
-        );
+    } catch (error) {
+      console.error("Profile image upload error:", error);
+      messageElement.textContent = error.message;
 
-        if (pageButton) {
-          const type = pageButton.dataset.showcasePage;
-          const page = Number(pageButton.dataset.page);
+    } finally {
+      button.disabled = false;
+      button.textContent = isBanner
+        ? "Upload Banner"
+        : "Upload Avatar";
+    }
+  }
 
-          if (type === "music") {
-            musicPage = page;
-            renderMusicOptions();
-          } else {
-            merchPage = page;
-            renderMerchOptions();
-          }
+  // AVATAR UPLOAD
+  const avatarUploadInput = document.getElementById("avatar-upload");
+  const uploadAvatarButton = document.getElementById("upload-avatar-button");
+  const avatarUploadMessage = document.getElementById("avatar-upload-message");
 
-          return;
-        }
+  uploadAvatarButton.addEventListener("click", () => {
+    uploadProfileImage(
+      avatarUploadInput.files[0],
+      avatarUploadMessage,
+      uploadAvatarButton,
+      avatarUploadInput,
+      avatarInput,
+      document.getElementById("avatar-preview"),
+      false
+    );
+  });
 
-        const actionButton = event.target.closest(
-          "[data-showcase-action]"
-        );
+  // PROFILE BANNER UPLOAD
+  const bannerUploadInput = document.getElementById("banner-upload");
+  const uploadBannerButton = document.getElementById("upload-banner-button");
+  const bannerUploadMessage = document.getElementById("banner-upload-message");
 
-        if (!actionButton) return;
+  uploadBannerButton.addEventListener("click", () => {
+    uploadProfileImage(
+      bannerUploadInput.files[0],
+      bannerUploadMessage,
+      uploadBannerButton,
+      bannerUploadInput,
+      bannerInput,
+      document.getElementById("banner-preview"),
+      true
+    );
+  });
 
-        const action = actionButton.dataset.showcaseAction;
+  // PROFILE DATA PAYLOAD
+  function getProfilePayload() {
+    return {
+      username: document.getElementById("username").value.trim(),
+      display_name: document.getElementById("display-name").value.trim(),
+      avatar_url: avatarInput.value.trim(),
+      banner_url: bannerInput.value.trim(),
+      bio: document.getElementById("bio").value.trim(),
+      favourite_album: document.getElementById("favourite-album").value,
 
-        actionButton.disabled = true;
-        showcaseMessage.textContent = "";
+      twitter: document.getElementById("twitter").value.trim(),
+      tiktok: document.getElementById("tiktok").value.trim(),
+      airbuds: document.getElementById("airbuds").value.trim(),
+      tumblr: document.getElementById("tumblr").value.trim(),
+      ao3: document.getElementById("ao3").value.trim(),
+      instagram: document.getElementById("instagram").value.trim(),
 
-        const request = action === "add"
-          ? addShowcaseItem(
-              actionButton.dataset.showcaseType,
-              actionButton.dataset.itemId
-            )
-          : removeShowcaseItem(
-              actionButton.dataset.showcaseId
-            );
+      is_public:
+        document.getElementById("visibility").value === "1",
 
-        request.catch(error => {
-          console.error("Showcase update error:", error);
-          showcaseMessage.textContent = error.message;
-        });
-      }
+      dashboard_banner_url: dashboardBannerUrl,
+      dashboard_banner_position_x: dashboardBannerPositionX,
+      dashboard_banner_position_y: dashboardBannerPositionY,
+      dashboard_banner_zoom: dashboardBannerZoom
+    };
+  }
 
-      musicContainer.addEventListener(
-        "click",
-        handleShowcaseClick
-      );
-
-      merchContainer.addEventListener(
-        "click",
-        handleShowcaseClick
-      );
-
-            // STAMPS AND BLINKIES
-
-      async function loadDecorations() {
-        const data = await apiRequest("/api/profile-decorations");
-
-        availableDecorations = data.available || data.decorations || [];
-        selectedDecorations = data.selected || [];
-
-        renderDecorations();
-      }
-
-      function renderDecorations() {
-        renderDecorationGroup(
-          stampContainer,
-          "stamp",
-          stampPage
-        );
-
-        renderDecorationGroup(
-          blinkyContainer,
-          "blinky",
-          blinkyPage
-        );
-      }
-
-      function renderDecorationGroup(container, type, page) {
-        const decorations = availableDecorations.filter(item => {
-          const category = String(
-            item.type || item.category || item.decoration_type || ""
-          ).toLowerCase();
-
-          return category === type ||
-            category === `${type}s`;
-        });
-
-        if (!decorations.length) {
-          container.innerHTML =
-            `<p>No ${type}s are available yet.</p>`;
-
-          return;
-        }
-
-        const totalPages = Math.ceil(
-          decorations.length / DECORATIONS_PER_PAGE
-        );
-
-        const currentPage = Math.min(
-          Math.max(1, page),
-          totalPages
-        );
-
-        if (type === "stamp") {
-          stampPage = currentPage;
-        } else {
-          blinkyPage = currentPage;
-        }
-
-        const start =
-          (currentPage - 1) * DECORATIONS_PER_PAGE;
-
-        const pageItems = decorations.slice(
-          start,
-          start + DECORATIONS_PER_PAGE
-        );
-
-        container.innerHTML = pageItems.map(item => {
-          const decorationId = item.id || item.decoration_id;
-
-          const selected = selectedDecorations.some(selectedItem => {
-            const selectedId =
-              typeof selectedItem === "object"
-                ? selectedItem.id || selectedItem.decoration_id
-                : selectedItem;
-
-            return String(selectedId) === String(decorationId);
-          });
-
-          const image = item.image_path || item.image_url || "";
-          const name = item.name || item.title || type;
-
-return `
-  <div class="decoration-card ${selected ? "decoration-selected" : ""}">
-    <img
-      src="${escapeHTML(safeImage(image))}"
-      alt="${escapeHTML(name)}"
-      loading="lazy"
-    >
-
-    <h4>${escapeHTML(name)}</h4>
-
-    <button
-      type="button"
-      class="${selected ? "decoration-remove-button" : "decoration-add-button"}"
-      data-decoration-action="${selected ? "remove" : "add"}"
-      data-decoration-id="${escapeHTML(decorationId)}"
-    >
-      ${selected ? "Remove" : "Add"}
-    </button>
-  </div>
-`;
-        }).join("");
-
-        if (totalPages > 1) {
-          container.innerHTML += `
-            <div class="decoration-pagination">
-              <button
-                type="button"
-                data-decoration-page="${type}"
-                data-page="${currentPage - 1}"
-                ${currentPage <= 1 ? "disabled" : ""}
-              >
-                Previous
-              </button>
-
-              <span class="decoration-page-info">
-  Page ${currentPage} of ${totalPages}
-</span>
-
-              <button
-                type="button"
-                data-decoration-page="${type}"
-                data-page="${currentPage + 1}"
-                ${currentPage >= totalPages ? "disabled" : ""}
-              >
-                Next
-              </button>
-            </div>
-          `;
-        }
-      }
-
-      async function toggleDecoration(decorationId, action) {
-        const method = action === "add" ? "POST" : "DELETE";
-
-        await apiRequest("/api/profile-decorations", {
-          method,
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            decoration_id: Number(decorationId)
-          })
-        });
-
-        await loadDecorations();
-      }
-
-      function handleDecorationClick(event) {
-        const pageButton = event.target.closest(
-          "[data-decoration-page]"
-        );
-
-        if (pageButton) {
-          const type = pageButton.dataset.decorationPage;
-          const page = Number(pageButton.dataset.page);
-
-          if (type === "stamp") {
-            stampPage = page;
-          } else {
-            blinkyPage = page;
-          }
-
-          renderDecorations();
-          return;
-        }
-
-        const actionButton = event.target.closest(
-          "[data-decoration-action]"
-        );
-
-        if (!actionButton) return;
-
-        const action = actionButton.dataset.decorationAction;
-        const decorationId = actionButton.dataset.decorationId;
-
-        actionButton.disabled = true;
-        decorationsMessage.textContent = "";
-
-        toggleDecoration(decorationId, action).catch(error => {
-          console.error("Decoration update error:", error);
-          decorationsMessage.textContent = error.message;
-          actionButton.disabled = false;
-        });
-      }
-
-      stampContainer.addEventListener(
-        "click",
-        handleDecorationClick
-      );
-
-      blinkyContainer.addEventListener(
-        "click",
-        handleDecorationClick
-      );
-
-      // INITIAL LOAD
-
-      try {
-        token = await clerk.session.getToken();
-
-        await loadProfile();
-        await loadShowcaseData();
-        await loadDecorations();
-
-      } catch (error) {
-        console.error("Profile editor loading error:", error);
-
-        message.textContent = error.message;
-        showcaseMessage.textContent = error.message;
-        decorationsMessage.textContent = error.message;
-      }
-
+  async function saveProfileData() {
+    return await apiRequest("/api/profile", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(getProfilePayload())
     });
-  </script>
+  }
+
+  // LOAD PROFILE
+  async function loadProfile() {
+    const data = await apiRequest("/api/profile");
+    const profile = data.profile || data;
+
+    document.getElementById("username").value = profile.username || "";
+    document.getElementById("display-name").value = profile.display_name || "";
+
+    avatarInput.value = profile.avatar_url || "";
+    bannerInput.value = profile.banner_url || "";
+
+    document.getElementById("bio").value = profile.bio || "";
+    document.getElementById("favourite-album").value = profile.favourite_album || "";
+
+    document.getElementById("twitter").value = profile.twitter || "";
+    document.getElementById("tiktok").value = profile.tiktok || "";
+    document.getElementById("airbuds").value = profile.airbuds || "";
+    document.getElementById("tumblr").value = profile.tumblr || "";
+    document.getElementById("ao3").value = profile.ao3 || "";
+    document.getElementById("instagram").value = profile.instagram || "";
+
+    document.getElementById("visibility").value =
+      profile.is_public === false || profile.is_public === 0 ? "0" : "1";
+
+    avatarInput.dispatchEvent(new Event("input", { bubbles: true }));
+    bannerInput.dispatchEvent(new Event("input", { bubbles: true }));
+
+    dashboardBannerUrl = profile.dashboard_banner_url || "";
+
+    dashboardBannerPositionX =
+      Number(profile.dashboard_banner_position_x ?? 50);
+
+    dashboardBannerPositionY =
+      Number(profile.dashboard_banner_position_y ?? 50);
+
+    dashboardBannerZoom =
+      Number(profile.dashboard_banner_zoom ?? 1);
+
+    dashboardBannerZoomInput.value = dashboardBannerZoom;
+
+    showCurrentDashboardBanner();
+  }
+
+  // MAIN PROFILE SAVE
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    message.textContent = "Saving profile...";
+
+    try {
+      await saveProfileData();
+
+      const urlsToDelete = [...pendingDashboardBannerDeleteUrls];
+
+      for (const url of urlsToDelete) {
+        try {
+          const oldUrl = new URL(url, window.location.origin);
+          const key = oldUrl.searchParams.get("key");
+
+          if (key) {
+            await apiRequest(
+              `/api/dashboard-banner?key=${encodeURIComponent(key)}`,
+              { method: "DELETE" }
+            );
+          }
+
+          pendingDashboardBannerDeleteUrls =
+            pendingDashboardBannerDeleteUrls.filter(item => item !== url);
+
+        } catch (deleteError) {
+          console.error("Banner file cleanup error:", deleteError);
+        }
+      }
+
+      message.textContent = "Profile saved!";
+
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  });
+
+  // DASHBOARD BANNER EDITOR
+  const dashboardBannerUpload =
+    document.getElementById("dashboard-banner-upload");
+
+  const dashboardBannerEditor =
+    document.getElementById("dashboard-banner-editor");
+
+  const dashboardBannerCrop =
+    document.getElementById("dashboard-banner-crop");
+
+  const dashboardBannerCropImage =
+    document.getElementById("dashboard-banner-crop-image");
+
+  const dashboardBannerZoomInput =
+    document.getElementById("dashboard-banner-zoom");
+
+  const dashboardBannerSave =
+    document.getElementById("dashboard-banner-save");
+
+  const dashboardBannerRemove =
+    document.getElementById("dashboard-banner-remove");
+
+  const dashboardBannerCurrent =
+    document.getElementById("dashboard-banner-current");
+
+  const dashboardBannerMessage =
+    document.getElementById("dashboard-banner-message");
+
+  function queueDashboardBannerDeletion(url) {
+    if (!url) return;
+
+    if (!pendingDashboardBannerDeleteUrls.includes(url)) {
+      pendingDashboardBannerDeleteUrls.push(url);
+    }
+  }
+
+  function renderDashboardBannerCrop() {
+    dashboardBannerCropImage.style.objectPosition =
+      `${dashboardBannerPositionX}% ${dashboardBannerPositionY}%`;
+
+    dashboardBannerCropImage.style.transform =
+      `scale(${dashboardBannerZoom})`;
+  }
+
+  function showCurrentDashboardBanner() {
+    if (!dashboardBannerUrl) {
+      dashboardBannerCurrent.innerHTML =
+        "<p>No Dashboard Banner saved.</p>";
+
+      dashboardBannerRemove.hidden = true;
+      return;
+    }
+
+    dashboardBannerCurrent.innerHTML = `
+      <p>Current Dashboard Banner</p>
+      <img
+        src="${escapeHTML(safeImage(dashboardBannerUrl))}"
+        alt="Current dashboard banner"
+        class="dashboard-banner-current-image"
+      >
+    `;
+
+    dashboardBannerRemove.hidden = false;
+  }
+
+  function setDashboardBannerPreview(url) {
+    dashboardBannerCropImage.src = url;
+    dashboardBannerEditor.hidden = false;
+    dashboardBannerSave.disabled = false;
+
+    renderDashboardBannerCrop();
+  }
+
+  dashboardBannerUpload.addEventListener("change", () => {
+    const file = dashboardBannerUpload.files[0];
+
+    if (!file) return;
+
+    const allowedTypes = [
+      "image/gif",
+      "image/png",
+      "image/jpeg",
+      "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      dashboardBannerMessage.textContent =
+        "Please choose a GIF, PNG, JPG or WebP image.";
+
+      dashboardBannerUpload.value = "";
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      dashboardBannerMessage.textContent =
+        "The image must be smaller than 2 MB.";
+
+      dashboardBannerUpload.value = "";
+      return;
+    }
+
+    if (dashboardBannerObjectUrl) {
+      URL.revokeObjectURL(dashboardBannerObjectUrl);
+    }
+
+    dashboardBannerFile = file;
+    dashboardBannerObjectUrl = URL.createObjectURL(file);
+
+    dashboardBannerPositionX = 50;
+    dashboardBannerPositionY = 50;
+    dashboardBannerZoom = 1;
+
+    dashboardBannerZoomInput.value = 1;
+    dashboardBannerMessage.textContent = "";
+
+    setDashboardBannerPreview(dashboardBannerObjectUrl);
+  });
+
+  dashboardBannerZoomInput.addEventListener("input", () => {
+    dashboardBannerZoom = Number(dashboardBannerZoomInput.value);
+
+    renderDashboardBannerCrop();
+    dashboardBannerSave.disabled = false;
+  });
+
+  // DRAG TO POSITION BANNER
+  let bannerDragging = false;
+  let bannerDragStartX = 0;
+  let bannerDragStartY = 0;
+  let bannerStartPositionX = 50;
+  let bannerStartPositionY = 50;
+
+  dashboardBannerCrop.addEventListener("pointerdown", event => {
+    if (!dashboardBannerFile && !dashboardBannerUrl) return;
+
+    bannerDragging = true;
+
+    bannerDragStartX = event.clientX;
+    bannerDragStartY = event.clientY;
+
+    bannerStartPositionX = dashboardBannerPositionX;
+    bannerStartPositionY = dashboardBannerPositionY;
+
+    dashboardBannerCrop.setPointerCapture(event.pointerId);
+    dashboardBannerCrop.classList.add("dragging");
+  });
+
+  dashboardBannerCrop.addEventListener("pointermove", event => {
+    if (!bannerDragging) return;
+
+    const rect = dashboardBannerCrop.getBoundingClientRect();
+
+    const deltaX =
+      ((event.clientX - bannerDragStartX) / rect.width) * 100;
+
+    const deltaY =
+      ((event.clientY - bannerDragStartY) / rect.height) * 100;
+
+    dashboardBannerPositionX = Math.max(
+      0,
+      Math.min(100, bannerStartPositionX - deltaX)
+    );
+
+    dashboardBannerPositionY = Math.max(
+      0,
+      Math.min(100, bannerStartPositionY - deltaY)
+    );
+
+    renderDashboardBannerCrop();
+    dashboardBannerSave.disabled = false;
+  });
+
+  function stopBannerDragging() {
+    bannerDragging = false;
+    dashboardBannerCrop.classList.remove("dragging");
+  }
+
+  dashboardBannerCrop.addEventListener("pointerup", stopBannerDragging);
+  dashboardBannerCrop.addEventListener("pointercancel", stopBannerDragging);
+  dashboardBannerCrop.addEventListener("lostpointercapture", stopBannerDragging);
+
+  // UPLOAD DASHBOARD BANNER
+  dashboardBannerSave.addEventListener("click", async () => {
+    if (!dashboardBannerFile) {
+      dashboardBannerMessage.textContent = "Please choose an image first.";
+      return;
+    }
+
+    dashboardBannerSave.disabled = true;
+    dashboardBannerSave.textContent = "Uploading...";
+    dashboardBannerMessage.textContent = "";
+
+    try {
+      const formData = new FormData();
+      formData.append("file", dashboardBannerFile);
+
+      const data = await apiRequest("/api/dashboard-banner", {
+        method: "POST",
+        body: formData
+      });
+
+      const uploadedUrl =
+        data.dashboard_banner_url ||
+        data.banner_url ||
+        data.url;
+
+      if (!uploadedUrl) {
+        throw new Error("The uploaded banner URL was not returned.");
+      }
+
+      if (dashboardBannerUrl && dashboardBannerUrl !== uploadedUrl) {
+        queueDashboardBannerDeletion(dashboardBannerUrl);
+      }
+
+      dashboardBannerUrl = uploadedUrl;
+      dashboardBannerFile = null;
+      dashboardBannerUpload.value = "";
+
+      if (dashboardBannerObjectUrl) {
+        URL.revokeObjectURL(dashboardBannerObjectUrl);
+        dashboardBannerObjectUrl = null;
+      }
+
+      showCurrentDashboardBanner();
+
+    } catch (error) {
+      console.error("Dashboard banner upload error:", error);
+      dashboardBannerMessage.textContent = error.message;
+
+    } finally {
+      dashboardBannerSave.disabled = false;
+      dashboardBannerSave.textContent = "Upload Dashboard Banner";
+    }
+  });
+
+  // REMOVE DASHBOARD BANNER
+  dashboardBannerRemove.addEventListener("click", () => {
+    if (!dashboardBannerUrl && !dashboardBannerFile) return;
+
+    queueDashboardBannerDeletion(dashboardBannerUrl);
+
+    dashboardBannerUrl = "";
+
+    dashboardBannerPositionX = 50;
+    dashboardBannerPositionY = 50;
+    dashboardBannerZoom = 1;
+
+    dashboardBannerFile = null;
+    dashboardBannerUpload.value = "";
+    dashboardBannerZoomInput.value = 1;
+
+    dashboardBannerEditor.hidden = true;
+    dashboardBannerSave.disabled = true;
+
+    dashboardBannerCropImage.removeAttribute("src");
+
+    if (dashboardBannerObjectUrl) {
+      URL.revokeObjectURL(dashboardBannerObjectUrl);
+      dashboardBannerObjectUrl = null;
+    }
+
+    showCurrentDashboardBanner();
+    dashboardBannerMessage.textContent = "";
+  });
+
+  // SHOWCASE DATA
+  async function loadShowcaseData() {
+    const [
+      collectionData,
+      merchandiseData,
+      showcaseData
+    ] = await Promise.all([
+      apiRequest("/api/collection"),
+      apiRequest("/api/merchandise-collection"),
+      apiRequest("/api/profile-showcase")
+    ]);
+
+    musicCollection = collectionData.collection || [];
+    merchandiseCollection = merchandiseData.collection || [];
+    showcase = showcaseData.showcase || [];
+
+    updateShowcaseCount();
+    renderMusicOptions();
+    renderMerchOptions();
+  }
+
+  function getShowcaseEntry(type, itemId) {
+    return showcase.find(item => {
+      if (type === "music") {
+        return Number(item.edition_id) === Number(itemId);
+      }
+
+      return Number(item.merchandise_id) === Number(itemId);
+    });
+  }
+
+  function updateShowcaseCount() {
+    showcaseCount.textContent =
+      `${showcase.length} / ${MAX_SHOWCASE_ITEMS} items selected`;
+  }
+
+  function renderMusicOptions() {
+    renderShowcaseGroup(musicContainer, musicCollection, "music", musicPage);
+  }
+
+  function renderMerchOptions() {
+    renderShowcaseGroup(merchContainer, merchandiseCollection, "merch", merchPage);
+  }
+
+  function renderShowcaseGroup(container, items, type, page) {
+    if (!items.length) {
+      container.innerHTML = "<p>No items found in this collection yet.</p>";
+      return;
+    }
+
+    const start = (page - 1) * SHOWCASE_ITEMS_PER_PAGE;
+    const pageItems = items.slice(start, start + SHOWCASE_ITEMS_PER_PAGE);
+
+    container.innerHTML = pageItems.map(item => {
+      const itemId = type === "music"
+        ? item.edition_id || item.id
+        : item.merchandise_id || item.id;
+
+      const selected = getShowcaseEntry(type, itemId);
+
+      const title = type === "music"
+        ? item.release_title || item.title || "Untitled release"
+        : item.name || item.title || "Untitled merchandise";
+
+      const subtitle = type === "music"
+        ? item.edition_name || item.format || ""
+        : item.description || "";
+
+      const image = type === "music"
+        ? item.image_path || item.cover_image || ""
+        : item.images?.[0]?.image_path || item.image_path || "";
+
+      return `
+        <div class="showcase-card">
+          <img
+            src="${escapeHTML(safeImage(image))}"
+            alt="${escapeHTML(title)}"
+            loading="lazy"
+          >
+
+          <h4>${escapeHTML(title)}</h4>
+          <p>${escapeHTML(subtitle)}</p>
+
+          ${
+            selected
+              ? `
+                <button
+                  type="button"
+                  class="showcase-remove-button"
+                  data-showcase-action="remove"
+                  data-showcase-type="${type}"
+                  data-showcase-id="${escapeHTML(selected.id)}"
+                >
+                  Remove
+                </button>
+              `
+              : `
+                <button
+                  type="button"
+                  class="showcase-add-button"
+                  data-showcase-action="add"
+                  data-showcase-type="${type}"
+                  data-item-id="${escapeHTML(itemId)}"
+                  ${showcase.length >= MAX_SHOWCASE_ITEMS ? "disabled" : ""}
+                >
+                  Add
+                </button>
+              `
+          }
+        </div>
+      `;
+    }).join("");
+
+    const totalPages = Math.ceil(items.length / SHOWCASE_ITEMS_PER_PAGE);
+
+    if (totalPages > 1) {
+      container.innerHTML += `
+        <div class="showcase-pagination">
+          <button
+            type="button"
+            data-showcase-page="${type}"
+            data-page="${page - 1}"
+            ${page <= 1 ? "disabled" : ""}
+          >
+            Previous
+          </button>
+
+          <span>Page ${page} of ${totalPages}</span>
+
+          <button
+            type="button"
+            data-showcase-page="${type}"
+            data-page="${page + 1}"
+            ${page >= totalPages ? "disabled" : ""}
+          >
+            Next
+          </button>
+        </div>
+      `;
+    }
+  }
+
+  async function addShowcaseItem(type, itemId) {
+    if (showcase.length >= MAX_SHOWCASE_ITEMS) {
+      showcaseMessage.textContent =
+        "Your showcase can contain up to 8 items.";
+      return;
+    }
+
+    const payload = type === "music"
+      ? { edition_id: Number(itemId) }
+      : { merchandise_id: Number(itemId) };
+
+    await apiRequest("/api/profile-showcase", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    await loadShowcaseData();
+  }
+
+  async function removeShowcaseItem(showcaseId) {
+    await apiRequest("/api/profile-showcase", {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        showcase_id: Number(showcaseId)
+      })
+    });
+
+    await loadShowcaseData();
+  }
+
+  function handleShowcaseClick(event) {
+    const pageButton = event.target.closest("[data-showcase-page]");
+
+    if (pageButton) {
+      const type = pageButton.dataset.showcasePage;
+      const page = Number(pageButton.dataset.page);
+
+      if (type === "music") {
+        musicPage = page;
+        renderMusicOptions();
+      } else {
+        merchPage = page;
+        renderMerchOptions();
+      }
+
+      return;
+    }
+
+    const actionButton = event.target.closest("[data-showcase-action]");
+    if (!actionButton) return;
+
+    const action = actionButton.dataset.showcaseAction;
+
+    actionButton.disabled = true;
+    showcaseMessage.textContent = "";
+
+    const request = action === "add"
+      ? addShowcaseItem(actionButton.dataset.showcaseType, actionButton.dataset.itemId)
+      : removeShowcaseItem(actionButton.dataset.showcaseId);
+
+    request.catch(error => {
+      console.error("Showcase update error:", error);
+      showcaseMessage.textContent = error.message;
+    });
+  }
+
+  musicContainer.addEventListener("click", handleShowcaseClick);
+  merchContainer.addEventListener("click", handleShowcaseClick);
+
+  // STAMPS AND BLINKIES
+  async function loadDecorations() {
+    const data = await apiRequest("/api/profile-decorations");
+
+    availableDecorations = data.available || data.decorations || [];
+    selectedDecorations = data.selected || [];
+
+    renderDecorations();
+  }
+
+  function renderDecorations() {
+    renderDecorationGroup(stampContainer, "stamp", stampPage);
+    renderDecorationGroup(blinkyContainer, "blinky", blinkyPage);
+  }
+
+  function renderDecorationGroup(container, type, page) {
+    const decorations = availableDecorations.filter(item => {
+      const category = String(
+        item.type || item.category || item.decoration_type || ""
+      ).toLowerCase();
+
+      return category === type || category === `${type}s`;
+    });
+
+    if (!decorations.length) {
+      container.innerHTML = `<p>No ${type}s are available yet.</p>`;
+      return;
+    }
+
+    const totalPages = Math.ceil(decorations.length / DECORATIONS_PER_PAGE);
+
+    const currentPage = Math.min(Math.max(1, page), totalPages);
+
+    if (type === "stamp") {
+      stampPage = currentPage;
+    } else {
+      blinkyPage = currentPage;
+    }
+
+    const start = (currentPage - 1) * DECORATIONS_PER_PAGE;
+
+    const pageItems = decorations.slice(
+      start,
+      start + DECORATIONS_PER_PAGE
+    );
+
+    container.innerHTML = pageItems.map(item => {
+      const decorationId = item.id || item.decoration_id;
+
+      const selected = selectedDecorations.some(selectedItem => {
+        const selectedId = typeof selectedItem === "object"
+          ? selectedItem.id || selectedItem.decoration_id
+          : selectedItem;
+
+        return String(selectedId) === String(decorationId);
+      });
+
+      const image = item.image_path || item.image_url || "";
+      const name = item.name || item.title || type;
+
+      return `
+        <div class="decoration-card ${selected ? "decoration-selected" : ""}">
+          <img
+            src="${escapeHTML(safeImage(image))}"
+            alt="${escapeHTML(name)}"
+            loading="lazy"
+          >
+
+          <h4>${escapeHTML(name)}</h4>
+
+          <button
+            type="button"
+            class="${selected ? "decoration-remove-button" : "decoration-add-button"}"
+            data-decoration-action="${selected ? "remove" : "add"}"
+            data-decoration-id="${escapeHTML(decorationId)}"
+            ${decorationRequestInProgress ? "disabled" : ""}
+          >
+            ${selected ? "Remove" : "Add"}
+          </button>
+        </div>
+      `;
+    }).join("");
+
+    if (totalPages > 1) {
+      container.innerHTML += `
+        <div class="decoration-pagination">
+          <button
+            type="button"
+            data-decoration-page="${type}"
+            data-page="${currentPage - 1}"
+            ${currentPage <= 1 ? "disabled" : ""}
+          >
+            Previous
+          </button>
+
+          <span class="decoration-page-info">
+            Page ${currentPage} of ${totalPages}
+          </span>
+
+          <button
+            type="button"
+            data-decoration-page="${type}"
+            data-page="${currentPage + 1}"
+            ${currentPage >= totalPages ? "disabled" : ""}
+          >
+            Next
+          </button>
+        </div>
+      `;
+    }
+  }
+
+  // FIXED: SEND THE CORRECT REQUEST FORMAT TO THE API
+  async function toggleDecoration(decorationId, action) {
+    if (action === "add") {
+      await apiRequest("/api/profile-decorations", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          decoration_id: String(decorationId)
+        })
+      });
+
+    } else {
+      await apiRequest(
+        `/api/profile-decorations?id=${encodeURIComponent(decorationId)}`,
+        {
+          method: "DELETE"
+        }
+      );
+    }
+
+    await loadDecorations();
+  }
+
+  // PREVENT OVERLAPPING DECORATION REQUESTS
+  function handleDecorationClick(event) {
+    const pageButton = event.target.closest("[data-decoration-page]");
+
+    if (pageButton) {
+      if (decorationRequestInProgress) return;
+
+      const type = pageButton.dataset.decorationPage;
+      const page = Number(pageButton.dataset.page);
+
+      if (type === "stamp") {
+        stampPage = page;
+      } else {
+        blinkyPage = page;
+      }
+
+      renderDecorations();
+      return;
+    }
+
+    const actionButton = event.target.closest("[data-decoration-action]");
+
+    if (!actionButton || decorationRequestInProgress) return;
+
+    const action = actionButton.dataset.decorationAction;
+    const decorationId = actionButton.dataset.decorationId;
+
+    decorationRequestInProgress = true;
+    decorationsMessage.textContent = "Updating decorations...";
+
+    renderDecorations();
+
+    toggleDecoration(decorationId, action)
+      .then(() => {
+        decorationsMessage.textContent = "Decorations updated!";
+      })
+      .catch(error => {
+        console.error("Decoration update error:", error);
+        decorationsMessage.textContent = error.message;
+      })
+      .finally(() => {
+        decorationRequestInProgress = false;
+        renderDecorations();
+      });
+  }
+
+  stampContainer.addEventListener("click", handleDecorationClick);
+  blinkyContainer.addEventListener("click", handleDecorationClick);
+
+  // INITIAL LOAD
+  try {
+    await loadProfile();
+    await loadShowcaseData();
+    await loadDecorations();
+
+  } catch (error) {
+    console.error("Profile editor loading error:", error);
+
+    message.textContent = error.message;
+    showcaseMessage.textContent = error.message;
+    decorationsMessage.textContent = error.message;
+  }
+
+});
+</script>
 
 </body>
 </html>
-    
