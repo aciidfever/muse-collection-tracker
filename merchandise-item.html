@@ -40,7 +40,7 @@
 
     .site-header .navbar .logo {
       position: absolute;
-      left: 0;
+      left: 25px;
     }
 
     .site-header .navbar .nav-links {
@@ -54,7 +54,7 @@
 
     .site-header .navbar .nav-account {
       position: absolute;
-      right: 0;
+      right: 35px;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -63,6 +63,7 @@
     .nav-profile-link {
       width: 42px;
       height: 42px;
+      flex-shrink: 0;
       border-radius: 50%;
       overflow: hidden;
       display: flex;
@@ -340,16 +341,44 @@
     }
 
     @media (max-width: 600px) {
-      .site-header .navbar {
-        flex-direction: column;
-        gap: 15px;
-      }
+  .site-header .navbar {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+  }
 
-      .site-header .navbar .nav-links,
-      .site-header .navbar .nav-account {
-        justify-content: center;
-      }
-    }
+  .site-header .navbar .logo {
+    position: static;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .site-header .navbar .nav-links {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    width: auto;
+    margin: 0;
+  }
+
+  .site-header .navbar .nav-account {
+    position: static;
+    display: contents;
+  }
+
+  .site-header .navbar .nav-profile-link {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+}
   </style>
 </head>
 
@@ -361,7 +390,7 @@
     <nav class="navbar">
 
       <a href="index.html" class="logo">
-        MUSE ARCHIVE
+        <img src="images/muse-archive-logo.png" alt="Muse Archive" class="nav-logo">
       </a>
 
       <div class="nav-links">
@@ -456,10 +485,7 @@
           link.href = `user.html?username=${encodeURIComponent(username)}`;
           link.title = username;
 
-          if (
-            profile.avatar_url &&
-            /^https?:\/\//i.test(profile.avatar_url)
-          ) {
+          if (profile.avatar_url) {
             const image = document.createElement("img");
 
             image.src = profile.avatar_url;
