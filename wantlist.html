@@ -28,82 +28,87 @@
   </script>
 
   <style>
-    /* GALLERY-STYLE NAVIGATION */
+    
+/* NAVIGATION */
 
-    .site-header .navbar {
-      position: relative;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
+.site-header .navbar {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+}
 
-    .site-header .navbar .logo {
-      position: absolute;
-      left: 0;
-    }
+.site-header .navbar .logo {
+  position: absolute;
+  left: 25px;
+  display: flex;
+  align-items: center;
+}
 
-    .site-header .navbar .nav-links {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex: none;
-      margin: 0 auto;
-      gap: 28px;
-    }
+.site-header .navbar .nav-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: none;
+  margin: 0 auto;
+  gap: 28px;
+}
 
-    .nav-account {
-      position: absolute;
-      right: 0;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+.site-header .navbar .nav-account {
+  position: absolute;
+  right: 35px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 
-    .nav-account button {
-      padding: 9px 16px;
-      border: 1px solid #873b49;
-      border-radius: 22px;
-      background: transparent;
-      color: #873b49;
-      font-family: "DM Sans", sans-serif;
-      font-weight: 600;
-      cursor: pointer;
-    }
+.nav-account button {
+  padding: 9px 16px;
+  border: 1px solid #873b49;
+  border-radius: 20px;
+  background: transparent;
+  color: #873b49;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
 
-    .nav-account .signup-button {
-      background: #873b49;
-      color: white;
-    }
+.nav-account .signup-button {
+  background: #873b49;
+  color: white;
+}
 
-    .nav-account button:hover {
-      background: #a51d29;
-      border-color: #a51d29;
-      color: white;
-    }
+.nav-account button:hover {
+  background: #a51d29;
+  border-color: #a51d29;
+  color: white;
+}
 
-    .nav-profile-link {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      overflow: hidden;
-      border: 2px solid #873b49;
-      background: #eee7e2;
-      color: #873b49;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 16px;
-      flex-shrink: 0;
-    }
+.nav-profile-link {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #873b49;
+  color: #873b49;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 16px;
+  flex-shrink: 0;
+}
 
-    .nav-profile-link img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
+.nav-profile-link img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+    
     .wantlist-summary {
       margin-top: 12px;
       color: #666;
@@ -218,72 +223,76 @@
       }
     }
 
-    @media (max-width: 800px) {
-      .site-header .navbar {
-        flex-wrap: wrap;
-        gap: 15px;
-      }
+@media (max-width: 800px) {
+  .site-header .navbar {
+    flex-wrap: wrap;
+    gap: 15px;
+  }
 
-      .site-header .navbar .logo {
-        position: static;
-      }
+  .site-header .navbar .logo {
+    position: static;
+  }
 
-      .site-header .navbar .nav-links {
-        flex-wrap: wrap;
-        gap: 15px;
-      }
+  .site-header .navbar .nav-links {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
 
-      .nav-account {
-        position: static;
-      }
-    }
+  .site-header .navbar .nav-account {
+    position: static;
+  }
+}
 
-    @media (max-width: 600px) {
-      .site-header .navbar {
-        flex-direction: column;
-        gap: 15px;
-      }
+@media (max-width: 600px) {
+  .site-header .navbar {
+    flex-direction: column;
+    gap: 15px;
+  }
 
-      .site-header .navbar .logo {
-        position: static;
-      }
+  .site-header .navbar .logo {
+    position: static;
+  }
 
-      .site-header .navbar .nav-links {
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 15px;
-      }
+  .site-header .navbar .nav-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+  }
 
-      .nav-account {
-        justify-content: center;
-      }
+  .site-header .navbar .nav-account {
+    justify-content: center;
+  }
 
-      .wantlist-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+  .wantlist-grid {
+    grid-template-columns: 1fr;
+  }
+}
   </style>
 </head>
 
 <body>
 
-  <header class="site-header">
-    <nav class="navbar">
-      <a href="index.html" class="logo">MUSE ARCHIVE</a>
+<header class="site-header">
+  <nav class="navbar">
 
-      <div class="nav-links">
-        <a href="index.html">Home</a>
-        <a href="singles-eps.html">Collections</a>
-        <a href="gallery.html">Gallery</a>
-        <a href="dashboard.html">Dashboard</a>
-      </div>
+    <a href="index.html" class="logo">
+      <img src="images/muse-archive-logo.png" alt="Muse Archive" class="nav-logo">
+    </a>
 
-      <div class="nav-account">
-        <button type="button" class="login-button">Log in</button>
-        <button type="button" class="signup-button">Create account</button>
-      </div>
-    </nav>
-  </header>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="singles-eps.html">Collections</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="dashboard.html">Dashboard</a>
+    </div>
+
+    <div class="nav-account" id="navAccount">
+      <button type="button" class="login-button">Log in</button>
+      <button type="button" class="signup-button">Create account</button>
+    </div>
+
+  </nav>
+</header>
 
   <main class="my-collection-page">
 
