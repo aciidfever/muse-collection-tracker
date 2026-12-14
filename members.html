@@ -428,16 +428,16 @@ window.addEventListener("load", async () => {
         link.href = `user.html?username=${encodeURIComponent(username)}`;
         link.title = username;
 
-        if (
-          profile.avatar_url &&
-          /^https?:\/\//i.test(profile.avatar_url)
-        ) {
+        if (profile.avatar_url) {
+          
           const image = document.createElement("img");
 
           image.src = profile.avatar_url;
           image.alt = username;
 
           image.onerror = () => {
+            image.remove();
+
             link.textContent = username.charAt(0).toUpperCase();
           };
 
@@ -462,7 +462,6 @@ window.addEventListener("load", async () => {
       throw new Error("Please sign in to view your members.");
     }
 
-    const token = await clerk.session.getToken();
     const params = new URLSearchParams(window.location.search);
 
     const requestedType = params.get("type");
@@ -474,7 +473,7 @@ window.addEventListener("load", async () => {
       `/api/follows?list=${type}`,
       {
         headers: {
-          Authorization: `Bearer ${token}`
+          Authorization: `Bearer ${await clerk.session.getToken()}`
         }
       }
     );
