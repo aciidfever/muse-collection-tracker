@@ -638,7 +638,25 @@ window.addEventListener("load", async () => {
         </button>
 
         <div class="admin-message" id="storage-audit-message"></div>
-        <div id="storage-audit-results"></div>
+
+<div id="storage-audit-cleanup" style="display: none; margin-top: 20px;">
+  <p>Select the unused files you want to remove:</p>
+
+  <div id="storage-audit-checkboxes"></div>
+
+  <button
+    type="button"
+    class="delete-button"
+    id="delete-storage-files"
+    style="margin-top: 15px;"
+  >
+    Delete Selected Unused Files
+  </button>
+
+  <div class="admin-message" id="storage-cleanup-message"></div>
+</div>
+
+<div id="storage-audit-results"></div>
       </section>
     `;
 
@@ -1078,61 +1096,147 @@ merchSearchResults.addEventListener("click", event => {
       }
     });
 
-        // R2 STORAGE AUDIT
+// R2 STORAGE AUDIT
 
-    const storageAuditButton = document.getElementById("run-storage-audit");
-    const storageAuditMessage = document.getElementById("storage-audit-message");
-    const storageAuditResults = document.getElementById("storage-audit-results");
+const storageAuditButton = document.getElementById("run-storage-audit");
+const storageAuditMessage = document.getElementById("storage-audit-message");
+const storageAuditResults = document.getElementById("storage-audit-results");
+const storageAuditCleanup = document.getElementById("storage-audit-cleanup");
+const storageAuditCheckboxes = document.getElementById("storage-audit-checkboxes");
+const deleteStorageFilesButton = document.getElementById("delete-storage-files");
+const storageCleanupMessage = document.getElementById("storage-cleanup-message");
 
-    storageAuditButton.addEventListener("click", async () => {
-      storageAuditButton.disabled = true;
-      storageAuditMessage.textContent = "Checking R2 storage...";
-      storageAuditResults.innerHTML = "";
+let storageAuditData = [];
 
+storageAuditButton.addEventListener("click", async () => {
+  storageAuditButton.disabled = true;
+  storageAuditMessage.textContent = "Checking R2 storage...";
+  storageAuditResults.innerHTML = "";
+  storageAuditCheckboxes.innerHTML = "";
+  storageAuditCleanup.style.display = "none";
+  storageCleanupMessage.textContent = "";
+
+  try {
+    const data = await apiRequest("/api/storage-audit");
+    storageAuditData = data.objects || [];
+
+    const summary = data.summary;
+
+    storageAuditMessage.textContent = "Audit completed successfully.";
+
+    storageAuditResults.innerHTML = `
+      <h3>Storage Summary</h3>
+      <p><strong>Total files:</strong> ${Number(summary.totalObjects)}</p>
+      <p><strong>Active files:</strong> ${Number(summary.activeObjects)}</p>
+      <p><strong>Unused files:</strong> ${Number(summary.unusedObjects)}</p>
+      <p><strong>Total storage:</strong> ${Number(summary.totalMB).toFixed(2)} MB</p>
+      <p><strong>Unused storage:</strong> ${Number(summary.unusedMB).toFixed(2)} MB</p>
+
+      <h3>File Details</h3>
+
+      ${storageAuditData.length ? storageAuditData.map(object => `
+        <div class="admin-update">
+          <p><strong>File:</strong> ${escapeHTML(object.key)}</p>
+          <p><strong>Status:</strong> ${object.active ? "Active" : "Unused"}</p>
+          <p><strong>Size:</strong> ${(Number(object.size) / 1024).toFixed(2)} KB</p>
+          <p><strong>Usage:</strong> ${
+            object.usage.length
+              ? escapeHTML(object.usage.join(", "))
+              : "Not referenced by a saved profile"
+          }</p>
+          <p><strong>Uploaded:</strong> ${
+            object.uploaded
+              ? escapeHTML(new Date(object.uploaded).toLocaleString())
+              : "Unknown"
+          }</p>
+        </div>
+      `).join("") : "<p>No files found in the bucket.</p>"}
+    `;
+
+    const unusedFiles = storageAuditData.filter(object => !object.active);
+
+    if (unusedFiles.length) {
+      storageAuditCheckboxes.innerHTML = unusedFiles.map((object, index) => `
+        <label style="display: block; padding: 10px 0; border-bottom: 1px solid #eee;">
+          <input
+            type="checkbox"
+            class="storage-audit-checkbox"
+            value="${index}"
+          >
+          <strong>${escapeHTML(object.key)}</strong>
+          <span> — ${(Number(object.size) / 1024).toFixed(2)} KB</span>
+        </label>
+      `).join("");
+
+      storageAuditCleanup.style.display = "block";
+    }
+
+  } catch (error) {
+    storageAuditMessage.textContent = error.message;
+  } finally {
+    storageAuditButton.disabled = false;
+  }
+});
+
+deleteStorageFilesButton.addEventListener("click", async () => {
+  const selectedIndexes = [
+    ...document.querySelectorAll(".storage-audit-checkbox:checked")
+  ].map(checkbox => Number(checkbox.value));
+
+  if (!selectedIndexes.length) {
+    storageCleanupMessage.textContent = "Select at least one unused file.";
+    return;
+  }
+
+  const selectedFiles = selectedIndexes.map(index => storageAuditData.filter(
+    object => !object.active
+  )[index]);
+
+  const validFiles = selectedFiles.filter(Boolean);
+
+  if (!validFiles.length) {
+    storageCleanupMessage.textContent = "No valid files selected.";
+    return;
+  }
+
+  if (!confirm(
+    `Permanently delete ${validFiles.length} selected unused file(s)? This cannot be undone.`
+  )) {
+    return;
+  }
+
+  deleteStorageFilesButton.disabled = true;
+  storageCleanupMessage.textContent = "Deleting selected files...";
+
+  let deleted = 0;
+  let failed = 0;
+
+  try {
+    for (const object of validFiles) {
       try {
-        const data = await apiRequest("/api/storage-audit");
+        await apiRequest(
+          `/api/storage-audit?key=${encodeURIComponent(object.key)}`,
+          { method: "DELETE" }
+        );
 
-        const summary = data.summary;
-
-        storageAuditMessage.textContent = "Audit completed successfully.";
-
-        storageAuditResults.innerHTML = `
-          <h3>Storage Summary</h3>
-
-          <p><strong>Total files:</strong> ${Number(summary.totalObjects)}</p>
-          <p><strong>Active files:</strong> ${Number(summary.activeObjects)}</p>
-          <p><strong>Unused files:</strong> ${Number(summary.unusedObjects)}</p>
-          <p><strong>Total storage:</strong> ${Number(summary.totalMB).toFixed(2)} MB</p>
-          <p><strong>Unused storage:</strong> ${Number(summary.unusedMB).toFixed(2)} MB</p>
-
-          <h3>File Details</h3>
-
-          ${data.objects.length ? data.objects.map(object => `
-            <div class="admin-update">
-              <p><strong>File:</strong> ${escapeHTML(object.key)}</p>
-              <p><strong>Status:</strong> ${object.active ? "Active" : "Unused"}</p>
-              <p><strong>Size:</strong> ${(Number(object.size) / 1024).toFixed(2)} KB</p>
-              <p><strong>Usage:</strong> ${
-                object.usage.length
-                  ? escapeHTML(object.usage.join(", "))
-                  : "Not referenced by a saved profile"
-              }</p>
-              <p><strong>Uploaded:</strong> ${
-                object.uploaded
-                  ? escapeHTML(new Date(object.uploaded).toLocaleString())
-                  : "Unknown"
-              }</p>
-            </div>
-          `).join("") : "<p>No files found in the bucket.</p>"}
-        `;
-
+        deleted++;
       } catch (error) {
-        storageAuditMessage.textContent = error.message;
-      } finally {
-        storageAuditButton.disabled = false;
+        failed++;
+        console.error(`Could not delete ${object.key}:`, error);
       }
-    });
+    }
 
+    storageCleanupMessage.textContent =
+      `Cleanup finished. Deleted: ${deleted}. Not deleted: ${failed}.`;
+
+    // Run a fresh audit after cleanup.
+    storageAuditButton.click();
+
+  } finally {
+    deleteStorageFilesButton.disabled = false;
+  }
+});
+    
     // MEMBER TAGS
     const memberSearch = document.getElementById("tag-member-search");
     const tagNameInput = document.getElementById("tag-name");
