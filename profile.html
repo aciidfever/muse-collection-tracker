@@ -1280,17 +1280,18 @@ uploadBannerButton.addEventListener("click", () => {
       }
 
       async function saveProfileData() {
-        return await apiRequest("/api/profile", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(getProfilePayload())
-        });
-      }
+  console.log("Profile payload:", getProfilePayload());
+
+  return await apiRequest("/api/profile", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(getProfilePayload())
+  });
+}
 
       // LOAD PROFILE
-
       async function loadProfile() {
         const data = await apiRequest("/api/profile");
         const profile = data.profile || data;
