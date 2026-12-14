@@ -621,6 +621,25 @@ window.addEventListener("load", async () => {
           Enter a username to view their tags.
         </div>
       </section>
+
+            <section class="admin-section" id="storage-audit-section">
+        <h2>R2 Storage Audit</h2>
+        <p>
+          Check which avatars and banners are currently used
+          and identify files that are no longer referenced.
+        </p>
+
+        <button
+          type="button"
+          class="admin-button"
+          id="run-storage-audit"
+        >
+          Run Storage Audit
+        </button>
+
+        <div class="admin-message" id="storage-audit-message"></div>
+        <div id="storage-audit-results"></div>
+      </section>
     `;
 
     // SHARED API REQUEST
@@ -1059,8 +1078,62 @@ merchSearchResults.addEventListener("click", event => {
       }
     });
 
-    // MEMBER TAGS
+        // R2 STORAGE AUDIT
 
+    const storageAuditButton = document.getElementById("run-storage-audit");
+    const storageAuditMessage = document.getElementById("storage-audit-message");
+    const storageAuditResults = document.getElementById("storage-audit-results");
+
+    storageAuditButton.addEventListener("click", async () => {
+      storageAuditButton.disabled = true;
+      storageAuditMessage.textContent = "Checking R2 storage...";
+      storageAuditResults.innerHTML = "";
+
+      try {
+        const data = await apiRequest("/api/storage-audit");
+
+        const summary = data.summary;
+
+        storageAuditMessage.textContent = "Audit completed successfully.";
+
+        storageAuditResults.innerHTML = `
+          <h3>Storage Summary</h3>
+
+          <p><strong>Total files:</strong> ${Number(summary.totalObjects)}</p>
+          <p><strong>Active files:</strong> ${Number(summary.activeObjects)}</p>
+          <p><strong>Unused files:</strong> ${Number(summary.unusedObjects)}</p>
+          <p><strong>Total storage:</strong> ${Number(summary.totalMB).toFixed(2)} MB</p>
+          <p><strong>Unused storage:</strong> ${Number(summary.unusedMB).toFixed(2)} MB</p>
+
+          <h3>File Details</h3>
+
+          ${data.objects.length ? data.objects.map(object => `
+            <div class="admin-update">
+              <p><strong>File:</strong> ${escapeHTML(object.key)}</p>
+              <p><strong>Status:</strong> ${object.active ? "Active" : "Unused"}</p>
+              <p><strong>Size:</strong> ${(Number(object.size) / 1024).toFixed(2)} KB</p>
+              <p><strong>Usage:</strong> ${
+                object.usage.length
+                  ? escapeHTML(object.usage.join(", "))
+                  : "Not referenced by a saved profile"
+              }</p>
+              <p><strong>Uploaded:</strong> ${
+                object.uploaded
+                  ? escapeHTML(new Date(object.uploaded).toLocaleString())
+                  : "Unknown"
+              }</p>
+            </div>
+          `).join("") : "<p>No files found in the bucket.</p>"}
+        `;
+
+      } catch (error) {
+        storageAuditMessage.textContent = error.message;
+      } finally {
+        storageAuditButton.disabled = false;
+      }
+    });
+
+    // MEMBER TAGS
     const memberSearch = document.getElementById("tag-member-search");
     const tagNameInput = document.getElementById("tag-name");
     const tagColorInput = document.getElementById("tag-color");
