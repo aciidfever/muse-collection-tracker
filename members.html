@@ -291,16 +291,20 @@
     }
 
     @media (max-width: 600px) {
-      .site-header .navbar {
-        flex-direction: column;
-        gap: 15px;
-      }
+  .site-header .navbar {
+    flex-direction: column;
+    gap: 15px;
+  }
 
-      .site-header .navbar .nav-links,
-      .site-header .navbar .nav-account {
-        justify-content: center;
-      }
-    }
+  .site-header .navbar .nav-links,
+  .site-header .navbar .nav-account {
+    justify-content: center;
+  }
+
+  .members-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 
     @media (max-width: 500px) {
 
