@@ -1280,7 +1280,7 @@ uploadBannerButton.addEventListener("click", () => {
       }
 
       async function saveProfileData() {
-  console.log("Profile payload:", getProfilePayload());
+  alert("Banner URL: " + bannerInput.value);
 
   return await apiRequest("/api/profile", {
     method: "POST",
