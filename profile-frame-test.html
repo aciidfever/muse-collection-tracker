@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,7 +14,7 @@
 
   <style>
     .frame-test-page {
-      max-width: 900px;
+      max-width: 1000px;
       margin: 60px auto;
       padding: 30px 20px;
       text-align: center;
@@ -34,7 +35,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 50px;
+      gap: 55px;
       flex-wrap: wrap;
     }
 
@@ -42,25 +43,17 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 15px;
+      gap: 18px;
     }
 
     .frame-test-avatar {
-  width: 135px;
-  height: 135px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: none;
-  box-shadow: none;
-  display: block;
-}
-
-    .frame-test-basic {
-      padding: 0px;
-      border: 4px solid #873b49;
-      outline: 3px solid #c9a36a;
-      outline-offset: 3px;
+      width: 135px;
+      height: 135px;
       border-radius: 50%;
+      object-fit: cover;
+      border: none;
+      box-shadow: none;
+      display: block;
     }
 
     .frame-test-item span {
@@ -68,29 +61,73 @@
       color: #873b49;
     }
 
+    /* Burgundy and Gold */
+    .frame-test-basic {
+      padding: 0;
+      border: 4px solid #873b49;
+      outline: 3px solid #c9a36a;
+      outline-offset: 3px;
+      border-radius: 50%;
+    }
+
+    /* Silver */
     .frame-test-silver {
-  padding: 0px;
-  border: 4px solid #aeb7c2;
-  outline: 3px solid #e8edf2;
-  outline-offset: 3px;
-  border-radius: 50%;
-}
+      padding: 0;
+      border: 4px solid #aeb7c2;
+      outline: 3px solid #e8edf2;
+      outline-offset: 3px;
+      border-radius: 50%;
+    }
 
-.frame-test-red {
-  padding: 0px;
-  border: 4px solid #a51d29;
-  border-radius: 50%;
-  box-shadow: 0 0 14px rgba(165, 29, 41, 0.5);
-}
+    /* Red */
+    .frame-test-red {
+      padding: 0;
+      border: 4px solid #a51d29;
+      border-radius: 50%;
+      box-shadow: 0 0 14px rgba(165, 29, 41, 0.5);
+    }
 
-.frame-test-double {
-  padding: 0px;
-  border: 3px solid #873b49;
-  outline: 2px solid #c9a36a;
-  outline-offset: 6px;
-  border-radius: 50%;
-}
-    
+    /* Double Ring */
+    .frame-test-double {
+      padding: 0;
+      border: 3px solid #873b49;
+      outline: 2px solid #c9a36a;
+      outline-offset: 6px;
+      border-radius: 50%;
+    }
+
+    /* Purple Glow */
+    .frame-test-purple-glow {
+      padding: 0;
+      border: 3px solid #a855f7;
+      border-radius: 50%;
+      box-shadow:
+        0 0 6px #a855f7,
+        0 0 14px #a855f7,
+        0 0 28px rgba(168, 85, 247, 0.7);
+    }
+
+    /* Blue Glow */
+    .frame-test-blue-glow {
+      padding: 0;
+      border: 3px solid #38bdf8;
+      border-radius: 50%;
+      box-shadow:
+        0 0 6px #38bdf8,
+        0 0 14px #38bdf8,
+        0 0 28px rgba(56, 189, 248, 0.7);
+    }
+
+    /* Red Glow */
+    .frame-test-red-glow {
+      padding: 0;
+      border: 3px solid #ff304f;
+      border-radius: 50%;
+      box-shadow:
+        0 0 6px #ff304f,
+        0 0 14px #ff304f,
+        0 0 28px rgba(255, 48, 79, 0.7);
+    }
   </style>
 </head>
 
@@ -102,48 +139,75 @@
 
     <div class="frame-test-preview">
 
-  <div class="frame-test-item">
-    <img class="frame-test-avatar"
-      src="https://placehold.co/300x300?text=Muse"
-      alt="Example profile icon">
-    <span>Default</span>
-  </div>
+      <div class="frame-test-item">
+        <img class="frame-test-avatar"
+          src="https://placehold.co/300x300?text=Muse"
+          alt="Example profile icon">
+        <span>Default</span>
+      </div>
 
-  <div class="frame-test-item">
-    <div class="frame-test-basic">
-      <img class="frame-test-avatar"
-        src="https://placehold.co/300x300?text=Muse"
-        alt="Example profile icon">
-    </div>
-    <span>Burgundy & Gold</span>
-  </div>
+      <div class="frame-test-item">
+        <div class="frame-test-basic">
+          <img class="frame-test-avatar"
+            src="https://placehold.co/300x300?text=Muse"
+            alt="Example profile icon">
+        </div>
+        <span>Burgundy &amp; Gold</span>
+      </div>
 
-  <div class="frame-test-item">
-    <div class="frame-test-silver">
-      <img class="frame-test-avatar"
-        src="https://placehold.co/300x300?text=Muse"
-        alt="Example profile icon">
-    </div>
-    <span>Silver</span>
-  </div>
+      <div class="frame-test-item">
+        <div class="frame-test-silver">
+          <img class="frame-test-avatar"
+            src="https://placehold.co/300x300?text=Muse"
+            alt="Example profile icon">
+        </div>
+        <span>Silver</span>
+      </div>
 
-  <div class="frame-test-item">
-    <div class="frame-test-red">
-      <img class="frame-test-avatar"
-        src="https://placehold.co/300x300?text=Muse"
-        alt="Example profile icon">
-    </div>
-    <span>Red Glow</span>
-  </div>
+      <div class="frame-test-item">
+        <div class="frame-test-red">
+          <img class="frame-test-avatar"
+            src="https://placehold.co/300x300?text=Muse"
+            alt="Example profile icon">
+        </div>
+        <span>Red</span>
+      </div>
 
-  <div class="frame-test-item">
-    <div class="frame-test-double">
-      <img class="frame-test-avatar"
-        src="https://placehold.co/300x300?text=Muse"
-        alt="Example profile icon">
-    </div>
-    <span>Double Ring</span>
-  </div>
+      <div class="frame-test-item">
+        <div class="frame-test-double">
+          <img class="frame-test-avatar"
+            src="https://placehold.co/300x300?text=Muse"
+            alt="Example profile icon">
+        </div>
+        <span>Double Ring</span>
+      </div>
+
+      <div class="frame-test-item">
+        <div class="frame-test-purple-glow">
+          <img class="frame-test-avatar"
+            src="https://placehold.co/300x300?text=Muse"
+            alt="Example profile icon">
+        </div>
+        <span>Purple Glow</span>
+      </div>
+
+      <div class="frame-test-item">
+        <div class="frame-test-blue-glow">
+          <img class="frame-test-avatar"
+            src="https://placehold.co/300x300?text=Muse"
+            alt="Example profile icon">
+        </div>
+        <span>Blue Glow</span>
+      </div>
+
+      <div class="frame-test-item">
+        <div class="frame-test-red-glow">
+          <img class="frame-test-avatar"
+            src="https://placehold.co/300x300?text=Muse"
+            alt="Example profile icon">
+        </div>
+        <span>Red Glow</span>
+      </div>
 
     </div>
   </main>
