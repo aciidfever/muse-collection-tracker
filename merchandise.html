@@ -300,16 +300,33 @@
       margin: 18px 18px 8px;
     }
 
-    .merchandise-authenticity {
-      display: inline-block;
+    .merchandise-labels {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
       margin: 0 18px 8px;
+    }
+
+    .merchandise-authenticity,
+    .merchandise-tag {
+      display: inline-block;
+      margin: 0;
       padding: 5px 10px;
       border-radius: 15px;
-      background: #f1e8e8;
-      color: #873b49;
       font-size: 10px;
       font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .merchandise-authenticity {
+      background: #f1e8e8;
+      color: #873b49;
       text-transform: uppercase;
+    }
+
+    .merchandise-tag {
+      color: #292725;
     }
 
     .merchandise-association {
@@ -979,7 +996,21 @@
         authenticity.className = "merchandise-authenticity";
         authenticity.textContent = item.authenticity || "Official";
 
-        card.append(name, authenticity);
+        const labels = document.createElement("div");
+        labels.className = "merchandise-labels";
+        labels.appendChild(authenticity);
+
+        (item.tags || []).forEach(tag => {
+          const tagLabel = document.createElement("span");
+
+          tagLabel.className = "merchandise-tag";
+          tagLabel.textContent = tag.name;
+          tagLabel.style.backgroundColor = tag.color || "#deddd9";
+
+          labels.appendChild(tagLabel);
+        });
+
+        card.append(name, labels);
 
         // CLICKABLE ALBUM OR TOUR ASSOCIATION
 
