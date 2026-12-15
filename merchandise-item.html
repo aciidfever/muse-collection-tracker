@@ -137,6 +137,14 @@
       font-size: 2.3rem;
     }
 
+    .merch-detail-labels {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
     .authenticity {
       display: inline-block;
       padding: 6px 12px;
@@ -145,7 +153,16 @@
       color: #873b49;
       font-size: 0.85rem;
       font-weight: 700;
-      margin-bottom: 20px;
+    }
+
+    .merch-detail-tag {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      color: #292725;
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.2;
     }
 
     .merch-description {
@@ -742,6 +759,25 @@
       })[character]);
     }
 
+    /* MERCHANDISE TAGS */
+
+    function renderMerchandiseTags(tags) {
+      if (!Array.isArray(tags) || !tags.length) return "";
+
+      return tags.map(tag => {
+        const color = /^#[0-9a-f]{6}$/i.test(tag.color || "")
+          ? tag.color
+          : "#deddd9";
+
+        return `
+          <span
+            class="merch-detail-tag"
+            style="background-color: ${color};"
+          >${escapeHTML(tag.name)}</span>
+        `;
+      }).join("");
+    }
+
     /* DETAIL ROW */
 
     function addDetailRow(label, value) {
@@ -872,9 +908,12 @@
 
             <div class="merch-detail-info">
 
-              <span class="authenticity">
-                ${escapeHTML(item.authenticity || "Official")}
-              </span>
+              <div class="merch-detail-labels">
+                <span class="authenticity">
+                  ${escapeHTML(item.authenticity || "Official")}
+                </span>
+                ${renderMerchandiseTags(item.tags)}
+              </div>
 
               <h1>${escapeHTML(item.name)}</h1>
 
