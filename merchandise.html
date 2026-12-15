@@ -97,6 +97,78 @@
   }
 }
 
+    /* ALBUM OR TOUR DROPDOWN */
+
+.merchandise-album-filter {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin: 20px 0;
+  z-index: 20;
+}
+
+.merchandise-album-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-width: 220px;
+  padding: 10px 16px;
+  border: 1px solid #873b49;
+  border-radius: 6px;
+  background: #fff;
+  color: #873b49;
+  font: inherit;
+  cursor: pointer;
+}
+
+.merchandise-album-arrow {
+  transition: transform 0.2s ease;
+}
+
+.merchandise-album-toggle[aria-expanded="true"] .merchandise-album-arrow {
+  transform: rotate(180deg);
+}
+
+.merchandise-album-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 260px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid #e2dadd;
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+}
+
+.merchandise-album-dropdown[hidden] {
+  display: none;
+}
+
+.merchandise-album-option {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #333;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.merchandise-album-option:hover,
+.merchandise-album-option.active {
+  background: #f3e9eb;
+  color: #873b49;
+}
+
     @media (max-width: 600px) {
   .site-header .navbar {
     display: flex;
@@ -555,13 +627,32 @@
       class="merchandise-subcategories">
     </div>
 
-    <!-- ACTIVE ALBUM OR TOUR FILTER -->
+<!-- ALBUM OR TOUR FILTER -->
 
-    <div
-      id="merchandise-association-filter"
-      class="merchandise-association-filter"
-      hidden>
-    </div>
+<div class="merchandise-album-filter">
+  <button
+    type="button"
+    id="merchandise-album-toggle"
+    class="merchandise-album-toggle"
+    aria-expanded="false">
+    <span id="merchandise-album-label">All albums and tours</span>
+    <span class="merchandise-album-arrow">▾</span>
+  </button>
+
+  <div
+    id="merchandise-album-dropdown"
+    class="merchandise-album-dropdown"
+    hidden>
+  </div>
+</div>
+
+<!-- ACTIVE ALBUM OR TOUR FILTER -->
+
+<div
+  id="merchandise-association-filter"
+  class="merchandise-association-filter"
+  hidden>
+</div>
 
     <div id="merchandise-signin" class="merchandise-signin" hidden>
       Sign in to track which merchandise items you own.
@@ -610,6 +701,10 @@
     const associationFilter = document.getElementById(
       "merchandise-association-filter"
     );
+
+    const albumToggle = document.getElementById("merchandise-album-toggle");
+    const albumLabel = document.getElementById("merchandise-album-label");
+    const albumDropdown = document.getElementById("merchandise-album-dropdown");
 
     // HTML ESCAPING
 
@@ -822,7 +917,12 @@
       merchandiseSubcategories = result.subcategories || [];
 
       renderSubcategories();
-      renderMerchandise();
+renderAlbumOptions();
+
+albumLabel.textContent =
+  selectedAssociation || "All albums and tours";
+
+renderMerchandise();
     }
 
     // DISPLAY SUBCATEGORY FILTERS
@@ -881,8 +981,95 @@
       });
     }
 
-    // DISPLAY ASSOCIATION FILTER
+    // ALBUM OR TOUR DROPDOWN
 
+function closeAlbumDropdown() {
+  albumDropdown.hidden = true;
+  albumToggle.setAttribute("aria-expanded", "false");
+}
+
+function renderAlbumOptions() {
+  albumDropdown.innerHTML = "";
+
+  const allOption = document.createElement("button");
+
+  allOption.type = "button";
+  allOption.className = "merchandise-album-option";
+
+  if (!selectedAssociation) {
+    allOption.classList.add("active");
+  }
+
+  allOption.textContent = "All albums and tours";
+
+  allOption.addEventListener("click", () => {
+  selectedAssociation = null;
+  albumLabel.textContent = "All albums and tours";
+
+  renderAlbumOptions();
+  closeAlbumDropdown();
+  renderMerchandise();
+});
+
+  albumDropdown.appendChild(allOption);
+
+  const associations = [
+    ...new Set(
+      merchandiseItems
+        .map(item => item.tour_or_album)
+        .filter(Boolean)
+    )
+  ].sort((a, b) => a.localeCompare(b));
+
+  associations.forEach(association => {
+    const option = document.createElement("button");
+
+    option.type = "button";
+    option.className = "merchandise-album-option";
+
+    if (selectedAssociation === association) {
+      option.classList.add("active");
+    }
+
+    option.textContent = association;
+
+    option.addEventListener("click", () => {
+  selectedAssociation = association;
+  albumLabel.textContent = association;
+
+  renderAlbumOptions();
+  closeAlbumDropdown();
+  renderMerchandise();
+});
+
+    albumDropdown.appendChild(option);
+  });
+}
+
+albumToggle.addEventListener("click", () => {
+  const isOpen = albumToggle.getAttribute("aria-expanded") === "true";
+
+  if (isOpen) {
+    closeAlbumDropdown();
+  } else {
+    albumDropdown.hidden = false;
+    albumToggle.setAttribute("aria-expanded", "true");
+  }
+});
+
+document.addEventListener("click", event => {
+  if (!event.target.closest(".merchandise-album-filter")) {
+    closeAlbumDropdown();
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closeAlbumDropdown();
+  }
+});
+      
+    // DISPLAY ASSOCIATION FILTER
     function renderAssociationFilter() {
       associationFilter.innerHTML = "";
 
@@ -908,11 +1095,15 @@
       clearLink.textContent = "Clear filter";
 
       clearLink.addEventListener("click", event => {
-        event.preventDefault();
+  event.preventDefault();
 
-        selectedAssociation = null;
-        renderMerchandise();
-      });
+  selectedAssociation = null;
+  albumLabel.textContent = "All albums and tours";
+
+  renderAlbumOptions();
+  closeAlbumDropdown();
+  renderMerchandise();
+});
 
       associationFilter.append(
         message,
@@ -1039,6 +1230,10 @@
             event.preventDefault();
 
             selectedAssociation = item.tour_or_album;
+            albumLabel.textContent = selectedAssociation;
+
+            renderAlbumOptions();
+            closeAlbumDropdown();
             renderMerchandise();
           });
 
@@ -1394,24 +1589,28 @@
       }
     }
 
-    // MAIN CATEGORY FILTERS
+// MAIN CATEGORY FILTERS
 
-    categoryButtons.forEach(button => {
-      button.addEventListener("click", () => {
-        selectedCategory = button.dataset.category;
-        selectedSubcategory = "All";
-        selectedAssociation = null;
+categoryButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    selectedCategory = button.dataset.category;
+    selectedSubcategory = "All";
+    selectedAssociation = null;
 
-        categoryButtons.forEach(item =>
-          item.classList.remove("active")
-        );
+    albumLabel.textContent = "All albums and tours";
 
-        button.classList.add("active");
+    categoryButtons.forEach(item =>
+      item.classList.remove("active")
+    );
 
-        renderSubcategories();
-        renderMerchandise();
-      });
-    });
+    button.classList.add("active");
+
+    renderSubcategories();
+    renderAlbumOptions();
+    closeAlbumDropdown();
+    renderMerchandise();
+  });
+});
   </script>
 
 </body>
