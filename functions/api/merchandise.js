@@ -74,25 +74,42 @@ export async function onRequestGet({ request, env }) {
       .bind(...bindings)
       .all();
 
-    // GET IMAGES FOR EACH ITEM
+    // GET IMAGES AND TAGS FOR EACH ITEM
     const merchandise = await Promise.all(
       (result.results || []).map(async item => {
-        const images = await env.DB.prepare(`
-          SELECT
-            id,
-            image_path,
-            caption,
-            sort_order
-          FROM merchandise_images
-          WHERE merchandise_id = ?
-          ORDER BY sort_order, id
-        `)
-          .bind(item.id)
-          .all();
+        const [images, tags] = await Promise.all([
+          env.DB.prepare(`
+            SELECT
+              id,
+              image_path,
+              caption,
+              sort_order
+            FROM merchandise_images
+            WHERE merchandise_id = ?
+            ORDER BY sort_order, id
+          `)
+            .bind(item.id)
+            .all(),
+
+          env.DB.prepare(`
+            SELECT
+              t.id,
+              t.name,
+              t.color
+            FROM merchandise_tag_assignments a
+            JOIN merchandise_tags t
+              ON t.id = a.tag_id
+            WHERE a.merchandise_id = ?
+            ORDER BY t.name COLLATE NOCASE
+          `)
+            .bind(item.id)
+            .all()
+        ]);
 
         return {
           ...item,
-          images: images.results || []
+          images: images.results || [],
+          tags: tags.results || []
         };
       })
     );
