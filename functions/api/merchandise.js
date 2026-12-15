@@ -123,9 +123,17 @@ export async function onRequestGet({ request, env }) {
   } catch (error) {
     console.error("Could not load merchandise:", error);
 
-    return Response.json(
-      { error: "Unable to load merchandise." },
-      { status: 500 }
+    return new Response(
+      JSON.stringify({
+        error: "Unable to load merchandise.",
+        details: error.message
+      }),
+      {
+        status: 500,
+        headers: {
+          "Content-Type": "application/json"
+        }
+      }
     );
   }
 }
