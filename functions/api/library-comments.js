@@ -69,20 +69,14 @@ async function verifyClerkToken(token, expectedOrigin) {
 
   const now = Math.floor(Date.now() / 1000);
 
-  if (claims.iss !== CLERK_ISSUER) {
-    throw new Error("Clerk issuer mismatch");
-  }
-
-  if (!claims.sub) {
-    throw new Error("Missing Clerk user ID");
-  }
-
-  if (typeof claims.exp !== "number" || claims.exp <= now) {
-    throw new Error("Clerk session expired");
-  }
-
-  if (claims.nbf && claims.nbf > now) {
-    throw new Error("Clerk session not active yet");
+  if (
+    claims.iss !== CLERK_ISSUER ||
+    !claims.sub ||
+    typeof claims.exp !== "number" ||
+    claims.exp <= now ||
+    (claims.nbf && claims.nbf > now)
+  ) {
+    throw new Error("Authentication failed");
   }
 
   if (claims.azp) {
@@ -118,6 +112,14 @@ async function getUserId(request) {
   );
 }
 
+async function getOptionalUserId(request) {
+  if (!request.headers.get("Authorization")) {
+    return null;
+  }
+
+  return getUserId(request);
+}
+
 async function libraryItemExists(env, itemId) {
   const item = await env.DB.prepare(`
     SELECT id
@@ -126,6 +128,14 @@ async function libraryItemExists(env, itemId) {
   `).bind(itemId).first();
 
   return !!item;
+}
+
+function isAdmin(env, userId) {
+  return Boolean(
+    userId &&
+    env.ADMIN_USER_ID &&
+    userId === env.ADMIN_USER_ID
+  );
 }
 
 // GET COMMENTS FOR A LIBRARY ITEM
@@ -148,9 +158,13 @@ export async function onRequestGet({ request, env }) {
       );
     }
 
+    const viewerUserId = await getOptionalUserId(request);
+    const viewerIsAdmin = isAdmin(env, viewerUserId);
+
     const result = await env.DB.prepare(`
       SELECT
         library_comments.id,
+        library_comments.user_id,
         library_comments.content,
         library_comments.created_at,
         CASE WHEN user_profiles.is_public = 1
@@ -174,12 +188,33 @@ export async function onRequestGet({ request, env }) {
         library_comments.id DESC
     `).bind(itemId).all();
 
-    return Response.json({
-      comments: result.results || []
-    });
+    const comments = (result.results || []).map(comment => ({
+      id: comment.id,
+      content: comment.content,
+      created_at: comment.created_at,
+      username: comment.username,
+      display_name: comment.display_name,
+      avatar_url: comment.avatar_url,
+      can_delete: Boolean(
+        viewerUserId &&
+        (
+          viewerIsAdmin ||
+          viewerUserId === comment.user_id
+        )
+      )
+    }));
+
+    return Response.json({ comments });
 
   } catch (error) {
     console.error("LIBRARY COMMENTS GET ERROR:", error);
+
+    if (error.message === "Please sign in first.") {
+      return Response.json(
+        { error: error.message },
+        { status: 401 }
+      );
+    }
 
     return Response.json(
       { error: "Could not load comments." },
@@ -289,7 +324,10 @@ export async function onRequestPost({ request, env }) {
 
     return Response.json({
       success: true,
-      comment
+      comment: {
+        ...comment,
+        can_delete: true
+      }
     }, { status: 201 });
 
   } catch (error) {
@@ -304,6 +342,70 @@ export async function onRequestPost({ request, env }) {
 
     return Response.json(
       { error: "Could not post your comment." },
+      { status: 500 }
+    );
+  }
+}
+
+// DELETE A COMMENT
+export async function onRequestDelete({ request, env }) {
+  try {
+    const userId = await getUserId(request);
+    const url = new URL(request.url);
+    const commentId = Number(url.searchParams.get("id"));
+
+    if (!Number.isSafeInteger(commentId) || commentId <= 0) {
+      return Response.json(
+        { error: "Invalid comment." },
+        { status: 400 }
+      );
+    }
+
+    const comment = await env.DB.prepare(`
+      SELECT id, user_id
+      FROM library_comments
+      WHERE id = ?
+    `).bind(commentId).first();
+
+    if (!comment) {
+      return Response.json(
+        { error: "Comment not found." },
+        { status: 404 }
+      );
+    }
+
+    if (
+      comment.user_id !== userId &&
+      !isAdmin(env, userId)
+    ) {
+      return Response.json(
+        { error: "You cannot delete this comment." },
+        { status: 403 }
+      );
+    }
+
+    await env.DB.prepare(`
+      DELETE FROM library_comments
+      WHERE id = ?
+    `).bind(commentId).run();
+
+    return Response.json({
+      success: true,
+      message: "Comment deleted."
+    });
+
+  } catch (error) {
+    console.error("LIBRARY COMMENTS DELETE ERROR:", error);
+
+    if (error.message === "Please sign in first.") {
+      return Response.json(
+        { error: error.message },
+        { status: 401 }
+      );
+    }
+
+    return Response.json(
+      { error: "Could not delete comment." },
       { status: 500 }
     );
   }
