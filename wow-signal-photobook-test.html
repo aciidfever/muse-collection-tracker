@@ -314,6 +314,30 @@
       margin: 0;
     }
 
+    
+.comment-delete {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #999;
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.comment-delete:hover {
+  color: #a51d29;
+  text-decoration: underline;
+}
+
+.comment-delete:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
     .comments-empty,
     .comments-loading,
     .comments-error {
@@ -558,127 +582,177 @@
       });
     }
 
-    function createComment(comment) {
-      const article = createElement("article", "comment");
+    
+function createComment(comment) {
+  const article = createElement("article", "comment");
+  const isPublic = Boolean(comment.username);
 
-      const isPublic = Boolean(comment.username);
+  const avatar = document.createElement("img");
+  avatar.className = "comment-avatar";
+  avatar.alt = "";
 
-      const avatar = document.createElement("img");
-      avatar.className = "comment-avatar";
-      avatar.alt = "";
+  if (isPublic && comment.avatar_url) {
+    avatar.src = comment.avatar_url;
 
-      if (isPublic && comment.avatar_url) {
-        avatar.src = comment.avatar_url;
+    avatar.addEventListener("error", () => {
+      avatar.removeAttribute("src");
+      avatar.classList.add("comment-avatar-fallback");
+    }, { once: true });
+  } else {
+    avatar.classList.add("comment-avatar-fallback");
+    avatar.src =
+      "data:image/svg+xml," +
+      encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42"><circle cx="21" cy="21" r="21" fill="#e9e2de"/><text x="21" y="27" text-anchor="middle" font-size="17" fill="#873b49">M</text></svg>'
+      );
+  }
 
-        avatar.addEventListener("error", () => {
-          avatar.removeAttribute("src");
-          avatar.classList.add("comment-avatar-fallback");
-          avatar.alt = "";
-          avatar.src = "";
-        }, { once: true });
-      } else {
-        avatar.classList.add("comment-avatar-fallback");
-        avatar.alt = "";
-        avatar.src =
-          "data:image/svg+xml," +
-          encodeURIComponent(
-            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42"><circle cx="21" cy="21" r="21" fill="#e9e2de"/><text x="21" y="27" text-anchor="middle" font-size="17" fill="#873b49">M</text></svg>'
-          );
+  const content = createElement("div", "comment-content");
+  const meta = createElement("div", "comment-meta");
+
+  if (isPublic) {
+    const author = createElement(
+      "a",
+      "comment-author",
+      comment.display_name || comment.username
+    );
+
+    author.href =
+      "/user?username=" + encodeURIComponent(comment.username);
+
+    meta.appendChild(author);
+  } else {
+    meta.appendChild(
+      createElement("span", "comment-author", "Muse Archive member")
+    );
+  }
+
+  meta.appendChild(
+    createElement(
+      "span",
+      "comment-date",
+      formatCommentDate(comment.created_at)
+    )
+  );
+
+  content.appendChild(meta);
+
+  content.appendChild(
+    createElement("p", "comment-text", comment.content)
+  );
+
+  if (comment.can_delete === true) {
+    const deleteButton = createElement(
+      "button",
+      "comment-delete",
+      "Delete"
+    );
+
+    deleteButton.type = "button";
+
+    deleteButton.addEventListener("click", async () => {
+      if (!confirm("Are you sure you want to delete this comment?")) {
+        return;
       }
 
-      const content = createElement("div", "comment-content");
-      const meta = createElement("div", "comment-meta");
-
-      if (isPublic) {
-        const author = createElement(
-          "a",
-          "comment-author",
-          comment.display_name || comment.username
-        );
-
-        author.href =
-          "/user?username=" + encodeURIComponent(comment.username);
-
-        meta.appendChild(author);
-      } else {
-        meta.appendChild(
-          createElement(
-            "span",
-            "comment-author",
-            "Muse Archive member"
-          )
-        );
-      }
-
-      meta.appendChild(
-        createElement(
-          "span",
-          "comment-date",
-          formatCommentDate(comment.created_at)
-        )
-      );
-
-      const text = createElement(
-        "p",
-        "comment-text",
-        comment.content
-      );
-
-      content.appendChild(meta);
-      content.appendChild(text);
-
-      article.appendChild(avatar);
-      article.appendChild(content);
-
-      return article;
-    }
-
-    async function loadComments() {
-      commentsList.replaceChildren(
-        createElement("p", "comments-loading", "Loading comments...")
-      );
+      deleteButton.disabled = true;
+      deleteButton.textContent = "Deleting...";
 
       try {
+        const token = await clerkInstance.session.getToken();
+
+        if (!token) {
+          throw new Error("Please sign in again.");
+        }
+
         const response = await fetch(
-          `/api/library-comments?item_id=${encodeURIComponent(COMMENT_ITEM_ID)}`
+          `/api/library-comments?id=${encodeURIComponent(comment.id)}`,
+          {
+            method: "DELETE",
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
         );
 
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(data.error || "Could not load comments.");
+          throw new Error(data.error || "Could not delete comment.");
         }
 
-        commentsList.replaceChildren();
-
-        if (!data.comments || data.comments.length === 0) {
-          commentsList.appendChild(
-            createElement(
-              "p",
-              "comments-empty",
-              "No comments yet. Be the first to share your thoughts!"
-            )
-          );
-
-          return;
-        }
-
-        data.comments.forEach(comment => {
-          commentsList.appendChild(createComment(comment));
-        });
+        await loadComments(token);
 
       } catch (error) {
-        console.error("COMMENTS LOAD ERROR:", error);
-
-        commentsList.replaceChildren(
-          createElement(
-            "p",
-            "comments-error",
-            "Comments couldn't be loaded. Please refresh the page to try again."
-          )
-        );
+        console.error("COMMENT DELETE ERROR:", error);
+        alert(error.message);
+        deleteButton.disabled = false;
+        deleteButton.textContent = "Delete";
       }
+    });
+
+    content.appendChild(deleteButton);
+  }
+
+  article.appendChild(avatar);
+  article.appendChild(content);
+
+  return article;
+}
+
+    async function loadComments(token = null) {
+  commentsList.replaceChildren(
+    createElement("p", "comments-loading", "Loading comments...")
+  );
+
+  try {
+    const headers = {};
+
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
     }
+
+    const response = await fetch(
+      `/api/library-comments?item_id=${encodeURIComponent(COMMENT_ITEM_ID)}`,
+      { headers }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Could not load comments.");
+    }
+
+    commentsList.replaceChildren();
+
+    if (!data.comments || data.comments.length === 0) {
+      commentsList.appendChild(
+        createElement(
+          "p",
+          "comments-empty",
+          "No comments yet. Be the first to share your thoughts!"
+        )
+      );
+
+      return;
+    }
+
+    data.comments.forEach(comment => {
+      commentsList.appendChild(createComment(comment));
+    });
+
+  } catch (error) {
+    console.error("COMMENTS LOAD ERROR:", error);
+
+    commentsList.replaceChildren(
+      createElement(
+        "p",
+        "comments-error",
+        "Comments couldn't be loaded. Please refresh the page to try again."
+      )
+    );
+  }
+}
 
     function showSignIn() {
       if (clerkInstance) {
@@ -812,7 +886,7 @@
           characterCount.textContent = "0 / 1,000";
           status.textContent = "Comment posted!";
 
-          await loadComments();
+          await loadComments(token);
 
         } catch (error) {
           console.error("COMMENT POST ERROR:", error);
@@ -827,39 +901,49 @@
     }
 
     async function initializeComments() {
-      await loadComments();
-
-      try {
-        if (!window.Clerk) {
-          throw new Error("Clerk did not load.");
-        }
-
-        clerkInstance = window.Clerk;
-
-        await clerkInstance.load({
-          ui: {
-            ClerkUI: window.__internal_ClerkUICtor
-          }
-        });
-
-        showCommentForm();
-
-        clerkInstance.addListener(() => {
-          showCommentForm();
-        });
-
-      } catch (error) {
-        console.error("CLERK INITIALIZATION ERROR:", error);
-
-        commentFormArea.replaceChildren(
-          createElement(
-            "p",
-            "comments-error",
-            "Sign-in is temporarily unavailable. Please refresh the page to try again."
-          )
-        );
-      }
+  try {
+    if (!window.Clerk) {
+      throw new Error("Clerk did not load.");
     }
+
+    clerkInstance = window.Clerk;
+
+    await clerkInstance.load({
+      ui: {
+        ClerkUI: window.__internal_ClerkUICtor
+      }
+    });
+
+    showCommentForm();
+
+    const token = clerkInstance.session
+      ? await clerkInstance.session.getToken()
+      : null;
+
+    await loadComments(token);
+
+    clerkInstance.addListener(async () => {
+      showCommentForm();
+
+      const updatedToken = clerkInstance.session
+        ? await clerkInstance.session.getToken()
+        : null;
+
+      await loadComments(updatedToken);
+    });
+
+  } catch (error) {
+    console.error("CLERK INITIALIZATION ERROR:", error);
+
+    commentFormArea.replaceChildren(
+      createElement(
+        "p",
+        "comments-error",
+        "Sign-in is temporarily unavailable. Please refresh the page to try again."
+      )
+    );
+  }
+}
 
     window.addEventListener("load", initializeComments);
   </script>
