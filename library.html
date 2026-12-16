@@ -12,14 +12,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <script
-    async
-    crossorigin="anonymous"
-    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
-    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@5/dist/clerk.browser.js"
-    type="text/javascript">
-  </script>
-
   <style>
     * {
       box-sizing: border-box;
@@ -32,8 +24,6 @@
       font-family: "DM Sans", sans-serif;
     }
 
-    /* NAVIGATION */
-
     .navbar {
       width: 100%;
       min-height: 82px;
@@ -43,14 +33,11 @@
       position: relative;
       padding: 15px 25px;
       border-bottom: 1px solid #e8e2dc;
-      background: #f7f5f1;
     }
 
     .nav-logo {
       position: absolute;
       left: 25px;
-      display: flex;
-      align-items: center;
     }
 
     .nav-logo img {
@@ -62,7 +49,6 @@
     .nav-links {
       display: flex;
       align-items: center;
-      justify-content: center;
       gap: 32px;
     }
 
@@ -78,40 +64,6 @@
     .nav-links a.active {
       color: #873b49;
     }
-
-    .nav-account {
-      position: absolute;
-      right: 35px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .nav-account button {
-      border: none;
-      border-radius: 5px;
-      padding: 10px 15px;
-      background: #873b49;
-      color: white;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .nav-account button:hover {
-      background: #a51d29;
-    }
-
-    .nav-account img {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      object-fit: cover;
-      cursor: pointer;
-    }
-
-    /* PAGE HEADER */
 
     .page-header {
       max-width: 1250px;
@@ -144,8 +96,6 @@
       font-size: 14px;
       line-height: 1.7;
     }
-
-    /* CONTENT */
 
     .library-container {
       max-width: 1250px;
@@ -264,8 +214,6 @@
       text-align: center;
     }
 
-    /* FOOTER */
-
     footer {
       padding: 25px;
       border-top: 1px solid #e8e2dc;
@@ -274,8 +222,6 @@
       text-align: center;
     }
 
-    /* RESPONSIVE */
-
     @media (max-width: 900px) {
       .library-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -283,10 +229,6 @@
 
       .nav-logo {
         display: none;
-      }
-
-      .nav-account {
-        right: 15px;
       }
     }
 
@@ -302,10 +244,6 @@
 
       .nav-links a {
         font-size: 11px;
-      }
-
-      .nav-account {
-        display: none;
       }
 
       .page-header {
@@ -350,11 +288,6 @@
       <a href="library.html" class="active">Library</a>
       <a href="dashboard.html">Dashboard</a>
     </div>
-
-    <div class="nav-account" id="navAccount">
-      <button onclick="openSignIn()">Log in</button>
-      <button onclick="openSignUp()">Create account</button>
-    </div>
   </nav>
 
   <header class="page-header">
@@ -376,18 +309,9 @@
 
   <script>
     const sections = [
-      {
-        name: "Books",
-        subcategory: "Books"
-      },
-      {
-        name: "Magazines",
-        subcategory: "Magazines"
-      },
-      {
-        name: "Tour Programmes",
-        subcategory: "Tour Programmes"
-      }
+      "Books",
+      "Magazines",
+      "Tour Programmes"
     ];
 
     function escapeHTML(value) {
@@ -408,7 +332,7 @@
 
       return `
         <a class="library-card"
-           href="merchandise-item.html?id=${encodeURIComponent(item.id)}">
+           href="library-item.html?id=${encodeURIComponent(item.id)}">
 
           <div class="card-image">
             ${
@@ -431,30 +355,28 @@
       const container = document.getElementById("libraryContainer");
 
       try {
-        const response = await fetch("/api/merchandise");
+        const response = await fetch("/api/library");
 
         if (!response.ok) {
-          throw new Error("Unable to load merchandise.");
+          throw new Error("Unable to load library.");
         }
 
         const data = await response.json();
-
-        const items = (data.merchandise || []).filter(item =>
-          item.category === "Books & Magazines"
-        );
+        const items = data.items || [];
 
         container.innerHTML = sections.map(section => {
           const sectionItems = items.filter(item =>
-            item.subcategory === section.subcategory
+            item.category === section
           );
 
           return `
             <section class="library-section">
 
               <div class="section-heading">
-                <h2>${section.name}</h2>
+                <h2>${section}</h2>
                 <span class="section-count">
-                  ${sectionItems.length} ${sectionItems.length === 1 ? "item" : "items"}
+                  ${sectionItems.length}
+                  ${sectionItems.length === 1 ? "item" : "items"}
                 </span>
               </div>
 
@@ -464,7 +386,7 @@
                       ${sectionItems.map(createCard).join("")}
                     </div>`
                   : `<div class="empty-section">
-                      No ${section.name.toLowerCase()} have been added yet.
+                      No ${section.toLowerCase()} have been added yet.
                     </div>`
               }
 
@@ -485,43 +407,6 @@
     }
 
     loadLibrary();
-
-    /* CLERK ACCOUNT */
-
-    function openSignIn() {
-      window.Clerk?.openSignIn();
-    }
-
-    function openSignUp() {
-      window.Clerk?.openSignUp();
-    }
-
-    window.addEventListener("load", async () => {
-      if (!window.Clerk) return;
-
-      try {
-        await window.Clerk.load();
-
-        const account = document.getElementById("navAccount");
-
-        if (window.Clerk.user) {
-          account.innerHTML = `
-            <img
-              src="${escapeHTML(window.Clerk.user.imageUrl)}"
-              alt="Profile"
-              title="My profile"
-              id="profileAvatar"
-            >
-          `;
-
-          document.getElementById("profileAvatar").addEventListener("click", () => {
-            window.location.href = "dashboard.html";
-          });
-        }
-      } catch (error) {
-        console.error("Clerk error:", error);
-      }
-    });
   </script>
 
 </body>
