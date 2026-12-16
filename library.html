@@ -1,4 +1,4 @@
-
+  
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -35,12 +35,14 @@
       border-bottom: 1px solid #e8e2dc;
     }
 
-    .nav-logo {
+    .site-header .navbar .logo {
       position: absolute;
       left: 25px;
+      display: flex;
+      align-items: center;
     }
 
-    .nav-logo img {
+    .site-header .navbar .nav-logo {
       width: 145px;
       max-height: 48px;
       object-fit: contain;
@@ -227,7 +229,7 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
 
-      .nav-logo {
+      .site-header .navbar .logo {
         display: none;
       }
     }
@@ -272,32 +274,43 @@
       }
     }
   </style>
+
+  <script defer crossorigin="anonymous"
+  src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js">
+</script>
+
+<script defer crossorigin="anonymous"
+  data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
+  src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js">
+</script>
+  
 </head>
 
 <body>
 
+  
+<header class="site-header">
   <nav class="navbar">
-    <a class="nav-logo" href="index.html">
-      <img src="images/muse-archive-logo.png" alt="Muse Archive">
+
+    <a href="index.html" class="logo">
+      <img src="images/muse-archive-logo.png" alt="Muse Archive" class="nav-logo">
     </a>
 
     <div class="nav-links">
       <a href="index.html">Home</a>
       <a href="singles-eps.html">Collections</a>
       <a href="gallery.html">Gallery</a>
-      <a href="library.html" class="active">Library</a>
+      <a href="library.html">Library</a>
       <a href="dashboard.html">Dashboard</a>
     </div>
-  </nav>
 
-  <header class="page-header">
-    <p class="eyebrow">Muse Archive</p>
-    <h1>Library</h1>
-    <p>
-      Explore Muse books, magazines and tour programmes.
-      A collection of printed pieces from across the band's history.
-    </p>
-  </header>
+    <div class="nav-account">
+      <button type="button" class="login-button">Log in</button>
+      <button type="button" class="signup-button">Create account</button>
+    </div>
+
+  </nav>
+</header>
 
   <main class="library-container" id="libraryContainer">
     <div class="loading">Loading library...</div>
@@ -409,5 +422,87 @@
     loadLibrary();
   </script>
 
+  <script>
+window.addEventListener("load", async () => {
+  const clerk = window.Clerk;
+
+  if (!clerk) {
+    console.error("Clerk failed to load.");
+    return;
+  }
+
+  await clerk.load({
+    ui: {
+      ClerkUI: window.__internal_ClerkUICtor
+    }
+  });
+
+  const accountArea = document.querySelector(".nav-account");
+
+  async function updateAccount() {
+    if (!clerk.user) {
+      accountArea.innerHTML = `
+        <button type="button" class="login-button">Log in</button>
+        <button type="button" class="signup-button">Create account</button>
+      `;
+
+      accountArea.querySelector(".login-button").onclick = () =>
+        clerk.openSignIn();
+
+      accountArea.querySelector(".signup-button").onclick = () =>
+        clerk.openSignUp();
+
+      return;
+    }
+
+    accountArea.innerHTML = "";
+
+    const token = await clerk.session.getToken();
+
+    let profile = {};
+
+    try {
+      const response = await fetch("/api/profile", {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+
+      const result = await response.json();
+      profile = result.profile || result;
+    } catch (error) {
+      console.error("Profile error:", error);
+    }
+
+    const username =
+      profile.username ||
+      clerk.user.username ||
+      "Member";
+
+    const avatar = profile.avatar_url || "";
+
+    const link = document.createElement("a");
+    link.href = `user.html?username=${encodeURIComponent(username)}`;
+    link.className = "nav-profile-link";
+    link.id = "nav-profile-link";
+    link.title = username;
+
+    if (avatar && /^https?:\/\//i.test(avatar)) {
+      const img = document.createElement("img");
+      img.src = avatar;
+      img.alt = username;
+      link.appendChild(img);
+    } else {
+      link.textContent = username.charAt(0).toUpperCase();
+    }
+
+    accountArea.appendChild(link);
+  }
+
+  await updateAccount();
+  clerk.addListener(updateAccount);
+});
+</script>
+  
 </body>
 </html>
