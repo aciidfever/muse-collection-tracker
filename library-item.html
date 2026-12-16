@@ -24,16 +24,13 @@
       font-family: "DM Sans", sans-serif;
     }
 
-    .navbar {
-      width: 100%;
-      min-height: 82px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      padding: 15px 25px;
-      border-bottom: 1px solid #e8e2dc;
-    }
+    .site-header .navbar {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+}
 
     .site-header .navbar .logo {
       position: absolute;
@@ -42,25 +39,76 @@
       align-items: center;
     }
 
-  .site-header .navbar .nav-logo {
-    width: 145px;
-    max-height: 48px;
-    object-fit: contain;
-  }
+.site-header .navbar .nav-logo {
+  height: 72px;
+  width: auto;
+  max-width: 280px;
+  object-fit: contain;
+  display: block;
+}
     
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 32px;
-    }
+.site-header .navbar .nav-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: none;
+  margin: 0 auto;
+  gap: 28px;
+}
 
-    .nav-links a {
-      color: #403a39;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 600;
-      transition: color 0.2s;
-    }
+    .site-header .navbar .nav-account {
+  position: absolute;
+  right: 35px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-profile-link {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #873b49;
+  color: #873b49;
+  font-weight: 700;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.nav-profile-link img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+    .site-header .navbar .login-button {
+  padding: 11px 18px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.site-header .navbar .signup-button {
+  background: #A51D29;
+  color: #E8E5E2;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 5px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.site-header .navbar .signup-button:hover {
+  background: #E33B48;
+}
 
     .nav-links a:hover,
     .nav-links a.active {
@@ -253,9 +301,6 @@
     }
 
     @media (max-width: 900px) {
-      .site-header .navbar .logo {
-        display: none;
-      }
 
       .item-layout {
         grid-template-columns: 1fr;
@@ -269,28 +314,70 @@
       }
     }
 
-    @media (max-width: 600px) {
-      .navbar {
-        min-height: 70px;
-        padding: 15px 10px;
-      }
+    @media (max-width: 800px) {
+  .site-header .navbar {
+    flex-wrap: wrap;
+    gap: 15px;
+  }
 
-      .nav-links {
-        gap: 15px;
-      }
+  .site-header .navbar .logo,
+  .site-header .navbar .nav-account {
+    position: static;
+  }
 
-      .nav-links a {
-        font-size: 11px;
-      }
+  .site-header .navbar .nav-links {
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+}
 
-      .page-container {
-        padding: 30px 18px 55px;
-      }
+@media (max-width: 600px) {
+  .site-header .navbar {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+  }
 
-      .thumbnail-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-    }
+  .site-header .navbar .logo {
+    position: static;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .site-header .navbar .nav-links {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    width: auto;
+    margin: 0;
+  }
+
+  .site-header .navbar .nav-account {
+    position: static;
+    display: contents;
+  }
+
+  .site-header .navbar .nav-profile-link {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+
+  .page-container {
+    padding: 30px 18px 55px;
+  }
+
+  .thumbnail-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
   </style>
 
   <script defer crossorigin="anonymous" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"></script>
@@ -311,7 +398,6 @@
       <a href="index.html">Home</a>
       <a href="singles-eps.html">Collections</a>
       <a href="gallery.html">Gallery</a>
-      <a href="library.html" class="active">Library</a>
       <a href="dashboard.html">Dashboard</a>
     </div>
 
