@@ -1,3 +1,4 @@
+
 export async function onRequestGet({ env }) {
   try {
     const result = await env.DB.prepare(`
@@ -15,6 +16,7 @@ export async function onRequestGet({ env }) {
       FROM library_items
       LEFT JOIN library_images
         ON library_items.id = library_images.library_item_id
+      WHERE library_items.is_test = 0
       ORDER BY
         CASE library_items.category
           WHEN 'Books' THEN 1
