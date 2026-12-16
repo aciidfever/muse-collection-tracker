@@ -1,0 +1,539 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library Item | Muse Archive</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #f7f5f1;
+      color: #292525;
+      font-family: "DM Sans", sans-serif;
+    }
+
+    .navbar {
+      width: 100%;
+      min-height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 15px 25px;
+      border-bottom: 1px solid #e8e2dc;
+    }
+
+    .nav-logo {
+      position: absolute;
+      left: 25px;
+    }
+
+    .nav-logo img {
+      width: 145px;
+      max-height: 48px;
+      object-fit: contain;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .nav-links a {
+      color: #403a39;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: #873b49;
+    }
+
+    .page-container {
+      max-width: 1150px;
+      margin: 0 auto;
+      padding: 45px 35px 80px;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 30px;
+      color: #873b49;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      color: #a51d29;
+    }
+
+    .item-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 55px;
+      align-items: start;
+    }
+
+    .main-image {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 7px;
+      background: #e9e4df;
+      cursor: zoom-in;
+    }
+
+    .main-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .thumbnail-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 13px;
+    }
+
+    .thumbnail {
+      aspect-ratio: 1;
+      overflow: hidden;
+      border: 2px solid transparent;
+      border-radius: 4px;
+      background: #e9e4df;
+      cursor: pointer;
+    }
+
+    .thumbnail.active {
+      border-color: #873b49;
+    }
+
+    .thumbnail img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .item-category {
+      margin: 0 0 12px;
+      color: #873b49;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .item-details h1 {
+      margin: 0 0 18px;
+      font-family: "Playfair Display", serif;
+      font-size: clamp(32px, 4vw, 43px);
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .item-year {
+      margin-bottom: 25px;
+      color: #817875;
+      font-size: 13px;
+    }
+
+    .detail-divider {
+      height: 1px;
+      margin: 25px 0;
+      background: #ded6d0;
+    }
+
+    .detail-label {
+      margin: 0 0 9px;
+      color: #873b49;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .item-description,
+    .item-notes {
+      color: #5f5855;
+      font-size: 14px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+    }
+
+    .empty-images {
+      padding: 50px 20px;
+      border-radius: 7px;
+      background: #e9e4df;
+      color: #817875;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .loading,
+    .error-message {
+      padding: 70px 20px;
+      color: #817875;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    /* IMAGE VIEWER */
+
+    .image-viewer {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      background: rgba(25, 22, 22, 0.94);
+    }
+
+    .image-viewer.open {
+      display: flex;
+    }
+
+    .viewer-image {
+      max-width: 90%;
+      max-height: 85vh;
+      object-fit: contain;
+    }
+
+    .viewer-close {
+      position: absolute;
+      top: 20px;
+      right: 25px;
+      border: none;
+      background: none;
+      color: white;
+      font-size: 32px;
+      cursor: pointer;
+    }
+
+    .viewer-caption {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      right: 20px;
+      color: #eee;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    footer {
+      padding: 25px;
+      border-top: 1px solid #e8e2dc;
+      color: #938985;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .nav-logo {
+        display: none;
+      }
+
+      .item-layout {
+        grid-template-columns: 1fr;
+        gap: 35px;
+      }
+
+      .image-column {
+        max-width: 650px;
+        width: 100%;
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .navbar {
+        min-height: 70px;
+        padding: 15px 10px;
+      }
+
+      .nav-links {
+        gap: 15px;
+      }
+
+      .nav-links a {
+        font-size: 11px;
+      }
+
+      .page-container {
+        padding: 30px 18px 55px;
+      }
+
+      .thumbnail-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <a class="nav-logo" href="index.html">
+      <img src="images/muse-archive-logo.png" alt="Muse Archive">
+    </a>
+
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="singles-eps.html">Collections</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="library.html" class="active">Library</a>
+      <a href="dashboard.html">Dashboard</a>
+    </div>
+  </nav>
+
+  <main class="page-container" id="pageContainer">
+    <div class="loading">Loading item...</div>
+  </main>
+
+  <div class="image-viewer" id="imageViewer">
+    <button class="viewer-close" id="viewerClose" aria-label="Close image viewer">&times;</button>
+    <img class="viewer-image" id="viewerImage" src="" alt="">
+    <div class="viewer-caption" id="viewerCaption"></div>
+  </div>
+
+  <footer>
+    MUSE ARCHIVE
+  </footer>
+
+  <script>
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[char]);
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const itemId = params.get("id");
+
+    let currentImages = [];
+
+    async function loadItem() {
+      const container = document.getElementById("pageContainer");
+
+      if (!itemId) {
+        container.innerHTML = `
+          <div class="error-message">No library item was specified.</div>
+        `;
+        return;
+      }
+
+      try {
+        const response = await fetch("/api/library");
+
+        if (!response.ok) {
+          throw new Error("Unable to load library.");
+        }
+
+        const data = await response.json();
+
+        const item = (data.items || []).find(entry =>
+          entry.id === itemId
+        );
+
+        if (!item) {
+          container.innerHTML = `
+            <div class="error-message">This library item could not be found.</div>
+          `;
+          return;
+        }
+
+        currentImages = item.images || [];
+
+        const firstImage = currentImages[0];
+
+        container.innerHTML = `
+          <a href="library.html" class="back-link">
+            ← Back to Library
+          </a>
+
+          <div class="item-layout">
+
+            <div class="image-column">
+
+              ${
+                firstImage
+                  ? `
+                    <div class="main-image" id="mainImage">
+                      <img
+                        src="${escapeHTML(firstImage.image_path)}"
+                        alt="${escapeHTML(item.name)}"
+                        id="mainImageElement"
+                      >
+                    </div>
+                  `
+                  : `
+                    <div class="empty-images">
+                      No images have been added to this item yet.
+                    </div>
+                  `
+              }
+
+              ${
+                currentImages.length > 1
+                  ? `
+                    <div class="thumbnail-grid">
+                      ${currentImages.map((image, index) => `
+                        <button
+                          class="thumbnail ${index === 0 ? "active" : ""}"
+                          data-index="${index}"
+                          aria-label="View image ${index + 1}"
+                        >
+                          <img
+                            src="${escapeHTML(image.image_path)}"
+                            alt="${escapeHTML(image.caption || item.name)}"
+                          >
+                        </button>
+                      `).join("")}
+                    </div>
+                  `
+                  : ""
+              }
+
+            </div>
+
+            <div class="item-details">
+
+              <p class="item-category">
+                ${escapeHTML(item.category)}
+              </p>
+
+              <h1>${escapeHTML(item.name)}</h1>
+
+              ${
+                item.release_year
+                  ? `<div class="item-year">${escapeHTML(item.release_year)}</div>`
+                  : ""
+              }
+
+              ${
+                item.description
+                  ? `
+                    <div class="detail-divider"></div>
+                    <p class="detail-label">Description</p>
+                    <div class="item-description">${escapeHTML(item.description)}</div>
+                  `
+                  : ""
+              }
+
+              ${
+                item.notes
+                  ? `
+                    <div class="detail-divider"></div>
+                    <p class="detail-label">Notes</p>
+                    <div class="item-notes">${escapeHTML(item.notes)}</div>
+                  `
+                  : ""
+              }
+
+            </div>
+
+          </div>
+        `;
+
+        setupImageControls();
+
+      } catch (error) {
+        console.error("Library item error:", error);
+
+        container.innerHTML = `
+          <div class="error-message">
+            Something went wrong while loading this item.
+          </div>
+        `;
+      }
+    }
+
+    function setupImageControls() {
+      const mainImage = document.getElementById("mainImage");
+      const mainImageElement = document.getElementById("mainImageElement");
+
+      document.querySelectorAll(".thumbnail").forEach(button => {
+        button.addEventListener("click", () => {
+          const index = Number(button.dataset.index);
+          const image = currentImages[index];
+
+          mainImageElement.src = image.image_path;
+          mainImageElement.alt = image.caption || "";
+
+          document.querySelectorAll(".thumbnail").forEach(thumb => {
+            thumb.classList.remove("active");
+          });
+
+          button.classList.add("active");
+        });
+      });
+
+      if (mainImage) {
+        mainImage.addEventListener("click", openImageViewer);
+      }
+    }
+
+    function openImageViewer() {
+      const mainImageElement = document.getElementById("mainImageElement");
+      if (!mainImageElement) return;
+
+      const viewer = document.getElementById("imageViewer");
+      const viewerImage = document.getElementById("viewerImage");
+      const viewerCaption = document.getElementById("viewerCaption");
+
+      viewerImage.src = mainImageElement.src;
+      viewerImage.alt = mainImageElement.alt;
+      viewerCaption.textContent = mainImageElement.alt;
+
+      viewer.classList.add("open");
+    }
+
+    function closeImageViewer() {
+      document.getElementById("imageViewer").classList.remove("open");
+    }
+
+    document.getElementById("viewerClose").addEventListener("click", closeImageViewer);
+
+    document.getElementById("imageViewer").addEventListener("click", event => {
+      if (event.target.id === "imageViewer") {
+        closeImageViewer();
+      }
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        closeImageViewer();
+      }
+    });
+
+    loadItem();
+  </script>
+
+</body>
+</html>
