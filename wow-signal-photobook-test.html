@@ -12,6 +12,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
+  <!-- Clerk authentication -->
+  <script
+    defer
+    crossorigin="anonymous"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+  ></script>
+
+  <script
+    defer
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+  ></script>
+
   <style>
     .photobook-page {
       max-width: 1500px;
@@ -105,6 +119,214 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* COMMENTS */
+
+    .comments-section {
+      max-width: 900px;
+      margin: 85px auto 0;
+      padding-top: 38px;
+      border-top: 1px solid #e5dfda;
+    }
+
+    .comments-heading {
+      font-family: "Playfair Display", serif;
+      font-size: 30px;
+      font-weight: 600;
+      color: #873b49;
+      margin: 0 0 8px;
+    }
+
+    .comments-subheading {
+      color: #888;
+      font-size: 14px;
+      margin: 0 0 28px;
+    }
+
+    .comment-form {
+      margin-bottom: 38px;
+    }
+
+    .comment-textarea {
+      display: block;
+      width: 100%;
+      min-height: 110px;
+      resize: vertical;
+      padding: 15px;
+      border: 1px solid #ddd5d0;
+      border-radius: 8px;
+      background: #fff;
+      color: #333;
+      font-family: "DM Sans", sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      box-sizing: border-box;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .comment-textarea:focus {
+      border-color: #873b49;
+    }
+
+    .comment-textarea:disabled {
+      background: #f5f3f1;
+      cursor: not-allowed;
+    }
+
+    .comment-form-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-top: 12px;
+    }
+
+    .comment-character-count {
+      font-size: 12px;
+      color: #999;
+    }
+
+    .comment-submit {
+      border: none;
+      border-radius: 5px;
+      padding: 11px 22px;
+      background: #873b49;
+      color: white;
+      font-family: "DM Sans", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .comment-submit:hover:not(:disabled) {
+      background: #a51d29;
+    }
+
+    .comment-submit:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .comment-signin {
+      padding: 18px;
+      background: #f3f0ed;
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 38px;
+    }
+
+    .comment-signin p {
+      margin: 0 0 12px;
+      color: #666;
+      font-size: 14px;
+    }
+
+    .comment-signin button {
+      border: 1px solid #873b49;
+      border-radius: 5px;
+      padding: 9px 20px;
+      background: transparent;
+      color: #873b49;
+      font-family: "DM Sans", sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .comment-signin button:hover {
+      background: #873b49;
+      color: white;
+    }
+
+    .comment-status {
+      font-size: 13px;
+      color: #873b49;
+      margin-top: 12px;
+      min-height: 18px;
+    }
+
+    .comments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+
+    .comment {
+      display: flex;
+      gap: 14px;
+      padding-bottom: 25px;
+      border-bottom: 1px solid #eee8e4;
+    }
+
+    .comment-avatar {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #e9e2de;
+    }
+
+    .comment-avatar-fallback {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #873b49;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .comment-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .comment-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 7px;
+    }
+
+    .comment-author {
+      color: #873b49;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .comment-author:hover {
+      text-decoration: underline;
+    }
+
+    .comment-date {
+      color: #999;
+      font-size: 12px;
+    }
+
+    .comment-text {
+      color: #444;
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 0;
+    }
+
+    .comments-empty,
+    .comments-loading,
+    .comments-error {
+      text-align: center;
+      padding: 30px 15px;
+      color: #999;
+      font-size: 14px;
+    }
+
+    .comments-error {
+      color: #a51d29;
+    }
+
     @media (max-width: 700px) {
       .photobook-page {
         padding: 35px 15px 55px;
@@ -129,6 +351,15 @@
 
       .photobook-controls {
         gap: 22px;
+      }
+
+      .comments-section {
+        margin-top: 60px;
+        padding-top: 30px;
+      }
+
+      .comments-heading {
+        font-size: 26px;
       }
     }
   </style>
@@ -188,88 +419,449 @@
 
     </section>
 
+    <!-- COMMENTS SECTION -->
+
+    <section class="comments-section" id="comments">
+
+      <h2 class="comments-heading">Comments</h2>
+
+      <p class="comments-subheading">
+        Share your thoughts about this photobook.
+      </p>
+
+      <div id="commentFormArea"></div>
+
+      <div id="commentsList" class="comments-list">
+        <p class="comments-loading">Loading comments...</p>
+      </div>
+
+    </section>
+
   </main>
 
   <script>
-    
-const desktopImages = [
-  "TWS_Tour_Book_cover_full.jpg",
-  "TWS_Tour_Book_cover_front.jpg",
-  ...Array.from({ length: 90 }, (_, i) =>
-    `TWS_Tour_Book_${String(i + 1).padStart(2, "0")}.jpg`
-  ),
-  "TWS_Tour_Book_cover_back.jpg"
-];
+    // PHOTOBOOK VIEWER
 
-const mobileImages = [];
+    const desktopImages = [
+      "TWS_Tour_Book_cover_full.jpg",
+      "TWS_Tour_Book_cover_front.jpg",
+      ...Array.from({ length: 90 }, (_, i) =>
+        `TWS_Tour_Book_${String(i + 1).padStart(2, "0")}.jpg`
+      ),
+      "TWS_Tour_Book_cover_back.jpg"
+    ];
 
-let currentIndex = 0;
+    const mobileImages = [];
 
-const image = document.getElementById("photobookImage");
-const counter = document.getElementById("pageCounter");
-const previousButton = document.getElementById("previousPage");
-const nextButton = document.getElementById("nextPage");
+    let currentIndex = 0;
 
-const mobileQuery = window.matchMedia("(max-width: 700px)");
+    const image = document.getElementById("photobookImage");
+    const counter = document.getElementById("pageCounter");
+    const previousButton = document.getElementById("previousPage");
+    const nextButton = document.getElementById("nextPage");
 
-function getImages() {
-  return mobileQuery.matches ? mobileImages : desktopImages;
-}
+    const mobileQuery = window.matchMedia("(max-width: 700px)");
 
-function updateViewer() {
-  const images = getImages();
+    function getImages() {
+      return mobileQuery.matches ? mobileImages : desktopImages;
+    }
 
-  if (images.length === 0) {
-    image.removeAttribute("src");
-    image.alt = "Mobile scans have not been added yet.";
-    counter.textContent = "Mobile scans not configured";
-    previousButton.disabled = true;
-    nextButton.disabled = true;
-    return;
-  }
+    function updateViewer() {
+      const images = getImages();
 
-  currentIndex = Math.min(currentIndex, images.length - 1);
+      if (images.length === 0) {
+        image.removeAttribute("src");
+        image.alt = "Mobile scans have not been added yet.";
+        counter.textContent = "Mobile scans not configured";
+        previousButton.disabled = true;
+        nextButton.disabled = true;
+        return;
+      }
 
-  const folder = mobileQuery.matches ? "mobile" : "desktop";
+      currentIndex = Math.min(currentIndex, images.length - 1);
 
-  image.src = `images/library/wow-signal-photobook/${folder}/${images[currentIndex]}`;
+      const folder = mobileQuery.matches ? "mobile" : "desktop";
 
-  image.alt = mobileQuery.matches
-    ? `The Wow! Signal Photobook, page ${currentIndex + 1}`
-    : currentIndex === 0
-      ? "The Wow! Signal Photobook, full cover"
-      : currentIndex === 1
-        ? "The Wow! Signal Photobook, front cover"
-        : currentIndex === desktopImages.length - 1
-          ? "The Wow! Signal Photobook, back cover"
-          : `The Wow! Signal Photobook, spread ${currentIndex - 1}`;
+      image.src = `images/library/wow-signal-photobook/${folder}/${images[currentIndex]}`;
 
-  counter.textContent = `${currentIndex + 1} / ${images.length}`;
+      image.alt = mobileQuery.matches
+        ? `The Wow! Signal Photobook, page ${currentIndex + 1}`
+        : currentIndex === 0
+          ? "The Wow! Signal Photobook, full cover"
+          : currentIndex === 1
+            ? "The Wow! Signal Photobook, front cover"
+            : currentIndex === desktopImages.length - 1
+              ? "The Wow! Signal Photobook, back cover"
+              : `The Wow! Signal Photobook, spread ${currentIndex - 1}`;
 
-  previousButton.disabled = currentIndex === 0;
-  nextButton.disabled = currentIndex === images.length - 1;
-}
+      counter.textContent = `${currentIndex + 1} / ${images.length}`;
 
-previousButton.addEventListener("click", () => {
-  if (currentIndex > 0) {
-    currentIndex--;
+      previousButton.disabled = currentIndex === 0;
+      nextButton.disabled = currentIndex === images.length - 1;
+    }
+
+    previousButton.addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        updateViewer();
+      }
+    });
+
+    nextButton.addEventListener("click", () => {
+      if (currentIndex < getImages().length - 1) {
+        currentIndex++;
+        updateViewer();
+      }
+    });
+
+    mobileQuery.addEventListener("change", () => {
+      currentIndex = 0;
+      updateViewer();
+    });
+
     updateViewer();
-  }
-});
 
-nextButton.addEventListener("click", () => {
-  if (currentIndex < getImages().length - 1) {
-    currentIndex++;
-    updateViewer();
-  }
-});
 
-mobileQuery.addEventListener("change", () => {
-  currentIndex = 0;
-  updateViewer();
-});
+    // COMMENTS SYSTEM
 
-updateViewer();
+    const COMMENT_ITEM_ID = "wow-signal-photobook-test";
+
+    const commentsList = document.getElementById("commentsList");
+    const commentFormArea = document.getElementById("commentFormArea");
+
+    let clerkInstance = null;
+
+    function createElement(tag, className, text) {
+      const element = document.createElement(tag);
+
+      if (className) {
+        element.className = className;
+      }
+
+      if (text !== undefined) {
+        element.textContent = text;
+      }
+
+      return element;
+    }
+
+    function formatCommentDate(value) {
+      const date = new Date(value.replace(" ", "T") + "Z");
+
+      if (Number.isNaN(date.getTime())) {
+        return value;
+      }
+
+      return date.toLocaleString(undefined, {
+        dateStyle: "medium",
+        timeStyle: "short"
+      });
+    }
+
+    function createComment(comment) {
+      const article = createElement("article", "comment");
+
+      const isPublic = Boolean(comment.username);
+
+      const avatar = document.createElement("img");
+      avatar.className = "comment-avatar";
+      avatar.alt = "";
+
+      if (isPublic && comment.avatar_url) {
+        avatar.src = comment.avatar_url;
+
+        avatar.addEventListener("error", () => {
+          avatar.removeAttribute("src");
+          avatar.classList.add("comment-avatar-fallback");
+          avatar.alt = "";
+          avatar.src = "";
+        }, { once: true });
+      } else {
+        avatar.classList.add("comment-avatar-fallback");
+        avatar.alt = "";
+        avatar.src =
+          "data:image/svg+xml," +
+          encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42"><circle cx="21" cy="21" r="21" fill="#e9e2de"/><text x="21" y="27" text-anchor="middle" font-size="17" fill="#873b49">M</text></svg>'
+          );
+      }
+
+      const content = createElement("div", "comment-content");
+      const meta = createElement("div", "comment-meta");
+
+      if (isPublic) {
+        const author = createElement(
+          "a",
+          "comment-author",
+          comment.display_name || comment.username
+        );
+
+        author.href =
+          "/user?username=" + encodeURIComponent(comment.username);
+
+        meta.appendChild(author);
+      } else {
+        meta.appendChild(
+          createElement(
+            "span",
+            "comment-author",
+            "Muse Archive member"
+          )
+        );
+      }
+
+      meta.appendChild(
+        createElement(
+          "span",
+          "comment-date",
+          formatCommentDate(comment.created_at)
+        )
+      );
+
+      const text = createElement(
+        "p",
+        "comment-text",
+        comment.content
+      );
+
+      content.appendChild(meta);
+      content.appendChild(text);
+
+      article.appendChild(avatar);
+      article.appendChild(content);
+
+      return article;
+    }
+
+    async function loadComments() {
+      commentsList.replaceChildren(
+        createElement("p", "comments-loading", "Loading comments...")
+      );
+
+      try {
+        const response = await fetch(
+          `/api/library-comments?item_id=${encodeURIComponent(COMMENT_ITEM_ID)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Could not load comments.");
+        }
+
+        commentsList.replaceChildren();
+
+        if (!data.comments || data.comments.length === 0) {
+          commentsList.appendChild(
+            createElement(
+              "p",
+              "comments-empty",
+              "No comments yet. Be the first to share your thoughts!"
+            )
+          );
+
+          return;
+        }
+
+        data.comments.forEach(comment => {
+          commentsList.appendChild(createComment(comment));
+        });
+
+      } catch (error) {
+        console.error("COMMENTS LOAD ERROR:", error);
+
+        commentsList.replaceChildren(
+          createElement(
+            "p",
+            "comments-error",
+            "Comments couldn't be loaded. Please refresh the page to try again."
+          )
+        );
+      }
+    }
+
+    function showSignIn() {
+      if (clerkInstance) {
+        clerkInstance.openSignIn();
+      }
+    }
+
+    function showCommentForm() {
+      commentFormArea.replaceChildren();
+
+      if (!clerkInstance || !clerkInstance.session) {
+        const signInBox = createElement("div", "comment-signin");
+
+        signInBox.appendChild(
+          createElement(
+            "p",
+            "",
+            "Sign in to your Muse Archive account to leave a comment."
+          )
+        );
+
+        const signInButton = createElement(
+          "button",
+          "",
+          "Sign in"
+        );
+
+        signInButton.type = "button";
+        signInButton.addEventListener("click", showSignIn);
+
+        signInBox.appendChild(signInButton);
+        commentFormArea.appendChild(signInBox);
+
+        return;
+      }
+
+      const form = createElement("form", "comment-form");
+
+      const textarea = createElement(
+        "textarea",
+        "comment-textarea"
+      );
+
+      textarea.placeholder = "Write a comment...";
+      textarea.maxLength = 1000;
+      textarea.required = true;
+      textarea.setAttribute(
+        "aria-label",
+        "Write a comment"
+      );
+
+      const footer = createElement(
+        "div",
+        "comment-form-footer"
+      );
+
+      const characterCount = createElement(
+        "span",
+        "comment-character-count",
+        "0 / 1,000"
+      );
+
+      const submitButton = createElement(
+        "button",
+        "comment-submit",
+        "Post comment"
+      );
+
+      submitButton.type = "submit";
+
+      const status = createElement(
+        "p",
+        "comment-status"
+      );
+
+      textarea.addEventListener("input", () => {
+        characterCount.textContent =
+          `${textarea.value.length.toLocaleString()} / 1,000`;
+      });
+
+      footer.appendChild(characterCount);
+      footer.appendChild(submitButton);
+
+      form.appendChild(textarea);
+      form.appendChild(footer);
+      form.appendChild(status);
+
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const content = textarea.value.trim();
+
+        if (!content || content.length > 1000) {
+          status.textContent =
+            "Please enter a comment between 1 and 1,000 characters.";
+          return;
+        }
+
+        submitButton.disabled = true;
+        textarea.disabled = true;
+        status.textContent = "Posting comment...";
+
+        try {
+          const token = await clerkInstance.session.getToken();
+
+          if (!token) {
+            throw new Error("Your sign-in session has expired. Please sign in again.");
+          }
+
+          const response = await fetch("/api/library-comments", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              item_id: COMMENT_ITEM_ID,
+              content
+            })
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(
+              data.error || "Could not post your comment."
+            );
+          }
+
+          textarea.value = "";
+          characterCount.textContent = "0 / 1,000";
+          status.textContent = "Comment posted!";
+
+          await loadComments();
+
+        } catch (error) {
+          console.error("COMMENT POST ERROR:", error);
+          status.textContent = error.message;
+        }
+
+        submitButton.disabled = false;
+        textarea.disabled = false;
+      });
+
+      commentFormArea.appendChild(form);
+    }
+
+    async function initializeComments() {
+      await loadComments();
+
+      try {
+        if (!window.Clerk) {
+          throw new Error("Clerk did not load.");
+        }
+
+        clerkInstance = window.Clerk;
+
+        await clerkInstance.load({
+          ui: {
+            ClerkUI: window.__internal_ClerkUICtor
+          }
+        });
+
+        showCommentForm();
+
+        clerkInstance.addListener(() => {
+          showCommentForm();
+        });
+
+      } catch (error) {
+        console.error("CLERK INITIALIZATION ERROR:", error);
+
+        commentFormArea.replaceChildren(
+          createElement(
+            "p",
+            "comments-error",
+            "Sign-in is temporarily unavailable. Please refresh the page to try again."
+          )
+        );
+      }
+    }
+
+    window.addEventListener("load", initializeComments);
   </script>
 
 </body>
