@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Wow! Signal Photobook | Muse Archive</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    .photobook-page {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 55px 30px 80px;
+    }
+
+    .photobook-header {
+      text-align: center;
+      margin-bottom: 38px;
+    }
+
+    .photobook-header h1 {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 600;
+      color: #873b49;
+      margin: 0 0 12px;
+    }
+
+    .photobook-credit {
+      font-size: 14px;
+      color: #777;
+      line-height: 1.8;
+    }
+
+    .photobook-credit a {
+      color: #873b49;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .photobook-credit a:hover {
+      text-decoration: underline;
+    }
+
+    .photobook-viewer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .photobook-image {
+      display: block;
+      width: 100%;
+      max-width: 1250px;
+      height: auto;
+      max-height: 75vh;
+      object-fit: contain;
+      background: #eee;
+    }
+
+    .photobook-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    .photobook-arrow {
+      width: 44px;
+      height: 44px;
+      border: 1px solid #873b49;
+      border-radius: 50%;
+      background: transparent;
+      color: #873b49;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .photobook-arrow:hover:not(:disabled) {
+      background: #873b49;
+      color: white;
+    }
+
+    .photobook-arrow:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .photobook-counter {
+      min-width: 100px;
+      text-align: center;
+      font-size: 14px;
+      color: #666;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 700px) {
+      .photobook-page {
+        padding: 35px 15px 55px;
+      }
+
+      .photobook-header {
+        margin-bottom: 25px;
+      }
+
+      .photobook-credit {
+        max-width: 320px;
+        margin: 0 auto;
+      }
+
+      .photobook-image {
+        max-height: 68vh;
+      }
+
+      .photobook-viewer {
+        gap: 20px;
+      }
+
+      .photobook-controls {
+        gap: 22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="photobook-page">
+
+    <header class="photobook-header">
+      <h1>The Wow! Signal Photobook</h1>
+
+      <p class="photobook-credit">
+        thank you to
+        <a href="https://muse-collection-tracker.pages.dev/user?username=chriswolstenholme" target="_blank" rel="noopener noreferrer">christwolstenholme</a>
+        and
+        <a href="https://x.com/_musesoul_?s=11" target="_blank" rel="noopener noreferrer">MuseSoul</a>
+        for providing the scans
+      </p>
+    </header>
+
+    <section class="photobook-viewer">
+
+      <img
+        id="photobookImage"
+        class="photobook-image"
+        src="images/library/wow-signal-photobook/desktop/TWS_Tour_Book_01.jpg"
+        alt="The Wow! Signal Photobook"
+      >
+
+      <div class="photobook-controls">
+
+        <button
+          class="photobook-arrow"
+          id="previousPage"
+          type="button"
+          aria-label="Previous page"
+          disabled
+        >
+          &#8249;
+        </button>
+
+        <span class="photobook-counter" id="pageCounter">
+          1 / 93
+        </span>
+
+        <button
+          class="photobook-arrow"
+          id="nextPage"
+          type="button"
+          aria-label="Next page"
+        >
+          &#8250;
+        </button>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    const desktopTotal = 93;
+
+    // Update this when the mobile image count is known.
+    const mobileTotal = 0;
+
+    let currentIndex = 1;
+
+    const image = document.getElementById("photobookImage");
+    const counter = document.getElementById("pageCounter");
+    const previousButton = document.getElementById("previousPage");
+    const nextButton = document.getElementById("nextPage");
+
+    const mobileQuery = window.matchMedia("(max-width: 700px)");
+
+    function getIsMobile() {
+      return mobileQuery.matches;
+    }
+
+    function getTotal() {
+      return getIsMobile() ? mobileTotal : desktopTotal;
+    }
+
+    function getImagePath(index) {
+      const folder = getIsMobile() ? "mobile" : "desktop";
+      const filename = `TWS_Tour_Book_${String(index).padStart(2, "0")}.jpg`;
+
+      return `images/library/wow-signal-photobook/${folder}/${filename}`;
+    }
+
+    function updateViewer() {
+      const total = getTotal();
+
+      if (total === 0) {
+        image.removeAttribute("src");
+        image.alt = "Mobile scans have not been added yet.";
+        counter.textContent = "Mobile scans not configured";
+        previousButton.disabled = true;
+        nextButton.disabled = true;
+        return;
+      }
+
+      if (currentIndex > total) {
+        currentIndex = total;
+      }
+
+      image.src = getImagePath(currentIndex);
+      image.alt = getIsMobile()
+        ? `The Wow! Signal Photobook, page ${currentIndex}`
+        : `The Wow! Signal Photobook, spread ${currentIndex}`;
+
+      counter.textContent = `${currentIndex} / ${total}`;
+
+      previousButton.disabled = currentIndex <= 1;
+      nextButton.disabled = currentIndex >= total;
+    }
+
+    previousButton.addEventListener("click", () => {
+      if (currentIndex > 1) {
+        currentIndex--;
+        updateViewer();
+      }
+    });
+
+    nextButton.addEventListener("click", () => {
+      if (currentIndex < getTotal()) {
+        currentIndex++;
+        updateViewer();
+      }
+    });
+
+    mobileQuery.addEventListener("change", () => {
+      currentIndex = 1;
+      updateViewer();
+    });
+
+    updateViewer();
+  </script>
+
+</body>
+</html>
