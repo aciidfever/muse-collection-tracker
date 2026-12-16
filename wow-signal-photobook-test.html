@@ -191,82 +191,85 @@
   </main>
 
   <script>
-    const desktopTotal = 93;
+    
+const desktopImages = [
+  "TWS_Tour_Book_cover_full.jpg",
+  "TWS_Tour_Book_cover_front.jpg",
+  ...Array.from({ length: 90 }, (_, i) =>
+    `TWS_Tour_Book_${String(i + 1).padStart(2, "0")}.jpg`
+  ),
+  "TWS_Tour_Book_cover_back.jpg"
+];
 
-    // Update this when the mobile image count is known.
-    const mobileTotal = 0;
+const mobileImages = [];
 
-    let currentIndex = 1;
+let currentIndex = 0;
 
-    const image = document.getElementById("photobookImage");
-    const counter = document.getElementById("pageCounter");
-    const previousButton = document.getElementById("previousPage");
-    const nextButton = document.getElementById("nextPage");
+const image = document.getElementById("photobookImage");
+const counter = document.getElementById("pageCounter");
+const previousButton = document.getElementById("previousPage");
+const nextButton = document.getElementById("nextPage");
 
-    const mobileQuery = window.matchMedia("(max-width: 700px)");
+const mobileQuery = window.matchMedia("(max-width: 700px)");
 
-    function getIsMobile() {
-      return mobileQuery.matches;
-    }
+function getImages() {
+  return mobileQuery.matches ? mobileImages : desktopImages;
+}
 
-    function getTotal() {
-      return getIsMobile() ? mobileTotal : desktopTotal;
-    }
+function updateViewer() {
+  const images = getImages();
 
-    function getImagePath(index) {
-      const folder = getIsMobile() ? "mobile" : "desktop";
-      const filename = `TWS_Tour_Book_${String(index).padStart(2, "0")}.jpg`;
+  if (images.length === 0) {
+    image.removeAttribute("src");
+    image.alt = "Mobile scans have not been added yet.";
+    counter.textContent = "Mobile scans not configured";
+    previousButton.disabled = true;
+    nextButton.disabled = true;
+    return;
+  }
 
-      return `images/library/wow-signal-photobook/${folder}/${filename}`;
-    }
+  currentIndex = Math.min(currentIndex, images.length - 1);
 
-    function updateViewer() {
-      const total = getTotal();
+  const folder = mobileQuery.matches ? "mobile" : "desktop";
 
-      if (total === 0) {
-        image.removeAttribute("src");
-        image.alt = "Mobile scans have not been added yet.";
-        counter.textContent = "Mobile scans not configured";
-        previousButton.disabled = true;
-        nextButton.disabled = true;
-        return;
-      }
+  image.src = `images/library/wow-signal-photobook/${folder}/${images[currentIndex]}`;
 
-      if (currentIndex > total) {
-        currentIndex = total;
-      }
+  image.alt = mobileQuery.matches
+    ? `The Wow! Signal Photobook, page ${currentIndex + 1}`
+    : currentIndex === 0
+      ? "The Wow! Signal Photobook, full cover"
+      : currentIndex === 1
+        ? "The Wow! Signal Photobook, front cover"
+        : currentIndex === desktopImages.length - 1
+          ? "The Wow! Signal Photobook, back cover"
+          : `The Wow! Signal Photobook, spread ${currentIndex - 1}`;
 
-      image.src = getImagePath(currentIndex);
-      image.alt = getIsMobile()
-        ? `The Wow! Signal Photobook, page ${currentIndex}`
-        : `The Wow! Signal Photobook, spread ${currentIndex}`;
+  counter.textContent = `${currentIndex + 1} / ${images.length}`;
 
-      counter.textContent = `${currentIndex} / ${total}`;
+  previousButton.disabled = currentIndex === 0;
+  nextButton.disabled = currentIndex === images.length - 1;
+}
 
-      previousButton.disabled = currentIndex <= 1;
-      nextButton.disabled = currentIndex >= total;
-    }
-
-    previousButton.addEventListener("click", () => {
-      if (currentIndex > 1) {
-        currentIndex--;
-        updateViewer();
-      }
-    });
-
-    nextButton.addEventListener("click", () => {
-      if (currentIndex < getTotal()) {
-        currentIndex++;
-        updateViewer();
-      }
-    });
-
-    mobileQuery.addEventListener("change", () => {
-      currentIndex = 1;
-      updateViewer();
-    });
-
+previousButton.addEventListener("click", () => {
+  if (currentIndex > 0) {
+    currentIndex--;
     updateViewer();
+  }
+});
+
+nextButton.addEventListener("click", () => {
+  if (currentIndex < getImages().length - 1) {
+    currentIndex++;
+    updateViewer();
+  }
+});
+
+mobileQuery.addEventListener("change", () => {
+  currentIndex = 0;
+  updateViewer();
+});
+
+updateViewer();
   </script>
 
 </body>
