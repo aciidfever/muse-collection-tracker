@@ -35,17 +35,19 @@
       border-bottom: 1px solid #e8e2dc;
     }
 
-    .nav-logo {
+    .site-header .navbar .logo {
       position: absolute;
       left: 25px;
+      display: flex;
+      align-items: center;
     }
 
-    .nav-logo img {
-      width: 145px;
-      max-height: 48px;
-      object-fit: contain;
-    }
-
+  .site-header .navbar .nav-logo {
+    width: 145px;
+    max-height: 48px;
+    object-fit: contain;
+  }
+    
     .nav-links {
       display: flex;
       align-items: center;
@@ -251,7 +253,7 @@
     }
 
     @media (max-width: 900px) {
-      .nav-logo {
+      .site-header .navbar .logo {
         display: none;
       }
 
@@ -290,13 +292,19 @@
       }
     }
   </style>
+
+  <script defer crossorigin="anonymous" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"></script>
+  <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
+  
 </head>
 
 <body>
 
+  <header class="site-header">
   <nav class="navbar">
-    <a class="nav-logo" href="index.html">
-      <img src="images/muse-archive-logo.png" alt="Muse Archive">
+
+    <a href="index.html" class="logo">
+      <img src="images/muse-archive-logo.png" alt="Muse Archive" class="nav-logo">
     </a>
 
     <div class="nav-links">
@@ -306,7 +314,14 @@
       <a href="library.html" class="active">Library</a>
       <a href="dashboard.html">Dashboard</a>
     </div>
+
+    <div class="nav-account">
+      <button type="button" class="login-button">Log in</button>
+      <button type="button" class="signup-button">Create account</button>
+    </div>
+
   </nav>
+</header>
 
   <main class="page-container" id="pageContainer">
     <div class="loading">Loading item...</div>
@@ -534,6 +549,87 @@
 
     loadItem();
   </script>
+
+  <script>
+window.addEventListener("load", async () => {
+  const clerk = window.Clerk;
+
+  if (!clerk) {
+    console.error("Clerk did not load.");
+    return;
+  }
+
+  await clerk.load({
+    ui: {
+      ClerkUI: window.__internal_ClerkUICtor
+    }
+  });
+
+  const accountArea = document.querySelector(".nav-account");
+
+  async function updateAccount() {
+    if (!clerk.user) {
+      accountArea.innerHTML = `
+        <button type="button" class="login-button">Log in</button>
+        <button type="button" class="signup-button">Create account</button>
+      `;
+
+      accountArea.querySelector(".login-button")
+        .addEventListener("click", () => clerk.openSignIn());
+
+      accountArea.querySelector(".signup-button")
+        .addEventListener("click", () => clerk.openSignUp());
+
+      return;
+    }
+
+    accountArea.innerHTML = "";
+
+    const token = await clerk.session.getToken();
+
+    let profile = {};
+
+    try {
+      const response = await fetch("/api/profile", {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+
+      const result = await response.json();
+      profile = result.profile || result;
+    } catch (error) {
+      console.error("Unable to load profile:", error);
+    }
+
+    const username =
+      profile.username ||
+      clerk.user.username ||
+      "Member";
+
+    const avatar = profile.avatar_url;
+
+    const link = document.createElement("a");
+    link.href = `user.html?username=${encodeURIComponent(username)}`;
+    link.className = "nav-profile-link";
+    link.id = "nav-profile-link";
+
+    if (avatar && /^https?:\/\//i.test(avatar)) {
+      const image = document.createElement("img");
+      image.src = avatar;
+      image.alt = username;
+      link.appendChild(image);
+    } else {
+      link.textContent = username.charAt(0).toUpperCase();
+    }
+
+    accountArea.appendChild(link);
+  }
+
+  await updateAccount();
+  clerk.addListener(updateAccount);
+});
+</script>
 
 </body>
 </html>
