@@ -1,0 +1,528 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library | Muse Archive</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <script
+    async
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@5/dist/clerk.browser.js"
+    type="text/javascript">
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #f7f5f1;
+      color: #292525;
+      font-family: "DM Sans", sans-serif;
+    }
+
+    /* NAVIGATION */
+
+    .navbar {
+      width: 100%;
+      min-height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 15px 25px;
+      border-bottom: 1px solid #e8e2dc;
+      background: #f7f5f1;
+    }
+
+    .nav-logo {
+      position: absolute;
+      left: 25px;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-logo img {
+      width: 145px;
+      max-height: 48px;
+      object-fit: contain;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+    }
+
+    .nav-links a {
+      color: #403a39;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: #873b49;
+    }
+
+    .nav-account {
+      position: absolute;
+      right: 35px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-account button {
+      border: none;
+      border-radius: 5px;
+      padding: 10px 15px;
+      background: #873b49;
+      color: white;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-account button:hover {
+      background: #a51d29;
+    }
+
+    .nav-account img {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      cursor: pointer;
+    }
+
+    /* PAGE HEADER */
+
+    .page-header {
+      max-width: 1250px;
+      margin: 0 auto;
+      padding: 65px 35px 35px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: #873b49;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .page-header h1 {
+      margin: 0;
+      color: #292525;
+      font-family: "Playfair Display", serif;
+      font-size: clamp(38px, 5vw, 54px);
+      font-weight: 600;
+    }
+
+    .page-header p {
+      max-width: 560px;
+      margin: 15px auto 0;
+      color: #77706d;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    /* CONTENT */
+
+    .library-container {
+      max-width: 1250px;
+      margin: 0 auto;
+      padding: 15px 35px 80px;
+    }
+
+    .library-section {
+      margin-top: 48px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 22px;
+      padding-bottom: 13px;
+      border-bottom: 1px solid #ded6d0;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      color: #873b49;
+      font-family: "Playfair Display", serif;
+      font-size: 27px;
+      font-weight: 600;
+    }
+
+    .section-count {
+      color: #938985;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 25px;
+    }
+
+    .library-card {
+      min-width: 0;
+      overflow: hidden;
+      border-radius: 7px;
+      background: #302c2c;
+      text-decoration: none;
+      color: white;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .library-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 9px 22px rgba(35, 25, 25, 0.15);
+    }
+
+    .card-image {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #e9e4df;
+    }
+
+    .card-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 0.3s;
+    }
+
+    .library-card:hover .card-image img {
+      transform: scale(1.035);
+    }
+
+    .card-placeholder {
+      color: #873b49;
+      font-family: "Playfair Display", serif;
+      font-size: 18px;
+    }
+
+    .card-info {
+      padding: 15px 16px 17px;
+    }
+
+    .card-info h3 {
+      margin: 0;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .card-year {
+      margin-top: 7px;
+      color: #c5b9b5;
+      font-size: 11px;
+    }
+
+    .empty-section {
+      padding: 25px;
+      border-radius: 6px;
+      background: #eee9e4;
+      color: #817875;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .loading,
+    .error-message {
+      padding: 60px 20px;
+      color: #817875;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    /* FOOTER */
+
+    footer {
+      padding: 25px;
+      border-top: 1px solid #e8e2dc;
+      color: #938985;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 900px) {
+      .library-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .nav-logo {
+        display: none;
+      }
+
+      .nav-account {
+        right: 15px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .navbar {
+        min-height: 70px;
+        padding: 15px 10px;
+      }
+
+      .nav-links {
+        gap: 15px;
+      }
+
+      .nav-links a {
+        font-size: 11px;
+      }
+
+      .nav-account {
+        display: none;
+      }
+
+      .page-header {
+        padding: 45px 20px 25px;
+      }
+
+      .library-container {
+        padding: 10px 18px 55px;
+      }
+
+      .library-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .section-heading h2 {
+        font-size: 23px;
+      }
+
+      .card-info {
+        padding: 12px;
+      }
+
+      .card-info h3 {
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <a class="nav-logo" href="index.html">
+      <img src="images/muse-archive-logo.png" alt="Muse Archive">
+    </a>
+
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="singles-eps.html">Collections</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="library.html" class="active">Library</a>
+      <a href="dashboard.html">Dashboard</a>
+    </div>
+
+    <div class="nav-account" id="navAccount">
+      <button onclick="openSignIn()">Log in</button>
+      <button onclick="openSignUp()">Create account</button>
+    </div>
+  </nav>
+
+  <header class="page-header">
+    <p class="eyebrow">Muse Archive</p>
+    <h1>Library</h1>
+    <p>
+      Explore Muse books, magazines and tour programmes.
+      A collection of printed pieces from across the band's history.
+    </p>
+  </header>
+
+  <main class="library-container" id="libraryContainer">
+    <div class="loading">Loading library...</div>
+  </main>
+
+  <footer>
+    MUSE ARCHIVE
+  </footer>
+
+  <script>
+    const sections = [
+      {
+        name: "Books",
+        subcategory: "Books"
+      },
+      {
+        name: "Magazines",
+        subcategory: "Magazines"
+      },
+      {
+        name: "Tour Programmes",
+        subcategory: "Tour Programmes"
+      }
+    ];
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[char]);
+    }
+
+    function createCard(item) {
+      const image = item.images?.[0]?.image_path;
+      const year = item.release_year
+        ? escapeHTML(item.release_year)
+        : "";
+
+      return `
+        <a class="library-card"
+           href="merchandise-item.html?id=${encodeURIComponent(item.id)}">
+
+          <div class="card-image">
+            ${
+              image
+                ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(item.name)}" loading="lazy">`
+                : `<span class="card-placeholder">Muse Archive</span>`
+            }
+          </div>
+
+          <div class="card-info">
+            <h3>${escapeHTML(item.name)}</h3>
+            ${year ? `<div class="card-year">${year}</div>` : ""}
+          </div>
+
+        </a>
+      `;
+    }
+
+    async function loadLibrary() {
+      const container = document.getElementById("libraryContainer");
+
+      try {
+        const response = await fetch("/api/merchandise");
+
+        if (!response.ok) {
+          throw new Error("Unable to load merchandise.");
+        }
+
+        const data = await response.json();
+
+        const items = (data.merchandise || []).filter(item =>
+          item.category === "Books & Magazines"
+        );
+
+        container.innerHTML = sections.map(section => {
+          const sectionItems = items.filter(item =>
+            item.subcategory === section.subcategory
+          );
+
+          return `
+            <section class="library-section">
+
+              <div class="section-heading">
+                <h2>${section.name}</h2>
+                <span class="section-count">
+                  ${sectionItems.length} ${sectionItems.length === 1 ? "item" : "items"}
+                </span>
+              </div>
+
+              ${
+                sectionItems.length
+                  ? `<div class="library-grid">
+                      ${sectionItems.map(createCard).join("")}
+                    </div>`
+                  : `<div class="empty-section">
+                      No ${section.name.toLowerCase()} have been added yet.
+                    </div>`
+              }
+
+            </section>
+          `;
+        }).join("");
+
+      } catch (error) {
+        console.error("Library error:", error);
+
+        container.innerHTML = `
+          <div class="error-message">
+            Something went wrong while loading the library.
+            Please try again later.
+          </div>
+        `;
+      }
+    }
+
+    loadLibrary();
+
+    /* CLERK ACCOUNT */
+
+    function openSignIn() {
+      window.Clerk?.openSignIn();
+    }
+
+    function openSignUp() {
+      window.Clerk?.openSignUp();
+    }
+
+    window.addEventListener("load", async () => {
+      if (!window.Clerk) return;
+
+      try {
+        await window.Clerk.load();
+
+        const account = document.getElementById("navAccount");
+
+        if (window.Clerk.user) {
+          account.innerHTML = `
+            <img
+              src="${escapeHTML(window.Clerk.user.imageUrl)}"
+              alt="Profile"
+              title="My profile"
+              id="profileAvatar"
+            >
+          `;
+
+          document.getElementById("profileAvatar").addEventListener("click", () => {
+            window.location.href = "dashboard.html";
+          });
+        }
+      } catch (error) {
+        console.error("Clerk error:", error);
+      }
+    });
+  </script>
+
+</body>
+</html>
