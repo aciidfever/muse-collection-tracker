@@ -153,9 +153,18 @@ export async function onRequestGet({ request, env }) {
         library_comments.id,
         library_comments.content,
         library_comments.created_at,
-        user_profiles.username,
-        user_profiles.display_name,
-        user_profiles.avatar_url
+        CASE WHEN user_profiles.is_public = 1
+          THEN user_profiles.username
+          ELSE NULL
+        END AS username,
+        CASE WHEN user_profiles.is_public = 1
+          THEN user_profiles.display_name
+          ELSE NULL
+        END AS display_name,
+        CASE WHEN user_profiles.is_public = 1
+          THEN user_profiles.avatar_url
+          ELSE NULL
+        END AS avatar_url
       FROM library_comments
       LEFT JOIN user_profiles
         ON user_profiles.user_id = library_comments.user_id
@@ -260,9 +269,18 @@ export async function onRequestPost({ request, env }) {
         library_comments.id,
         library_comments.content,
         library_comments.created_at,
-        user_profiles.username,
-        user_profiles.display_name,
-        user_profiles.avatar_url
+        CASE WHEN user_profiles.is_public = 1
+          THEN user_profiles.username
+          ELSE NULL
+        END AS username,
+        CASE WHEN user_profiles.is_public = 1
+          THEN user_profiles.display_name
+          ELSE NULL
+        END AS display_name,
+        CASE WHEN user_profiles.is_public = 1
+          THEN user_profiles.avatar_url
+          ELSE NULL
+        END AS avatar_url
       FROM library_comments
       LEFT JOIN user_profiles
         ON user_profiles.user_id = library_comments.user_id
