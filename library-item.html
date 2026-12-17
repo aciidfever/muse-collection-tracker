@@ -1025,53 +1025,65 @@ async function getClerkInstance() {
     `;
   }
 
-  async function loadComments() {
-    const list = document.getElementById("commentsList");
+  
+async function loadComments() {
+  const list = document.getElementById("commentsList");
 
-    if (!list || !itemId) return;
+  if (!list || !itemId) return;
 
-    try {
-      const response = await fetch(
-        `/api/library-comments?item_id=${encodeURIComponent(itemId)}`
-      );
+  try {
+    const headers = {};
 
-      if (!response.ok) {
-        throw new Error("Unable to load comments.");
+    if (clerkInstance?.session) {
+      const token = await clerkInstance.session.getToken();
+
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
       }
+    }
 
-      const data = await response.json();
+    const response = await fetch(
+      `/api/library-comments?item_id=${encodeURIComponent(itemId)}`,
+      { headers }
+    );
 
-      const comments = Array.isArray(data)
-        ? data
-        : data.comments || [];
+    if (!response.ok) {
+      throw new Error("Unable to load comments.");
+    }
 
-      if (!comments.length) {
-        list.innerHTML = `
-          <p class="comments-empty">
-            No comments yet. Be the first to share your thoughts.
-          </p>
-        `;
-        return;
-      }
+    const data = await response.json();
 
-      list.innerHTML = comments.map(renderComment).join("");
+    const comments = Array.isArray(data)
+      ? data
+      : data.comments || [];
 
-      list.querySelectorAll(".comment-delete").forEach(button => {
-        button.addEventListener("click", () => {
-          deleteComment(button.dataset.commentId);
-        });
-      });
-
-    } catch (error) {
-      console.error("Comments error:", error);
-
+    if (!comments.length) {
       list.innerHTML = `
-        <p class="comment-status">
-          Unable to load comments right now.
+        <p class="comments-empty">
+          No comments yet. Be the first to share your thoughts.
         </p>
       `;
+      return;
     }
+
+    list.innerHTML = comments.map(renderComment).join("");
+
+    list.querySelectorAll(".comment-delete").forEach(button => {
+      button.addEventListener("click", () => {
+        deleteComment(button.dataset.commentId);
+      });
+    });
+
+  } catch (error) {
+    console.error("Comments error:", error);
+
+    list.innerHTML = `
+      <p class="comment-status">
+        Unable to load comments right now.
+      </p>
+    `;
   }
+}
 
   async function initializeComments() {
   const formArea = document.getElementById("commentFormArea");
