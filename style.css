@@ -68,8 +68,13 @@ a {
   gap: 28px;
 }
 
-.site-header .navbar .nav-links a {
+.site-header .navbar,
+.site-header .navbar a,
+.site-header .navbar button {
   font-family: "DM Sans", sans-serif;
+}
+
+.site-header .navbar .nav-links a {
   font-size: 13px;
   color: var(--text-secondary);
   font-weight: 600;
@@ -131,12 +136,15 @@ a {
 /* MOBILE NAVIGATION */
 @media (max-width: 600px) {
   .site-header .navbar {
+    height: auto;
+    min-height: 145px;
+    padding: 15px 12px;
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
   }
 
   .site-header .navbar .logo {
@@ -144,6 +152,10 @@ a {
     width: 100%;
     display: flex;
     justify-content: center;
+  }
+
+  .site-header .navbar .nav-logo {
+    height: 72px;
   }
 
   .site-header .navbar .nav-links {
