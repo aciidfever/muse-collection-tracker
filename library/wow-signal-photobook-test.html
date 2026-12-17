@@ -10,7 +10,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
   <!-- Clerk authentication -->
   <script
@@ -368,6 +368,19 @@
 .library-back-button:hover {
   background: var(--red-primary);
   color: white;
+}
+
+    .site-header .navbar .nav-links a {
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.site-header .navbar .nav-links a:hover {
+  color: var(--red-glow);
 }
 
     @media (max-width: 700px) {
