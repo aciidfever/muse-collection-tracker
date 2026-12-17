@@ -973,7 +973,7 @@ async function getClerkInstance() {
 
   function renderComment(comment) {
     const username = comment.username || comment.author_username || "Member";
-    const author = comment.author || comment.author_name || username;
+    const author = comment.display_name || comment.username || "Member";
     const avatar = comment.avatar_url || comment.author_avatar;
     const content = comment.content || "";
 
