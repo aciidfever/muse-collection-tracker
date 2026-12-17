@@ -352,22 +352,23 @@
     }
 
         .library-back-button {
-      display: inline-block;
-      margin-bottom: 28px;
-      padding: 10px 18px;
-      border: 1px solid #873b49;
-      border-radius: 5px;
-      color: #873b49;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 600;
-      transition: background 0.2s, color 0.2s;
-    }
+  display: inline-block;
+  margin: 0 0 28px;
+  padding: 10px 18px;
+  border: 1px solid var(--red-primary);
+  border-radius: 5px;
+  color: var(--text-primary);
+  background: var(--bg-card);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.2s, color 0.2s;
+}
 
-    .library-back-button:hover {
-      background: #873b49;
-      color: white;
-    }
+.library-back-button:hover {
+  background: var(--red-primary);
+  color: white;
+}
 
     @media (max-width: 700px) {
       .photobook-page {
@@ -409,19 +410,17 @@
 
 <body>
 
-  <header class="site-header">
-    <nav class="navbar">
-      <a href="../index.html" class="logo">MUSE ARCHIVE</a>
+  <header class="navbar">
+  <a href="../index.html" class="logo">MUSE ARCHIVE</a>
 
-      <div class="nav-links">
-        <a href="../index.html">Home</a>
-        <a href="../singles-eps.html">Collections</a>
-        <a href="../gallery.html">Gallery</a>
-        <a href="../my-collection.html">My Collection</a>
-        <a href="../user.html" id="nav-profile-link">Profile</a>
-      </div>
-    </nav>
-  </header>
+  <nav>
+    <a href="../index.html">Home</a>
+    <a href="../singles-eps.html">Collections</a>
+    <a href="../gallery.html">Gallery</a>
+    <a href="../my-collection.html">My Collection</a>
+    <a href="../user.html" id="nav-profile-link">Profile</a>
+  </nav>
+</header>
 
   <main class="photobook-page">
 
