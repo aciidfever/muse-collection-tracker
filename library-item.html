@@ -140,15 +140,6 @@
       max-width: 900px;
     }
 
-    .item-category {
-      margin: 0 0 10px;
-      color: #873b49;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
-
     .item-heading h1 {
       margin: 0;
       font-family: "Playfair Display", serif;
@@ -171,6 +162,16 @@
       font-size: 14px;
       line-height: 1.8;
       white-space: pre-wrap;
+    }
+
+    .item-description a {
+      color: #873b49;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .item-description a:hover {
+      text-decoration: underline;
     }
 
     .detail-label {
@@ -735,10 +736,6 @@ async function getClerkInstance() {
 
       <section class="item-heading">
 
-        <p class="item-category">
-          ${escapeHTML(item.category)}
-        </p>
-
         <h1>${escapeHTML(item.name)}</h1>
 
         ${
@@ -748,9 +745,11 @@ async function getClerkInstance() {
         }
 
         ${
-          item.description
-            ? `<div class="item-description">${escapeHTML(item.description)}</div>`
-            : ""
+          getItemCredits(item)
+            ? `<div class="item-description">${getItemCredits(item)}</div>`
+            : item.description
+              ? `<div class="item-description">${escapeHTML(item.description)}</div>`
+              : ""
         }
 
         ${
@@ -907,6 +906,40 @@ async function getClerkInstance() {
       updatePageViewer();
     }
   });
+
+  // ITEM CREDITS
+  // Items listed here show a "thank you" line under the year instead of
+  // the description. Add a url to turn a name into a link.
+
+  const itemCredits = [
+    {
+      match: /wow!?\s*signal/i,
+      prefix: "thank you to ",
+      people: [
+        { name: "christwolstenholme", url: "https://muse-collection-tracker.pages.dev/user?username=chriswolstenholme" },
+        { name: "MuseSoul", url: "https://x.com/_MuseSoul_" }
+      ],
+      suffix: " for providing the scans"
+    }
+  ];
+
+  function getItemCredits(item) {
+    const credit = itemCredits.find(entry =>
+      entry.match.test(item.name || "")
+    );
+
+    if (!credit) return "";
+
+    const names = credit.people.map(person =>
+      /^https?:\/\//i.test(person.url)
+        ? `<a href="${escapeHTML(person.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(person.name)}</a>`
+        : escapeHTML(person.name)
+    );
+
+    return escapeHTML(credit.prefix) +
+      names.join(" and ") +
+      escapeHTML(credit.suffix);
+  }
 
   // IMAGE VIEWER
 
