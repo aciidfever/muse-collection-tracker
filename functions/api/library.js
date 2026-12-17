@@ -12,7 +12,8 @@ export async function onRequestGet({ env }) {
         library_images.id AS image_id,
         library_images.image_path,
         library_images.caption,
-        library_images.sort_order
+        library_images.sort_order,
+        library_images.device
       FROM library_items
       LEFT JOIN library_images
         ON library_items.id = library_images.library_item_id
@@ -25,6 +26,11 @@ export async function onRequestGet({ env }) {
           ELSE 4
         END,
         library_items.name,
+        CASE library_images.device
+          WHEN 'desktop' THEN 1
+          WHEN 'mobile' THEN 2
+          ELSE 3
+        END,
         library_images.sort_order
     `).all();
 
@@ -48,7 +54,8 @@ export async function onRequestGet({ env }) {
           id: row.image_id,
           image_path: row.image_path,
           caption: row.caption,
-          sort_order: row.sort_order
+          sort_order: row.sort_order,
+          device: row.device || "desktop"
         });
       }
     }
