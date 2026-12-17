@@ -25,12 +25,12 @@
     }
 
     .site-header .navbar {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 0;
-}
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0;
+    }
 
     .site-header .navbar .logo {
       position: absolute;
@@ -39,76 +39,76 @@
       align-items: center;
     }
 
-.site-header .navbar .nav-logo {
-  height: 72px;
-  width: auto;
-  max-width: 280px;
-  object-fit: contain;
-  display: block;
-}
-    
-.site-header .navbar .nav-links {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex: none;
-  margin: 0 auto;
-  gap: 28px;
-}
+    .site-header .navbar .nav-logo {
+      height: 72px;
+      width: auto;
+      max-width: 280px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .site-header .navbar .nav-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: none;
+      margin: 0 auto;
+      gap: 28px;
+    }
 
     .site-header .navbar .nav-account {
-  position: absolute;
-  right: 35px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
+      position: absolute;
+      right: 35px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-.nav-profile-link {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #873b49;
-  color: #873b49;
-  font-weight: 700;
-  text-decoration: none;
-  flex-shrink: 0;
-}
+    .nav-profile-link {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #873b49;
+      color: #873b49;
+      font-weight: 700;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
 
-.nav-profile-link img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
+    .nav-profile-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
 
     .site-header .navbar .login-button {
-  padding: 11px 18px;
-  font-family: "DM Sans", sans-serif;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
+      padding: 11px 18px;
+      font-family: "DM Sans", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
-.site-header .navbar .signup-button {
-  background: #A51D29;
-  color: #E8E5E2;
-  padding: 12px 20px;
-  border: none;
-  border-radius: 5px;
-  font-family: "DM Sans", sans-serif;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s;
-}
+    .site-header .navbar .signup-button {
+      background: #A51D29;
+      color: #E8E5E2;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 5px;
+      font-family: "DM Sans", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
 
-.site-header .navbar .signup-button:hover {
-  background: #E33B48;
-}
+    .site-header .navbar .signup-button:hover {
+      background: #E33B48;
+    }
 
     .nav-links a:hover,
     .nav-links a.active {
@@ -116,9 +116,9 @@
     }
 
     .page-container {
-      max-width: 1150px;
+      max-width: 1350px;
       margin: 0 auto;
-      padding: 45px 35px 80px;
+      padding: 35px 35px 80px;
     }
 
     .back-link {
@@ -134,59 +134,14 @@
       color: #a51d29;
     }
 
-    .item-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-      gap: 55px;
-      align-items: start;
-    }
-
-    .main-image {
-      width: 100%;
-      aspect-ratio: 4 / 5;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      border-radius: 7px;
-      background: #e9e4df;
-      cursor: zoom-in;
-    }
-
-    .main-image img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    .thumbnail-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 13px;
-    }
-
-    .thumbnail {
-      aspect-ratio: 1;
-      overflow: hidden;
-      border: 2px solid transparent;
-      border-radius: 4px;
-      background: #e9e4df;
-      cursor: pointer;
-    }
-
-    .thumbnail.active {
-      border-color: #873b49;
-    }
-
-    .thumbnail img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
+    .item-heading {
+      text-align: center;
+      margin: 0 auto 30px;
+      max-width: 900px;
     }
 
     .item-category {
-      margin: 0 0 12px;
+      margin: 0 0 10px;
       color: #873b49;
       font-size: 11px;
       font-weight: 700;
@@ -194,28 +149,32 @@
       text-transform: uppercase;
     }
 
-    .item-details h1 {
-      margin: 0 0 18px;
+    .item-heading h1 {
+      margin: 0;
       font-family: "Playfair Display", serif;
-      font-size: clamp(32px, 4vw, 43px);
+      font-size: clamp(30px, 4vw, 43px);
       font-weight: 600;
       line-height: 1.2;
     }
 
     .item-year {
-      margin-bottom: 25px;
+      margin-top: 12px;
       color: #817875;
       font-size: 13px;
     }
 
-    .detail-divider {
-      height: 1px;
-      margin: 25px 0;
-      background: #ded6d0;
+    .item-description,
+    .item-notes {
+      max-width: 850px;
+      margin: 20px auto 0;
+      color: #5f5855;
+      font-size: 14px;
+      line-height: 1.8;
+      white-space: pre-wrap;
     }
 
     .detail-label {
-      margin: 0 0 9px;
+      margin: 25px 0 8px;
       color: #873b49;
       font-size: 11px;
       font-weight: 700;
@@ -223,21 +182,81 @@
       text-transform: uppercase;
     }
 
-    .item-description,
-    .item-notes {
-      color: #5f5855;
-      font-size: 14px;
-      line-height: 1.8;
-      white-space: pre-wrap;
+    .book-viewer {
+      width: 100%;
+      margin: 35px auto 0;
+      text-align: center;
+    }
+
+    .book-image-container {
+      width: 100%;
+      max-width: 1250px;
+      height: 75vh;
+      min-height: 300px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .book-image {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      cursor: zoom-in;
     }
 
     .empty-images {
-      padding: 50px 20px;
+      width: 100%;
+      padding: 70px 20px;
       border-radius: 7px;
       background: #e9e4df;
       color: #817875;
       font-size: 13px;
       text-align: center;
+    }
+
+    .page-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 25px;
+      margin-top: 25px;
+    }
+
+    .page-arrow {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #873b49;
+      border-radius: 50%;
+      background: transparent;
+      color: #873b49;
+      font-size: 22px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .page-arrow:hover:not(:disabled) {
+      background: #873b49;
+      color: white;
+    }
+
+    .page-arrow:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .page-counter {
+      min-width: 75px;
+      color: #817875;
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
 
     .loading,
@@ -246,6 +265,190 @@
       color: #817875;
       font-size: 14px;
       text-align: center;
+    }
+
+    .detail-divider {
+      height: 1px;
+      max-width: 850px;
+      margin: 30px auto;
+      background: #ded6d0;
+    }
+
+    /* COMMENTS */
+
+    .comments-section {
+      max-width: 850px;
+      margin: 75px auto 0;
+      padding-top: 35px;
+      border-top: 1px solid #ded6d0;
+    }
+
+    .comments-heading {
+      margin: 0 0 25px;
+      font-family: "Playfair Display", serif;
+      font-size: 27px;
+      font-weight: 600;
+    }
+
+    .comment-form {
+      margin-bottom: 35px;
+    }
+
+    .comment-form textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 15px;
+      resize: vertical;
+      border: 1px solid #ded6d0;
+      border-radius: 5px;
+      outline: none;
+      background: #fff;
+      color: #292525;
+      font-family: "DM Sans", sans-serif;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .comment-form textarea:focus {
+      border-color: #873b49;
+    }
+
+    .comment-form textarea:disabled {
+      background: #eeeae5;
+      cursor: not-allowed;
+    }
+
+    .comment-form-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-top: 10px;
+    }
+
+    .comment-character-count {
+      color: #938985;
+      font-size: 11px;
+    }
+
+    .comment-submit {
+      padding: 11px 20px;
+      border: none;
+      border-radius: 4px;
+      background: #873b49;
+      color: white;
+      font-family: "DM Sans", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .comment-submit:hover {
+      background: #a51d29;
+    }
+
+    .comment-submit:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .comment-signin {
+      margin-bottom: 30px;
+      padding: 20px;
+      border-radius: 5px;
+      background: #eeeae5;
+      color: #5f5855;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .comment-signin button {
+      padding: 0;
+      border: none;
+      background: none;
+      color: #873b49;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .comments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .comment {
+      padding-bottom: 22px;
+      border-bottom: 1px solid #e5ded8;
+    }
+
+    .comment-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .comment-avatar {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 50%;
+      background: #e9e4df;
+      color: #873b49;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .comment-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .comment-author {
+      color: #873b49;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .comment-date {
+      margin-top: 3px;
+      color: #938985;
+      font-size: 10px;
+    }
+
+    .comment-content {
+      color: #5f5855;
+      font-size: 13px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .comment-delete {
+      margin-top: 10px;
+      padding: 0;
+      border: none;
+      background: none;
+      color: #a51d29;
+      font-family: inherit;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .comment-status,
+    .comments-empty {
+      color: #938985;
+      font-size: 13px;
+      line-height: 1.7;
     }
 
     /* IMAGE VIEWER */
@@ -300,94 +503,88 @@
       text-align: center;
     }
 
-    @media (max-width: 900px) {
-
-      .item-layout {
-        grid-template-columns: 1fr;
-        gap: 35px;
+    @media (max-width: 800px) {
+      .site-header .navbar {
+        flex-wrap: wrap;
+        gap: 15px;
       }
 
-      .image-column {
-        max-width: 650px;
-        width: 100%;
-        margin: 0 auto;
+      .site-header .navbar .logo,
+      .site-header .navbar .nav-account {
+        position: static;
+      }
+
+      .site-header .navbar .nav-links {
+        flex-wrap: wrap;
+        gap: 15px;
       }
     }
 
-    @media (max-width: 800px) {
-  .site-header .navbar {
-    flex-wrap: wrap;
-    gap: 15px;
-  }
+    @media (max-width: 600px) {
+      .site-header .navbar {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+      }
 
-  .site-header .navbar .logo,
-  .site-header .navbar .nav-account {
-    position: static;
-  }
+      .site-header .navbar .logo {
+        position: static;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+      }
 
-  .site-header .navbar .nav-links {
-    flex-wrap: wrap;
-    gap: 15px;
-  }
-}
+      .site-header .navbar .nav-links {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        width: auto;
+        margin: 0;
+      }
 
-@media (max-width: 600px) {
-  .site-header .navbar {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-  }
+      .site-header .navbar .nav-account {
+        position: static;
+        display: contents;
+      }
 
-  .site-header .navbar .logo {
-    position: static;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-  }
+      .site-header .navbar .nav-profile-link {
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+      }
 
-  .site-header .navbar .nav-links {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    width: auto;
-    margin: 0;
-  }
+      .page-container {
+        padding: 30px 18px 55px;
+      }
 
-  .site-header .navbar .nav-account {
-    position: static;
-    display: contents;
-  }
+      .book-image-container {
+        height: 65vh;
+        min-height: 250px;
+      }
 
-  .site-header .navbar .nav-profile-link {
-    width: 38px;
-    height: 38px;
-    flex-shrink: 0;
-  }
+      .page-controls {
+        margin-top: 18px;
+      }
 
-  .page-container {
-    padding: 30px 18px 55px;
-  }
-
-  .thumbnail-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
+      .comments-section {
+        margin-top: 55px;
+      }
+    }
   </style>
 
   <script defer crossorigin="anonymous" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"></script>
   <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
-  
 </head>
 
 <body>
 
-  <header class="site-header">
+<header class="site-header">
   <nav class="navbar">
 
     <a href="index.html" class="logo">
@@ -409,312 +606,727 @@
   </nav>
 </header>
 
-  <main class="page-container" id="pageContainer">
-    <div class="loading">Loading item...</div>
-  </main>
+<main class="page-container" id="pageContainer">
+  <div class="loading">Loading item...</div>
+</main>
 
-  <div class="image-viewer" id="imageViewer">
-    <button class="viewer-close" id="viewerClose" aria-label="Close image viewer">&times;</button>
-    <img class="viewer-image" id="viewerImage" src="" alt="">
-    <div class="viewer-caption" id="viewerCaption"></div>
-  </div>
+<div class="image-viewer" id="imageViewer">
+  <button class="viewer-close" id="viewerClose" aria-label="Close image viewer">&times;</button>
+  <img class="viewer-image" id="viewerImage" src="" alt="">
+  <div class="viewer-caption" id="viewerCaption"></div>
+</div>
 
-  <footer>
-    MUSE ARCHIVE
-  </footer>
+<footer>
+  MUSE ARCHIVE
+</footer>
 
-  <script>
-    function escapeHTML(value) {
-      return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-      })[char]);
+<script>
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const itemId = params.get("id");
+
+  let libraryItem = null;
+  let desktopImages = [];
+  let mobileImages = [];
+  let currentImages = [];
+  let currentIndex = 0;
+  let isMobile = window.matchMedia("(max-width: 700px)").matches;
+  let clerkInstance = null;
+
+  function getImagePath(image) {
+    return image.image_path || "";
+  }
+
+  function selectImageSequence() {
+    const selectedImages = isMobile ? mobileImages : desktopImages;
+
+    // If no mobile images have been added yet, use desktop images.
+    currentImages = selectedImages.length
+      ? selectedImages
+      : desktopImages;
+
+    currentIndex = 0;
+  }
+
+  function updatePageViewer() {
+    const image = currentImages[currentIndex];
+
+    const imageElement = document.getElementById("bookImage");
+    const counter = document.getElementById("pageCounter");
+    const previous = document.getElementById("previousPage");
+    const next = document.getElementById("nextPage");
+
+    if (!imageElement || !image) return;
+
+    imageElement.src = getImagePath(image);
+    imageElement.alt = image.caption || libraryItem.name;
+
+    counter.textContent = `${currentIndex + 1} / ${currentImages.length}`;
+
+    previous.disabled = currentIndex === 0;
+    next.disabled = currentIndex === currentImages.length - 1;
+  }
+
+  function changePage(direction) {
+    const nextIndex = currentIndex + direction;
+
+    if (nextIndex < 0 || nextIndex >= currentImages.length) {
+      return;
     }
 
-    const params = new URLSearchParams(window.location.search);
-    const itemId = params.get("id");
+    currentIndex = nextIndex;
+    updatePageViewer();
+  }
 
-    let currentImages = [];
+  function renderItem(item) {
+    const container = document.getElementById("pageContainer");
 
-    async function loadItem() {
-      const container = document.getElementById("pageContainer");
+    libraryItem = item;
 
-      if (!itemId) {
+    desktopImages = (item.images || [])
+      .filter(image => image.device !== "mobile")
+      .sort((a, b) => Number(a.sort_order) - Number(b.sort_order));
+
+    mobileImages = (item.images || [])
+      .filter(image => image.device === "mobile")
+      .sort((a, b) => Number(a.sort_order) - Number(b.sort_order));
+
+    selectImageSequence();
+
+    document.title = `${item.name} | Muse Archive`;
+
+    container.innerHTML = `
+      <a href="library.html" class="back-link">
+        ← Back to Library
+      </a>
+
+      <section class="item-heading">
+
+        <p class="item-category">
+          ${escapeHTML(item.category)}
+        </p>
+
+        <h1>${escapeHTML(item.name)}</h1>
+
+        ${
+          item.release_year
+            ? `<div class="item-year">${escapeHTML(item.release_year)}</div>`
+            : ""
+        }
+
+        ${
+          item.description
+            ? `<div class="item-description">${escapeHTML(item.description)}</div>`
+            : ""
+        }
+
+        ${
+          item.notes
+            ? `
+              <div class="detail-divider"></div>
+              <p class="detail-label">Notes</p>
+              <div class="item-notes">${escapeHTML(item.notes)}</div>
+            `
+            : ""
+        }
+
+      </section>
+
+      ${
+        currentImages.length
+          ? `
+            <section class="book-viewer">
+
+              <div class="book-image-container">
+                <img
+                  class="book-image"
+                  id="bookImage"
+                  src=""
+                  alt=""
+                >
+              </div>
+
+              <div class="page-controls">
+
+                <button
+                  type="button"
+                  class="page-arrow"
+                  id="previousPage"
+                  aria-label="Previous page"
+                >
+                  &#8592;
+                </button>
+
+                <span class="page-counter" id="pageCounter">
+                  1 / ${currentImages.length}
+                </span>
+
+                <button
+                  type="button"
+                  class="page-arrow"
+                  id="nextPage"
+                  aria-label="Next page"
+                >
+                  &#8594;
+                </button>
+
+              </div>
+
+            </section>
+          `
+          : `
+            <div class="empty-images">
+              No images have been added to this item yet.
+            </div>
+          `
+      }
+
+      <section class="comments-section">
+
+        <h2 class="comments-heading">Comments</h2>
+
+        <div id="commentFormArea">
+          <p class="comment-status">Checking sign-in status...</p>
+        </div>
+
+        <div id="commentsList" class="comments-list">
+          <p class="comment-status">Loading comments...</p>
+        </div>
+
+      </section>
+    `;
+
+    if (currentImages.length) {
+      document.getElementById("previousPage")
+        .addEventListener("click", () => changePage(-1));
+
+      document.getElementById("nextPage")
+        .addEventListener("click", () => changePage(1));
+
+      document.getElementById("bookImage")
+        .addEventListener("click", openImageViewer);
+
+      updatePageViewer();
+    }
+
+    initializeComments();
+  }
+
+  async function loadItem() {
+    const container = document.getElementById("pageContainer");
+
+    if (!itemId) {
+      container.innerHTML = `
+        <div class="error-message">
+          No library item was specified.
+        </div>
+      `;
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/library");
+
+      if (!response.ok) {
+        throw new Error("Unable to load library.");
+      }
+
+      const data = await response.json();
+
+      const item = (data.items || []).find(entry =>
+        entry.id === itemId
+      );
+
+      if (!item) {
         container.innerHTML = `
-          <div class="error-message">No library item was specified.</div>
+          <div class="error-message">
+            This library item could not be found.
+          </div>
         `;
         return;
       }
 
-      try {
-        const response = await fetch("/api/library");
+      renderItem(item);
 
-        if (!response.ok) {
-          throw new Error("Unable to load library.");
-        }
+    } catch (error) {
+      console.error("Library item error:", error);
 
-        const data = await response.json();
+      container.innerHTML = `
+        <div class="error-message">
+          Something went wrong while loading this item.
+        </div>
+      `;
+    }
+  }
 
-        const item = (data.items || []).find(entry =>
-          entry.id === itemId
-        );
+  // Switch between desktop and mobile image sequences.
+  const screenQuery = window.matchMedia("(max-width: 700px)");
 
-        if (!item) {
-          container.innerHTML = `
-            <div class="error-message">This library item could not be found.</div>
-          `;
-          return;
-        }
+  screenQuery.addEventListener("change", event => {
+    const newMobileState = event.matches;
 
-        currentImages = item.images || [];
-
-        const firstImage = currentImages[0];
-
-        container.innerHTML = `
-          <a href="library.html" class="back-link">
-            ← Back to Library
-          </a>
-
-          <div class="item-layout">
-
-            <div class="image-column">
-
-              ${
-                firstImage
-                  ? `
-                    <div class="main-image" id="mainImage">
-                      <img
-                        src="${escapeHTML(firstImage.image_path)}"
-                        alt="${escapeHTML(item.name)}"
-                        id="mainImageElement"
-                      >
-                    </div>
-                  `
-                  : `
-                    <div class="empty-images">
-                      No images have been added to this item yet.
-                    </div>
-                  `
-              }
-
-              ${
-                currentImages.length > 1
-                  ? `
-                    <div class="thumbnail-grid">
-                      ${currentImages.map((image, index) => `
-                        <button
-                          class="thumbnail ${index === 0 ? "active" : ""}"
-                          data-index="${index}"
-                          aria-label="View image ${index + 1}"
-                        >
-                          <img
-                            src="${escapeHTML(image.image_path)}"
-                            alt="${escapeHTML(image.caption || item.name)}"
-                          >
-                        </button>
-                      `).join("")}
-                    </div>
-                  `
-                  : ""
-              }
-
-            </div>
-
-            <div class="item-details">
-
-              <p class="item-category">
-                ${escapeHTML(item.category)}
-              </p>
-
-              <h1>${escapeHTML(item.name)}</h1>
-
-              ${
-                item.release_year
-                  ? `<div class="item-year">${escapeHTML(item.release_year)}</div>`
-                  : ""
-              }
-
-              ${
-                item.description
-                  ? `
-                    <div class="detail-divider"></div>
-                    <p class="detail-label">Description</p>
-                    <div class="item-description">${escapeHTML(item.description)}</div>
-                  `
-                  : ""
-              }
-
-              ${
-                item.notes
-                  ? `
-                    <div class="detail-divider"></div>
-                    <p class="detail-label">Notes</p>
-                    <div class="item-notes">${escapeHTML(item.notes)}</div>
-                  `
-                  : ""
-              }
-
-            </div>
-
-          </div>
-        `;
-
-        setupImageControls();
-
-      } catch (error) {
-        console.error("Library item error:", error);
-
-        container.innerHTML = `
-          <div class="error-message">
-            Something went wrong while loading this item.
-          </div>
-        `;
-      }
+    if (newMobileState === isMobile || !libraryItem) {
+      return;
     }
 
-    function setupImageControls() {
-      const mainImage = document.getElementById("mainImage");
-      const mainImageElement = document.getElementById("mainImageElement");
+    isMobile = newMobileState;
+    selectImageSequence();
 
-      document.querySelectorAll(".thumbnail").forEach(button => {
-        button.addEventListener("click", () => {
-          const index = Number(button.dataset.index);
-          const image = currentImages[index];
+    const viewer = document.querySelector(".book-viewer");
 
-          mainImageElement.src = image.image_path;
-          mainImageElement.alt = image.caption || "";
-
-          document.querySelectorAll(".thumbnail").forEach(thumb => {
-            thumb.classList.remove("active");
-          });
-
-          button.classList.add("active");
-        });
-      });
-
-      if (mainImage) {
-        mainImage.addEventListener("click", openImageViewer);
-      }
+    if (viewer) {
+      updatePageViewer();
     }
+  });
 
-    function openImageViewer() {
-      const mainImageElement = document.getElementById("mainImageElement");
-      if (!mainImageElement) return;
+  // IMAGE VIEWER
 
-      const viewer = document.getElementById("imageViewer");
-      const viewerImage = document.getElementById("viewerImage");
-      const viewerCaption = document.getElementById("viewerCaption");
+  function openImageViewer() {
+    const image = document.getElementById("bookImage");
 
-      viewerImage.src = mainImageElement.src;
-      viewerImage.alt = mainImageElement.alt;
-      viewerCaption.textContent = mainImageElement.alt;
+    if (!image) return;
 
-      viewer.classList.add("open");
-    }
+    document.getElementById("viewerImage").src = image.src;
+    document.getElementById("viewerImage").alt = image.alt;
+    document.getElementById("viewerCaption").textContent = image.alt;
 
-    function closeImageViewer() {
-      document.getElementById("imageViewer").classList.remove("open");
-    }
+    document.getElementById("imageViewer").classList.add("open");
+  }
 
-    document.getElementById("viewerClose").addEventListener("click", closeImageViewer);
+  function closeImageViewer() {
+    document.getElementById("imageViewer").classList.remove("open");
+  }
 
-    document.getElementById("imageViewer").addEventListener("click", event => {
+  document.getElementById("viewerClose")
+    .addEventListener("click", closeImageViewer);
+
+  document.getElementById("imageViewer")
+    .addEventListener("click", event => {
       if (event.target.id === "imageViewer") {
         closeImageViewer();
       }
     });
 
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape") {
-        closeImageViewer();
-      }
-    });
-
-    loadItem();
-  </script>
-
-  <script>
-window.addEventListener("load", async () => {
-  const clerk = window.Clerk;
-
-  if (!clerk) {
-    console.error("Clerk did not load.");
-    return;
-  }
-
-  await clerk.load({
-    ui: {
-      ClerkUI: window.__internal_ClerkUICtor
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      closeImageViewer();
     }
   });
 
-  const accountArea = document.querySelector(".nav-account");
+  // COMMENTS
 
-  async function updateAccount() {
-    if (!clerk.user) {
-      accountArea.innerHTML = `
-        <button type="button" class="login-button">Log in</button>
-        <button type="button" class="signup-button">Create account</button>
+  function formatCommentDate(dateValue) {
+    if (!dateValue) return "";
+
+    const date = new Date(
+      String(dateValue).includes("T")
+        ? dateValue
+        : dateValue.replace(" ", "T") + "Z"
+    );
+
+    if (Number.isNaN(date.getTime())) return "";
+
+    return date.toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    });
+  }
+
+  function renderComment(comment) {
+    const username = comment.username || comment.author_username || "Member";
+    const author = comment.author || comment.author_name || username;
+    const avatar = comment.avatar_url || comment.author_avatar;
+    const content = comment.content || "";
+
+    const avatarHTML = avatar && /^https?:\/\//i.test(avatar)
+      ? `<img src="${escapeHTML(avatar)}" alt="">`
+      : escapeHTML(author.charAt(0).toUpperCase());
+
+    return `
+      <article class="comment">
+
+        <div class="comment-header">
+
+          <div class="comment-avatar">
+            ${avatarHTML}
+          </div>
+
+          <div>
+            <a
+              class="comment-author"
+              href="user.html?username=${encodeURIComponent(username)}"
+            >
+              ${escapeHTML(author)}
+            </a>
+
+            <div class="comment-date">
+              ${escapeHTML(formatCommentDate(comment.created_at))}
+            </div>
+          </div>
+
+        </div>
+
+        <div class="comment-content">${escapeHTML(content)}</div>
+
+        ${
+          comment.can_delete === true
+            ? `
+              <button
+                type="button"
+                class="comment-delete"
+                data-comment-id="${Number(comment.id)}"
+              >
+                Delete comment
+              </button>
+            `
+            : ""
+        }
+
+      </article>
+    `;
+  }
+
+  async function loadComments() {
+    const list = document.getElementById("commentsList");
+
+    if (!list || !itemId) return;
+
+    try {
+      const response = await fetch(
+        `/api/library-comments?item_id=${encodeURIComponent(itemId)}`
+      );
+
+      if (!response.ok) {
+        throw new Error("Unable to load comments.");
+      }
+
+      const data = await response.json();
+
+      const comments = Array.isArray(data)
+        ? data
+        : data.comments || [];
+
+      if (!comments.length) {
+        list.innerHTML = `
+          <p class="comments-empty">
+            No comments yet. Be the first to share your thoughts.
+          </p>
+        `;
+        return;
+      }
+
+      list.innerHTML = comments.map(renderComment).join("");
+
+      list.querySelectorAll(".comment-delete").forEach(button => {
+        button.addEventListener("click", () => {
+          deleteComment(button.dataset.commentId);
+        });
+      });
+
+    } catch (error) {
+      console.error("Comments error:", error);
+
+      list.innerHTML = `
+        <p class="comment-status">
+          Unable to load comments right now.
+        </p>
+      `;
+    }
+  }
+
+  async function initializeComments() {
+    const formArea = document.getElementById("commentFormArea");
+
+    if (!formArea) return;
+
+    if (!window.Clerk) {
+      formArea.innerHTML = `
+        <p class="comment-status">
+          Sign-in is currently unavailable.
+        </p>
+      `;
+      return;
+    }
+
+    try {
+      const clerk = window.Clerk;
+
+      if (!clerk.loaded) {
+        await clerk.load({
+          ui: {
+            ClerkUI: window.__internal_ClerkUICtor
+          }
+        });
+      }
+
+      clerkInstance = clerk;
+
+      renderCommentForm();
+      await loadComments();
+
+    } catch (error) {
+      console.error("Comment initialization error:", error);
+
+      formArea.innerHTML = `
+        <p class="comment-status">
+          Unable to initialize comments.
+        </p>
+      `;
+    }
+  }
+
+  function renderCommentForm() {
+    const formArea = document.getElementById("commentFormArea");
+
+    if (!formArea || !clerkInstance) return;
+
+    if (!clerkInstance.user) {
+      formArea.innerHTML = `
+        <div class="comment-signin">
+          You must be signed in to leave a comment.
+          <button type="button" id="commentSignIn">
+            Log in
+          </button>
+          or
+          <button type="button" id="commentSignUp">
+            create an account
+          </button>.
+        </div>
       `;
 
-      accountArea.querySelector(".login-button")
-        .addEventListener("click", () => clerk.openSignIn());
+      document.getElementById("commentSignIn")
+        .addEventListener("click", () => clerkInstance.openSignIn());
 
-      accountArea.querySelector(".signup-button")
-        .addEventListener("click", () => clerk.openSignUp());
+      document.getElementById("commentSignUp")
+        .addEventListener("click", () => clerkInstance.openSignUp());
 
       return;
     }
 
-    accountArea.innerHTML = "";
+    formArea.innerHTML = `
+      <form class="comment-form" id="commentForm">
 
-    const token = await clerk.session.getToken();
+        <textarea
+          id="commentContent"
+          maxlength="1000"
+          placeholder="Write a comment..."
+          required
+        ></textarea>
 
-    let profile = {};
+        <div class="comment-form-bottom">
+
+          <span class="comment-character-count" id="commentCharacterCount">
+            0 / 1000
+          </span>
+
+          <button
+            type="submit"
+            class="comment-submit"
+            id="commentSubmit"
+          >
+            Post comment
+          </button>
+
+        </div>
+
+        <p class="comment-status" id="commentFormStatus"></p>
+
+      </form>
+    `;
+
+    const textarea = document.getElementById("commentContent");
+    const characterCount = document.getElementById("commentCharacterCount");
+
+    textarea.addEventListener("input", () => {
+      characterCount.textContent = `${textarea.value.length} / 1000`;
+    });
+
+    document.getElementById("commentForm")
+      .addEventListener("submit", submitComment);
+  }
+
+  async function submitComment(event) {
+    event.preventDefault();
+
+    const textarea = document.getElementById("commentContent");
+    const button = document.getElementById("commentSubmit");
+    const status = document.getElementById("commentFormStatus");
+
+    const content = textarea.value.trim();
+
+    if (!content || content.length > 1000) return;
+
+    button.disabled = true;
+    status.textContent = "Posting comment...";
 
     try {
-      const response = await fetch("/api/profile", {
+      const token = await clerkInstance.session.getToken();
+
+      const response = await fetch("/api/library-comments", {
+        method: "POST",
         headers: {
+          "Content-Type": "application/json",
           Authorization: `Bearer ${token}`
-        }
+        },
+        body: JSON.stringify({
+          item_id: itemId,
+          content
+        })
       });
 
       const result = await response.json();
-      profile = result.profile || result;
+
+      if (!response.ok) {
+        throw new Error(result.error || "Unable to post comment.");
+      }
+
+      textarea.value = "";
+      document.getElementById("commentCharacterCount").textContent = "0 / 1000";
+      status.textContent = "Comment posted.";
+
+      await loadComments();
+
     } catch (error) {
-      console.error("Unable to load profile:", error);
+      console.error("Post comment error:", error);
+      status.textContent = error.message || "Unable to post comment.";
+
+    } finally {
+      button.disabled = false;
     }
-
-    const username =
-      profile.username ||
-      clerk.user.username ||
-      "Member";
-
-    const avatar = profile.avatar_url;
-
-    const link = document.createElement("a");
-    link.href = `user.html?username=${encodeURIComponent(username)}`;
-    link.className = "nav-profile-link";
-    link.id = "nav-profile-link";
-
-    if (avatar && /^https?:\/\//i.test(avatar)) {
-      const image = document.createElement("img");
-      image.src = avatar;
-      image.alt = username;
-      link.appendChild(image);
-    } else {
-      link.textContent = username.charAt(0).toUpperCase();
-    }
-
-    accountArea.appendChild(link);
   }
 
-  await updateAccount();
-  clerk.addListener(updateAccount);
-});
+  async function deleteComment(commentId) {
+    if (!confirm("Are you sure you want to delete this comment?")) {
+      return;
+    }
+
+    try {
+      const token = await clerkInstance.session.getToken();
+
+      const response = await fetch(
+        `/api/library-comments?id=${encodeURIComponent(commentId)}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Unable to delete comment.");
+      }
+
+      await loadComments();
+
+    } catch (error) {
+      console.error("Delete comment error:", error);
+      alert(error.message || "Unable to delete comment.");
+    }
+  }
+
+  // NAVIGATION ACCOUNT
+
+  window.addEventListener("load", async () => {
+    const clerk = window.Clerk;
+
+    if (!clerk) {
+      console.error("Clerk did not load.");
+      return;
+    }
+
+    try {
+      if (!clerk.loaded) {
+        await clerk.load({
+          ui: {
+            ClerkUI: window.__internal_ClerkUICtor
+          }
+        });
+      }
+
+      const accountArea = document.querySelector(".nav-account");
+
+      async function updateAccount() {
+        if (!clerk.user) {
+          accountArea.innerHTML = `
+            <button type="button" class="login-button">Log in</button>
+            <button type="button" class="signup-button">Create account</button>
+          `;
+
+          accountArea.querySelector(".login-button")
+            .addEventListener("click", () => clerk.openSignIn());
+
+          accountArea.querySelector(".signup-button")
+            .addEventListener("click", () => clerk.openSignUp());
+
+          return;
+        }
+
+        accountArea.innerHTML = "";
+
+        const token = await clerk.session.getToken();
+
+        let profile = {};
+
+        try {
+          const response = await fetch("/api/profile", {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          });
+
+          const result = await response.json();
+          profile = result.profile || result;
+
+        } catch (error) {
+          console.error("Unable to load profile:", error);
+        }
+
+        const username =
+          profile.username ||
+          clerk.user.username ||
+          "Member";
+
+        const avatar = profile.avatar_url;
+
+        const link = document.createElement("a");
+        link.href = `user.html?username=${encodeURIComponent(username)}`;
+        link.className = "nav-profile-link";
+        link.id = "nav-profile-link";
+
+        if (avatar && /^https?:\/\//i.test(avatar)) {
+          const image = document.createElement("img");
+          image.src = avatar;
+          image.alt = username;
+          link.appendChild(image);
+        } else {
+          link.textContent = username.charAt(0).toUpperCase();
+        }
+
+        accountArea.appendChild(link);
+      }
+
+      await updateAccount();
+      clerk.addListener(updateAccount);
+
+    } catch (error) {
+      console.error("Clerk navigation error:", error);
+    }
+  });
+
+  loadItem();
 </script>
 
 </body>
