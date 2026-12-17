@@ -315,6 +315,20 @@
     let clerk;
     let currentToken;
 
+    // Clerk sign-in tokens only last about a minute, so ask for a fresh
+    // one right before each request instead of reusing the page-load token.
+    async function getFreshToken() {
+      try {
+        const token = await clerk?.session?.getToken();
+
+        if (token) currentToken = token;
+      } catch (error) {
+        console.error("Could not refresh sign-in token:", error);
+      }
+
+      return currentToken;
+    }
+
     window.addEventListener("load", async () => {
       const status = document.getElementById("wantlist-status");
 
@@ -441,7 +455,7 @@
 
       const response = await fetch("/api/wantlist", {
         headers: {
-          Authorization: `Bearer ${currentToken}`
+          Authorization: `Bearer ${await getFreshToken()}`
         }
       });
 
@@ -720,11 +734,13 @@
       body.move_to_collection = moveToCollection;
 
       try {
+        const token = await getFreshToken();
+
         const response = await fetch("/api/wantlist", {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${currentToken}`
+            Authorization: `Bearer ${token}`
           },
           body: JSON.stringify(body)
         });
