@@ -673,6 +673,20 @@
     let clerk;
     let currentToken = null;
 
+    // Clerk sign-in tokens only last about a minute, so ask for a fresh
+    // one right before every save instead of reusing the one from page load.
+    async function getFreshToken() {
+      try {
+        const token = await clerk?.session?.getToken();
+
+        if (token) currentToken = token;
+      } catch (error) {
+        console.error("Could not refresh sign-in token:", error);
+      }
+
+      return currentToken;
+    }
+
     let selectedCategory = "All";
     let selectedSubcategory = "All";
     let selectedAssociation = null;
@@ -1330,11 +1344,13 @@ document.addEventListener("keydown", event => {
         : "Adding...";
 
       try {
+        const token = await getFreshToken();
+
         const response = await fetch("/api/wantlist", {
           method: isAdded ? "DELETE" : "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${currentToken}`
+            Authorization: `Bearer ${token}`
           },
           body: JSON.stringify({
             merchandise_id: id
@@ -1501,11 +1517,13 @@ document.addEventListener("keydown", event => {
       status.textContent = "Saving...";
 
       try {
+        const token = await getFreshToken();
+
         const response = await fetch("/api/merchandise-collection", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${currentToken}`
+            Authorization: `Bearer ${token}`
           },
           body: JSON.stringify({
             merchandise_id: merchandiseId,
@@ -1554,11 +1572,13 @@ document.addEventListener("keydown", event => {
       status.textContent = "Removing...";
 
       try {
+        const token = await getFreshToken();
+
         const response = await fetch("/api/merchandise-collection", {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${currentToken}`
+            Authorization: `Bearer ${token}`
           },
           body: JSON.stringify({
             merchandise_id: merchandiseId
