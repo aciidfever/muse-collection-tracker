@@ -916,10 +916,10 @@
           await updateNavigationAccount();
           clerk.addListener(updateNavigationAccount);
 
-          if (clerk.user) {
-            currentUserId = clerk.user.id;
-            token = await clerk.session.getToken();
-          }
+          if (clerk.isSignedIn && clerk.user && clerk.session) {
+          currentUserId = clerk.user.id;
+          token = await clerk.session.getToken();
+        }
         }
 
         if (!username) {
