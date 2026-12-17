@@ -73,12 +73,15 @@ a {
 .site-header .navbar button {
   font-family: "DM Sans", sans-serif;
   font-weight: 400;
-  letter-spacing: 1px;
+  letter-spacing: 0;
 }
 
 .site-header .navbar .nav-links a {
-  font-size: 13px;
-  font-weight: 600;
+  font-family: "DM Sans", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #ffffff;
   text-decoration: none;
   transition: color 0.2s;
 }
