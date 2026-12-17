@@ -12,13 +12,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <script
-    async
-    crossorigin="anonymous"
-    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
-    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@5/dist/clerk.browser.js"
-    type="text/javascript">
-  </script>
+  <!-- Clerk authentication -->
+<script
+  defer
+  crossorigin="anonymous"
+  src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+></script>
+
+<script
+  defer
+  crossorigin="anonymous"
+  data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
+  src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+></script>
 
   <style>
     * {
@@ -248,10 +254,7 @@
       <a href="dashboard.html">Dashboard</a>
     </div>
 
-    <div class="nav-account" id="navAccount">
-      <button type="button" class="login-button" onclick="openSignIn()">Log in</button>
-      <button type="button" class="signup-button" onclick="openSignUp()">Create account</button>
-    </div>
+    <div class="nav-account"></div>
   </nav>
 </header>
 
@@ -381,42 +384,102 @@
 
     loadLibrary();
 
-    /* CLERK ACCOUNT */
+/* CLERK AUTHENTICATION */
 
-    function openSignIn() {
-      window.Clerk?.openSignIn();
-    }
+window.addEventListener("load", async () => {
+  const clerk = window.Clerk;
 
-    function openSignUp() {
-      window.Clerk?.openSignUp();
-    }
+  if (!clerk) {
+    alert("Clerk failed to load. Please refresh the page.");
+    return;
+  }
 
-    window.addEventListener("load", async () => {
-      if (!window.Clerk) return;
-
-      try {
-        await window.Clerk.load();
-
-        const account = document.getElementById("navAccount");
-
-        if (window.Clerk.user) {
-          account.innerHTML = `
-            <img
-              src="${escapeHTML(window.Clerk.user.imageUrl)}"
-              alt="Profile"
-              title="My profile"
-              id="profileAvatar"
-            >
-          `;
-
-          document.getElementById("profileAvatar").addEventListener("click", () => {
-            window.location.href = "dashboard.html";
-          });
-        }
-      } catch (error) {
-        console.error("Clerk error:", error);
+  try {
+    await clerk.load({
+      ui: {
+        ClerkUI: window.__internal_ClerkUICtor
       }
     });
+
+    const accountArea = document.querySelector(".nav-account");
+
+    async function updateAccount() {
+      if (!accountArea) return;
+
+      if (!clerk.isSignedIn || !clerk.user) {
+        accountArea.innerHTML = `
+          <button type="button" class="login-button">Log in</button>
+          <button type="button" class="signup-button">Create account</button>
+        `;
+
+        accountArea.querySelector(".login-button")
+          .addEventListener("click", async () => {
+            await clerk.openSignIn();
+          });
+
+        accountArea.querySelector(".signup-button")
+          .addEventListener("click", () => {
+            clerk.openSignUp();
+          });
+
+        return;
+      }
+
+      accountArea.innerHTML = "";
+
+      try {
+        const token = await clerk.session.getToken();
+
+        const response = await fetch("/api/profile", {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        const result = await response.json();
+        const profile = result.profile || result;
+
+        const username =
+          profile.username || clerk.user.username || "Member";
+
+        const avatarURL = profile.avatar_url;
+
+        const link = document.createElement("a");
+
+        link.id = "nav-profile-link";
+        link.className = "nav-profile-link";
+        link.href = `user.html?username=${encodeURIComponent(username)}`;
+        link.title = username;
+
+        if (avatarURL && /^https?:\/\//i.test(avatarURL)) {
+          const image = document.createElement("img");
+
+          image.src = avatarURL;
+          image.alt = username;
+
+          image.onerror = () => {
+            link.textContent = username.charAt(0).toUpperCase();
+          };
+
+          link.appendChild(image);
+        } else {
+          link.textContent = username.charAt(0).toUpperCase();
+        }
+
+        accountArea.appendChild(link);
+
+      } catch (error) {
+        console.error("Could not load profile navigation:", error);
+      }
+    }
+
+    await updateAccount();
+    clerk.addListener(updateAccount);
+
+  } catch (error) {
+    console.error("Clerk initialization error:", error);
+  }
+});
   </script>
 
 </body>
