@@ -410,15 +410,29 @@
 
 <body>
 
-  <header class="navbar">
-  <a href="../index.html" class="logo">MUSE ARCHIVE</a>
+  <header class="site-header">
+  <nav class="navbar">
 
-  <nav>
-    <a href="../index.html">Home</a>
-    <a href="../singles-eps.html">Collections</a>
-    <a href="../gallery.html">Gallery</a>
-    <a href="../my-collection.html">My Collection</a>
-    <a href="../user.html" id="nav-profile-link">Profile</a>
+    <a href="../index.html" class="logo">
+      <img
+        src="../images/muse-archive-logo.png"
+        alt="Muse Archive"
+        class="nav-logo"
+      >
+    </a>
+
+    <div class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../singles-eps.html">Collections</a>
+      <a href="../gallery.html">Gallery</a>
+      <a href="../dashboard.html">Dashboard</a>
+    </div>
+
+    <div class="nav-account">
+      <button type="button" class="login-button">Log in</button>
+      <button type="button" class="signup-button">Create account</button>
+    </div>
+
   </nav>
 </header>
 
@@ -949,6 +963,91 @@ function createComment(comment) {
       }
     });
 
+    // NAVIGATION ACCOUNT
+
+    const accountArea = document.querySelector(".nav-account");
+
+    async function updateAccount() {
+      if (!accountArea) return;
+
+      const existingProfile =
+        document.getElementById("nav-profile-link");
+
+      if (existingProfile) {
+        existingProfile.remove();
+      }
+
+      if (!clerkInstance.isSignedIn || !clerkInstance.user) {
+        accountArea.innerHTML = `
+          <button type="button" class="login-button">Log in</button>
+          <button type="button" class="signup-button">Create account</button>
+        `;
+
+        accountArea.querySelector(".login-button")
+          .addEventListener("click", () => {
+            clerkInstance.openSignIn();
+          });
+
+        accountArea.querySelector(".signup-button")
+          .addEventListener("click", () => {
+            clerkInstance.openSignUp();
+          });
+
+        return;
+      }
+
+      accountArea.innerHTML = "";
+
+      try {
+        const token = await clerkInstance.session.getToken();
+
+        const response = await fetch("/api/profile", {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        const result = await response.json();
+        const profile = result.profile || result;
+
+        const username =
+          profile.username || clerkInstance.user.username || "Member";
+
+        const avatarURL = profile.avatar_url;
+
+        const link = document.createElement("a");
+
+        link.id = "nav-profile-link";
+        link.className = "nav-profile-link";
+        link.href = `../user.html?username=${encodeURIComponent(username)}`;
+        link.title = username;
+
+        if (avatarURL && /^https?:\/\//i.test(avatarURL)) {
+          const avatar = document.createElement("img");
+
+          avatar.src = avatarURL;
+          avatar.alt = username;
+
+          avatar.onerror = () => {
+            link.textContent = username.charAt(0).toUpperCase();
+          };
+
+          link.appendChild(avatar);
+        } else {
+          link.textContent = username.charAt(0).toUpperCase();
+        }
+
+        accountArea.appendChild(link);
+
+      } catch (error) {
+        console.error("Could not load profile navigation:", error);
+      }
+    }
+
+    await updateAccount();
+
+    // COMMENTS
+
     showCommentForm();
 
     const token = clerkInstance.session
@@ -957,7 +1056,10 @@ function createComment(comment) {
 
     await loadComments(token);
 
+    // Update both navigation and comments when authentication changes.
+
     clerkInstance.addListener(async () => {
+      await updateAccount();
       showCommentForm();
 
       const updatedToken = clerkInstance.session
@@ -980,7 +1082,7 @@ function createComment(comment) {
   }
 }
 
-    window.addEventListener("load", initializeComments);
+window.addEventListener("load", initializeComments);
   </script>
 
 </body>
