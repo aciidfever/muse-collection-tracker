@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>The Wow! Signal Photobook | Muse Archive</title>
 
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../style.css">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -410,7 +410,7 @@
       <img
         id="photobookImage"
         class="photobook-image"
-        src="images/library/wow-signal-photobook/desktop/TWS_Tour_Book_01.jpg"
+        src="../images/library/wow-signal-photobook/desktop/TWS_Tour_Book_01.jpg"
         alt="The Wow! Signal Photobook"
       >
 
@@ -506,7 +506,7 @@
 
       const folder = mobileQuery.matches ? "mobile" : "desktop";
 
-      image.src = `images/library/wow-signal-photobook/${folder}/${images[currentIndex]}`;
+      image.src = `../images/library/wow-signal-photobook/${folder}/${images[currentIndex]}`;
 
       image.alt = mobileQuery.matches
         ? `The Wow! Signal Photobook, page ${currentIndex + 1}`
