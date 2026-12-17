@@ -78,7 +78,6 @@ a {
 
 .site-header .navbar .nav-links a {
   font-size: 13px;
-  color: var(--text-secondary);
   font-weight: 600;
   text-decoration: none;
   transition: color 0.2s;
