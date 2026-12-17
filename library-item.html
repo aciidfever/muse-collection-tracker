@@ -274,6 +274,7 @@
       background: #ded6d0;
     }
 
+    
     /* COMMENTS */
 
     .comments-section {
@@ -285,61 +286,56 @@
 
     .comments-heading {
       margin: 0 0 25px;
+      color: #873b49;
       font-family: "Playfair Display", serif;
       font-size: 27px;
       font-weight: 600;
     }
 
     .comment-form {
-      margin-bottom: 35px;
+      margin-bottom: 25px;
     }
 
     .comment-form textarea {
       width: 100%;
-      min-height: 110px;
-      padding: 15px;
-      resize: vertical;
-      border: 1px solid #ded6d0;
-      border-radius: 5px;
-      outline: none;
-      background: #fff;
-      color: #292525;
-      font-family: "DM Sans", sans-serif;
+      min-height: 100px;
+      box-sizing: border-box;
+      padding: 13px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font: inherit;
       font-size: 13px;
-      line-height: 1.6;
+      resize: vertical;
+      background: #fff;
     }
 
     .comment-form textarea:focus {
+      outline: none;
       border-color: #873b49;
-    }
-
-    .comment-form textarea:disabled {
-      background: #eeeae5;
-      cursor: not-allowed;
     }
 
     .comment-form-bottom {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 15px;
+      justify-content: space-between;
+      gap: 12px;
       margin-top: 10px;
     }
 
     .comment-character-count {
-      color: #938985;
-      font-size: 11px;
+      color: #888;
+      font-size: 12px;
     }
 
     .comment-submit {
-      padding: 11px 20px;
-      border: none;
-      border-radius: 4px;
+      padding: 11px 19px;
       background: #873b49;
       color: white;
-      font-family: "DM Sans", sans-serif;
-      font-size: 12px;
-      font-weight: 700;
+      border: none;
+      border-radius: 7px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
     }
 
@@ -353,13 +349,12 @@
     }
 
     .comment-signin {
-      margin-bottom: 30px;
-      padding: 20px;
-      border-radius: 5px;
-      background: #eeeae5;
-      color: #5f5855;
+      background: #f7f5f1;
+      padding: 16px;
+      border-radius: 8px;
+      color: #666;
+      margin-bottom: 22px;
       font-size: 13px;
-      line-height: 1.7;
     }
 
     .comment-signin button {
@@ -367,86 +362,103 @@
       border: none;
       background: none;
       color: #873b49;
-      font-family: inherit;
-      font-size: inherit;
-      font-weight: 700;
+      font: inherit;
+      font-weight: 600;
       cursor: pointer;
     }
 
     .comments-list {
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 16px;
     }
 
     .comment {
-      padding-bottom: 22px;
-      border-bottom: 1px solid #e5ded8;
+      display: flex;
+      gap: 13px;
+      padding: 16px;
+      background: #f7f5f1;
+      border-radius: 9px;
+    }
+
+    .comment-avatar {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: white;
+      flex-shrink: 0;
+    }
+
+    .comment-avatar-fallback {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #873b49;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .comment-main {
+      flex: 1;
+      min-width: 0;
     }
 
     .comment-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .comment-avatar {
-      width: 38px;
-      height: 38px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      border-radius: 50%;
-      background: #e9e4df;
-      color: #873b49;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .comment-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
     .comment-author {
       color: #873b49;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       text-decoration: none;
     }
 
+    .comment-author:hover {
+      text-decoration: underline;
+    }
+
     .comment-date {
-      margin-top: 3px;
-      color: #938985;
-      font-size: 10px;
+      color: #999;
+      font-size: 12px;
     }
 
     .comment-content {
-      color: #5f5855;
+      color: #555;
       font-size: 13px;
-      line-height: 1.8;
+      line-height: 1.6;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
 
     .comment-delete {
       margin-top: 10px;
-      padding: 0;
-      border: none;
-      background: none;
-      color: #a51d29;
-      font-family: inherit;
-      font-size: 11px;
+      padding: 5px 10px;
+      background: white;
+      color: #873b49;
+      border: 1px solid #d9c5c8;
+      border-radius: 5px;
+      font-size: 12px;
       cursor: pointer;
+    }
+
+    .comment-delete:hover {
+      background: #f2e8e9;
+    }
+
+    .comment-delete:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     .comment-status,
     .comments-empty {
-      color: #938985;
+      color: #888;
       font-size: 13px;
       line-height: 1.7;
     }
@@ -951,6 +963,7 @@ async function getClerkInstance() {
     }
   });
 
+  
   // COMMENTS
 
   function formatCommentDate(dateValue) {
@@ -964,33 +977,34 @@ async function getClerkInstance() {
 
     if (Number.isNaN(date.getTime())) return "";
 
-    return date.toLocaleDateString(undefined, {
-      year: "numeric",
-      month: "long",
-      day: "numeric"
-    });
+    return date.toLocaleDateString();
   }
 
   function renderComment(comment) {
-    const username = comment.username || comment.author_username || "Member";
-    const author = comment.display_name || comment.username || "Member";
-    const avatar = comment.avatar_url || comment.author_avatar;
-    const content = comment.content || "";
+    const username =
+      comment.username || comment.author_username || "Member";
+
+    const author =
+      comment.display_name || username;
+
+    const avatar =
+      comment.avatar_url || comment.author_avatar;
+
+    const content =
+      comment.content || "";
 
     const avatarHTML = avatar && /^https?:\/\//i.test(avatar)
-      ? `<img src="${escapeHTML(avatar)}" alt="">`
-      : escapeHTML(author.charAt(0).toUpperCase());
+  ? `<img class="comment-avatar" src="${escapeHTML(avatar)}" alt="">`
+  : `<div class="comment-avatar comment-avatar-fallback">${escapeHTML(author.charAt(0).toUpperCase())}</div>`;
 
     return `
       <article class="comment">
 
-        <div class="comment-header">
+        ${avatarHTML}
 
-          <div class="comment-avatar">
-            ${avatarHTML}
-          </div>
+        <div class="comment-main">
 
-          <div>
+          <div class="comment-header">
             <a
               class="comment-author"
               href="user.html?username=${encodeURIComponent(username)}"
@@ -998,132 +1012,126 @@ async function getClerkInstance() {
               ${escapeHTML(author)}
             </a>
 
-            <div class="comment-date">
+            <span class="comment-date">
               ${escapeHTML(formatCommentDate(comment.created_at))}
-            </div>
+            </span>
           </div>
 
+          <div class="comment-content">${escapeHTML(content)}</div>
+
+          ${comment.can_delete === true ? `
+            <button
+              type="button"
+              class="comment-delete"
+              data-comment-id="${Number(comment.id)}"
+            >
+              Delete comment
+            </button>
+          ` : ""}
+
         </div>
-
-        <div class="comment-content">${escapeHTML(content)}</div>
-
-        ${
-          comment.can_delete === true
-            ? `
-              <button
-                type="button"
-                class="comment-delete"
-                data-comment-id="${Number(comment.id)}"
-              >
-                Delete comment
-              </button>
-            `
-            : ""
-        }
-
       </article>
     `;
   }
 
-  
-async function loadComments() {
-  const list = document.getElementById("commentsList");
+  async function loadComments() {
+    const list = document.getElementById("commentsList");
 
-  if (!list || !itemId) return;
-
-  try {
-    const headers = {};
-
-    if (clerkInstance?.session) {
-      const token = await clerkInstance.session.getToken();
-
-      if (token) {
-        headers.Authorization = `Bearer ${token}`;
-      }
-    }
-
-    const response = await fetch(
-      `/api/library-comments?item_id=${encodeURIComponent(itemId)}`,
-      { headers }
-    );
-
-    if (!response.ok) {
-      throw new Error("Unable to load comments.");
-    }
-
-    const data = await response.json();
-
-    const comments = Array.isArray(data)
-      ? data
-      : data.comments || [];
-
-    if (!comments.length) {
-      list.innerHTML = `
-        <p class="comments-empty">
-          No comments yet. Be the first to share your thoughts.
-        </p>
-      `;
-      return;
-    }
-
-    list.innerHTML = comments.map(renderComment).join("");
-
-    list.querySelectorAll(".comment-delete").forEach(button => {
-      button.addEventListener("click", () => {
-        deleteComment(button.dataset.commentId);
-      });
-    });
-
-  } catch (error) {
-    console.error("Comments error:", error);
+    if (!list || !itemId) return;
 
     list.innerHTML = `
-      <p class="comment-status">
-        Unable to load comments right now.
-      </p>
+      <p class="comment-status">Loading comments...</p>
     `;
+
+    try {
+      const headers = {};
+
+      if (clerkInstance?.session) {
+        const token = await clerkInstance.session.getToken();
+
+        if (token) {
+          headers.Authorization = `Bearer ${token}`;
+        }
+      }
+
+      const response = await fetch(
+        `/api/library-comments?item_id=${encodeURIComponent(itemId)}`,
+        { headers }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to load comments.");
+      }
+
+      const comments = Array.isArray(data)
+        ? data
+        : data.comments || [];
+
+      if (!comments.length) {
+        list.innerHTML = `
+          <p class="comments-empty">
+            No comments yet. Be the first to leave one!
+          </p>
+        `;
+        return;
+      }
+
+      list.innerHTML = comments.map(renderComment).join("");
+
+    } catch (error) {
+      console.error("Comments error:", error);
+
+      list.innerHTML = `
+        <p class="comment-status">
+          ${escapeHTML(error.message)}
+        </p>
+      `;
+    }
   }
-}
 
   async function initializeComments() {
-  const formArea = document.getElementById("commentFormArea");
+    const formArea = document.getElementById("commentFormArea");
 
-  if (!formArea) return;
+    if (!formArea) return;
 
-  try {
-    formArea.innerHTML = `
-      <p class="comment-status">Checking sign-in status...</p>
-    `;
+    try {
+      formArea.innerHTML = `
+        <p class="comment-status">Checking sign-in status...</p>
+      `;
 
-    clerkInstance = await getClerkInstance();
+      clerkInstance = await getClerkInstance();
 
-    renderCommentForm();
-    await loadComments();
-
-    clerkInstance.addListener(() => {
       renderCommentForm();
-    });
+      await loadComments();
 
-  } catch (error) {
-    console.error("Comment initialization error:", error);
+      clerkInstance.addListener(async () => {
+        renderCommentForm();
+        await loadComments();
+      });
 
-    formArea.innerHTML = `
-      <p class="comment-status">
-        Sign-in is currently unavailable.
-      </p>
-    `;
+    } catch (error) {
+      console.error("Comment initialization error:", error);
+
+      formArea.innerHTML = `
+        <p class="comment-status">
+          Sign-in is currently unavailable.
+        </p>
+      `;
+    }
   }
-}
 
   function renderCommentForm() {
     const formArea = document.getElementById("commentFormArea");
 
     if (!formArea || !clerkInstance) return;
 
-    if (!clerkInstance.user) {
+    if (!clerkInstance.isSignedIn || !clerkInstance.user) {
       formArea.innerHTML = `
         <div class="comment-signin">
-          You must be signed in to leave a comment.
+          Please sign in to leave a comment.
+
           <button type="button" id="commentSignIn">
             Log in
           </button>
@@ -1148,15 +1156,15 @@ async function loadComments() {
 
         <textarea
           id="commentContent"
-          maxlength="1000"
-          placeholder="Write a comment..."
+          maxlength="500"
+          placeholder="Leave a comment..."
           required
         ></textarea>
 
         <div class="comment-form-bottom">
 
           <span class="comment-character-count" id="commentCharacterCount">
-            0 / 1000
+            0 / 500
           </span>
 
           <button
@@ -1164,7 +1172,7 @@ async function loadComments() {
             class="comment-submit"
             id="commentSubmit"
           >
-            Post comment
+            Post Comment
           </button>
 
         </div>
@@ -1178,7 +1186,7 @@ async function loadComments() {
     const characterCount = document.getElementById("commentCharacterCount");
 
     textarea.addEventListener("input", () => {
-      characterCount.textContent = `${textarea.value.length} / 1000`;
+      characterCount.textContent = `${textarea.value.length} / 500`;
     });
 
     document.getElementById("commentForm")
@@ -1194,13 +1202,17 @@ async function loadComments() {
 
     const content = textarea.value.trim();
 
-    if (!content || content.length > 1000) return;
+    if (!content || content.length > 500) return;
 
     button.disabled = true;
     status.textContent = "Posting comment...";
 
     try {
       const token = await clerkInstance.session.getToken();
+
+      if (!token) {
+        throw new Error("Please sign in again.");
+      }
 
       const response = await fetch("/api/library-comments", {
         method: "POST",
@@ -1221,14 +1233,14 @@ async function loadComments() {
       }
 
       textarea.value = "";
-      document.getElementById("commentCharacterCount").textContent = "0 / 1000";
-      status.textContent = "Comment posted.";
+      document.getElementById("commentCharacterCount").textContent = "0 / 500";
+      status.textContent = "Comment posted!";
 
       await loadComments();
 
     } catch (error) {
       console.error("Post comment error:", error);
-      status.textContent = error.message || "Unable to post comment.";
+      status.textContent = error.message;
 
     } finally {
       button.disabled = false;
@@ -1240,8 +1252,21 @@ async function loadComments() {
       return;
     }
 
+    const button = document.querySelector(
+      `.comment-delete[data-comment-id="${CSS.escape(String(commentId))}"]`
+    );
+
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Deleting...";
+    }
+
     try {
       const token = await clerkInstance.session.getToken();
+
+      if (!token) {
+        throw new Error("Please sign in again.");
+      }
 
       const response = await fetch(
         `/api/library-comments?id=${encodeURIComponent(commentId)}`,
@@ -1264,8 +1289,21 @@ async function loadComments() {
     } catch (error) {
       console.error("Delete comment error:", error);
       alert(error.message || "Unable to delete comment.");
+
+      if (button) {
+        button.disabled = false;
+        button.textContent = "Delete comment";
+      }
     }
   }
+
+  document.addEventListener("click", event => {
+    const button = event.target.closest(".comment-delete");
+
+    if (!button) return;
+
+    deleteComment(button.dataset.commentId);
+  });
 
   // NAVIGATION ACCOUNT
 
