@@ -641,6 +641,35 @@
   let currentIndex = 0;
   let isMobile = window.matchMedia("(max-width: 700px)").matches;
   let clerkInstance = null;
+let clerkLoadPromise = null;
+
+async function getClerkInstance() {
+  if (!window.Clerk && document.readyState !== "complete") {
+    await new Promise(resolve => {
+      window.addEventListener("load", resolve, { once: true });
+    });
+  }
+
+  const clerk = window.Clerk;
+
+  if (!clerk) {
+    throw new Error("Clerk did not load.");
+  }
+
+  if (!clerk.loaded) {
+    if (!clerkLoadPromise) {
+      clerkLoadPromise = clerk.load({
+        ui: {
+          ClerkUI: window.__internal_ClerkUICtor
+        }
+      });
+    }
+
+    await clerkLoadPromise;
+  }
+
+  return clerk;
+}
 
   function getImagePath(image) {
     return image.image_path || "";
@@ -1045,45 +1074,34 @@
   }
 
   async function initializeComments() {
-    const formArea = document.getElementById("commentFormArea");
+  const formArea = document.getElementById("commentFormArea");
 
-    if (!formArea) return;
+  if (!formArea) return;
 
-    if (!window.Clerk) {
-      formArea.innerHTML = `
-        <p class="comment-status">
-          Sign-in is currently unavailable.
-        </p>
-      `;
-      return;
-    }
+  try {
+    formArea.innerHTML = `
+      <p class="comment-status">Checking sign-in status...</p>
+    `;
 
-    try {
-      const clerk = window.Clerk;
+    clerkInstance = await getClerkInstance();
 
-      if (!clerk.loaded) {
-        await clerk.load({
-          ui: {
-            ClerkUI: window.__internal_ClerkUICtor
-          }
-        });
-      }
+    renderCommentForm();
+    await loadComments();
 
-      clerkInstance = clerk;
-
+    clerkInstance.addListener(() => {
       renderCommentForm();
-      await loadComments();
+    });
 
-    } catch (error) {
-      console.error("Comment initialization error:", error);
+  } catch (error) {
+    console.error("Comment initialization error:", error);
 
-      formArea.innerHTML = `
-        <p class="comment-status">
-          Unable to initialize comments.
-        </p>
-      `;
-    }
+    formArea.innerHTML = `
+      <p class="comment-status">
+        Sign-in is currently unavailable.
+      </p>
+    `;
   }
+}
 
   function renderCommentForm() {
     const formArea = document.getElementById("commentFormArea");
@@ -1240,22 +1258,8 @@
   // NAVIGATION ACCOUNT
 
   window.addEventListener("load", async () => {
-    const clerk = window.Clerk;
-
-    if (!clerk) {
-      console.error("Clerk did not load.");
-      return;
-    }
-
     try {
-      if (!clerk.loaded) {
-        await clerk.load({
-          ui: {
-            ClerkUI: window.__internal_ClerkUICtor
-          }
-        });
-      }
-
+      const clerk = await getClerkInstance();
       const accountArea = document.querySelector(".nav-account");
 
       async function updateAccount() {
@@ -1277,7 +1281,6 @@
         accountArea.innerHTML = "";
 
         const token = await clerk.session.getToken();
-
         let profile = {};
 
         try {
@@ -1289,7 +1292,6 @@
 
           const result = await response.json();
           profile = result.profile || result;
-
         } catch (error) {
           console.error("Unable to load profile:", error);
         }
@@ -1325,7 +1327,7 @@
       console.error("Clerk navigation error:", error);
     }
   });
-
+  
   loadItem();
 </script>
 
