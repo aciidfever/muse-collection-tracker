@@ -193,6 +193,7 @@
       font-size: .7rem; font-weight: 700;
       background: linear-gradient(transparent, rgba(0,0,0,.9));
     }
+    .mini.wide { width: min(210px, 39vw); aspect-ratio: 7 / 5; }
     .mini.r-rare { border-color: #4a90e2; }
     .mini.r-legendary { border-color: #f5c542; }
   
@@ -365,11 +366,7 @@ function buildPack(p) {
 
 function cardHTML(card, sideways) {
   const inner = `
-          <div class="art" style="background-image:url('${esc(card.image)}')"></div>
-          <div class="info">
-            <div class="name">${esc(card.name)}</div>
-            <div class="rarity">${esc(card.rarity)}</div>
-          </div>`;
+          <div class="art" style="background-image:url('${esc(card.image)}')"></div>`;
   const back = card.back
     ? `<div class="face back has-art" style="background-image:url('${esc(card.back)}')"></div>`
     : `<div class="face back"><img src="/images/muse-archive-icon.png" alt=""></div>`;
@@ -405,6 +402,7 @@ function showCard() {
   if (card.back) { const b = new Image(); b.src = card.back; }
   isWide(card.image).then(wide => {
     if (myId !== renderId) return;
+    card.wide = wide;
     slot.innerHTML = cardHTML(card, wide);
     busy = false;
     const el = $("card");
@@ -453,12 +451,13 @@ function showPicker() {
   $("introText").textContent = "Pick a pack to open. Tap a card to flip it, tap again for the next one.";
 }
 
-function showSummary() {
+async function showSummary() {
   stageEl.hidden = true;
   summaryEl.hidden = false;
   $("summaryTitle").textContent = `Your ${current.title} pull`;
+  for (const c of pack) if (c.wide === undefined) c.wide = await isWide(c.image);
   $("summaryGrid").innerHTML = pack.map(c =>
-    `<div class="mini r-${esc(c.rarity)}" style="background-image:url('${esc(c.image)}')"><span>${esc(c.name)}</span></div>`
+    `<div class="mini${c.wide ? " wide" : ""} r-${esc(c.rarity)}" style="background-image:url('${esc(c.image)}')"></div>`
   ).join("");
 }
 
