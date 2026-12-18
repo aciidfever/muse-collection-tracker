@@ -111,6 +111,41 @@
     .r-legendary .face.front { border-color: #f5c542; box-shadow: 0 0 38px rgba(245, 197, 66, .6), 0 14px 40px rgba(0,0,0,.6); }
     .r-legendary .rarity { color: #f5c542; }
 
+    /* legendary shine */
+    .r-legendary .face.front .art,
+    .mini.r-legendary { position: relative; overflow: hidden; }
+    .r-legendary .face.front .art::before,
+    .r-legendary .face.front .art::after,
+    .mini.r-legendary::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    /* rainbow foil */
+    .r-legendary .face.front .art::before {
+      background: linear-gradient(125deg, rgba(255,60,140,.55), rgba(255,200,40,.5), rgba(60,255,200,.5), rgba(120,90,255,.55), rgba(255,60,140,.55));
+      background-size: 300% 300%;
+      mix-blend-mode: screen;
+      opacity: .32;
+      animation: foil 6s linear infinite;
+    }
+    /* bright streak sweeping across */
+    .r-legendary .face.front .art::after {
+      background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.75) 48%, rgba(255,240,170,.5) 52%, transparent 70%);
+      background-size: 280% 100%;
+      mix-blend-mode: screen;
+      animation: sweep 3.2s ease-in-out infinite;
+    }
+    .mini.r-legendary::before {
+      background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.6) 50%, transparent 70%);
+      background-size: 280% 100%;
+      mix-blend-mode: screen;
+      animation: sweep 3.2s ease-in-out infinite;
+    }
+    @keyframes foil  { from { background-position: 0% 0%; } to { background-position: 300% 300%; } }
+    @keyframes sweep { 0% { background-position: 140% 0; } 55%, 100% { background-position: -40% 0; } }
+
     /* ---------- summary ---------- */
     .summary { width: 100%; max-width: 900px; text-align: center; }
     .summary h2 { font-family: "Playfair Display", serif; font-size: 1.6rem; margin-bottom: 18px; }
