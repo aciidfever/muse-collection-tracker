@@ -1,0 +1,44 @@
+{
+  "packs": [
+    {
+      "id": "Origin of Symmetry",
+      "title": "Origin of Symmetry",
+      "cover": "Backs/Card Back #1.png",
+      "backs": [
+        "Backs/Card Back #1.png",
+        "Backs/Card Back #2.png",
+        "Backs/Card Back #3.png"
+      ],
+      "cards": {
+        "common": [
+          "Common/Common #1.png",
+          "Common/Common #2.png",
+          "Common/Common #3.png",
+          "Common/Common #4.png",
+          "Common/Common #5.png",
+          "Common/Common #6.png"
+        ],
+        "rare": [
+          "Rare/Rare #1.png",
+          "Rare/Rare #2.png",
+          "Rare/Rare #3.png",
+          "Rare/Rare #4.png"
+        ],
+        "legendary": [
+          "Legendary/Legendary #1.gif"
+        ]
+      }
+    },
+    {
+      "id": "The Wow! Signal",
+      "title": "The Wow! Signal",
+      "cover": null,
+      "backs": [],
+      "cards": {
+        "common": [],
+        "rare": [],
+        "legendary": []
+      }
+    }
+  ]
+}
