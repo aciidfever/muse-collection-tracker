@@ -50,17 +50,87 @@ const PM = (() => {
     counts = readLocal();
   }
 
-  async function ready() {
+  let readyPromise = null;
+  function ready() { return readyPromise || (readyPromise = doReady()); }
+  async function doReady() {
     if (document.readyState !== "complete") await new Promise(r => addEventListener("load", r));
     try {
       clerk = window.Clerk;
       if (clerk) {
         await clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
         signedIn = !!(clerk.isSignedIn && clerk.session);
+        setupNav();
       }
-    } catch (e) { signedIn = false; }
+    } catch (e) { console.error("Sign-in failed to load:", e); signedIn = false; }
     await loadCounts();
   }
+
+  /* ---------- the log in / profile picture on the nav bar ---------- */
+  async function updateNav() {
+    const account = document.getElementById("navAccount");
+    if (!account) return;
+    document.getElementById("nav-profile-link")?.remove();
+    const loginBtn = account.querySelector(".login-button");
+    const signupBtn = account.querySelector(".signup-button");
+
+    if (!clerk.isSignedIn || !clerk.user || !clerk.session) {
+      if (loginBtn) loginBtn.style.display = "";
+      if (signupBtn) signupBtn.style.display = "";
+      return;
+    }
+    if (loginBtn) loginBtn.style.display = "none";
+    if (signupBtn) signupBtn.style.display = "none";
+
+    try {
+      const t = await clerk.session.getToken();
+      const response = await fetch("/api/profile", { headers: { Authorization: "Bearer " + t } });
+      const result = await response.json();
+      const profile = result.profile || result;
+      const username = profile.username || clerk.user.username;
+      const avatarUrl = profile.avatar_url;
+
+      const link = document.createElement("a");
+      link.id = "nav-profile-link";
+      link.className = "nav-profile-link";
+      link.href = username ? "/user.html?username=" + encodeURIComponent(username) : "/profile.html";
+      link.title = "My Profile";
+      link.setAttribute("aria-label", "My Profile");
+      const initial = (username || "M").charAt(0).toUpperCase();
+      if (avatarUrl && /^https?:\/\//i.test(avatarUrl)) {
+        const image = document.createElement("img");
+        image.src = avatarUrl;
+        image.alt = "Profile";
+        image.onerror = () => { link.textContent = initial; };
+        link.appendChild(image);
+      } else {
+        link.textContent = initial;
+      }
+      account.appendChild(link);
+    } catch (e) { console.error("Navigation profile error:", e); }
+  }
+
+  function setupNav() {
+    updateNav();
+    const startedSignedIn = signedIn;
+    clerk.addListener(() => {
+      updateNav();
+      // signing in or out: reload so the right collection is shown
+      if (!!(clerk.isSignedIn && clerk.session) !== startedSignedIn) location.reload();
+    });
+  }
+
+  // the buttons work as soon as the page is there, whatever else is still loading
+  function wireButtons() {
+    const go = (btn, open) => btn?.addEventListener("click", async e => {
+      e.preventDefault();
+      await ready();
+      if (clerk && clerk[open]) clerk[open]();
+      else alert("Sign-in couldn't load. Please refresh the page and try again.");
+    });
+    go(document.querySelector(".login-button"), "openSignIn");
+    go(document.querySelector(".signup-button"), "openSignUp");
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireButtons); else wireButtons();
 
   function addPull(packId, rel) {
     (counts[packId] = counts[packId] || {})[rel] = (counts[packId][rel] || 0) + 1;
@@ -179,6 +249,9 @@ const PM = (() => {
   /* ---------- styles for the pieces above ---------- */
   const css = document.createElement("style");
   css.textContent = `
+    .nav-account button { padding: 9px 16px; border: 1px solid #873b49; border-radius: 20px; background: transparent; color: #873b49; font-family: "DM Sans", sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .nav-account .signup-button { background: #873b49; color: white; }
+    .nav-account button:hover { background: #a51d29; border-color: #a51d29; color: white; }
     .auth-note { color: var(--text-secondary); font-size: .85rem; text-align: center; margin: 0 auto 18px; max-width: 460px; }
     .auth-note .link-button { display: inline; padding: 0; color: #f5c542; text-decoration: underline; }
     .coll { position: relative; width: min(100px, 27vw); aspect-ratio: 5 / 7; border-radius: 8px; border: 2px solid var(--border-color); overflow: visible; background: #050505; padding: 0; cursor: pointer; font: inherit; }
@@ -220,6 +293,8 @@ const PM = (() => {
     @media (max-width: 600px) { .cv-info { text-align: center; } .cv-owners { align-items: center; } }
   `;
   document.head.appendChild(css);
+
+  ready();
 
   return { esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, renderAuthNote, renderGrid, viewCard };
 })();
