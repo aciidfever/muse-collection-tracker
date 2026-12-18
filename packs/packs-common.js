@@ -5,7 +5,7 @@ const PM = (() => {
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fileUrl = (p, rel) => "/packs/" + [p.id, ...rel.split("/")].map(encodeURIComponent).join("/");
-  const cardName = rel => rel.split("/").pop().replace(/\.[^.]+$/, "");
+  const cardName = (rel, p) => (p && p.names && p.names[rel]) || rel.split("/").pop().replace(/\.[^.]+$/, "");
   const rarityOf = rel => rel.split("/")[0].toLowerCase();
   const allCards = p => ["common", "rare", "legendary"].flatMap(r => (p.cards[r] || []));
   const totalCards = p => allCards(p).length;
@@ -167,7 +167,7 @@ const PM = (() => {
   function renderGrid(el, p) {
     el.innerHTML = allCards(p).map(rel => {
       const n = countOf(p, rel);
-      return `<button type="button" class="coll r-${richRarity(rel)}${n ? "" : " missing"}" data-rel="${esc(rel)}" aria-label="${esc(cardName(rel))}">
+      return `<button type="button" class="coll r-${richRarity(rel)}${n ? "" : " missing"}" data-rel="${esc(rel)}" aria-label="${esc(cardName(rel, p))}">
         <img loading="lazy" alt="" src="${esc(fileUrl(p, rel))}">
         ${n > 1 ? `<span class="coll-badge">x${n}</span>` : ""}
       </button>`;
@@ -271,7 +271,7 @@ const PM = (() => {
     vp = p; vrel = rel; vi = 0;
     card.className = "cv-card r-" + rarityOf(rel) + (wide ? " wide" : "");
     viewer.querySelector(".cv-front").style.backgroundImage = `url('${src}')`;
-    viewer.querySelector(".cv-name").textContent = cardName(rel);
+    viewer.querySelector(".cv-name").textContent = cardName(rel, p);
     const r = rarityOf(rel);
     const rEl = viewer.querySelector(".cv-rarity");
     rEl.textContent = r;

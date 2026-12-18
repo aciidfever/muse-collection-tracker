@@ -27,7 +27,8 @@
         "legendary": [
           "Legendary/Legendary #1.gif"
         ]
-      }
+      },
+      "names": {}
     },
     {
       "id": "The Wow! Signal",
@@ -86,7 +87,8 @@
           "Legendary/Card_GIF_6.gif",
           "Legendary/Card_GIF_7.gif"
         ]
-      }
+      },
+      "names": {}
     }
   ]
 }

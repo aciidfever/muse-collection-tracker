@@ -343,7 +343,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=6"></script>
+<script src="/packs/packs-common.js?v=7"></script>
 <script>
 /* =====================================================
    SETTINGS
@@ -402,7 +402,7 @@ function pickCard(p) {
   const rel = list[Math.floor(Math.random() * list.length)];
   const backRel = p.backs && p.backs.length ? p.backs[Math.floor(Math.random() * p.backs.length)] : null;
   const back = backRel ? fileUrl(p, backRel) : null;
-  return { backRel, rel, name: cardName(rel), image: fileUrl(p, rel), rarity, back };
+  return { backRel, rel, name: (p.names && p.names[rel]) || cardName(rel), image: fileUrl(p, rel), rarity, back };
 }
 
 function buildPack(p) {
