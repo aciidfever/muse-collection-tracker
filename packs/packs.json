@@ -32,12 +32,60 @@
     {
       "id": "The Wow! Signal",
       "title": "The Wow! Signal",
-      "cover": null,
-      "backs": [],
+      "cover": "Backs/Card Back #1.png",
+      "backs": [
+        "Backs/Card Back #1.png",
+        "Backs/Card Back #2.png",
+        "Backs/Card Back #3.png"
+      ],
       "cards": {
-        "common": [],
-        "rare": [],
-        "legendary": []
+        "common": [
+          "Common/#4.png",
+          "Common/#5.png",
+          "Common/#6.png",
+          "Common/#7.png",
+          "Common/#9.png",
+          "Common/#11.png",
+          "Common/#12.png",
+          "Common/#13.png",
+          "Common/#14.png",
+          "Common/#18.png",
+          "Common/#19 (1).png",
+          "Common/#20.png",
+          "Common/#21.png",
+          "Common/#23.png",
+          "Common/#24.png",
+          "Common/#26.png",
+          "Common/#27.png",
+          "Common/#29.png",
+          "Common/#30.png",
+          "Common/#31.png",
+          "Common/#34.png"
+        ],
+        "rare": [
+          "Rare/#1.png",
+          "Rare/#2.png",
+          "Rare/#3.png",
+          "Rare/#8.png",
+          "Rare/#10.png",
+          "Rare/#15.png",
+          "Rare/#16.png",
+          "Rare/#17.png",
+          "Rare/#22.png",
+          "Rare/#25.png",
+          "Rare/#28.png",
+          "Rare/#32.png",
+          "Rare/#33.png"
+        ],
+        "legendary": [
+          "Legendary/Card_GIF_1.gif",
+          "Legendary/Card_GIF_2.gif",
+          "Legendary/Card_GIF_3.gif",
+          "Legendary/Card_GIF_4.gif",
+          "Legendary/Card_GIF_5.gif",
+          "Legendary/Card_GIF_6.gif",
+          "Legendary/Card_GIF_7.gif"
+        ]
       }
     }
   ]
