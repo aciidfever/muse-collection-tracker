@@ -27,6 +27,9 @@
     .packs-intro h1 span { color: var(--red-glow); }
     .packs-intro p { color: var(--text-secondary); line-height: 1.6; }
 
+    .intro-btns { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+    .intro-btns .pack-button[hidden] { display: none; }
+
     .pack-button {
       background: var(--red-primary);
       color: #fff;
@@ -295,9 +298,14 @@
 <main class="packs-page">
 
   <section class="packs-intro">
-    <p class="eyebrow">TRY YOUR LUCK</p>
-    <h1>Muse <span>Card Packs</span></h1>
-    <a class="pack-button" href="/packs/binder.html" style="display:inline-block;text-decoration:none;margin-bottom:14px">Binder</a>
+    <div id="introHead">
+      <p class="eyebrow">TRY YOUR LUCK</p>
+      <h1>Muse <span>Card Packs</span></h1>
+    </div>
+    <div class="intro-btns">
+      <button class="pack-button" id="allPacksBtn" type="button" hidden>All packs</button>
+      <a class="pack-button" href="/packs/binder.html" style="display:inline-block;text-decoration:none">Binder</a>
+    </div>
     <p id="introText">Pick a pack to open. Tap a card to flip it, tap again for the next one.</p>
   </section>
 
@@ -310,9 +318,7 @@
   <!-- one card at a time -->
   <section class="stage" id="stage" hidden>
     <div class="stage-top">
-      <button class="link-button" id="backBtn" type="button">&larr; All packs</button>
-      <div class="counter" id="counter"></div>
-      <span style="width:84px"></span>
+      <div class="counter" id="counter" style="width:100%;text-align:center"></div>
     </div>
     <div id="cardSlot"></div>
     <div class="hint" id="hint"></div>
@@ -507,6 +513,8 @@ function showPicker() {
   stageEl.hidden = true;
   summaryEl.hidden = true;
   pickerEl.hidden = false;
+  $("introHead").hidden = false;
+  $("allPacksBtn").hidden = true;
   $("introText").textContent = "Pick a pack to open. Tap a card to flip it, tap again for the next one.";
 }
 
@@ -528,6 +536,8 @@ async function openPack(p) {
   pickerEl.hidden = true;
   summaryEl.hidden = true;
   stageEl.hidden = false;
+  $("introHead").hidden = true;
+  $("allPacksBtn").hidden = false;
   $("introText").textContent = p.title;
   window.scrollTo({ top: 0 });
   showCard();
@@ -573,7 +583,7 @@ function renderPicker() {
 
 $("againBtn").addEventListener("click", () => openPack(current));
 $("allBtn").addEventListener("click", showPicker);
-$("backBtn").addEventListener("click", showPicker);
+$("allPacksBtn").addEventListener("click", showPicker);
 
 fetch(MANIFEST_URL, { cache: "no-cache" })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
