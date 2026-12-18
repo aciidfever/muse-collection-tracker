@@ -1,6 +1,36 @@
 {
   "packs": [
     {
+      "id": "Origin of Symmetry",
+      "title": "Origin of Symmetry",
+      "cover": "Backs/Card Back #1.png",
+      "backs": [
+        "Backs/Card Back #1.png",
+        "Backs/Card Back #2.png",
+        "Backs/Card Back #3.png"
+      ],
+      "cards": {
+        "common": [
+          "Common/Common #1.png",
+          "Common/Common #2.png",
+          "Common/Common #3.png",
+          "Common/Common #4.png",
+          "Common/Common #5.png",
+          "Common/Common #6.png"
+        ],
+        "rare": [
+          "Rare/Rare #1.png",
+          "Rare/Rare #2.png",
+          "Rare/Rare #3.png",
+          "Rare/Rare #4.png"
+        ],
+        "legendary": [
+          "Legendary/Legendary #1.gif"
+        ]
+      },
+      "names": {}
+    },
+    {
       "id": "Absolution",
       "title": "Absolution",
       "cover": "Backs/Card Back #1.png",
@@ -92,37 +122,82 @@
           "Legendary/Card_GIF_B9.gif"
         ]
       },
-      "names": {}
-    },
-    {
-      "id": "Origin of Symmetry",
-      "title": "Origin of Symmetry",
-      "cover": "Backs/Card Back #1.png",
-      "backs": [
-        "Backs/Card Back #1.png",
-        "Backs/Card Back #2.png",
-        "Backs/Card Back #3.png"
-      ],
-      "cards": {
-        "common": [
-          "Common/Common #1.png",
-          "Common/Common #2.png",
-          "Common/Common #3.png",
-          "Common/Common #4.png",
-          "Common/Common #5.png",
-          "Common/Common #6.png"
-        ],
-        "rare": [
-          "Rare/Rare #1.png",
-          "Rare/Rare #2.png",
-          "Rare/Rare #3.png",
-          "Rare/Rare #4.png"
-        ],
-        "legendary": [
-          "Legendary/Legendary #1.gif"
-        ]
-      },
-      "names": {}
+      "names": {
+        "Common/Card_4.jpg": "Muse I",
+        "Common/Card_5.jpg": "Muse II",
+        "Common/Card_6.jpg": "Muse III",
+        "Common/Card_7.jpg": "Muse IV",
+        "Common/Card_8.jpg": "Muse V",
+        "Common/Card_9.jpg": "Muse VI",
+        "Common/Card_10.jpg": "Dom Howard I",
+        "Common/Card_11.jpg": "Matt Bellamy I",
+        "Common/Card_12.jpg": "Chris Wolstenholme I",
+        "Common/Card_13.jpg": "Muse VII",
+        "Common/Card_14.jpg": "Muse VIII",
+        "Common/Card_15.jpg": "Matt Bellamy II",
+        "Common/Card_16.jpg": "Muse IX",
+        "Common/Card_21.jpg": "Dom Howard II",
+        "Common/Card_23.jpg": "Chris Wolstenholme II",
+        "Common/Card_24.jpg": "Dom Howard III",
+        "Common/Card_25.jpg": "Chris Wolstenholme III",
+        "Common/Card_26.jpg": "Muse X",
+        "Common/Card_27.jpg": "Muse XI",
+        "Common/Card_29.jpg": "Muse XII",
+        "Common/Card_30.jpg": "Muse XIII",
+        "Common/Card_31.jpg": "Matt Bellamy III",
+        "Common/Card_32.jpg": "Muse XIV",
+        "Common/Card_33.jpg": "Muse XV",
+        "Common/Card_34.jpg": "Muse XVI",
+        "Common/Card_35.jpg": "Chris Wolstenholme IV",
+        "Common/Card_37.jpg": "Muse XVII",
+        "Common/Card_38.jpg": "Muse XVIII",
+        "Common/Card_39.jpg": "Muse XIX",
+        "Common/Card_40.jpg": "Muse XX",
+        "Common/Card_41.jpg": "Muse XXI",
+        "Common/Card_42.jpg": "Matt Bellamy IV",
+        "Common/Card_43.jpg": "Muse XXII",
+        "Common/Card_44.jpg": "Muse XXIII",
+        "Common/Card_45.jpg": "Muse XXIV",
+        "Common/Card_46.jpg": "Muse XXV",
+        "Common/Card_47.jpg": "Muse XXVI",
+        "Common/Card_48.jpg": "Muse XXVII",
+        "Common/Card_49.jpg": "Muse XXVIII",
+        "Common/Card_50.jpg": "Muse XXIX",
+        "Common/Card_51.jpg": "Muse XXX",
+        "Common/Card_52.jpg": "Muse XXXI",
+        "Common/Card_53.jpg": "Muse XXXII",
+        "Common/Card_54.jpg": "Matt Bellamy V",
+        "Common/Card_55.jpg": "Matt Bellamy VI",
+        "Common/Card_56.jpg": "Matt Bellamy VII",
+        "Common/Card_Back_Resize_35.jpg": "Muse XXXIII",
+        "Common/Card_Back_Resize_36.jpg": "Muse XXXIV",
+        "Common/Card_Back_Resize_37.jpg": "Muse XXXV",
+        "Common/Card_Back_Resize_38_1.jpg": "Muse XXXVI",
+        "Common/Card_Back_Resize_39_1.jpg": "Muse XXXVII",
+        "Rare/Card_1.jpg": "Muse (Balls I)",
+        "Rare/Card_2.jpg": "Muse (Balls II)",
+        "Rare/Card_3.jpg": "Muse (Orb)",
+        "Rare/Card_17.jpg": "Muse (Wet I)",
+        "Rare/Card_18.jpg": "Matt Bellamy (Camera)",
+        "Rare/Card_19_1.jpg": "Dom Howard (Toilet I)",
+        "Rare/Card_20.jpg": "Dom Howard (Toilet II)",
+        "Rare/Card_20_1.jpg": "Muse (Wet II)",
+        "Rare/Card_22.jpg": "Dom & Chris",
+        "Rare/Card_28.jpg": "Matt Bellamy (Balance)",
+        "Rare/Card_36.jpg": "Matt Bellamy (Crouch)",
+        "Rare/Card_57.jpg": "Matt Bellamy (Guitar Bleeding)",
+        "Rare/Card_58.jpg": "Matt Bellamy (Polaroid)",
+        "Rare/Card_59.jpg": "Matt Bellamy (Bleeding)",
+        "Rare/Card_60.jpg": "Matt & Dom (Bleeding)",
+        "Legendary/Card_GIF_B1.gif": "Dom Howard (Sing For Absolution)",
+        "Legendary/Card_GIF_B2.gif": "Muse (Interview)",
+        "Legendary/Card_GIF_B3.gif": "Dom & Matt (Crash)",
+        "Legendary/Card_GIF_B5.gif": "Dom Howard (Drumming)",
+        "Legendary/Card_GIF_B6.gif": "Matt & Dom (Shoe)",
+        "Legendary/Card_GIF_B7.gif": "Matt & Dom (Sniff)",
+        "Legendary/Card_GIF_B8.gif": "Matt Bellamy (Sing For Absolution)",
+        "Legendary/Card_GIF_B9.gif": "Muse (Dumbass Matt)"
+      }
     },
     {
       "id": "The Wow! Signal",
