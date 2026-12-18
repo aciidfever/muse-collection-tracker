@@ -144,7 +144,17 @@ const PM = (() => {
     }
   }
 
-  const countOf = (p, rel) => (counts[p.id] || {})[rel] || 0;
+  // a "version" of a card is the card plus one of the pack's backs
+  const keyOf = (rel, back) => back ? rel + "||" + back : rel;
+  const versions = p => (p.backs && p.backs.length ? p.backs : [null]);
+  function versionCount(p, rel, i) {
+    const mine = counts[p.id] || {};
+    const back = versions(p)[i];
+    let n = mine[keyOf(rel, back)] || 0;
+    if (i === 0 && back) n += mine[rel] || 0;   // cards collected before backs were tracked
+    return n;
+  }
+  const countOf = (p, rel) => versions(p).reduce((n, b, i) => n + versionCount(p, rel, i), 0);
   const ownedCount = p => allCards(p).filter(rel => countOf(p, rel) > 0).length;
 
   function renderAuthNote(el) {
@@ -181,13 +191,18 @@ const PM = (() => {
       <div class="cv-panel" role="dialog" aria-modal="true">
         <button class="cv-close" type="button" aria-label="Close">&times;</button>
         <div class="cv-stage">
+          <div class="cv-hint">Tap the card to flip it</div>
           <div class="cv-card" id="cvCard" role="button" tabindex="0" aria-label="Tap to flip the card">
             <div class="cv-inner">
               <div class="cv-face cv-back"><div class="cv-backart"></div></div>
               <div class="cv-face cv-front"></div>
             </div>
           </div>
-          <div class="cv-hint">Tap the card to flip it</div>
+          <div class="cv-nav" id="cvNav">
+            <button type="button" class="cv-arrow" id="cvPrev" aria-label="Previous version">&#8592;</button>
+            <span class="cv-ver" id="cvVer"></span>
+            <button type="button" class="cv-arrow" id="cvNext" aria-label="Next version">&#8594;</button>
+          </div>
         </div>
         <div class="cv-info">
           <div class="cv-name"></div>
@@ -204,8 +219,43 @@ const PM = (() => {
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !viewer.hidden) close(); });
     const card = viewer.querySelector("#cvCard");
     const flip = () => card.classList.toggle("flipped");
+    viewer.querySelector("#cvPrev").addEventListener("click", () => stepVersion(-1));
+    viewer.querySelector("#cvNext").addEventListener("click", () => stepVersion(1));
     card.addEventListener("click", flip);
     card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+  }
+
+  let vp = null, vrel = null, vi = 0, vtoken = 0;
+
+  function stepVersion(d) {
+    const n = versions(vp).length;
+    vi = (vi + d + n) % n;
+    showVersion();
+  }
+
+  async function showVersion() {
+    const p = vp, rel = vrel, back = versions(p)[vi];
+    const my = ++vtoken;
+    const card = viewer.querySelector("#cvCard");
+    viewer.querySelector(".cv-backart").style.backgroundImage = back ? `url('${fileUrl(p, back)}')` : "";
+    const total = versions(p).length;
+    viewer.querySelector("#cvNav").style.visibility = total > 1 ? "visible" : "hidden";
+    viewer.querySelector("#cvVer").textContent = total > 1 ? `Version ${vi + 1} of ${total}` : "";
+    const n = versionCount(p, rel, vi);
+    viewer.querySelector(".cv-you").textContent = n ? (n > 1 ? `You own ${n} of this version` : "You own this version") : "You don't own this version yet";
+    const owners = viewer.querySelector(".cv-owners");
+    owners.textContent = "Loading...";
+    try {
+      const resp = await fetch(`/api/card-packs?pack=${encodeURIComponent(p.id)}&card=${encodeURIComponent(keyOf(rel, back))}`);
+      const data = await resp.json();
+      if (my !== vtoken) return;
+      const list = data.owners || [];
+      owners.innerHTML = list.length
+        ? list.map(o => `<a class="cv-owner" href="/user.html?username=${encodeURIComponent(o.username)}">${esc(o.display_name || o.username)}${o.count > 1 ? ` <span>x${o.count}</span>` : ""}</a>`).join("")
+        : `<span class="cv-none">No one yet</span>`;
+    } catch (e) {
+      if (my === vtoken) owners.innerHTML = `<span class="cv-none">Couldn't load the list</span>`;
+    }
   }
 
   async function viewCard(p, rel) {
@@ -218,33 +268,18 @@ const PM = (() => {
       im.onerror = () => res(false);
       im.src = src;
     });
+    vp = p; vrel = rel; vi = 0;
     card.className = "cv-card r-" + rarityOf(rel) + (wide ? " wide" : "");
     viewer.querySelector(".cv-front").style.backgroundImage = `url('${src}')`;
-    const back = p.backs && p.backs.length ? fileUrl(p, p.backs[0]) : null;
-    viewer.querySelector(".cv-backart").style.backgroundImage = back ? `url('${back}')` : "";
     viewer.querySelector(".cv-name").textContent = cardName(rel);
     const r = rarityOf(rel);
     const rEl = viewer.querySelector(".cv-rarity");
     rEl.textContent = r;
     rEl.className = "cv-rarity r-" + r;
-    const n = countOf(p, rel);
-    viewer.querySelector(".cv-you").textContent = n ? (n > 1 ? `You own ${n} of this card` : "You own this card") : "You don't own this card yet";
-    const owners = viewer.querySelector(".cv-owners");
-    owners.textContent = "Loading...";
     viewer.hidden = false;
     document.body.style.overflow = "hidden";
     viewer.scrollTop = 0;
-    try {
-      const resp = await fetch(`/api/card-packs?pack=${encodeURIComponent(p.id)}&card=${encodeURIComponent(rel)}`);
-      const data = await resp.json();
-      if (viewer.querySelector(".cv-name").textContent !== cardName(rel)) return;
-      const list = data.owners || [];
-      owners.innerHTML = list.length
-        ? list.map(o => `<a class="cv-owner" href="/user.html?username=${encodeURIComponent(o.username)}">${esc(o.display_name || o.username)}${o.count > 1 ? ` <span>x${o.count}</span>` : ""}</a>`).join("")
-        : `<span class="cv-none">No one yet</span>`;
-    } catch (e) {
-      owners.innerHTML = `<span class="cv-none">Couldn't load the list</span>`;
-    }
+    showVersion();
   }
 
   /* ---------- styles for the pieces above ---------- */
@@ -279,7 +314,11 @@ const PM = (() => {
     .cv-back { transform: rotateY(180deg); background: #1a0b0d; }
     .cv-backart { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; transform: translate(-50%, -50%); background: center / cover no-repeat; }
     .cv-card.wide .cv-backart { width: 71.4286%; height: 140%; transform: translate(-50%, -50%) rotate(90deg); }
-    .cv-hint { color: var(--text-secondary); font-size: .8rem; margin-top: 14px; }
+    .cv-hint { color: var(--text-secondary); font-size: .8rem; margin-bottom: 14px; }
+    .cv-nav { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 16px; }
+    .cv-arrow { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border-color); background: #1b1b1b; color: var(--text-primary); font-size: 1.2rem; cursor: pointer; }
+    .cv-arrow:hover { background: var(--red-primary); border-color: var(--red-primary); }
+    .cv-ver { color: var(--text-secondary); font-size: .8rem; min-width: 96px; }
     .cv-info { flex: 1 1 220px; min-width: 200px; text-align: left; }
     .cv-name { font-family: "Playfair Display", serif; font-size: 1.6rem; line-height: 1.2; }
     .cv-rarity { margin-top: 6px; font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; font-weight: 700; color: var(--text-secondary); }
@@ -297,5 +336,5 @@ const PM = (() => {
 
   ready();
 
-  return { esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, renderAuthNote, renderGrid, viewCard };
+  return { keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, renderAuthNote, renderGrid, viewCard };
 })();

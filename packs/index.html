@@ -330,7 +330,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=4"></script>
+<script src="/packs/packs-common.js?v=5"></script>
 <script>
 /* =====================================================
    SETTINGS
@@ -387,8 +387,9 @@ function pickCard(p) {
   const rarity = pickRarity(p);
   const list = p.cards[rarity];
   const rel = list[Math.floor(Math.random() * list.length)];
-  const back = p.backs && p.backs.length ? fileUrl(p, p.backs[Math.floor(Math.random() * p.backs.length)]) : null;
-  return { rel, name: cardName(rel), image: fileUrl(p, rel), rarity, back };
+  const backRel = p.backs && p.backs.length ? p.backs[Math.floor(Math.random() * p.backs.length)] : null;
+  const back = backRel ? fileUrl(p, backRel) : null;
+  return { backRel, rel, name: cardName(rel), image: fileUrl(p, rel), rarity, back };
 }
 
 function buildPack(p) {
@@ -451,7 +452,7 @@ function onTap() {
   const el = $("card");
   if (!el.classList.contains("flipped")) {
     el.classList.add("flipped");
-    PM.addPull(current.id, pack[index].rel);
+    PM.addPull(current.id, PM.keyOf(pack[index].rel, pack[index].backRel));
     hint.textContent = index === pack.length - 1 ? "Tap to see your whole pull" : "Tap for the next card";
     const rot = $("rot");
     if (rot.dataset.sideways === "1") {
