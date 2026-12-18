@@ -195,6 +195,52 @@
     }
     .mini.r-rare { border-color: #4a90e2; }
     .mini.r-legendary { border-color: #f5c542; }
+  
+    /* ---------- pack picker ---------- */
+    .picker { width: 100%; max-width: 960px; }
+    .picker[hidden] { display: none; }
+    .pack-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
+    .pack-tile {
+      width: min(210px, 42vw);
+      background: none;
+      border: none;
+      color: inherit;
+      font: inherit;
+      text-align: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .2s;
+    }
+    .pack-tile:hover:not(:disabled) { transform: translateY(-6px); }
+    .pack-tile:active:not(:disabled) { transform: scale(.97); }
+    .pack-tile:disabled { cursor: default; opacity: .5; }
+    .pack-art {
+      aspect-ratio: 5 / 7;
+      border-radius: 14px;
+      border: 2px solid var(--red-primary);
+      background: radial-gradient(circle at 50% 40%, #2a0b0f 0%, #0b0b0b 70%) center / cover;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .6);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .pack-art img { width: 44%; opacity: .85; }
+    .pack-tile:hover:not(:disabled) .pack-art { box-shadow: 0 0 30px rgba(227, 59, 72, .5), 0 12px 32px rgba(0,0,0,.6); }
+    .pack-name { font-weight: 700; font-size: 1.05rem; }
+    .pack-meta { color: var(--text-secondary); font-size: .8rem; margin-top: 3px; }
+    .pack-msg { color: var(--text-secondary); text-align: center; }
+
+    .link-button {
+      background: none; border: none; color: var(--text-secondary);
+      font: 600 .9rem "DM Sans", sans-serif; cursor: pointer; padding: 8px;
+    }
+    .link-button:hover { color: var(--text-primary); }
+    .summary-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .stage-top { width: 100%; max-width: 420px; display: flex; justify-content: space-between; align-items: center; }
+
+    /* custom card backs */
+    .face.back.has-art { background-size: cover; background-position: center; }
+    .face.back.has-art::before { display: none; }
   </style>
 </head>
 <body>
@@ -218,33 +264,40 @@
   <section class="packs-intro">
     <p class="eyebrow">TRY YOUR LUCK</p>
     <h1>Muse <span>Card Packs</span></h1>
-    <p>Open a pack and see what you pull. Tap a card to flip it, tap again for the next one.</p>
+    <p id="introText">Pick a pack to open. Tap a card to flip it, tap again for the next one.</p>
   </section>
 
-  <!-- start -->
-  <section class="start" id="start">
-    <button class="pack-button" id="openBtn" type="button">Open a pack</button>
+  <!-- choose a pack -->
+  <section class="picker" id="picker">
+    <div class="pack-grid" id="packGrid"><p class="pack-msg">Loading packs...</p></div>
   </section>
 
   <!-- one card at a time -->
   <section class="stage" id="stage" hidden>
-    <div class="counter" id="counter"></div>
+    <div class="stage-top">
+      <button class="link-button" id="backBtn" type="button">&larr; All packs</button>
+      <div class="counter" id="counter"></div>
+      <span style="width:84px"></span>
+    </div>
     <div id="cardSlot"></div>
     <div class="hint" id="hint"></div>
   </section>
 
   <!-- everything you pulled -->
   <section class="summary" id="summary" hidden>
-    <h2>Your pull</h2>
+    <h2 id="summaryTitle">Your pull</h2>
     <div class="summary-grid" id="summaryGrid"></div>
-    <button class="pack-button" id="againBtn" type="button">Open another pack</button>
+    <div class="summary-actions">
+      <button class="pack-button" id="againBtn" type="button">Open another pack</button>
+      <button class="link-button" id="allBtn" type="button">Choose a different pack</button>
+    </div>
   </section>
 
 </main>
 
 <script>
 /* =====================================================
-   EDIT THESE
+   SETTINGS
    ===================================================== */
 
 // How many cards in each pack
@@ -253,57 +306,62 @@ const CARDS_PER_PACK = 5;
 // Chance of each rarity (they don't have to add up to 100)
 const RARITY_WEIGHTS = { common: 70, rare: 25, legendary: 5 };
 
-// Every card that can be pulled.
-// image = path to the card picture, rarity = common | rare | legendary
-// (these use existing album art as stand-ins until you have real card images)
-const CARDS = [
-  { name: "Showbiz",                 image: "/images/showbiz.jpg",               rarity: "common" },
-  { name: "Origin of Symmetry",      image: "/images/origin-of-symmetry.jpg",    rarity: "common" },
-  { name: "Absolution",              image: "/images/absolution.jpg",            rarity: "common" },
-  { name: "Black Holes and Revelations", image: "/images/black-holes.jpg",       rarity: "common" },
-  { name: "The Resistance",          image: "/images/the-resistance.jpg",        rarity: "common" },
-  { name: "The 2nd Law",             image: "/images/the-2nd-law.jpg",           rarity: "common" },
-  { name: "Drones",                  image: "/images/drones.jpg",                rarity: "rare" },
-  { name: "Simulation Theory",       image: "/images/simulation-theory.jpg",     rarity: "rare" },
-  { name: "Will of the People",      image: "/images/wotp.jpg",                  rarity: "rare" },
-  { name: "The Wow! Signal",         image: "/images/the-wow-signal.jpg",        rarity: "legendary" }
-];
+// The packs and their cards are listed in /packs/packs.json
+const MANIFEST_URL = "/packs/packs.json";
 
 /* =====================================================
    Nothing below needs editing
    ===================================================== */
 
 const $ = id => document.getElementById(id);
-const startEl = $("start"), stageEl = $("stage"), summaryEl = $("summary");
+const pickerEl = $("picker"), stageEl = $("stage"), summaryEl = $("summary");
 const slot = $("cardSlot"), counter = $("counter"), hint = $("hint");
 
-let pack = [], index = 0, busy = false;
+let packs = [], current = null, pack = [], index = 0, busy = false, renderId = 0;
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-function pickRarity() {
-  const total = Object.values(RARITY_WEIGHTS).reduce((a, b) => a + b, 0);
+// build a safe URL for a file inside a pack folder (handles spaces, # and !)
+function fileUrl(p, rel) {
+  return "/packs/" + [p.id, ...rel.split("/")].map(encodeURIComponent).join("/");
+}
+
+function cardName(rel) {
+  return rel.split("/").pop().replace(/\.[^.]+$/, "");
+}
+
+function totalCards(p) {
+  return Object.values(p.cards).reduce((n, list) => n + list.length, 0);
+}
+
+/* ---------- picking cards ---------- */
+
+function pickRarity(p) {
+  // only rarities this pack actually has cards for
+  const options = Object.entries(RARITY_WEIGHTS).filter(([r]) => (p.cards[r] || []).length);
+  const total = options.reduce((a, [, w]) => a + w, 0);
   let roll = Math.random() * total;
-  for (const [rarity, w] of Object.entries(RARITY_WEIGHTS)) {
-    if ((roll -= w) < 0) return rarity;
-  }
-  return "common";
+  for (const [r, w] of options) { if ((roll -= w) < 0) return r; }
+  return options[0][0];
 }
 
-function pickCard() {
-  let rarity = pickRarity();
-  let pool = CARDS.filter(c => c.rarity === rarity);
-  if (!pool.length) pool = CARDS;           // no card of that rarity yet
-  return pool[Math.floor(Math.random() * pool.length)];
+function pickCard(p) {
+  const rarity = pickRarity(p);
+  const list = p.cards[rarity];
+  const rel = list[Math.floor(Math.random() * list.length)];
+  const back = p.backs && p.backs.length ? fileUrl(p, p.backs[Math.floor(Math.random() * p.backs.length)]) : null;
+  return { name: cardName(rel), image: fileUrl(p, rel), rarity, back };
 }
 
-function buildPack() {
+function buildPack(p) {
   const cards = [];
-  for (let i = 0; i < CARDS_PER_PACK; i++) cards.push(pickCard());
+  for (let i = 0; i < CARDS_PER_PACK; i++) cards.push(pickCard(p));
   return cards;
 }
+
+/* ---------- the card ---------- */
 
 function cardHTML(card, sideways) {
   const inner = `
@@ -312,11 +370,14 @@ function cardHTML(card, sideways) {
             <div class="name">${esc(card.name)}</div>
             <div class="rarity">${esc(card.rarity)}</div>
           </div>`;
+  const back = card.back
+    ? `<div class="face back has-art" style="background-image:url('${esc(card.back)}')"></div>`
+    : `<div class="face back"><img src="/images/muse-archive-icon.png" alt=""></div>`;
   return `
     <div class="card-rot" id="rot" data-sideways="${sideways ? 1 : 0}">
       <div class="card-wrap enter r-${esc(card.rarity)}" id="card" role="button" tabindex="0" aria-label="Card, tap to flip">
         <div class="card-inner">
-          <div class="face back"><img src="/images/muse-archive-icon.png" alt=""></div>
+          ${back}
           <div class="face front">${sideways ? `<div class="rotbox">${inner}</div>` : inner}
           </div>
         </div>
@@ -334,16 +395,16 @@ function isWide(src) {
   });
 }
 
-let renderId = 0;
-
 function showCard() {
   const card = pack[index];
   const myId = ++renderId;
   busy = true;
   counter.textContent = `${index + 1} / ${pack.length}`;
   hint.textContent = "Tap the card to flip it";
+  // make sure the back is loaded too so it doesn't pop in
+  if (card.back) { const b = new Image(); b.src = card.back; }
   isWide(card.image).then(wide => {
-    if (myId !== renderId) return;          // a newer card was requested
+    if (myId !== renderId) return;
     slot.innerHTML = cardHTML(card, wide);
     busy = false;
     const el = $("card");
@@ -382,28 +443,64 @@ function onTap() {
   }, 240);
 }
 
+/* ---------- screens ---------- */
+
+function showPicker() {
+  renderId++;
+  stageEl.hidden = true;
+  summaryEl.hidden = true;
+  pickerEl.hidden = false;
+  $("introText").textContent = "Pick a pack to open. Tap a card to flip it, tap again for the next one.";
+}
+
 function showSummary() {
   stageEl.hidden = true;
   summaryEl.hidden = false;
+  $("summaryTitle").textContent = `Your ${current.title} pull`;
   $("summaryGrid").innerHTML = pack.map(c =>
     `<div class="mini r-${esc(c.rarity)}" style="background-image:url('${esc(c.image)}')"><span>${esc(c.name)}</span></div>`
   ).join("");
 }
 
-function openPack() {
-  pack = buildPack();
+function openPack(p) {
+  current = p;
+  pack = buildPack(p);
   index = 0;
-  startEl.hidden = true;
+  pickerEl.hidden = true;
   summaryEl.hidden = true;
   stageEl.hidden = false;
+  $("introText").textContent = p.title;
+  window.scrollTo({ top: 0 });
   showCard();
 }
 
-$("openBtn").addEventListener("click", openPack);
-$("againBtn").addEventListener("click", openPack);
+function renderPicker() {
+  const grid = $("packGrid");
+  if (!packs.length) { grid.innerHTML = '<p class="pack-msg">No packs yet. Check back soon.</p>'; return; }
+  grid.innerHTML = packs.map((p, i) => {
+    const count = totalCards(p);
+    const art = p.cover
+      ? `<div class="pack-art" style="background-image:url('${esc(fileUrl(p, p.cover))}')"></div>`
+      : `<div class="pack-art"><img src="/images/muse-archive-icon.png" alt=""></div>`;
+    return `
+      <button class="pack-tile" type="button" data-i="${i}" ${count ? "" : "disabled"}>
+        ${art}
+        <div class="pack-name">${esc(p.title)}</div>
+        <div class="pack-meta">${count ? count + " cards" : "Coming soon"}</div>
+      </button>`;
+  }).join("");
+  grid.querySelectorAll(".pack-tile").forEach(btn =>
+    btn.addEventListener("click", () => openPack(packs[+btn.dataset.i])));
+}
 
-// load the pictures up front so cards don't pop in when flipped
-CARDS.forEach(c => { const i = new Image(); i.src = c.image; });
+$("againBtn").addEventListener("click", () => openPack(current));
+$("allBtn").addEventListener("click", showPicker);
+$("backBtn").addEventListener("click", showPicker);
+
+fetch(MANIFEST_URL, { cache: "no-cache" })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(data => { packs = data.packs || []; renderPicker(); })
+  .catch(() => { $("packGrid").innerHTML = '<p class="pack-msg">Couldn\'t load the packs. Try refreshing.</p>'; });
 </script>
 
 </body>
