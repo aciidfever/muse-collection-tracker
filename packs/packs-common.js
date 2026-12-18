@@ -336,5 +336,7 @@ const PM = (() => {
 
   ready();
 
-  return { keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, renderAuthNote, renderGrid, viewCard };
+  const versionOwned = (p, rel, back) => { const i = versions(p).indexOf(back || null); return i >= 0 && versionCount(p, rel, i) > 0; };
+
+  return { versionOwned, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, renderAuthNote, renderGrid, viewCard };
 })();

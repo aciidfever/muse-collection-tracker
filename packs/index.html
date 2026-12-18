@@ -343,7 +343,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=5"></script>
+<script src="/packs/packs-common.js?v=6"></script>
 <script>
 /* =====================================================
    SETTINGS
@@ -409,8 +409,9 @@ function buildPack(p) {
   const cards = [], seen = new Set();
   for (let i = 0; i < CARDS_PER_PACK; i++) {
     const c = pickCard(p);
-    c.isNew = PM.countOf(p, c.rel) === 0 && !seen.has(c.rel);
-    seen.add(c.rel);
+    const k = PM.keyOf(c.rel, c.backRel);
+    c.isNew = !PM.versionOwned(p, c.rel, c.backRel) && !seen.has(k);
+    seen.add(k);
     cards.push(c);
   }
   return cards;
