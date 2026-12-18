@@ -122,17 +122,23 @@
       inset: 0;
       pointer-events: none;
     }
-    /* rainbow foil */
+    /* clear holo: soft glassy silver-white light that drifts slowly (no colour) */
     .r-legendary .face.front .art::before {
-      background: linear-gradient(125deg, rgba(255,60,140,.55), rgba(255,200,40,.5), rgba(60,255,200,.5), rgba(120,90,255,.55), rgba(255,60,140,.55));
-      background-size: 300% 300%;
+      inset: -60%;
+      background: linear-gradient(115deg,
+        rgba(255,255,255,0) 20%,
+        rgba(255,255,255,.22) 32%,
+        rgba(215,238,255,.10) 40%,
+        rgba(255,255,255,0) 50%,
+        rgba(225,240,255,.16) 60%,
+        rgba(255,255,255,.08) 68%,
+        rgba(255,255,255,0) 80%);
       mix-blend-mode: screen;
-      opacity: .32;
-      animation: foil 6s linear infinite;
+      animation: foil 6s ease-in-out infinite alternate;
     }
     /* bright streak sweeping across */
     .r-legendary .face.front .art::after {
-      background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.75) 48%, rgba(255,240,170,.5) 52%, transparent 70%);
+      background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.7) 48%, rgba(235,245,255,.45) 52%, transparent 70%);
       background-size: 280% 100%;
       mix-blend-mode: screen;
       animation: sweep 3.2s ease-in-out infinite;
@@ -143,7 +149,7 @@
       mix-blend-mode: screen;
       animation: sweep 3.2s ease-in-out infinite;
     }
-    @keyframes foil  { from { background-position: 0% 0%; } to { background-position: 300% 300%; } }
+    @keyframes foil  { from { transform: translate(-10%, -10%); } to { transform: translate(10%, 10%); } }
     @keyframes sweep { 0% { background-position: 140% 0; } 55%, 100% { background-position: -40% 0; } }
 
     /* ---------- summary ---------- */
