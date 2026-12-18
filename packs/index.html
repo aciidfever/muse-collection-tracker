@@ -125,6 +125,12 @@
       flex-direction: column;
     }
 
+    /* sideways cards: no edge gap, the border is painted on top of the picture */
+    .face.front.sw { border: 0; background: #000; }
+    .face.front.sw::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--border-color); border-radius: inherit; pointer-events: none; z-index: 5; }
+    .r-rare .face.front.sw::after { border-color: #4a90e2; }
+    .r-legendary .face.front.sw::after { border-color: #f5c542; }
+
     /* rarity looks */
     .r-common .rarity    { color: var(--text-secondary); }
     .r-rare .face        { border-color: #4a90e2; box-shadow: 0 0 28px rgba(74, 144, 226, .45), 0 14px 40px rgba(0,0,0,.6); }
@@ -411,7 +417,7 @@ function cardHTML(card, sideways) {
       <div class="card-wrap enter r-${esc(card.rarity)}" id="card" role="button" tabindex="0" aria-label="Card, tap to flip">
         <div class="card-inner">
           ${back}
-          <div class="face front">${sideways ? `<div class="rotbox">${inner}</div>` : inner}
+          <div class="face front${sideways ? " sw" : ""}">${sideways ? `<div class="rotbox">${inner}</div>` : inner}
           </div>
         </div>
       </div>
