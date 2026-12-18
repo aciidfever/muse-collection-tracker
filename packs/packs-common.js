@@ -105,6 +105,7 @@ const PM = (() => {
       } else {
         link.textContent = initial;
       }
+      document.getElementById("nav-profile-link")?.remove();
       account.appendChild(link);
     } catch (e) { console.error("Navigation profile error:", e); }
   }
