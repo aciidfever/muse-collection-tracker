@@ -88,7 +88,49 @@
           "Legendary/Card_GIF_7.gif"
         ]
       },
-      "names": {}
+      "names": {
+        "Common/#4.png": "Muse I",
+        "Common/#5.png": "Dom Howard I",
+        "Common/#6.png": "Muse II",
+        "Common/#7.png": "Chris Wolstenholme I",
+        "Common/#9.png": "Muse III",
+        "Common/#11.png": "Muse IV",
+        "Common/#12.png": "Muse V",
+        "Common/#13.png": "Muse VI",
+        "Common/#14.png": "Muse VII",
+        "Common/#18.png": "iHeart Radio I",
+        "Common/#19 (1).png": "iHeart Radio II",
+        "Common/#20.png": "iHeart Radio III",
+        "Common/#21.png": "iHeart Radio IV",
+        "Common/#23.png": "iHeart Radio V",
+        "Common/#24.png": "iHeart Radio VI",
+        "Common/#26.png": "Chris Wolstenholme II",
+        "Common/#27.png": "Dom Howard II",
+        "Common/#29.png": "Chris Wolstenholme III",
+        "Common/#30.png": "Matt Bellamy I",
+        "Common/#31.png": "Dom Howard III",
+        "Common/#34.png": "Dom Howard IV",
+        "Rare/#1.png": "Dom Howard (Rolling Stone)",
+        "Rare/#2.png": "Chris Wolstenholme (Rolling Stone)",
+        "Rare/#3.png": "Matt Bellamy (Rolling Stone)",
+        "Rare/#8.png": "Matt Bellamy (Low Shot)",
+        "Rare/#10.png": "Chris Wolstenholme (Low Shot)",
+        "Rare/#15.png": "Dom Howard (Sticks)",
+        "Rare/#16.png": "Muse (Mog)",
+        "Rare/#17.png": "Muse (Ponder)",
+        "Rare/#22.png": "Muse (Stand)",
+        "Rare/#25.png": "Matt & Snoop Dogg",
+        "Rare/#28.png": "Matt & Dom",
+        "Rare/#32.png": "Chris Wolstenholme",
+        "Rare/#33.png": "Dom Howard (Yell)",
+        "Legendary/Card_GIF_1.gif": "Matt (Dom Serenade Dance)",
+        "Legendary/Card_GIF_2.gif": "Matt (Mogging)",
+        "Legendary/Card_GIF_3.gif": "Matt (Caress)",
+        "Legendary/Card_GIF_4.gif": "The Signal & Matt",
+        "Legendary/Card_GIF_5.gif": "The Signal",
+        "Legendary/Card_GIF_6.gif": "Dom Howard (Drumming)",
+        "Legendary/Card_GIF_7.gif": "Muse (Cryogen)"
+      }
     }
   ]
 }
