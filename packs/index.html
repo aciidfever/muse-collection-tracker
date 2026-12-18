@@ -47,9 +47,17 @@
     .counter { color: var(--text-secondary); font-weight: 600; letter-spacing: .08em; font-size: .9rem; }
     .hint { color: var(--text-secondary); font-size: .9rem; min-height: 1.3em; }
 
-    .card-wrap {
+    /* turns sideways cards 90 degrees after they flip */
+    .card-rot {
       width: min(300px, 78vw);
       aspect-ratio: 5 / 7;
+      transition: transform .6s cubic-bezier(.3, .8, .3, 1);
+    }
+    .card-rot.turned { transform: rotate(90deg) scale(var(--s, 1)); }
+
+    .card-wrap {
+      width: 100%;
+      height: 100%;
       perspective: 1200px;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
@@ -103,6 +111,19 @@
     .face.front .info { padding: 12px 14px 14px; background: linear-gradient(#111, #050505); }
     .face.front .name { font-weight: 700; font-size: 1rem; line-height: 1.25; }
     .face.front .rarity { margin-top: 4px; font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; }
+
+    /* sideways cards: the picture is laid on its side inside the portrait card,
+       then the whole card turns 90 degrees so it reads the right way up */
+    .face.front .rotbox {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 140%;
+      height: 71.4286%;
+      transform: translate(-50%, -50%) rotate(-90deg);
+      display: flex;
+      flex-direction: column;
+    }
 
     /* rarity looks */
     .r-common .rarity    { color: var(--text-secondary); }
@@ -284,31 +305,51 @@ function buildPack() {
   return cards;
 }
 
-function cardHTML(card) {
-  return `
-    <div class="card-wrap enter r-${esc(card.rarity)}" id="card" role="button" tabindex="0" aria-label="Card, tap to flip">
-      <div class="card-inner">
-        <div class="face back"><img src="/images/muse-archive-icon.png" alt=""></div>
-        <div class="face front">
+function cardHTML(card, sideways) {
+  const inner = `
           <div class="art" style="background-image:url('${esc(card.image)}')"></div>
           <div class="info">
             <div class="name">${esc(card.name)}</div>
             <div class="rarity">${esc(card.rarity)}</div>
+          </div>`;
+  return `
+    <div class="card-rot" id="rot" data-sideways="${sideways ? 1 : 0}">
+      <div class="card-wrap enter r-${esc(card.rarity)}" id="card" role="button" tabindex="0" aria-label="Card, tap to flip">
+        <div class="card-inner">
+          <div class="face back"><img src="/images/muse-archive-icon.png" alt=""></div>
+          <div class="face front">${sideways ? `<div class="rotbox">${inner}</div>` : inner}
           </div>
         </div>
       </div>
     </div>`;
 }
 
+// a card is "sideways" if its picture is wider than it is tall
+function isWide(src) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve(img.naturalWidth > img.naturalHeight * 1.05);
+    img.onerror = () => resolve(false);
+    img.src = src;
+  });
+}
+
+let renderId = 0;
+
 function showCard() {
   const card = pack[index];
+  const myId = ++renderId;
+  busy = true;
   counter.textContent = `${index + 1} / ${pack.length}`;
   hint.textContent = "Tap the card to flip it";
-  slot.innerHTML = cardHTML(card);
-  busy = false;
-  const el = $("card");
-  el.addEventListener("click", onTap);
-  el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); } });
+  isWide(card.image).then(wide => {
+    if (myId !== renderId) return;          // a newer card was requested
+    slot.innerHTML = cardHTML(card, wide);
+    busy = false;
+    const el = $("card");
+    el.addEventListener("click", onTap);
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); } });
+  });
 }
 
 function onTap() {
@@ -317,9 +358,22 @@ function onTap() {
   if (!el.classList.contains("flipped")) {
     el.classList.add("flipped");
     hint.textContent = index === pack.length - 1 ? "Tap to see your whole pull" : "Tap for the next card";
+    const rot = $("rot");
+    if (rot.dataset.sideways === "1") {
+      // wait for the flip, then turn the card on its side (shrunk to fit the screen)
+      busy = true;
+      setTimeout(() => {
+        const w = rot.offsetWidth;
+        const s = Math.min(1, (window.innerWidth * 0.92) / (w * 1.4));
+        rot.style.setProperty("--s", s);
+        rot.classList.add("turned");
+      }, 450);
+      setTimeout(() => { busy = false; }, 1100);
+    }
     return;
   }
   busy = true;
+  $("rot").classList.remove("turned");
   el.classList.remove("enter");
   el.classList.add("leave");
   setTimeout(() => {
