@@ -125,6 +125,13 @@
       flex-direction: column;
     }
 
+    /* NEW tag */
+    .new-tag { display: inline-block; background: #fff; color: #111; font: 800 .75rem "DM Sans", sans-serif; letter-spacing: .16em; padding: 5px 12px; border-radius: 999px; margin-bottom: 14px; visibility: hidden; }
+    .new-tag.show { visibility: visible; animation: tagpop .35s ease-out; }
+    @keyframes tagpop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .mini-wrap { display: flex; flex-direction: column; align-items: center; }
+    .mini-wrap .new-tag { margin-bottom: 6px; font-size: .62rem; padding: 3px 9px; }
+
     /* sideways cards: no edge gap, the border is painted on top of the picture */
     .face.front.sw { border: 0; background: #000; }
     .face.front.sw::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--border-color); border-radius: inherit; pointer-events: none; z-index: 5; }
@@ -399,8 +406,13 @@ function pickCard(p) {
 }
 
 function buildPack(p) {
-  const cards = [];
-  for (let i = 0; i < CARDS_PER_PACK; i++) cards.push(pickCard(p));
+  const cards = [], seen = new Set();
+  for (let i = 0; i < CARDS_PER_PACK; i++) {
+    const c = pickCard(p);
+    c.isNew = PM.countOf(p, c.rel) === 0 && !seen.has(c.rel);
+    seen.add(c.rel);
+    cards.push(c);
+  }
   return cards;
 }
 
@@ -413,6 +425,7 @@ function cardHTML(card, sideways) {
     ? `<div class="face back has-art" style="background-image:url('${esc(card.back)}')"></div>`
     : `<div class="face back"><img src="/images/muse-archive-icon.png" alt=""></div>`;
   return `
+    <div class="new-tag" id="newTag">NEW</div>
     <div class="card-rot" id="rot" data-sideways="${sideways ? 1 : 0}">
       <div class="card-wrap enter r-${esc(card.rarity)}" id="card" role="button" tabindex="0" aria-label="Card, tap to flip">
         <div class="card-inner">
@@ -459,6 +472,7 @@ function onTap() {
   if (!el.classList.contains("flipped")) {
     el.classList.add("flipped");
     PM.addPull(current.id, PM.keyOf(pack[index].rel, pack[index].backRel));
+    if (pack[index].isNew) $("newTag").classList.add("show");
     hint.textContent = index === pack.length - 1 ? "Tap to see your whole pull" : "Tap for the next card";
     const rot = $("rot");
     if (rot.dataset.sideways === "1") {
@@ -501,11 +515,12 @@ async function showSummary() {
   $("summaryTitle").textContent = `Your ${current.title} pull`;
   for (const c of pack) if (c.wide === undefined) c.wide = await isWide(c.image);
   $("summaryGrid").innerHTML = pack.map(c =>
-    `<div class="mini${c.wide ? " wide" : ""} r-${esc(c.rarity)}" style="background-image:url('${esc(c.image)}')"></div>`
+    `<div class="mini-wrap"><div class="new-tag${c.isNew ? " show" : ""}">NEW</div><div class="mini${c.wide ? " wide" : ""} r-${esc(c.rarity)}" style="background-image:url('${esc(c.image)}')"></div></div>`
   ).join("");
 }
 
-function openPack(p) {
+async function openPack(p) {
+  await PM.ready();
   current = p;
   pack = buildPack(p);
   index = 0;
