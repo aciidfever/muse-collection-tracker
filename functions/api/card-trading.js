@@ -402,6 +402,15 @@ export async function onRequestGet({ request, env }) {
       fromUsername: t.from_username, fromName: t.from_name, toUsername: t.to_username, toName: t.to_name
     });
 
+    // trades you sent that were accepted or declined recently
+    const resolved = (await env.DB.prepare(`
+      SELECT t.id, t.status, t.give_pack, t.give_card, t.want_pack, t.want_card, t.resolved_at,
+             tu.username AS to_username, tu.display_name AS to_name
+      FROM card_trades t JOIN user_profiles tu ON tu.user_id = t.to_user
+      WHERE t.from_user = ? AND t.status IN ('accepted','declined') AND t.resolved_at > datetime('now', '-7 days')
+      ORDER BY t.id DESC LIMIT 20
+    `).bind(userId).all()).results || [];
+
     const received = (await env.DB.prepare(`
       SELECT g.pack_id, g.card_id, g.created_at, fu.username, fu.display_name
       FROM card_gifts g JOIN user_profiles fu ON fu.user_id = g.from_user
@@ -417,6 +426,11 @@ export async function onRequestGet({ request, env }) {
       tradeInCost: TRADE_IN_COST,
       incoming: trades.filter(t => t.to_user === userId).map(clean),
       outgoing: trades.filter(t => t.from_user === userId).map(clean),
+      resolved: resolved.map(t => ({
+        id: t.id, status: t.status, at: t.resolved_at,
+        givePack: t.give_pack, giveCard: t.give_card, wantPack: t.want_pack, wantCard: t.want_card,
+        toUsername: t.to_username, toName: t.to_name
+      })),
       received: received.map(g => ({ pack: g.pack_id, card: g.card_id, at: g.created_at, from: g.display_name || g.username, fromUsername: g.username }))
     });
   } catch (error) {

@@ -45,12 +45,20 @@ const PMTrade = (() => {
 
   /* ---------- the popup ---------- */
   function body() { return modal.querySelector(".tm-body"); }
+  let pendingSeen = null;
+  function flushSeen() {
+    if (!pendingSeen) return;
+    const p = pendingSeen; pendingSeen = null;
+    markSeen(p.gifts, p.trades);
+  }
   function close() {
+    flushSeen();
     if (!modal) return;
     modal.hidden = true;
     if (!document.querySelector(".cv:not([hidden])")) document.body.style.overflow = "";
   }
   function open(html) {
+    flushSeen();
     if (!modal) {
       modal = document.createElement("div");
       modal.className = "tm";
@@ -334,31 +342,38 @@ const PMTrade = (() => {
     try { s = await api("GET"); } catch (err) { show(`<h2 class="tm-title">Trades</h2>${msgBox(err.message, "bad")}<div class="tm-actions"><button type="button" class="tm-btn ghost" data-done>Close</button></div>`).querySelector("[data-done]").addEventListener("click", close); return; }
     const who = (u, n) => `<a href="/user.html?username=${encodeURIComponent(u)}">${esc(n || u)}</a>`;
 
-    const incoming = s.incoming.map(t => `<div class="tr-item" data-id="${t.id}">
-      <div class="tr-who">${who(t.fromUsername, t.fromName)} offers a trade</div>
-      <div class="tr-cards">
-        <div><div class="tr-lab">You get</div>${thumb(t.givePack, t.giveCard)}${labelBlock(t.givePack, t.giveCard)}</div>
-        <div class="tr-arrows">&#8644;</div>
-        <div><div class="tr-lab">You give</div>${thumb(t.wantPack, t.wantCard)}${labelBlock(t.wantPack, t.wantCard)}</div>
-      </div>
-      <div class="tm-actions tight"><button type="button" class="tm-btn" data-act="accept">Accept</button><button type="button" class="tm-btn ghost" data-act="decline">Decline</button></div>
+    const seenG = seenKey(), seenT = seenTrades();
+    const newGifts = (s.received || []).filter(g => String(g.at) > seenG);
+    const updates = (s.resolved || []).filter(t => !seenT.includes(t.id));
+    const mini = (givePack, giveCard, wantPack, wantCard, l1, l2) => `<div class="tr-mini">
+        <div><i>${l1}</i>${thumb(givePack, giveCard)}</div><span class="tr-arrows">&#8644;</span><div><i>${l2}</i>${thumb(wantPack, wantCard)}</div></div>`;
+    const tip = (a, b) => esc(`${cardLabel(a.pack, a.card)} / ${cardLabel(b.pack, b.card)}`);
+    const circle = (act, kind, sym, label) => `<button type="button" class="tr-circle ${kind}" data-act="${act}" aria-label="${label}" title="${label}">${sym}</button>`;
+
+    const incoming = s.incoming.map(t => `<div class="tr-item tr-row" data-id="${t.id}" title="${tip({ pack: t.givePack, card: t.giveCard }, { pack: t.wantPack, card: t.wantCard })}">
+      <div class="tr-name">${who(t.fromUsername, t.fromName)}</div>
+      ${mini(t.givePack, t.giveCard, t.wantPack, t.wantCard, "get", "give")}
+      <div class="tr-btns">${circle("decline", "no", "&#10005;", "Decline")}${circle("accept", "ok", "&#10003;", "Accept")}</div>
     </div>`).join("") || `<p class="tm-sub">No trades waiting for you.</p>`;
 
-    const outgoing = s.outgoing.map(t => `<div class="tr-item" data-id="${t.id}">
-      <div class="tr-who">Sent to ${who(t.toUsername, t.toName)}</div>
-      <div class="tr-cards">
-        <div><div class="tr-lab">You give</div>${thumb(t.givePack, t.giveCard)}${labelBlock(t.givePack, t.giveCard)}</div>
-        <div class="tr-arrows">&#8644;</div>
-        <div><div class="tr-lab">You get</div>${thumb(t.wantPack, t.wantCard)}${labelBlock(t.wantPack, t.wantCard)}</div>
-      </div>
-      <div class="tm-actions tight"><button type="button" class="tm-btn ghost" data-act="cancel">Cancel offer</button></div>
+    const outgoing = s.outgoing.map(t => `<div class="tr-item tr-row" data-id="${t.id}" title="${tip({ pack: t.givePack, card: t.giveCard }, { pack: t.wantPack, card: t.wantCard })}">
+      <div class="tr-name">${who(t.toUsername, t.toName)}</div>
+      ${mini(t.givePack, t.giveCard, t.wantPack, t.wantCard, "give", "get")}
+      <div class="tr-btns">${circle("cancel", "no", "&#10005;", "Cancel offer")}</div>
     </div>`).join("") || `<p class="tm-sub">No trades sent.</p>`;
 
-    const received = s.received.map(g => `<div class="tr-gift">${thumb(g.pack, g.card)}<div><div>${who(g.fromUsername, g.from)} gifted you</div>${labelBlock(g.pack, g.card)}<small>${esc(fmtTime(g.at))}</small></div></div>`).join("")
-      || `<p class="tm-sub">No gifts yet.</p>`;
+    const upd = updates.map(t => `<div class="tr-item tr-row tr-upd ${t.status}">
+      <div class="tr-name">${who(t.toUsername, t.toName)}<small>${t.status === "accepted" ? "accepted your trade" : "declined your trade"}</small></div>
+      ${mini(t.givePack, t.giveCard, t.wantPack, t.wantCard, "gave", "got")}
+      <div class="tr-btns"><span class="tr-circle static ${t.status === "accepted" ? "ok" : "no"}">${t.status === "accepted" ? "&#10003;" : "&#10005;"}</span></div>
+    </div>`).join("");
 
-    markSeen(s.received);
+    const received = newGifts.map(g => `<div class="tr-gift">${thumb(g.pack, g.card)}<div><div>${who(g.fromUsername, g.from)} gifted you</div>${labelBlock(g.pack, g.card)}<small>${esc(fmtTime(g.at))}</small></div></div>`).join("")
+      || `<p class="tm-sub">No new gifts.</p>`;
+
+    pendingSeen = { gifts: newGifts, trades: updates };
     const el = show(`<h2 class="tm-title">Trades &amp; gifts</h2>${note || ""}
+      ${upd ? `<div class="tm-packname">Trade updates</div>${upd}` : ""}
       <div class="tm-packname">Trade offers</div>${incoming}
       <div class="tm-packname">Trades you sent</div>${outgoing}
       <div class="tm-packname">Gifts you received</div>${received}
@@ -366,7 +381,7 @@ const PMTrade = (() => {
     el.querySelector("[data-done]").addEventListener("click", close);
     el.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", async () => {
       const id = +b.closest(".tr-item").dataset.id;
-      b.closest(".tm-actions").querySelectorAll("button").forEach(x => x.disabled = true);
+      b.closest(".tr-item").querySelectorAll("button").forEach(x => x.disabled = true);
       try {
         await api("POST", { action: b.dataset.act, id });
         await afterChange();
@@ -401,23 +416,26 @@ const PMTrade = (() => {
   }
   let pollTimer = null;
   function seenKey() { try { return localStorage.getItem("pmGiftSeen") || ""; } catch (e) { return ""; } }
-  function markSeen(list) {
-    const latest = (list || []).reduce((m, g) => String(g.at) > m ? String(g.at) : m, "");
-    if (latest && latest > seenKey()) { try { localStorage.setItem("pmGiftSeen", latest); } catch (e) {} }
-    const dot = bar && bar.querySelector(".tb-dot");
-    if (dot) { dot.textContent = s_incomingCount || ""; dot.hidden = !s_incomingCount; }
+  function seenTrades() { try { return JSON.parse(localStorage.getItem("pmTradesSeen") || "[]"); } catch (e) { return []; } }
+  // remember what you've already been shown, so it is gone the next time you open Trades
+  function markSeen(gifts, trades) {
+    const latest = (gifts || []).reduce((m, g) => String(g.at) > m ? String(g.at) : m, "");
+    try {
+      if (latest && latest > seenKey()) localStorage.setItem("pmGiftSeen", latest);
+      if (trades && trades.length) localStorage.setItem("pmTradesSeen", JSON.stringify(seenTrades().concat(trades.map(t => t.id)).slice(-200)));
+    } catch (e) {}
+    refreshBadge();
   }
-  let s_incomingCount = 0;
   async function refreshBadge() {
     if (!bar || !PM.isSignedIn()) return;
     const dot = bar.querySelector(".tb-dot");
     if (!dot) return;
     try {
       const s = await api("GET");
-      const seen = seenKey();
-      const fresh = (s.received || []).filter(g => String(g.at) > seen).length;
-      s_incomingCount = s.incoming.length;
-      const n = s.incoming.length + fresh;
+      const sg = seenKey(), st = seenTrades();
+      const n = s.incoming.length
+        + (s.received || []).filter(g => String(g.at) > sg).length
+        + (s.resolved || []).filter(t => !st.includes(t.id)).length;
       dot.hidden = !n;
       dot.textContent = n || "";
     } catch (e) {}
@@ -502,6 +520,25 @@ const PMTrade = (() => {
     .tr-cards .tp-card.big.wide { width: min(180px, 40vw); }
     .tr-lab { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-secondary); font-weight: 700; margin-bottom: 6px; }
     .tr-arrows { font-size: 1.6rem; color: var(--text-secondary); align-self: center; max-width: none !important; }
+    .tr-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-bottom: 8px; }
+    .tr-name { flex: 1 1 auto; min-width: 0; font-weight: 600; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tr-name a { color: #f5c542; text-decoration: none; }
+    .tr-name small { display: block; font-weight: 500; color: var(--text-secondary); font-size: .72rem; white-space: normal; }
+    .tr-upd.accepted .tr-name small { color: #4fc27d; }
+    .tr-upd.declined .tr-name small { color: #ff6b76; }
+    .tr-mini { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+    .tr-mini > div { text-align: center; }
+    .tr-mini i { display: block; font-style: normal; font-size: .55rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-secondary); font-weight: 700; margin-bottom: 2px; }
+    .tr-mini .tp-card { width: 38px; border-width: 1px; border-radius: 5px; }
+    .tr-mini .tp-card.wide { width: 54px; }
+    .tr-mini .tp-card > img:first-child { border-radius: 4px; }
+    .tr-mini .tr-arrows { font-size: 1rem; align-self: flex-end; margin-bottom: 8px; }
+    .tr-btns { display: flex; gap: 8px; flex: 0 0 auto; }
+    .tr-circle { width: 34px; height: 34px; border-radius: 50%; border: 0; color: #fff; font-size: 1rem; font-weight: 800; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .tr-circle.ok { background: #2e9e5b; }
+    .tr-circle.no { background: #e33b48; }
+    .tr-circle.static { cursor: default; width: 28px; height: 28px; font-size: .85rem; }
+    .tr-circle:disabled { opacity: .5; cursor: default; }
     .tr-gift { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; font-size: .9rem; }
     .tr-gift a { color: #f5c542; text-decoration: none; font-weight: 600; }
     .tr-gift small { color: var(--text-secondary); }
