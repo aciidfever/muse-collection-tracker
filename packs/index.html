@@ -357,7 +357,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=20"></script>
+<script src="/packs/packs-common.js?v=21"></script>
 <script>
 /* =====================================================
    SETTINGS
@@ -610,7 +610,7 @@ function renderPicker() {
   const grid = $("packGrid");
   if (!packs.length) { grid.innerHTML = '<p class="pack-msg">No packs yet. Check back soon.</p>'; return; }
   grid.innerHTML = packs.map((p, i) => {
-    const count = totalCards(p);
+    const count = p.soon ? 0 : totalCards(p);
     const art = p.cover
       ? `<div class="pack-art" style="background-image:url('${esc(fileUrl(p, p.cover))}')"></div>`
       : `<div class="pack-art"><img src="/images/muse-archive-icon.png" alt=""></div>`;

@@ -320,7 +320,7 @@
   <p class="pack-msg" id="bMsg">Loading your binder...</p>
 </main>
 
-<script src="/packs/packs-common.js?v=20"></script>
+<script src="/packs/packs-common.js?v=21"></script>
 <script src="/packs/trading.js?v=9"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -364,7 +364,7 @@ $("page").addEventListener("touchend", e => {
 
 fetch("/packs/packs.json", { cache: "no-cache" })
   .then(r => r.json())
-  .then(d => { packs = (d.packs || []).filter(p => PM.totalCards(p)); build(); return PM.ready(); })
+  .then(d => { packs = (d.packs || []).filter(p => !p.soon && PM.totalCards(p)); build(); return PM.ready(); })
   .then(() => {
     PM.renderAuthNote($("authNote"));
     PM.onUpdate(() => show(active));

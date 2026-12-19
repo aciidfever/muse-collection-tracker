@@ -827,7 +827,8 @@
         ],
         "legendary": []
       },
-      "names": {}
+      "names": {},
+      "soon": true
     },
     {
       "id": "The 2nd Law",
@@ -880,7 +881,8 @@
         ],
         "legendary": []
       },
-      "names": {}
+      "names": {},
+      "soon": true
     },
     {
       "id": "Simulation Theory",
@@ -1127,7 +1129,8 @@
         ],
         "legendary": []
       },
-      "names": {}
+      "names": {},
+      "soon": true
     },
     {
       "id": "The Wow! Signal",
