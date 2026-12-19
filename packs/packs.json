@@ -559,11 +559,13 @@
           "Legendary/gif07_Untitled_design.gif"
         ],
         "sticker": [
+          "Stickers/Neon Logo Sticker Front.png",
           "Stickers/Simulation Theory Logo Front.png",
           "Stickers/Simulation Theory Record Front.png"
         ]
       },
       "stickerBacks": {
+        "Stickers/Neon Logo Sticker Front.png": "Stickers/Neon Logo Sticker Back.png",
         "Stickers/Simulation Theory Logo Front.png": "Stickers/Simulation Theory Logo Back.png",
         "Stickers/Simulation Theory Record Front.png": "Stickers/Simulation Theory Record Back.png"
       },
