@@ -105,11 +105,11 @@ const PMTrade = (() => {
   async function afterChange() { try { await PM.refresh(); } catch (e) {} refreshBadge(); }
 
   /* ---------- choose one of your duplicates ---------- */
-  function choose(title, onPick, onBack) {
-    const dups = duplicates();
+  function choose(title, onPick, onBack, onlyPack) {
+    const dups = duplicates().filter(d => !onlyPack || d.packId === onlyPack);
     let html = `<h2 class="tm-title">${esc(title)}</h2>`;
     if (!dups.length) {
-      html += `<p class="tm-sub">You don't have any spare copies yet. Duplicates show up when you pull a card you already own. You always keep one of each card.</p>`;
+      html += `<p class="tm-sub">${onlyPack ? "You don't have any spare copies in this album yet. Switch to another album in the Binder to gift cards from it." : "You don't have any spare copies yet."} Duplicates show up when you pull a card you already own. You always keep one of each card.</p>`;
     } else {
       html += `<p class="tm-sub">Only duplicates can be given away. Tap one.</p>`;
       for (const p of packs) {
@@ -177,8 +177,13 @@ const PMTrade = (() => {
   }
 
   /* ---------- gifts ---------- */
+  // gifts come only from the album you're viewing in the Binder
   function giftPick() {
-    choose("Gift a card", (packId, key) => giftForm(packId, key));
+    const p = packs[getActive()];
+    if (!p) return;
+    choose("Gift a card", (packId, key) => giftForm(packId, key), null, p.id);
+    const sub = body().querySelector(".tm-sub");
+    if (sub && body().querySelector(".tp-pick")) sub.textContent = `Showing spare cards from ${p.title}. Tap one to gift it.`;
   }
 
   async function giftForm(packId, key, note, fromViewer) {
