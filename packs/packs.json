@@ -559,15 +559,27 @@
           "Legendary/gif07_Untitled_design.gif"
         ],
         "sticker": [
+          "Stickers/Biohazard Front.png",
+          "Stickers/Christmas Murph Front.png",
+          "Stickers/Murph Front.png",
+          "Stickers/Murph Pop Out Front.png",
           "Stickers/Neon Logo Sticker Front.png",
+          "Stickers/Shatter Front.png",
           "Stickers/Simulation Theory Logo Front.png",
-          "Stickers/Simulation Theory Record Front.png"
+          "Stickers/Simulation Theory Record Front.png",
+          "Stickers/Teignville Creature Front.png"
         ]
       },
       "stickerBacks": {
+        "Stickers/Biohazard Front.png": "Stickers/Biohazard Back.png",
+        "Stickers/Christmas Murph Front.png": "Stickers/Christmas Murph Back.png",
+        "Stickers/Murph Front.png": "Stickers/Murph Back.png",
+        "Stickers/Murph Pop Out Front.png": "Stickers/Murph Pop Out Back.png",
         "Stickers/Neon Logo Sticker Front.png": "Stickers/Neon Logo Sticker Back.png",
+        "Stickers/Shatter Front.png": "Stickers/Shatter Back.png",
         "Stickers/Simulation Theory Logo Front.png": "Stickers/Simulation Theory Logo Back.png",
-        "Stickers/Simulation Theory Record Front.png": "Stickers/Simulation Theory Record Back.png"
+        "Stickers/Simulation Theory Record Front.png": "Stickers/Simulation Theory Record Back.png",
+        "Stickers/Teignville Creature Front.png": "Stickers/Teignville Creature Back.png"
       },
       "names": {
         "Common/2.jpg": "Dom Howard",
