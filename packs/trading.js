@@ -11,10 +11,10 @@ const PMTrade = (() => {
   const rarityName = r => r.charAt(0).toUpperCase() + r.slice(1);
 
   /* ---------- talking to the server ---------- */
-  async function api(method, body) {
+  async function api(method, body, query) {
     const t = await PM.token();
     if (!t) throw new Error("Please sign in first.");
-    const r = await fetch("/api/card-trading", {
+    const r = await fetch("/api/card-trading" + (query || ""), {
       method,
       headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" },
       body: body ? JSON.stringify(body) : undefined
@@ -144,7 +144,7 @@ const PMTrade = (() => {
       </div>`;
     }).join("");
     const el = show(`<h2 class="tm-title">Trade in dupes</h2>
-      <p class="tm-sub">Swap extra copies for a card you don't have yet. You'll always keep one of every card.</p>
+      <p class="tm-sub">Swap extra copies for a card you don't have yet.<br>You'll always keep one of every card.</p>
       ${note || ""}${rows}
       <div class="tm-actions"><button type="button" class="tm-btn ghost" data-done>Close</button></div>`);
     el.querySelector("[data-done]").addEventListener("click", close);
@@ -237,15 +237,68 @@ const PMTrade = (() => {
     proposePick(packObj.id, wantKey, username, displayName);
   }
 
-  function proposePick(wantPack, wantKey, username, displayName) {
-    choose(`Trade with ${displayName || username}`, (givePack, giveKey) => proposeConfirm(givePack, giveKey, wantPack, wantKey, username, displayName),
-      null);
-    const el = body();
-    const sub = el.querySelector(".tm-sub");
-    if (sub && el.querySelector(".tp-pick")) {
-      sub.insertAdjacentHTML("beforebegin", `<div class="tp-want">They have a spare: ${thumb(wantPack, wantKey)}${labelBlock(wantPack, wantKey)}</div>`);
-      sub.textContent = "Pick the duplicate you'll give them in return.";
+  async function proposePick(wantPack, wantKey, username, displayName) {
+    const name = displayName || username;
+    show(`<p class="tm-sub">Loading...</p>`);
+    let owned;
+    try { owned = (await api("GET", null, "?has=" + encodeURIComponent(username))).owned || {}; }
+    catch (err) {
+      show(`<h2 class="tm-title">Trade with ${esc(name)}</h2>${msgBox(err.message, "bad")}<div class="tm-actions"><button type="button" class="tm-btn ghost" data-done>Close</button></div>`)
+        .querySelector("[data-done]").addEventListener("click", close);
+      return;
     }
+    // what they hold, by version (old saves without a back count as the first back)
+    const theirs = id => {
+      const p = packById(id), set = new Set();
+      for (const k of owned[id] || []) {
+        const { rel, back } = split(k);
+        set.add(!back && p && p.backs && p.backs.length && PM.rarityOf(rel) !== "sticker" ? keyOf(rel, p.backs[0]) : k);
+      }
+      return set;
+    };
+    const rarity = PM.rarityOf(split(wantKey).rel);
+    const eligible = duplicates().filter(d => PM.rarityOf(split(d.key).rel) === rarity);
+    const albums = [];
+    for (const p of packs) {
+      const their = theirs(p.id);
+      const list = eligible.filter(d => d.packId === p.id && !their.has(d.key));
+      if (list.length) albums.push({ p, list });
+    }
+    const want = `<div class="tp-want">They have a spare: ${thumb(wantPack, wantKey)}${labelBlock(wantPack, wantKey)}</div>`;
+    if (!albums.length) {
+      show(`<h2 class="tm-title">Trade with ${esc(name)}</h2>${want}
+        <p class="tm-sub">You don't have a spare ${esc(rarity)} card that ${esc(name)} is missing, so there's nothing to offer yet.</p>
+        <div class="tm-actions"><button type="button" class="tm-btn ghost" data-done>Cancel</button></div>`)
+        .querySelector("[data-done]").addEventListener("click", close);
+      return;
+    }
+    let at = Math.max(0, albums.findIndex(a => a.p.id === wantPack));
+    const draw = () => {
+      const a = albums[at];
+      const el = show(`<h2 class="tm-title">Trade with ${esc(name)}</h2>${want}
+        <p class="tm-sub">Pick a spare ${esc(rarity)} card to give them. Only cards ${esc(name)} doesn't have yet are shown.</p>
+        <div class="tm-tabsrow">
+          <button type="button" class="tm-arrow" data-d="-1" aria-label="Previous album"${at === 0 ? " disabled" : ""}>&#9664;</button>
+          <div class="tm-tabs">${albums.map((x, n) => `<button type="button" class="tm-tab${n === at ? " active" : ""}" data-i="${n}">${esc(x.p.title)}</button>`).join("")}</div>
+          <button type="button" class="tm-arrow" data-d="1" aria-label="Next album"${at === albums.length - 1 ? " disabled" : ""}>&#9654;</button>
+        </div>
+        <div class="tp-grid" id="tmAlbum">${a.list.map(d => `<button type="button" class="tp-pick" data-pack="${esc(d.packId)}" data-key="${esc(d.key)}" aria-label="${esc(cardLabel(d.packId, d.key))}">${thumb(d.packId, d.key, { badge: "x" + d.count })}</button>`).join("")}</div>
+        <div class="tm-actions"><button type="button" class="tm-btn ghost" data-back>Cancel</button></div>`);
+      el.querySelector(".tm-tab.active")?.scrollIntoView({ inline: "center", block: "nearest" });
+      el.querySelectorAll(".tm-tab").forEach(b => b.addEventListener("click", () => { at = +b.dataset.i; draw(); }));
+      el.querySelectorAll(".tm-arrow").forEach(b => b.addEventListener("click", () => { at += +b.dataset.d; draw(); }));
+      el.querySelectorAll(".tp-pick").forEach(b => b.addEventListener("click", () => proposeConfirm(b.dataset.pack, b.dataset.key, wantPack, wantKey, username, displayName)));
+      el.querySelector("[data-back]").addEventListener("click", close);
+      let sx = null;
+      const grid = el.querySelector("#tmAlbum");
+      grid.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+      grid.addEventListener("touchend", e => {
+        if (sx === null) return;
+        const dx = e.changedTouches[0].clientX - sx; sx = null;
+        if (Math.abs(dx) > 70) { const n = at + (dx < 0 ? 1 : -1); if (n >= 0 && n < albums.length) { at = n; draw(); } }
+      }, { passive: true });
+    };
+    draw();
   }
 
   function proposeConfirm(givePack, giveKey, wantPack, wantKey, username, displayName, note) {
@@ -378,6 +431,14 @@ const PMTrade = (() => {
     .tb-btn:hover { background: var(--red-primary); border-color: var(--red-primary); }
     .tb-dot { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #f5c542; color: #111; font: 800 .7rem "DM Sans", sans-serif; display: flex; align-items: center; justify-content: center; }
     .tb-dot[hidden] { display: none; }
+    .tm-tabsrow { display: flex; align-items: center; gap: 8px; margin: 6px 0 12px; }
+    .tm-tabs { flex: 1 1 auto; min-width: 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+    .tm-tabs::-webkit-scrollbar { display: none; }
+    .tm-tab { flex: 0 0 auto; background: #151515; color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 999px; padding: 8px 14px; font: 700 .8rem "DM Sans", sans-serif; cursor: pointer; white-space: nowrap; }
+    .tm-tab.active { background: var(--red-primary); border-color: var(--red-primary); color: #fff; }
+    .tm-arrow { display: none; flex: 0 0 auto; background: #151515; color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 999px; width: 36px; height: 36px; cursor: pointer; }
+    .tm-arrow:disabled { opacity: .3; cursor: default; }
+    @media (min-width: 900px) { .tm-arrow { display: block; } }
 
     .tm { position: fixed; inset: 0; z-index: 3000; background: rgba(0,0,0,.86); overflow-y: auto; display: flex; padding: 16px 12px; font-family: "DM Sans", sans-serif; color: var(--text-primary); }
     .tm[hidden] { display: none; }
