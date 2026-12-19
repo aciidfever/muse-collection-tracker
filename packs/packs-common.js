@@ -408,7 +408,7 @@ const PM = (() => {
   const CONSTRUCTION_MODE = true;          // set to false to open the packs to everyone
   const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
   // members (by username) who can get past the construction screen too. Add names between the quotes, e.g. ["someuser", "another"]
-  const ALLOWED_USERNAMES = ["mattbellamy"];
+  const ALLOWED_USERNAMES = ["matthewbellamy"];
   if (CONSTRUCTION_MODE) {
     const veil = document.createElement("style");
     veil.textContent = "main.packs-page { visibility: hidden; }";
