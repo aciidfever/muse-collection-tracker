@@ -1,6 +1,13 @@
 /* Gifting, trading and trade-ins for the Binder. Needs packs-common.js (PM) first. */
 const PMTrade = (() => {
   const COST = { common: 20, rare: 20, legendary: 5 };
+  const UP = { common: { to: "rare", cost: 30 }, rare: { to: "legendary", cost: 50 } };
+  // a finished set (every version owned) trades up: 30 Common -> Rare, 50 Rare -> Legendary
+  const tradeInPlan = (p, r) => {
+    const full = ownsEverything(p, r), u = UP[r];
+    if (full && u && (p.cards[u.to] || []).length && !ownsEverything(p, u.to)) return { cost: u.cost, to: u.to, up: true, full };
+    return { cost: COST[r], to: r, up: false, full };
+  };
   const RARITIES = ["common", "rare", "legendary"];
   const esc = PM.esc;
   let packs = [], getActive = () => 0, modal = null;
@@ -139,11 +146,11 @@ const PMTrade = (() => {
     const p = packs[getActive()];
     if (!p) return;
     const rows = RARITIES.filter(r => (p.cards[r] || []).length).map(r => {
-      const have = spareCount(p, r), cost = COST[r], full = ownsEverything(p, r);
-      const ok = have >= cost && !full;
+      const have = spareCount(p, r), plan = tradeInPlan(p, r), cost = plan.cost, full = plan.full;
+      const ok = have >= cost && (plan.up || !full);
       const pct = Math.min(100, Math.round(have / cost * 100));
       return `<div class="ti-row r-${r}">
-        <div class="ti-head"><b>${rarityName(r)}</b><span>${cost} duplicates = 1 ${r} you don't have</span></div>
+        <div class="ti-head"><b>${rarityName(r)}</b><span>${cost} duplicates = 1 ${plan.to} you don't have</span></div>
         <div class="ti-bar"><i style="width:${pct}%"></i></div>
         <div class="ti-foot">
           <span>${have} / ${cost} duplicates${full ? " &middot; you own them all!" : ""}</span>
@@ -160,8 +167,9 @@ const PMTrade = (() => {
   }
 
   function tradeInConfirm(p, rarity) {
-    const el = show(`<h2 class="tm-title">Trade in ${COST[rarity]} ${rarity} duplicates?</h2>
-      <p class="tm-sub">${COST[rarity]} spare ${rarity} cards from ${esc(p.title)} will be swapped for 1 ${rarity} card you don't have yet. It's chosen at random.</p>
+    const plan = tradeInPlan(p, rarity);
+    const el = show(`<h2 class="tm-title">Trade in ${plan.cost} ${rarity} duplicates?</h2>
+      <p class="tm-sub">${plan.cost} spare ${rarity} cards from ${esc(p.title)} will be swapped for 1 ${plan.to} card you don't have yet. It's chosen at random.</p>
       <div class="tm-actions"><button type="button" class="tm-btn" data-go>Trade in</button><button type="button" class="tm-btn ghost" data-back>Back</button></div>`);
     el.querySelector("[data-back]").addEventListener("click", () => tradeInScreen());
     const go = el.querySelector("[data-go]");
@@ -174,7 +182,7 @@ const PMTrade = (() => {
         const rp = packById(d.reward.pack);
         const e2 = show(`<h2 class="tm-title">You got a new card!</h2>
           <div class="tp-reveal">${thumb(d.reward.pack, d.reward.card, { big: true })}</div>
-          <div class="tp-label center"><b>${esc(rp ? PM.cardName(rel, rp) : "New card")}</b><small>${esc(rarityName(rarity))} &middot; ${esc(rp ? rp.title : "")}</small></div>
+          <div class="tp-label center"><b>${esc(rp ? PM.cardName(rel, rp) : "New card")}</b><small>${esc(rarityName(d.reward.rarity || rarity))} &middot; ${esc(rp ? rp.title : "")}</small></div>
           <div class="tm-actions"><button type="button" class="tm-btn" data-again>Trade in more</button><button type="button" class="tm-btn ghost" data-done>Done</button></div>`);
         e2.querySelector("[data-again]").addEventListener("click", () => tradeInScreen());
         e2.querySelector("[data-done]").addEventListener("click", close);
