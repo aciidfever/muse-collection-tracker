@@ -300,7 +300,8 @@ const PM = (() => {
     .coll img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 6px; }
     .coll.r-rare { border-color: #4a90e2; }
     .coll.r-legendary { border-color: #f5c542; }
-    .coll.r-sticker { border-color: #ff5fa2; }
+    .coll.r-sticker { border-color: transparent; }
+    .coll.r-sticker img { object-fit: contain; }
     .coll.missing { border-color: #333; }
     .coll.missing img { opacity: .18; filter: grayscale(1); }
     .coll-badge { position: absolute; right: -7px; bottom: -7px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: #fff; color: #111; font: 800 .75rem "DM Sans", sans-serif; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.6); }
@@ -316,7 +317,7 @@ const PM = (() => {
     .cv-card.flipped .cv-inner { transform: rotateY(180deg); }
     .cv-face { position: absolute; inset: 0; border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; border: 2px solid var(--border-color); background: #050505 center / cover no-repeat; }
     .cv-card.r-rare .cv-face { border-color: #4a90e2; }
-    .cv-card.r-sticker .cv-face { border-color: #ff5fa2; box-shadow: 0 0 22px rgba(255,95,162,.35); }
+    .cv-card.r-sticker .cv-face { border: 0; background-color: transparent; box-shadow: none; filter: drop-shadow(0 0 2px rgba(255,255,255,.55)) drop-shadow(0 8px 14px rgba(0,0,0,.7)); }
     .cv-card.r-legendary .cv-face { border-color: #f5c542; box-shadow: 0 0 22px rgba(245,197,66,.35); }
     .cv-back { transform: rotateY(180deg); background: #1a0b0d; border: 0; }
     .cv-backart { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; transform: translate(-50%, -50%); background: center / cover no-repeat; }

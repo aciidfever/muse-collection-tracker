@@ -558,9 +558,15 @@
           "Legendary/gif06_Untitled_design_1.gif",
           "Legendary/gif07_Untitled_design.gif"
         ],
-        "sticker": []
+        "sticker": [
+          "Stickers/Simulation Theory Logo Front.png",
+          "Stickers/Simulation Theory Record Front.png"
+        ]
       },
-      "stickerBacks": {},
+      "stickerBacks": {
+        "Stickers/Simulation Theory Logo Front.png": "Stickers/Simulation Theory Logo Back.png",
+        "Stickers/Simulation Theory Record Front.png": "Stickers/Simulation Theory Record Back.png"
+      },
       "names": {
         "Common/2.jpg": "Dom Howard",
         "Common/3.jpg": "The One",
@@ -694,9 +700,19 @@
           "Legendary/Card_GIF_6.gif",
           "Legendary/Card_GIF_7.gif"
         ],
-        "sticker": []
+        "sticker": [
+          "Stickers/Logo Sticker Front.png",
+          "Stickers/The Signal Front.png",
+          "Stickers/The Wow Signal Logo Front.png",
+          "Stickers/The Wow Signal Record Front.png"
+        ]
       },
-      "stickerBacks": {},
+      "stickerBacks": {
+        "Stickers/Logo Sticker Front.png": "Stickers/Logo Sticker Back.png",
+        "Stickers/The Signal Front.png": "Stickers/The Signal Back.png",
+        "Stickers/The Wow Signal Logo Front.png": "Stickers/The Wow Signal Logo Back.png",
+        "Stickers/The Wow Signal Record Front.png": "Stickers/The Wow Signal Record Back.png"
+      },
       "names": {
         "Common/#4.png": "Muse I",
         "Common/#5.png": "Dom Howard I",

@@ -147,7 +147,8 @@
     .r-rare .rarity      { color: #6aa9ee; }
     .r-legendary .face.front { border-color: #f5c542; box-shadow: 0 0 38px rgba(245, 197, 66, .6), 0 14px 40px rgba(0,0,0,.6); }
     .r-legendary .rarity { color: #f5c542; }
-    .r-sticker .face.front { border-color: #ff5fa2; box-shadow: 0 0 34px rgba(255, 95, 162, .5), 0 14px 40px rgba(0,0,0,.6); }
+    /* sticker cards: just the die-cut shape, no card frame */
+    .r-sticker .face { border: 0; background-color: transparent !important; box-shadow: none; filter: drop-shadow(0 0 2px rgba(255,255,255,.55)) drop-shadow(0 8px 14px rgba(0,0,0,.7)); }
     .r-sticker .rarity { color: #ff5fa2; }
 
     /* legendary shine */
@@ -214,7 +215,7 @@
     .mini.wide { aspect-ratio: 7 / 5; }
     .mini.r-rare { border-color: #4a90e2; }
     .mini.r-legendary { border-color: #f5c542; }
-    .mini.r-sticker { border-color: #ff5fa2; }
+    .mini.r-sticker { border-color: transparent; background-color: transparent; background-size: contain; background-repeat: no-repeat; background-position: center; }
   
     /* ---------- pack picker ---------- */
     .picker { width: 100%; max-width: 960px; }
@@ -357,7 +358,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=10"></script>
+<script src="/packs/packs-common.js?v=11"></script>
 <script>
 /* =====================================================
    SETTINGS
