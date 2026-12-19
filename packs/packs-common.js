@@ -53,6 +53,7 @@ const PM = (() => {
   const listeners = [];
   const onUpdate = fn => listeners.push(fn);
   let myUsername = null;
+  let gateRecheck = null;
   async function refresh() {
     if (!signedIn) return;
     const t = await token();
@@ -102,6 +103,7 @@ const PM = (() => {
       const profile = result.profile || result;
       const username = profile.username || clerk.user.username;
       myUsername = username || null;
+      if (typeof gateRecheck === "function") gateRecheck();
       const avatarUrl = profile.avatar_url;
 
       const link = document.createElement("a");
@@ -405,6 +407,8 @@ const PM = (() => {
   /* ---------- "under construction": only the admin sees the packs pages ---------- */
   const CONSTRUCTION_MODE = true;          // set to false to open the packs to everyone
   const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
+  // members (by username) who can get past the construction screen too. Add names between the quotes, e.g. ["someuser", "another"]
+  const ALLOWED_USERNAMES = ["mattbellamy"];
   if (CONSTRUCTION_MODE) {
     const veil = document.createElement("style");
     veil.textContent = "main.packs-page { visibility: hidden; }";
@@ -431,9 +435,12 @@ const PM = (() => {
     };
     let adminSeen = false;
     const check = () => {
-      if (clerk && clerk.isSignedIn && clerk.user && clerk.user.id === ADMIN_USER_ID) { adminSeen = true; decide(true); }
+      const names = [myUsername, clerk && clerk.user && clerk.user.username].filter(Boolean).map(n => String(n).toLowerCase());
+      const allowed = ALLOWED_USERNAMES.some(n => names.includes(String(n).toLowerCase()));
+      if (clerk && clerk.isSignedIn && clerk.user && (clerk.user.id === ADMIN_USER_ID || allowed)) { adminSeen = true; decide(true); }
       else if (!adminSeen) decide(false);
     };
+    gateRecheck = check;
     ready().then(() => { check(); if (clerk && clerk.addListener) clerk.addListener(check); });
     setTimeout(() => { if (!adminSeen) decide(false); }, 10000);   // never leave the page blank if sign-in can't load
   }
