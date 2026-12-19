@@ -192,6 +192,7 @@
     /* ---------- summary ---------- */
     .summary { width: 100%; max-width: 900px; text-align: center; }
     .summary h2 { font-family: "Playfair Display", serif; font-size: 1.6rem; margin-bottom: 18px; }
+    @media (min-width: 900px) { .summary { max-width: 1040px; } }
     .summary-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; margin-bottom: 28px; }
     .mini {
       width: min(150px, 28vw);
@@ -267,7 +268,7 @@
     .modal-panel { position: relative; width: 100%; max-width: 560px; background: #111; border: 1px solid var(--border-color); border-radius: 16px; padding: 28px 18px 24px; text-align: center; margin: auto; }
     .modal-close { position: absolute; top: 8px; right: 12px; background: none; border: none; color: var(--text-secondary); font-size: 2rem; line-height: 1; cursor: pointer; padding: 6px 10px; }
     .modal-close:hover { color: var(--text-primary); }
-    .modal-art { width: min(190px, 52vw); aspect-ratio: 5 / 7; margin: 0 auto 14px; border-radius: 14px; border: 2px solid var(--red-primary); background: radial-gradient(circle at 50% 40%, #2a0b0f, #0b0b0b 70%) center / cover; box-shadow: 0 12px 32px rgba(0,0,0,.6); }
+    .modal-art { width: min(190px, 52vw); aspect-ratio: 5 / 7; margin: 0 auto 14px; border-radius: 14px; border: 0; background: radial-gradient(circle at 50% 40%, #2a0b0f, #0b0b0b 70%) center / cover; box-shadow: 0 12px 32px rgba(0,0,0,.6); }
     .modal-title { font-family: "Playfair Display", serif; font-size: 1.5rem; margin-bottom: 4px; }
     .modal-count { color: var(--text-secondary); margin-bottom: 18px; font-weight: 600; }
     .modal-count b { color: #f5c542; }
@@ -356,7 +357,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=14"></script>
+<script src="/packs/packs-common.js?v=15"></script>
 <script>
 /* =====================================================
    SETTINGS
@@ -516,6 +517,7 @@ function onTap() {
   const el = $("card");
   if (!el.classList.contains("flipped")) {
     el.classList.add("flipped");
+    if (index === 0) PM.addOpened(current.id);
     PM.addPull(current.id, PM.keyOf(pack[index].rel, pack[index].backRel));
     if (pack[index].isNew) $("newTag").classList.add("show");
     hint.textContent = index === pack.length - 1 ? "Tap to see your whole pull" : "Tap for the next card";

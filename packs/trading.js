@@ -143,8 +143,8 @@ const PMTrade = (() => {
         </div>
       </div>`;
     }).join("");
-    const el = show(`<h2 class="tm-title">Trade in duplicates</h2>
-      <p class="tm-sub">${esc(p.title)}. Swap spare copies for a card you don't have yet. You always keep one of every card.</p>
+    const el = show(`<h2 class="tm-title">Trade in dupes</h2>
+      <p class="tm-sub">Swap extra copies for a card you don't have yet. You'll always keep one of every card.</p>
       ${note || ""}${rows}
       <div class="tm-actions"><button type="button" class="tm-btn ghost" data-done>Close</button></div>`);
     el.querySelector("[data-done]").addEventListener("click", close);
@@ -289,7 +289,7 @@ const PMTrade = (() => {
         <div><div class="tr-lab">You give</div>${thumb(t.wantPack, t.wantCard)}${labelBlock(t.wantPack, t.wantCard)}</div>
       </div>
       <div class="tm-actions tight"><button type="button" class="tm-btn" data-act="accept">Accept</button><button type="button" class="tm-btn ghost" data-act="decline">Decline</button></div>
-    </div>`).join("") || `<p class="tm-sub">No offers waiting for you.</p>`;
+    </div>`).join("") || `<p class="tm-sub">No trades waiting for you.</p>`;
 
     const outgoing = s.outgoing.map(t => `<div class="tr-item" data-id="${t.id}">
       <div class="tr-who">Sent to ${who(t.toUsername, t.toName)}</div>
@@ -299,15 +299,15 @@ const PMTrade = (() => {
         <div><div class="tr-lab">You get</div>${thumb(t.wantPack, t.wantCard)}${labelBlock(t.wantPack, t.wantCard)}</div>
       </div>
       <div class="tm-actions tight"><button type="button" class="tm-btn ghost" data-act="cancel">Cancel offer</button></div>
-    </div>`).join("") || `<p class="tm-sub">You haven't offered any trades. Open a card you want and tap Offer trade next to an owner who has a spare.</p>`;
+    </div>`).join("") || `<p class="tm-sub">No trades sent.</p>`;
 
     const received = s.received.map(g => `<div class="tr-gift">${thumb(g.pack, g.card)}<div><div>${who(g.fromUsername, g.from)} gifted you</div>${labelBlock(g.pack, g.card)}<small>${esc(fmtTime(g.at))}</small></div></div>`).join("")
       || `<p class="tm-sub">No gifts yet.</p>`;
 
     markSeen(s.received);
     const el = show(`<h2 class="tm-title">Trades &amp; gifts</h2>${note || ""}
-      <div class="tm-packname">Offers for you</div>${incoming}
-      <div class="tm-packname">Offers you sent</div>${outgoing}
+      <div class="tm-packname">Trade offers</div>${incoming}
+      <div class="tm-packname">Trades you sent</div>${outgoing}
       <div class="tm-packname">Gifts you received</div>${received}
       <div class="tm-actions"><button type="button" class="tm-btn ghost" data-done>Close</button></div>`);
     el.querySelector("[data-done]").addEventListener("click", close);

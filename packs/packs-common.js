@@ -163,6 +163,11 @@ const PM = (() => {
     }
   }
 
+  // how many packs have been opened (stored as a hidden entry next to the cards)
+  const OPENED = "~opened";
+  function addOpened(packId) { addPull(packId, OPENED); }
+  const openedCount = p => (counts[p.id] || {})[OPENED] || 0;
+
   // a "version" of a card is the card plus one of the pack's backs
   const keyOf = (rel, back) => back ? rel + "||" + back : rel;
   const versions = p => (p.backs && p.backs.length ? p.backs : [null]);
@@ -282,17 +287,31 @@ const PM = (() => {
       const resp = await fetch(`/api/card-packs?pack=${encodeURIComponent(p.id)}&card=${encodeURIComponent(keyOf(rel, back))}`);
       const data = await resp.json();
       if (my !== vtoken) return;
-      const list = data.owners || [];
-      owners.innerHTML = list.length
-        ? list.map((o, k) => {
-            const canTrade = signedIn && window.PMTrade && o.count > 1 && o.username !== myUsername;
-            return `<div class="cv-ownrow"><a class="cv-owner" href="/user.html?username=${encodeURIComponent(o.username)}">${esc(o.display_name || o.username)}${o.count > 1 ? ` <span>x${o.count}</span>` : ""}</a>${canTrade ? `<button type="button" class="cv-trade" data-k="${k}">Offer trade</button>` : ""}</div>`;
-          }).join("")
-        : `<span class="cv-none">No one yet</span>`;
-      owners.querySelectorAll(".cv-trade").forEach(btn => btn.addEventListener("click", () => {
-        const o = list[+btn.dataset.k];
-        PMTrade.propose(p, rel, back, o.username, o.display_name);
-      }));
+      // people with spare copies first
+      const list = (data.owners || []).slice().sort((a, b) => (b.count > 1) - (a.count > 1) || b.count - a.count);
+      const phone = window.matchMedia && matchMedia("(max-width: 600px)").matches;
+      const PER = 3;
+      let page = 0;
+      const row = (o, k) => {
+        const canTrade = signedIn && window.PMTrade && o.count > 1 && o.username !== myUsername;
+        return `<div class="cv-ownrow"><a class="cv-owner" href="/user.html?username=${encodeURIComponent(o.username)}">${esc(o.display_name || o.username)}${o.count > 1 ? ` <span>x${o.count}</span>` : ""}</a>${canTrade ? `<button type="button" class="cv-trade" data-k="${k}">Offer trade</button>` : ""}</div>`;
+      };
+      const wire = () => {
+        owners.querySelectorAll(".cv-trade").forEach(btn => btn.addEventListener("click", () => {
+          const o = list[+btn.dataset.k];
+          PMTrade.propose(p, rel, back, o.username, o.display_name);
+        }));
+        owners.querySelectorAll(".cv-pg").forEach(b => b.addEventListener("click", () => { page += +b.dataset.d; draw(); }));
+      };
+      const draw = () => {
+        if (!list.length) { owners.innerHTML = `<span class="cv-none">No one yet</span>`; return; }
+        if (!phone || list.length <= PER) { owners.innerHTML = list.map(row).join(""); wire(); return; }
+        const pages = Math.ceil(list.length / PER);
+        owners.innerHTML = list.slice(page * PER, page * PER + PER).map((o, i) => row(o, page * PER + i)).join("") +
+          `<div class="cv-pager"><button type="button" class="cv-pg" data-d="-1" aria-label="Previous people"${page === 0 ? " disabled" : ""}>&#9664;</button><span>${page + 1} / ${pages}</span><button type="button" class="cv-pg" data-d="1" aria-label="More people"${page >= pages - 1 ? " disabled" : ""}>&#9654;</button></div>`;
+        wire();
+      };
+      draw();
     } catch (e) {
       if (my === vtoken) owners.innerHTML = `<span class="cv-none">Couldn't load the list</span>`;
     }
@@ -371,6 +390,9 @@ const PM = (() => {
     .cv-you { margin-top: 14px; font-weight: 600; }
     .cv-owned-title { margin-top: 20px; font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-secondary); font-weight: 700; margin-bottom: 8px; }
     .cv-owners { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
+    .cv-pager { display: flex; align-items: center; justify-content: center; gap: 14px; color: var(--text-secondary); font-size: .85rem; }
+    .cv-pg { background: #151515; color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 999px; width: 38px; height: 32px; cursor: pointer; }
+    .cv-pg:disabled { opacity: .3; cursor: default; }
     .cv-owner { color: var(--text-primary); text-decoration: none; font-weight: 600; }
     .cv-owner:hover { color: #f5c542; }
     .cv-owner span, .cv-none { color: var(--text-secondary); font-weight: 500; }
@@ -418,5 +440,5 @@ const PM = (() => {
 
   const versionOwned = (p, rel, back) => { const i = versionsOf(p, rel).indexOf(back || null); return i >= 0 && versionCount(p, rel, i) > 0; };
 
-  return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, versionCount, versionOwned, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard };
+  return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, versionCount, versionOwned, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard, addOpened, openedCount };
 })();
