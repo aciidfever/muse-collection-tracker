@@ -364,6 +364,8 @@
 const CARDS_PER_PACK = 5;
 
 // Chance of each rarity (they don't have to add up to 100)
+// Every normal pack has exactly 1 Rare. A pack has a 1 in 12 chance of also holding 1 Legendary (never 2).
+const LEGENDARY_CHANCE = 1 / 12;
 const RARITY_WEIGHTS = { common: 70, rare: 25, legendary: 5 };
 
 // Secret bonus packs: a tiny chance that a pack is ALL legendary, with a message at the top.
@@ -433,8 +435,17 @@ function buildPack(p) {
   const b = BONUS[p.id];
   bonusOn = !!(b && (p.cards.legendary || []).length && Math.random() < b.chance);
   const used = new Set();
+  // normal packs: exactly 1 Rare, a 1-in-12 chance of exactly 1 Legendary, the rest Common
+  const has = r => (p.cards[r] || []).length > 0;
+  const plan = [];
+  if (!bonusOn) {
+    if (has("legendary") && Math.random() < LEGENDARY_CHANCE) plan.push("legendary");
+    if (has("rare")) plan.push("rare");
+    while (plan.length < CARDS_PER_PACK) plan.push(has("common") ? "common" : (has("rare") ? "rare" : "legendary"));
+    for (let i = plan.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [plan[i], plan[j]] = [plan[j], plan[i]]; }
+  }
   for (let i = 0; i < CARDS_PER_PACK; i++) {
-    const c = bonusOn ? pickCard(p, "legendary", used) : pickCard(p);
+    const c = pickCard(p, bonusOn ? "legendary" : plan[i], used);
     used.add(c.rel);
     const k = PM.keyOf(c.rel, c.backRel);
     c.isNew = !PM.versionOwned(p, c.rel, c.backRel) && !seen.has(k);
