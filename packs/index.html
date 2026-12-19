@@ -88,7 +88,7 @@
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       overflow: hidden;
-      border: 2px solid var(--border-color);
+      border: 0;
       box-shadow: 0 14px 40px rgba(0, 0, 0, .6);
     }
 
@@ -98,7 +98,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border-color: var(--red-primary);
     }
     .face.back::before {
       content: "";
@@ -137,15 +136,13 @@
 
     /* sideways cards: no edge gap, the border is painted on top of the picture */
     .face.front.sw { border: 0; background: #000; }
-    .face.front.sw::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--border-color); border-radius: inherit; pointer-events: none; z-index: 5; }
-    .r-rare .face.front.sw::after { border-color: #4a90e2; }
-    .r-legendary .face.front.sw::after { border-color: #f5c542; }
+    .face.front.sw::after { content: ""; position: absolute; inset: 0; border: 0; border-radius: inherit; pointer-events: none; z-index: 5; }
 
     /* rarity looks */
     .r-common .rarity    { color: var(--text-secondary); }
-    .r-rare .face.front  { border-color: #4a90e2; box-shadow: 0 0 28px rgba(74, 144, 226, .45), 0 14px 40px rgba(0,0,0,.6); }
+    .r-rare .face.front  { box-shadow: 0 0 28px rgba(74, 144, 226, .45), 0 14px 40px rgba(0,0,0,.6); }
     .r-rare .rarity      { color: #6aa9ee; }
-    .r-legendary .face.front { border-color: #f5c542; box-shadow: 0 0 38px rgba(245, 197, 66, .6), 0 14px 40px rgba(0,0,0,.6); }
+    .r-legendary .face.front { box-shadow: 0 0 38px rgba(245, 197, 66, .6), 0 14px 40px rgba(0,0,0,.6); }
     .r-legendary .rarity { color: #f5c542; }
     /* sticker cards: just the die-cut shape, no card frame */
     .r-sticker .face { border: 0; background-color: transparent !important; box-shadow: none; filter: drop-shadow(0 0 2px rgba(255,255,255,.55)) drop-shadow(0 8px 14px rgba(0,0,0,.7)); }
@@ -202,7 +199,7 @@
       border-radius: 10px;
       background-size: cover;
       background-position: center;
-      border: 2px solid var(--border-color);
+      border: 0;
       position: relative;
       overflow: hidden;
     }
@@ -213,13 +210,14 @@
       background: linear-gradient(transparent, rgba(0,0,0,.9));
     }
     .mini.wide { aspect-ratio: 7 / 5; }
-    .mini.r-rare { border-color: #4a90e2; }
-    .mini.r-legendary { border-color: #f5c542; }
+    .mini.r-rare { box-shadow: 0 0 12px rgba(74,144,226,.5); }
+    .mini.r-legendary { box-shadow: 0 0 14px rgba(245,197,66,.6); }
     .mini.r-sticker { border-color: transparent; background-color: transparent; background-size: contain; background-repeat: no-repeat; background-position: center; }
   
     /* ---------- pack picker ---------- */
     .picker { width: 100%; max-width: 960px; }
     .picker[hidden] { display: none; }
+    @media (min-width: 900px) { .picker { max-width: 1160px; } .pack-grid .pack-tile { width: 170px; } }
     .pack-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
     .pack-tile {
       width: min(210px, 42vw);

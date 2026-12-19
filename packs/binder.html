@@ -264,6 +264,7 @@
     .binder-tab { flex: 0 0 auto; scroll-snap-align: center; background: #151515; color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 999px; padding: 10px 18px; font: 700 .9rem "DM Sans", sans-serif; cursor: pointer; white-space: nowrap; }
     .binder-tab.active { background: var(--red-primary); border-color: var(--red-primary); color: #fff; }
     .binder-page { width: 100%; max-width: 640px; text-align: center; touch-action: pan-y; }
+    @media (min-width: 900px) { .binder-page { max-width: 800px; } }
     .binder-count { color: var(--text-secondary); font-weight: 600; margin-bottom: 18px; }
     .binder-count b { color: #f5c542; }
     .binder-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; padding-bottom: 20px; }
