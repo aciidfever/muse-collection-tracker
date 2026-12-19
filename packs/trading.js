@@ -304,6 +304,7 @@ const PMTrade = (() => {
     const received = s.received.map(g => `<div class="tr-gift">${thumb(g.pack, g.card)}<div><div>${who(g.fromUsername, g.from)} gifted you</div>${labelBlock(g.pack, g.card)}<small>${esc(fmtTime(g.at))}</small></div></div>`).join("")
       || `<p class="tm-sub">No gifts yet.</p>`;
 
+    markSeen(s.received);
     const el = show(`<h2 class="tm-title">Trades &amp; gifts</h2>${note || ""}
       <div class="tm-packname">Offers for you</div>${incoming}
       <div class="tm-packname">Offers you sent</div>${outgoing}
@@ -343,15 +344,29 @@ const PMTrade = (() => {
     el.querySelector('[data-open="gift"]').addEventListener("click", () => { open(""); giftPick(); });
     el.querySelector('[data-open="trades"]').addEventListener("click", () => { open(""); tradesScreen(); });
     refreshBadge();
+    if (!pollTimer) pollTimer = setInterval(refreshBadge, 60000);
   }
+  let pollTimer = null;
+  function seenKey() { try { return localStorage.getItem("pmGiftSeen") || ""; } catch (e) { return ""; } }
+  function markSeen(list) {
+    const latest = (list || []).reduce((m, g) => String(g.at) > m ? String(g.at) : m, "");
+    if (latest && latest > seenKey()) { try { localStorage.setItem("pmGiftSeen", latest); } catch (e) {} }
+    const dot = bar && bar.querySelector(".tb-dot");
+    if (dot) { dot.textContent = s_incomingCount || ""; dot.hidden = !s_incomingCount; }
+  }
+  let s_incomingCount = 0;
   async function refreshBadge() {
     if (!bar || !PM.isSignedIn()) return;
     const dot = bar.querySelector(".tb-dot");
     if (!dot) return;
     try {
       const s = await api("GET");
-      dot.hidden = !s.incoming.length;
-      dot.textContent = s.incoming.length || "";
+      const seen = seenKey();
+      const fresh = (s.received || []).filter(g => String(g.at) > seen).length;
+      s_incomingCount = s.incoming.length;
+      const n = s.incoming.length + fresh;
+      dot.hidden = !n;
+      dot.textContent = n || "";
     } catch (e) {}
   }
 
