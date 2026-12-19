@@ -307,7 +307,7 @@
   <p class="pack-msg" id="bMsg">Loading your binder...</p>
 </main>
 
-<script src="/packs/packs-common.js?v=7"></script>
+<script src="/packs/packs-common.js?v=8"></script>
 <script>
 const $ = id => document.getElementById(id);
 let packs = [], active = 0;
@@ -319,7 +319,7 @@ function show(i) {
     t.classList.toggle("active", n === active);
     if (n === active) t.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
   });
-  $("bCount").innerHTML = `<b>${PM.ownedCount(p)}</b> / ${PM.totalCards(p)} collected`;
+  $("bCount").innerHTML = `<b>${PM.ownedCount(p)}</b> / ${PM.totalCards(p)} collected<br><b>${PM.masterOwned(p)}</b> / ${PM.masterTotal(p)} master set`;
   PM.renderGrid($("bGrid"), p);
 }
 

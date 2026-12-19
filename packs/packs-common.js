@@ -156,6 +156,9 @@ const PM = (() => {
   }
   const countOf = (p, rel) => versions(p).reduce((n, b, i) => n + versionCount(p, rel, i), 0);
   const ownedCount = p => allCards(p).filter(rel => countOf(p, rel) > 0).length;
+  // master set = every card in every version (back)
+  const masterTotal = p => allCards(p).length * versions(p).length;
+  const masterOwned = p => allCards(p).reduce((n, rel) => n + versions(p).filter((b, i) => versionCount(p, rel, i) > 0).length, 0);
 
   function renderAuthNote(el) {
     if (signedIn || !clerk) { el.innerHTML = ""; return; }
@@ -338,5 +341,5 @@ const PM = (() => {
 
   const versionOwned = (p, rel, back) => { const i = versions(p).indexOf(back || null); return i >= 0 && versionCount(p, rel, i) > 0; };
 
-  return { versionOwned, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, renderAuthNote, renderGrid, viewCard };
+  return { versionOwned, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard };
 })();

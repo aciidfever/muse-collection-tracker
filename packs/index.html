@@ -253,6 +253,10 @@
     }
     .link-button:hover { color: var(--text-primary); }
     .summary-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .bonus-banner { max-width: 440px; margin: 14px auto 0; padding: 14px 18px; border: 1px solid #f5c542; border-radius: 14px; background: rgba(245,197,66,.08); box-shadow: 0 0 24px rgba(245,197,66,.25); text-align: center; line-height: 1.45; }
+    .bonus-banner b { display: block; color: #f5c542; font-size: 1.02rem; margin-bottom: 4px; }
+    .bonus-banner span { color: var(--text-primary, #fff); font-size: .95rem; }
+    .bonus-banner[hidden] { display: none; }
     .stage-top { width: 100%; max-width: 420px; display: flex; justify-content: space-between; align-items: center; }
 
     /* pack popup */
@@ -307,6 +311,7 @@
       <a class="pack-button" href="/packs/binder.html" style="display:inline-block;text-decoration:none">Binder</a>
     </div>
     <p id="introText">Pick a pack to open. Tap a card to flip it, tap again for the next one.</p>
+    <div class="bonus-banner" id="bonusBanner" hidden></div>
   </section>
 
   <!-- choose a pack -->
@@ -349,7 +354,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=7"></script>
+<script src="/packs/packs-common.js?v=8"></script>
 <script>
 /* =====================================================
    SETTINGS
@@ -360,6 +365,17 @@ const CARDS_PER_PACK = 5;
 
 // Chance of each rarity (they don't have to add up to 100)
 const RARITY_WEIGHTS = { common: 70, rare: 25, legendary: 5 };
+
+// Secret bonus packs: a tiny chance that a pack is ALL legendary, with a message at the top.
+// chance is 0 to 1 (0.01 = 1 in 100). Add more packs here the same way.
+const BONUS = {
+  "Simulation Theory": {
+    chance: 0.01,
+    title: "The One has overrode the system and ate the code :(",
+    text: "As an apology, here is a full legendary pack"
+  }
+};
+let bonusOn = false;
 
 // The packs and their cards are listed in /packs/packs.json
 const MANIFEST_URL = "/packs/packs.json";
@@ -402,9 +418,10 @@ function pickRarity(p) {
   return options[0][0];
 }
 
-function pickCard(p) {
-  const rarity = pickRarity(p);
-  const list = p.cards[rarity];
+function pickCard(p, forceRarity, skip) {
+  const rarity = forceRarity || pickRarity(p);
+  let list = p.cards[rarity];
+  if (skip && skip.size) { const left = list.filter(x => !skip.has(x)); if (left.length) list = left; }
   const rel = list[Math.floor(Math.random() * list.length)];
   const backRel = p.backs && p.backs.length ? p.backs[Math.floor(Math.random() * p.backs.length)] : null;
   const back = backRel ? fileUrl(p, backRel) : null;
@@ -413,8 +430,12 @@ function pickCard(p) {
 
 function buildPack(p) {
   const cards = [], seen = new Set();
+  const b = BONUS[p.id];
+  bonusOn = !!(b && (p.cards.legendary || []).length && Math.random() < b.chance);
+  const used = new Set();
   for (let i = 0; i < CARDS_PER_PACK; i++) {
-    const c = pickCard(p);
+    const c = bonusOn ? pickCard(p, "legendary", used) : pickCard(p);
+    used.add(c.rel);
     const k = PM.keyOf(c.rel, c.backRel);
     c.isNew = !PM.versionOwned(p, c.rel, c.backRel) && !seen.has(k);
     seen.add(k);
@@ -515,6 +536,7 @@ function showPicker() {
   pickerEl.hidden = false;
   $("introHead").hidden = false;
   $("allPacksBtn").hidden = true;
+  $("bonusBanner").hidden = true;
   $("introText").textContent = "Pick a pack to open. Tap a card to flip it, tap again for the next one.";
 }
 
@@ -539,6 +561,9 @@ async function openPack(p) {
   $("introHead").hidden = true;
   $("allPacksBtn").hidden = false;
   $("introText").textContent = p.title;
+  const bn = $("bonusBanner");
+  if (bonusOn) { const b = BONUS[p.id]; bn.innerHTML = `<b>${esc(b.title)}</b><span>${esc(b.text)}</span>`; bn.hidden = false; }
+  else { bn.hidden = true; bn.innerHTML = ""; }
   window.scrollTo({ top: 0 });
   showCard();
 }
@@ -550,7 +575,7 @@ function showModal(p) {
   const total = totalCards(p);
   $("mArt").style.backgroundImage = p.cover ? `url('${fileUrl(p, p.cover)}')` : "";
   $("mTitle").textContent = p.title;
-  $("mCount").innerHTML = `<b>${PM.ownedCount(p)}</b> / ${total} collected`;
+  $("mCount").innerHTML = `<b>${PM.ownedCount(p)}</b> / ${total} collected<br><b>${PM.masterOwned(p)}</b> / ${PM.masterTotal(p)} master set`;
   PM.renderGrid($("mGrid"), p);
   modal.hidden = false;
   document.body.style.overflow = "hidden";
@@ -574,7 +599,7 @@ function renderPicker() {
       <button class="pack-tile" type="button" data-i="${i}" ${count ? "" : "disabled"}>
         ${art}
         <div class="pack-name">${esc(p.title)}</div>
-        <div class="pack-meta">${count ? PM.ownedCount(p) + " / " + count + " collected" : "Coming soon"}</div>
+        <div class="pack-meta">${count ? PM.ownedCount(p) + " / " + count + " collected<br>" + PM.masterOwned(p) + " / " + PM.masterTotal(p) + " master set" : "Coming soon"}</div>
       </button>`;
   }).join("");
   grid.querySelectorAll(".pack-tile").forEach(btn =>
