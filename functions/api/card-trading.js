@@ -6,12 +6,15 @@
 //  - Gifts: up to 5 per rolling 24 hours.
 //  - Trades: 1 card for 1 card, both sides must have a duplicate to give.
 //  - Trade-in: 20 Common / 20 Rare / 5 Legendary duplicates -> 1 card you don't have (same pack).
+//    Once you own EVERY version of every Common in a pack, 30 Common duplicates -> 1 Rare you don't have.
+//    Once you own EVERY version of every Rare in a pack, 50 Rare duplicates -> 1 Legendary you don't have.
 
 const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
 const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
 
 const GIFT_LIMIT = 5;                                   // per rolling 24 hours
 const TRADE_IN_COST = { common: 20, rare: 20, legendary: 5 };
+const UPGRADE = { common: { to: "rare", cost: 30 }, rare: { to: "legendary", cost: 50 } };
 const MAX_PENDING_SENT = 10;                            // open trade offers per person
 const TRADE_EXPIRES = "-7 days";                        // unanswered offers disappear after a week
 
@@ -207,8 +210,7 @@ async function doGift(env, userId, body) {
 /* ---------- trade-in ---------- */
 async function doTradeIn(env, userId, body, manifest) {
   const rarity = String(body.rarity || "").toLowerCase();
-  const cost = TRADE_IN_COST[rarity];
-  if (!cost) throw new HttpError("Pick Common, Rare or Legendary.");
+  if (!TRADE_IN_COST[rarity]) throw new HttpError("Pick Common, Rare or Legendary.");
 
   const pack = manifest.packs.find(p => p.id === body.pack);
   if (!pack) throw new HttpError("Unknown pack.");
@@ -218,8 +220,31 @@ async function doTradeIn(env, userId, body, manifest) {
   const rows = (await env.DB.prepare(`
     SELECT card_id, count FROM user_pack_cards WHERE user_id = ? AND pack_id = ? AND count > 0
   `).bind(userId, pack.id).all()).results || [];
-
   const owned = new Set(rows.map(r => r.card_id));
+
+  // which cards could this trade give? (cards with no version first, then missing versions)
+  const poolFor = (rar) => {
+    const missingCards = [], missingVersions = [];
+    for (const rel of ((pack.cards && pack.cards[rar]) || [])) {
+      const keys = versionsOf(pack, rel).map(back => keyOf(rel, back));
+      const have = keys.filter(k => owned.has(k));
+      if (!have.length) missingCards.push(...keys);
+      else missingVersions.push(...keys.filter(k => !owned.has(k)));
+    }
+    return missingCards.length ? missingCards : missingVersions;
+  };
+
+  // a finished set trades UP: 30 Common -> 1 Rare, 50 Rare -> 1 Legendary
+  let cost = TRADE_IN_COST[rarity], rewardRarity = rarity;
+  const up = UPGRADE[rarity];
+  if (up && !poolFor(rarity).length) {
+    if (!((pack.cards && pack.cards[up.to]) || []).length) {
+      throw new HttpError(`You already own every ${rarity} card in this pack, and there are no ${up.to} cards to trade up to yet.`);
+    }
+    cost = up.cost;
+    rewardRarity = up.to;
+  }
+
   const spare = rows
     .filter(r => rarityOf(r.card_id) === rarity && r.count > 1)
     .sort((a, b) => b.count - a.count);
@@ -228,16 +253,8 @@ async function doTradeIn(env, userId, body, manifest) {
     throw new HttpError(`You need ${cost} duplicate ${rarity} cards (you have ${spareTotal}).`);
   }
 
-  // what could they win? Prefer cards they have no version of; otherwise a missing version.
-  const missingCards = [], missingVersions = [];
-  for (const rel of cards) {
-    const keys = versionsOf(pack, rel).map(back => keyOf(rel, back));
-    const have = keys.filter(k => owned.has(k));
-    if (!have.length) missingCards.push(...keys);
-    else missingVersions.push(...keys.filter(k => !owned.has(k)));
-  }
-  const pool = missingCards.length ? missingCards : missingVersions;
-  if (!pool.length) throw new HttpError(`You already own every ${rarity} card in this pack. Nothing to trade for!`);
+  const pool = poolFor(rewardRarity);
+  if (!pool.length) throw new HttpError(`You already own every ${rewardRarity} card in this pack. Nothing to trade for!`);
   const reward = pool[Math.floor(Math.random() * pool.length)];
 
   // take the duplicates, starting with the cards you have the most extras of
@@ -255,7 +272,7 @@ async function doTradeIn(env, userId, body, manifest) {
     }
   }
   await giveCard(env, userId, pack.id, reward);
-  return { reward: { pack: pack.id, card: reward }, spent: cost, rarity };
+  return { reward: { pack: pack.id, card: reward, rarity: rewardRarity }, spent: cost, rarity };
 }
 
 /* ---------- trades ---------- */
@@ -424,6 +441,7 @@ export async function onRequestGet({ request, env }) {
       giftsLeft: gifts.left,
       nextGiftAt: gifts.nextAt,
       tradeInCost: TRADE_IN_COST,
+      tradeInUpgrade: UPGRADE,
       incoming: trades.filter(t => t.to_user === userId).map(clean),
       outgoing: trades.filter(t => t.from_user === userId).map(clean),
       resolved: resolved.map(t => ({
