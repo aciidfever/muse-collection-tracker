@@ -301,6 +301,7 @@
   </section>
 
   <div id="authNote"></div>
+  <div id="tradeBar"></div>
   <div class="binder-tabs" id="tabs"></div>
 
   <section class="binder-page" id="page" hidden>
@@ -310,7 +311,8 @@
   <p class="pack-msg" id="bMsg">Loading your binder...</p>
 </main>
 
-<script src="/packs/packs-common.js?v=11"></script>
+<script src="/packs/packs-common.js?v=13"></script>
+<script src="/packs/trading.js?v=3"></script>
 <script>
 const $ = id => document.getElementById(id);
 let packs = [], active = 0;
@@ -348,7 +350,12 @@ $("page").addEventListener("touchend", e => {
 fetch("/packs/packs.json", { cache: "no-cache" })
   .then(r => r.json())
   .then(d => { packs = (d.packs || []).filter(p => PM.totalCards(p)); build(); return PM.ready(); })
-  .then(() => { PM.renderAuthNote($("authNote")); if (packs.length) show(active); })
+  .then(() => {
+    PM.renderAuthNote($("authNote"));
+    PM.onUpdate(() => show(active));
+    PMTrade.mount($("tradeBar"), { packs, getActive: () => active });
+    if (packs.length) show(active);
+  })
   .catch(() => { $("bMsg").hidden = false; $("bMsg").textContent = "Couldn't load your binder. Try refreshing."; });
 </script>
 </body>

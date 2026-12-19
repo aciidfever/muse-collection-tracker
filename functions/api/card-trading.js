@@ -1,0 +1,436 @@
+// Gifting, trading and trade-ins for the Muse card packs.
+// Works on the same user_pack_cards table as card-packs.js.
+//
+// Rules
+//  - Only DUPLICATES can leave your collection (you always keep at least one copy).
+//  - Gifts: up to 5 per rolling 24 hours.
+//  - Trades: 1 card for 1 card, both sides must have a duplicate to give.
+//  - Trade-in: 20 Common / 20 Rare / 5 Legendary duplicates -> 1 card you don't have (same pack).
+
+const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
+const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
+
+const GIFT_LIMIT = 5;                                   // per rolling 24 hours
+const TRADE_IN_COST = { common: 20, rare: 20, legendary: 5 };
+const MAX_PENDING_SENT = 10;                            // open trade offers per person
+const TRADE_EXPIRES = "-7 days";                        // unanswered offers disappear after a week
+
+class HttpError extends Error {
+  constructor(message, status = 400) { super(message); this.status = status; }
+}
+
+/* ---------- sign-in (same check as card-packs.js) ---------- */
+function decodeBase64Url(value) {
+  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(base64);
+  return Uint8Array.from(binary, char => char.charCodeAt(0));
+}
+
+async function verifyClerkToken(token, expectedOrigin) {
+  const parts = token.split(".");
+  if (parts.length !== 3) throw new Error("Invalid token");
+
+  const header = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[0])));
+  const claims = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[1])));
+
+  if (header.alg !== "RS256" || !header.kid) throw new Error("Invalid token algorithm");
+
+  const response = await fetch(JWKS_URL);
+  if (!response.ok) throw new Error("Could not load signing keys");
+
+  const jwks = await response.json();
+  const jwk = jwks.keys.find(key => key.kid === header.kid);
+  if (!jwk) throw new Error("Signing key not found");
+
+  const publicKey = await crypto.subtle.importKey(
+    "jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]
+  );
+
+  const valid = await crypto.subtle.verify(
+    "RSASSA-PKCS1-v1_5", publicKey, decodeBase64Url(parts[2]),
+    new TextEncoder().encode(`${parts[0]}.${parts[1]}`)
+  );
+
+  const now = Math.floor(Date.now() / 1000);
+  if (
+    !valid || claims.iss !== CLERK_ISSUER || !claims.sub || !claims.exp ||
+    claims.exp <= now || (claims.nbf && claims.nbf > now) ||
+    (claims.azp && claims.azp !== expectedOrigin)
+  ) throw new Error("Authentication failed");
+
+  return claims.sub;
+}
+
+async function getUserId(request) {
+  const token = request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
+  if (!token) throw new Error("Please sign in first.");
+  return verifyClerkToken(token, new URL(request.url).origin);
+}
+
+/* ---------- the pack list (packs.json is the source of truth for what exists) ---------- */
+let manifestCache = null, manifestAt = 0;
+async function loadManifest(request) {
+  if (manifestCache && Date.now() - manifestAt < 60000) return manifestCache;
+  const res = await fetch(new URL("/packs/packs.json", request.url).toString());
+  if (!res.ok) throw new HttpError("Couldn't load the pack list. Try again.", 500);
+  manifestCache = await res.json();
+  manifestAt = Date.now();
+  return manifestCache;
+}
+
+const rarityOf = cardId => {
+  const r = String(cardId).split("||")[0].split("/")[0].toLowerCase();
+  return r === "stickers" ? "sticker" : r;
+};
+const keyOf = (rel, back) => back ? rel + "||" + back : rel;
+// every owned "version" of a card: one per pack back (stickers have only their own back)
+function versionsOf(pack, rel) {
+  if (rarityOf(rel) === "sticker") return [(pack.stickerBacks && pack.stickerBacks[rel]) || null];
+  return pack.backs && pack.backs.length ? pack.backs : [null];
+}
+
+/* ---------- small database helpers ---------- */
+const upsertCard = (env, userId, pack, card, n) =>
+  env.DB.prepare(`
+    INSERT INTO user_pack_cards (user_id, pack_id, card_id, count)
+    VALUES (?, ?, ?, ?)
+    ON CONFLICT(user_id, pack_id, card_id)
+    DO UPDATE SET count = count + excluded.count, updated_at = CURRENT_TIMESTAMP
+  `).bind(userId, pack, card, n);
+
+async function giveCard(env, userId, pack, card, n = 1) {
+  await upsertCard(env, userId, pack, card, n).run();
+}
+
+// Removes n copies, but only if that still leaves at least one. Returns true when it worked.
+async function takeDuplicate(env, userId, pack, card, n = 1) {
+  const res = await env.DB.prepare(`
+    UPDATE user_pack_cards
+    SET count = count - ?, updated_at = CURRENT_TIMESTAMP
+    WHERE user_id = ? AND pack_id = ? AND card_id = ? AND count >= ? + 1
+  `).bind(n, userId, pack, card, n).run();
+  return (res.meta?.changes || 0) > 0;
+}
+
+async function getCount(env, userId, pack, card) {
+  const row = await env.DB.prepare(`
+    SELECT count FROM user_pack_cards WHERE user_id = ? AND pack_id = ? AND card_id = ?
+  `).bind(userId, pack, card).first();
+  return row ? row.count : 0;
+}
+
+// Cards collected before backs were tracked are stored without a back. Move them onto
+// the pack's first back so every copy belongs to exactly one version.
+async function normalize(env, userId, manifest) {
+  const rows = (await env.DB.prepare(`
+    SELECT pack_id, card_id, count FROM user_pack_cards
+    WHERE user_id = ? AND count > 0 AND card_id NOT LIKE '%||%'
+  `).bind(userId).all()).results || [];
+
+  const statements = [];
+  for (const row of rows) {
+    if (rarityOf(row.card_id) === "sticker") continue;
+    const pack = manifest.packs.find(p => p.id === row.pack_id);
+    if (!pack || !pack.backs || !pack.backs.length) continue;
+    statements.push(upsertCard(env, userId, row.pack_id, keyOf(row.card_id, pack.backs[0]), row.count));
+    statements.push(env.DB.prepare(`
+      DELETE FROM user_pack_cards WHERE user_id = ? AND pack_id = ? AND card_id = ?
+    `).bind(userId, row.pack_id, row.card_id));
+  }
+  if (statements.length) await env.DB.batch(statements);
+}
+
+async function findMember(env, username) {
+  const name = String(username || "").trim().replace(/^@/, "");
+  if (!name) throw new HttpError("Enter a username.");
+  const member = await env.DB.prepare(`
+    SELECT user_id, username, display_name FROM user_profiles
+    WHERE username = ? COLLATE NOCASE
+  `).bind(name).first();
+  if (!member) throw new HttpError("No member with the username \"" + name.slice(0, 40) + "\".", 404);
+  return member;
+}
+
+const cleanId = (value, max = 300) => {
+  const s = String(value || "");
+  if (!s || s.length > max) throw new HttpError("Missing card.");
+  return s;
+};
+
+/* ---------- gifts ---------- */
+async function giftsLeft(env, userId) {
+  const row = await env.DB.prepare(`
+    SELECT COUNT(*) AS n, MIN(created_at) AS oldest
+    FROM card_gifts WHERE from_user = ? AND created_at > datetime('now', '-1 day')
+  `).bind(userId).first();
+  const used = row ? row.n : 0;
+  return { left: Math.max(0, GIFT_LIMIT - used), nextAt: used >= GIFT_LIMIT ? row.oldest : null };
+}
+
+async function doGift(env, userId, body) {
+  const pack = cleanId(body.pack, 200);
+  const card = cleanId(body.card);
+  const member = await findMember(env, body.to);
+  if (member.user_id === userId) throw new HttpError("You can't gift a card to yourself.");
+
+  // reserve a gift slot first so two quick taps can't go over the limit
+  const slot = await env.DB.prepare(`
+    INSERT INTO card_gifts (from_user, to_user, pack_id, card_id) VALUES (?, ?, ?, ?)
+  `).bind(userId, member.user_id, pack, card).run();
+  const slotId = slot.meta?.last_row_id;
+  const release = () => env.DB.prepare(`DELETE FROM card_gifts WHERE id = ?`).bind(slotId).run();
+
+  const used = await env.DB.prepare(`
+    SELECT COUNT(*) AS n FROM card_gifts WHERE from_user = ? AND created_at > datetime('now', '-1 day')
+  `).bind(userId).first();
+  if (used.n > GIFT_LIMIT) {
+    await release();
+    throw new HttpError(`You've used all ${GIFT_LIMIT} gifts for today. Try again later.`, 429);
+  }
+
+  if (!(await takeDuplicate(env, userId, pack, card))) {
+    await release();
+    throw new HttpError("You can only gift extra copies. You always keep one of each card.");
+  }
+  try {
+    await giveCard(env, member.user_id, pack, card);
+  } catch (e) {
+    await giveCard(env, userId, pack, card);
+    await release();
+    throw e;
+  }
+
+  const after = await giftsLeft(env, userId);
+  return { gifted: { pack, card, to: member.username }, giftsLeft: after.left, nextGiftAt: after.nextAt };
+}
+
+/* ---------- trade-in ---------- */
+async function doTradeIn(env, userId, body, manifest) {
+  const rarity = String(body.rarity || "").toLowerCase();
+  const cost = TRADE_IN_COST[rarity];
+  if (!cost) throw new HttpError("Pick Common, Rare or Legendary.");
+
+  const pack = manifest.packs.find(p => p.id === body.pack);
+  if (!pack) throw new HttpError("Unknown pack.");
+  const cards = (pack.cards && pack.cards[rarity]) || [];
+  if (!cards.length) throw new HttpError(`This pack has no ${rarity} cards.`);
+
+  const rows = (await env.DB.prepare(`
+    SELECT card_id, count FROM user_pack_cards WHERE user_id = ? AND pack_id = ? AND count > 0
+  `).bind(userId, pack.id).all()).results || [];
+
+  const owned = new Set(rows.map(r => r.card_id));
+  const spare = rows
+    .filter(r => rarityOf(r.card_id) === rarity && r.count > 1)
+    .sort((a, b) => b.count - a.count);
+  const spareTotal = spare.reduce((n, r) => n + r.count - 1, 0);
+  if (spareTotal < cost) {
+    throw new HttpError(`You need ${cost} duplicate ${rarity} cards (you have ${spareTotal}).`);
+  }
+
+  // what could they win? Prefer cards they have no version of; otherwise a missing version.
+  const missingCards = [], missingVersions = [];
+  for (const rel of cards) {
+    const keys = versionsOf(pack, rel).map(back => keyOf(rel, back));
+    const have = keys.filter(k => owned.has(k));
+    if (!have.length) missingCards.push(...keys);
+    else missingVersions.push(...keys.filter(k => !owned.has(k)));
+  }
+  const pool = missingCards.length ? missingCards : missingVersions;
+  if (!pool.length) throw new HttpError(`You already own every ${rarity} card in this pack. Nothing to trade for!`);
+  const reward = pool[Math.floor(Math.random() * pool.length)];
+
+  // take the duplicates, starting with the cards you have the most extras of
+  const taken = [];
+  let need = cost;
+  for (const row of spare) {
+    if (need <= 0) break;
+    const n = Math.min(row.count - 1, need);
+    if (await takeDuplicate(env, userId, pack.id, row.card_id, n)) {
+      taken.push([row.card_id, n]);
+      need -= n;
+    } else {
+      for (const [card, amount] of taken) await giveCard(env, userId, pack.id, card, amount);
+      throw new HttpError("Your collection changed while trading in. Try again.", 409);
+    }
+  }
+  await giveCard(env, userId, pack.id, reward);
+  return { reward: { pack: pack.id, card: reward }, spent: cost, rarity };
+}
+
+/* ---------- trades ---------- */
+async function doPropose(env, userId, body, manifest) {
+  const member = await findMember(env, body.to);
+  if (member.user_id === userId) throw new HttpError("You can't trade with yourself.");
+  await normalize(env, member.user_id, manifest);
+  const givePack = cleanId(body.givePack, 200), giveCard_ = cleanId(body.giveCard);
+  const wantPack = cleanId(body.wantPack, 200), wantCard = cleanId(body.wantCard);
+
+  if ((await getCount(env, userId, givePack, giveCard_)) < 2) {
+    throw new HttpError("You can only offer extra copies. You always keep one of each card.");
+  }
+  if ((await getCount(env, member.user_id, wantPack, wantCard)) < 2) {
+    throw new HttpError(`${member.display_name || member.username} doesn't have a spare copy of that card to trade.`);
+  }
+
+  const open = await env.DB.prepare(`
+    SELECT COUNT(*) AS n FROM card_trades
+    WHERE from_user = ? AND status = 'pending' AND created_at > datetime('now', ?)
+  `).bind(userId, TRADE_EXPIRES).first();
+  if (open.n >= MAX_PENDING_SENT) {
+    throw new HttpError(`You already have ${MAX_PENDING_SENT} open trade offers. Cancel one first.`);
+  }
+
+  const same = await env.DB.prepare(`
+    SELECT id FROM card_trades
+    WHERE from_user = ? AND to_user = ? AND give_pack = ? AND give_card = ? AND want_pack = ? AND want_card = ?
+      AND status = 'pending' AND created_at > datetime('now', ?)
+  `).bind(userId, member.user_id, givePack, giveCard_, wantPack, wantCard, TRADE_EXPIRES).first();
+  if (same) throw new HttpError("You already sent them that exact offer.");
+
+  await env.DB.prepare(`
+    INSERT INTO card_trades (from_user, to_user, give_pack, give_card, want_pack, want_card)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).bind(userId, member.user_id, givePack, giveCard_, wantPack, wantCard).run();
+  return { sentTo: member.username };
+}
+
+async function getTrade(env, id) {
+  return env.DB.prepare(`SELECT * FROM card_trades WHERE id = ?`).bind(parseInt(id, 10) || 0).first();
+}
+const setStatus = (env, id, from, to) => env.DB.prepare(`
+  UPDATE card_trades SET status = ?, resolved_at = CURRENT_TIMESTAMP WHERE id = ? AND status = ?
+`).bind(to, id, from).run();
+
+async function doAccept(env, userId, body) {
+  const trade = await getTrade(env, body.id);
+  if (!trade || trade.to_user !== userId) throw new HttpError("Trade not found.", 404);
+  if (trade.status !== "pending") throw new HttpError("That trade is no longer open.");
+
+  const fresh = await env.DB.prepare(`
+    SELECT 1 AS ok FROM card_trades WHERE id = ? AND created_at > datetime('now', ?)
+  `).bind(trade.id, TRADE_EXPIRES).first();
+  if (!fresh) {
+    await setStatus(env, trade.id, "pending", "expired");
+    throw new HttpError("That offer has expired.");
+  }
+
+  // claim it so it can only be accepted once
+  const claim = await setStatus(env, trade.id, "pending", "accepted");
+  if ((claim.meta?.changes || 0) !== 1) throw new HttpError("That trade is no longer open.");
+
+  const abort = async (message) => {
+    await env.DB.prepare(`UPDATE card_trades SET status = 'failed' WHERE id = ?`).bind(trade.id).run();
+    throw new HttpError(message);
+  };
+
+  // their offered card leaves them...
+  if (!(await takeDuplicate(env, trade.from_user, trade.give_pack, trade.give_card))) {
+    await abort("They no longer have a spare copy of the card they offered, so the trade was cancelled.");
+  }
+  // ...and your card leaves you
+  if (!(await takeDuplicate(env, userId, trade.want_pack, trade.want_card))) {
+    await giveCard(env, trade.from_user, trade.give_pack, trade.give_card);
+    await abort("You no longer have a spare copy of that card. Keep one and trade only extras.");
+  }
+  await giveCard(env, userId, trade.give_pack, trade.give_card);
+  await giveCard(env, trade.from_user, trade.want_pack, trade.want_card);
+
+  return { traded: { got: { pack: trade.give_pack, card: trade.give_card }, gave: { pack: trade.want_pack, card: trade.want_card } } };
+}
+
+async function doDecline(env, userId, body) {
+  const trade = await getTrade(env, body.id);
+  if (!trade || trade.to_user !== userId) throw new HttpError("Trade not found.", 404);
+  await setStatus(env, trade.id, "pending", "declined");
+  return {};
+}
+
+async function doCancel(env, userId, body) {
+  const trade = await getTrade(env, body.id);
+  if (!trade || trade.from_user !== userId) throw new HttpError("Trade not found.", 404);
+  await setStatus(env, trade.id, "pending", "cancelled");
+  return {};
+}
+
+/* ---------- routes ---------- */
+function fail(error) {
+  const status = error instanceof HttpError
+    ? error.status
+    : /sign in|Authentication|token/i.test(error.message) ? 401 : 500;
+  return Response.json({ success: false, error: error.message }, { status });
+}
+
+// GET: what the trading screens need (gifts left, open offers, recent gifts you received)
+export async function onRequestGet({ request, env }) {
+  try {
+    const userId = await getUserId(request);
+    const gifts = await giftsLeft(env, userId);
+
+    const me = await env.DB.prepare(`SELECT username FROM user_profiles WHERE user_id = ?`).bind(userId).first();
+
+    const trades = (await env.DB.prepare(`
+      SELECT t.id, t.give_pack, t.give_card, t.want_pack, t.want_card, t.created_at,
+             t.from_user, t.to_user,
+             fu.username AS from_username, fu.display_name AS from_name,
+             tu.username AS to_username,   tu.display_name AS to_name
+      FROM card_trades t
+      JOIN user_profiles fu ON fu.user_id = t.from_user
+      JOIN user_profiles tu ON tu.user_id = t.to_user
+      WHERE t.status = 'pending' AND t.created_at > datetime('now', ?)
+        AND (t.to_user = ? OR t.from_user = ?)
+      ORDER BY t.id DESC
+      LIMIT 60
+    `).bind(TRADE_EXPIRES, userId, userId).all()).results || [];
+
+    const clean = t => ({
+      id: t.id, createdAt: t.created_at,
+      givePack: t.give_pack, giveCard: t.give_card, wantPack: t.want_pack, wantCard: t.want_card,
+      fromUsername: t.from_username, fromName: t.from_name, toUsername: t.to_username, toName: t.to_name
+    });
+
+    const received = (await env.DB.prepare(`
+      SELECT g.pack_id, g.card_id, g.created_at, fu.username, fu.display_name
+      FROM card_gifts g JOIN user_profiles fu ON fu.user_id = g.from_user
+      WHERE g.to_user = ? ORDER BY g.id DESC LIMIT 10
+    `).bind(userId).all()).results || [];
+
+    return Response.json({
+      success: true,
+      me: me ? me.username : null,
+      giftLimit: GIFT_LIMIT,
+      giftsLeft: gifts.left,
+      nextGiftAt: gifts.nextAt,
+      tradeInCost: TRADE_IN_COST,
+      incoming: trades.filter(t => t.to_user === userId).map(clean),
+      outgoing: trades.filter(t => t.from_user === userId).map(clean),
+      received: received.map(g => ({ pack: g.pack_id, card: g.card_id, at: g.created_at, from: g.display_name || g.username, fromUsername: g.username }))
+    });
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+// POST { action: "gift" | "tradein" | "propose" | "accept" | "decline" | "cancel", ... }
+export async function onRequestPost({ request, env }) {
+  try {
+    const userId = await getUserId(request);
+    const body = await request.json();
+    const manifest = await loadManifest(request);
+    await normalize(env, userId, manifest);
+
+    let result;
+    switch (body.action) {
+      case "gift":    result = await doGift(env, userId, body); break;
+      case "tradein": result = await doTradeIn(env, userId, body, manifest); break;
+      case "propose": result = await doPropose(env, userId, body, manifest); break;
+      case "accept":  result = await doAccept(env, userId, body); break;
+      case "decline": result = await doDecline(env, userId, body); break;
+      case "cancel":  result = await doCancel(env, userId, body); break;
+      default: throw new HttpError("Unknown action.");
+    }
+    return Response.json({ success: true, ...result });
+  } catch (error) {
+    return fail(error);
+  }
+}

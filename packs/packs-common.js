@@ -50,6 +50,20 @@ const PM = (() => {
     counts = readLocal();
   }
 
+  const listeners = [];
+  const onUpdate = fn => listeners.push(fn);
+  let myUsername = null;
+  async function refresh() {
+    if (!signedIn) return;
+    const t = await token();
+    if (!t) return;
+    const r = await fetch("/api/card-packs", { headers: { Authorization: "Bearer " + t } });
+    const data = await r.json();
+    if (data.success) { counts = data.counts || {}; listeners.forEach(fn => { try { fn(); } catch (e) {} });
+      if (viewer && !viewer.hidden) showVersion();
+    }
+  }
+
   let readyPromise = null;
   function ready() { return readyPromise || (readyPromise = doReady()); }
   async function doReady() {
@@ -87,6 +101,7 @@ const PM = (() => {
       const result = await response.json();
       const profile = result.profile || result;
       const username = profile.username || clerk.user.username;
+      myUsername = username || null;
       const avatarUrl = profile.avatar_url;
 
       const link = document.createElement("a");
@@ -213,6 +228,7 @@ const PM = (() => {
           <div class="cv-name"></div>
           <div class="cv-rarity"></div>
           <div class="cv-you"></div>
+          <div class="cv-actions"></div>
           <div class="cv-owned-title">Also owned by</div>
           <div class="cv-owners"></div>
         </div>
@@ -248,6 +264,14 @@ const PM = (() => {
     viewer.querySelector("#cvVer").textContent = total > 1 ? `Version ${vi + 1} of ${total}` : "";
     const n = versionCount(p, rel, vi);
     viewer.querySelector(".cv-you").textContent = n ? (n > 1 ? `You own ${n} of this version` : "You own this version") : "You don't own this version yet";
+    const actions = viewer.querySelector(".cv-actions");
+    actions.innerHTML = "";
+    if (signedIn && window.PMTrade && n > 1) {
+      const g = document.createElement("button");
+      g.type = "button"; g.className = "cv-act"; g.textContent = "Gift a copy";
+      g.addEventListener("click", () => PMTrade.gift(p, rel, back));
+      actions.appendChild(g);
+    }
     const owners = viewer.querySelector(".cv-owners");
     owners.textContent = "Loading...";
     try {
@@ -256,8 +280,15 @@ const PM = (() => {
       if (my !== vtoken) return;
       const list = data.owners || [];
       owners.innerHTML = list.length
-        ? list.map(o => `<a class="cv-owner" href="/user.html?username=${encodeURIComponent(o.username)}">${esc(o.display_name || o.username)}${o.count > 1 ? ` <span>x${o.count}</span>` : ""}</a>`).join("")
+        ? list.map((o, k) => {
+            const canTrade = signedIn && window.PMTrade && o.count > 1 && o.username !== myUsername;
+            return `<div class="cv-ownrow"><a class="cv-owner" href="/user.html?username=${encodeURIComponent(o.username)}">${esc(o.display_name || o.username)}${o.count > 1 ? ` <span>x${o.count}</span>` : ""}</a>${canTrade ? `<button type="button" class="cv-trade" data-k="${k}">Offer trade</button>` : ""}</div>`;
+          }).join("")
         : `<span class="cv-none">No one yet</span>`;
+      owners.querySelectorAll(".cv-trade").forEach(btn => btn.addEventListener("click", () => {
+        const o = list[+btn.dataset.k];
+        PMTrade.propose(p, rel, back, o.username, o.display_name);
+      }));
     } catch (e) {
       if (my === vtoken) owners.innerHTML = `<span class="cv-none">Couldn't load the list</span>`;
     }
@@ -335,7 +366,7 @@ const PM = (() => {
     .cv-rarity.r-sticker { color: #ff5fa2; }
     .cv-you { margin-top: 14px; font-weight: 600; }
     .cv-owned-title { margin-top: 20px; font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-secondary); font-weight: 700; margin-bottom: 8px; }
-    .cv-owners { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; }
+    .cv-owners { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
     .cv-owner { color: var(--text-primary); text-decoration: none; font-weight: 600; }
     .cv-owner:hover { color: #f5c542; }
     .cv-owner span, .cv-none { color: var(--text-secondary); font-weight: 500; }
@@ -345,7 +376,38 @@ const PM = (() => {
 
   ready();
 
+  /* ---------- "under construction": only the admin sees the packs pages ---------- */
+  const CONSTRUCTION_MODE = true;          // set to false to open the packs to everyone
+  const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
+  if (CONSTRUCTION_MODE) {
+    const veil = document.createElement("style");
+    veil.textContent = "main.packs-page { visibility: hidden; }";
+    document.head.appendChild(veil);
+    let note = null, box = null;
+    const decide = isAdmin => {
+      if (isAdmin) { veil.remove(); note?.remove(); box?.remove(); return; }
+      if (!note) {
+        note = document.createElement("style");
+        note.textContent = `
+          main.packs-page > *:not(.pm-uc) { display: none !important; }
+          .pm-uc { text-align: center; max-width: 460px; margin: 60px auto; font-family: "DM Sans", sans-serif; color: var(--text-primary); }
+          .pm-uc h1 { font-family: "Playfair Display", serif; font-size: 2.2rem; margin-bottom: 12px; }
+          .pm-uc p { color: var(--text-secondary); line-height: 1.6; }
+          .pm-uc small { display: block; margin-top: 18px; color: var(--text-secondary); opacity: .7; }`;
+        document.head.appendChild(note);
+        box = document.createElement("section");
+        box.className = "pm-uc";
+        box.innerHTML = `<h1>Under construction</h1><p>The Muse card packs are being worked on and will be back soon. Check back later!</p>${signedIn ? "" : "<small>Admin? Log in with the button at the top.</small>"}`;
+        const main = document.querySelector("main.packs-page");
+        if (main) main.appendChild(box);
+      }
+      veil.remove();
+    };
+    ready().then(() => decide(!!(signedIn && clerk && clerk.user && clerk.user.id === ADMIN_USER_ID)));
+    setTimeout(() => decide(false), 10000);   // never leave the page blank if sign-in can't load
+  }
+
   const versionOwned = (p, rel, back) => { const i = versionsOf(p, rel).indexOf(back || null); return i >= 0 && versionCount(p, rel, i) > 0; };
 
-  return { versionOwned, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard };
+  return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, versionCount, versionOwned, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard };
 })();
