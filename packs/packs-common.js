@@ -131,7 +131,11 @@ const PM = (() => {
     clerk.addListener(() => {
       updateNav();
       // signing in or out: reload so the right collection is shown
-      if (!!(clerk.isSignedIn && clerk.session) !== startedSignedIn) location.reload();
+      if (!!(clerk.isSignedIn && clerk.session) !== startedSignedIn) {
+        // reload at most once every 20 seconds, so it can never loop
+        let last = 0; try { last = +sessionStorage.getItem("pmReload") || 0; } catch (e) {}
+        if (Date.now() - last > 20000) { try { sessionStorage.setItem("pmReload", Date.now()); } catch (e) {} location.reload(); }
+      }
     });
   }
 
@@ -397,14 +401,19 @@ const PM = (() => {
         document.head.appendChild(note);
         box = document.createElement("section");
         box.className = "pm-uc";
-        box.innerHTML = `<h1>Under construction</h1><p>The Muse card packs are being worked on and will be back soon. Check back later!</p>${signedIn ? "" : "<small>Admin? Log in with the button at the top.</small>"}`;
+        box.innerHTML = `<h1>Under construction</h1><p>The Muse card packs are being worked on and will be back soon. Check back later!</p>${clerk && clerk.isSignedIn ? "" : "<small>Admin? Log in with the button at the top.</small>"}`;
         const main = document.querySelector("main.packs-page");
         if (main) main.appendChild(box);
       }
       veil.remove();
     };
-    ready().then(() => decide(!!(signedIn && clerk && clerk.user && clerk.user.id === ADMIN_USER_ID)));
-    setTimeout(() => decide(false), 10000);   // never leave the page blank if sign-in can't load
+    let adminSeen = false;
+    const check = () => {
+      if (clerk && clerk.isSignedIn && clerk.user && clerk.user.id === ADMIN_USER_ID) { adminSeen = true; decide(true); }
+      else if (!adminSeen) decide(false);
+    };
+    ready().then(() => { check(); if (clerk && clerk.addListener) clerk.addListener(check); });
+    setTimeout(() => { if (!adminSeen) decide(false); }, 10000);   // never leave the page blank if sign-in can't load
   }
 
   const versionOwned = (p, rel, back) => { const i = versionsOf(p, rel).indexOf(back || null); return i >= 0 && versionCount(p, rel, i) > 0; };
