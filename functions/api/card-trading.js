@@ -365,6 +365,19 @@ function fail(error) {
 export async function onRequestGet({ request, env }) {
   try {
     const userId = await getUserId(request);
+
+    // ?has=username -> which cards that member owns (used to show only cards they are missing)
+    const has = new URL(request.url).searchParams.get("has");
+    if (has) {
+      const member = await findMember(env, has);
+      const rows = (await env.DB.prepare(`
+        SELECT pack_id, card_id FROM user_pack_cards WHERE user_id = ? AND count > 0 AND card_id != '~opened'
+      `).bind(member.user_id).all()).results || [];
+      const owned = {};
+      for (const r of rows) (owned[r.pack_id] = owned[r.pack_id] || []).push(r.card_id);
+      return Response.json({ success: true, owned });
+    }
+
     const gifts = await giftsLeft(env, userId);
 
     const me = await env.DB.prepare(`SELECT username FROM user_profiles WHERE user_id = ?`).bind(userId).first();
