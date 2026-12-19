@@ -147,6 +147,8 @@
     .r-rare .rarity      { color: #6aa9ee; }
     .r-legendary .face.front { border-color: #f5c542; box-shadow: 0 0 38px rgba(245, 197, 66, .6), 0 14px 40px rgba(0,0,0,.6); }
     .r-legendary .rarity { color: #f5c542; }
+    .r-sticker .face.front { border-color: #ff5fa2; box-shadow: 0 0 34px rgba(255, 95, 162, .5), 0 14px 40px rgba(0,0,0,.6); }
+    .r-sticker .rarity { color: #ff5fa2; }
 
     /* legendary shine */
     .r-legendary .face.front .art,
@@ -212,6 +214,7 @@
     .mini.wide { aspect-ratio: 7 / 5; }
     .mini.r-rare { border-color: #4a90e2; }
     .mini.r-legendary { border-color: #f5c542; }
+    .mini.r-sticker { border-color: #ff5fa2; }
   
     /* ---------- pack picker ---------- */
     .picker { width: 100%; max-width: 960px; }
@@ -273,7 +276,7 @@
     .modal-sub { font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-secondary); font-weight: 700; margin-bottom: 14px; }
     .modal-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
     /* custom card backs */
-    .face.back.has-art { background-size: cover; background-position: center; }
+    .face.back.has-art { background-size: cover; background-position: center; border: 0; }
     .face.back.has-art::before { display: none; }
   </style>
   <script defer crossorigin="anonymous" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
@@ -354,7 +357,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=8"></script>
+<script src="/packs/packs-common.js?v=10"></script>
 <script>
 /* =====================================================
    SETTINGS
@@ -366,6 +369,8 @@ const CARDS_PER_PACK = 5;
 // Chance of each rarity (they don't have to add up to 100)
 // Every normal pack has exactly 1 Rare. A pack has a 1 in 12 chance of also holding 1 Legendary (never 2).
 const LEGENDARY_CHANCE = 1 / 12;
+// 1 in 20 packs swaps one Common for a Sticker Card (only for packs that have a Stickers folder)
+const STICKER_CHANCE = 1 / 20;
 const RARITY_WEIGHTS = { common: 70, rare: 25, legendary: 5 };
 
 // Secret bonus packs: a tiny chance that a pack is ALL legendary, with a message at the top.
@@ -402,7 +407,7 @@ function fileUrl(p, rel) {
 }
 
 function cardName(rel) {
-  return rel.split("/").pop().replace(/\.[^.]+$/, "");
+  return rel.split("/").pop().replace(/\.[^.]+$/, "").replace(/ front$/i, "");
 }
 
 function totalCards(p) {
@@ -425,7 +430,8 @@ function pickCard(p, forceRarity, skip) {
   let list = p.cards[rarity];
   if (skip && skip.size) { const left = list.filter(x => !skip.has(x)); if (left.length) list = left; }
   const rel = list[Math.floor(Math.random() * list.length)];
-  const backRel = p.backs && p.backs.length ? p.backs[Math.floor(Math.random() * p.backs.length)] : null;
+  const backRel = rarity === "sticker" ? ((p.stickerBacks && p.stickerBacks[rel]) || null)
+    : (p.backs && p.backs.length ? p.backs[Math.floor(Math.random() * p.backs.length)] : null);
   const back = backRel ? fileUrl(p, backRel) : null;
   return { backRel, rel, name: (p.names && p.names[rel]) || cardName(rel), image: fileUrl(p, rel), rarity, back };
 }
@@ -441,6 +447,7 @@ function buildPack(p) {
   if (!bonusOn) {
     if (has("legendary") && Math.random() < LEGENDARY_CHANCE) plan.push("legendary");
     if (has("rare")) plan.push("rare");
+    if (has("sticker") && Math.random() < STICKER_CHANCE) plan.push("sticker");
     while (plan.length < CARDS_PER_PACK) plan.push(has("common") ? "common" : (has("rare") ? "rare" : "legendary"));
     for (let i = plan.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [plan[i], plan[j]] = [plan[j], plan[i]]; }
   }

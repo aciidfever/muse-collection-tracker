@@ -5,9 +5,9 @@ const PM = (() => {
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fileUrl = (p, rel) => "/packs/" + [p.id, ...rel.split("/")].map(encodeURIComponent).join("/");
-  const cardName = (rel, p) => (p && p.names && p.names[rel]) || rel.split("/").pop().replace(/\.[^.]+$/, "");
-  const rarityOf = rel => rel.split("/")[0].toLowerCase();
-  const allCards = p => ["common", "rare", "legendary"].flatMap(r => (p.cards[r] || []));
+  const cardName = (rel, p) => (p && p.names && p.names[rel]) || rel.split("/").pop().replace(/\.[^.]+$/, "").replace(/ front$/i, "");
+  const rarityOf = rel => { const r = rel.split("/")[0].toLowerCase(); return r === "stickers" ? "sticker" : r; };
+  const allCards = p => ["common", "rare", "legendary", "sticker"].flatMap(r => (p.cards[r] || []));
   const totalCards = p => allCards(p).length;
 
   /* ---------- sign-in ---------- */
@@ -147,18 +147,20 @@ const PM = (() => {
   // a "version" of a card is the card plus one of the pack's backs
   const keyOf = (rel, back) => back ? rel + "||" + back : rel;
   const versions = p => (p.backs && p.backs.length ? p.backs : [null]);
+  // a sticker card has just one version: its own back. Every other card has one version per pack back.
+  const versionsOf = (p, rel) => rarityOf(rel) === "sticker" ? [(p.stickerBacks && p.stickerBacks[rel]) || null] : versions(p);
   function versionCount(p, rel, i) {
     const mine = counts[p.id] || {};
-    const back = versions(p)[i];
+    const back = versionsOf(p, rel)[i];
     let n = mine[keyOf(rel, back)] || 0;
     if (i === 0 && back) n += mine[rel] || 0;   // cards collected before backs were tracked
     return n;
   }
-  const countOf = (p, rel) => versions(p).reduce((n, b, i) => n + versionCount(p, rel, i), 0);
+  const countOf = (p, rel) => versionsOf(p, rel).reduce((n, b, i) => n + versionCount(p, rel, i), 0);
   const ownedCount = p => allCards(p).filter(rel => countOf(p, rel) > 0).length;
   // master set = every card in every version (back)
-  const masterTotal = p => allCards(p).length * versions(p).length;
-  const masterOwned = p => allCards(p).reduce((n, rel) => n + versions(p).filter((b, i) => versionCount(p, rel, i) > 0).length, 0);
+  const masterTotal = p => allCards(p).reduce((n, rel) => n + versionsOf(p, rel).length, 0);
+  const masterOwned = p => allCards(p).reduce((n, rel) => n + versionsOf(p, rel).filter((b, i) => versionCount(p, rel, i) > 0).length, 0);
 
   function renderAuthNote(el) {
     if (signedIn || !clerk) { el.innerHTML = ""; return; }
@@ -231,17 +233,17 @@ const PM = (() => {
   let vp = null, vrel = null, vi = 0, vtoken = 0;
 
   function stepVersion(d) {
-    const n = versions(vp).length;
+    const n = versionsOf(vp, vrel).length;
     vi = (vi + d + n) % n;
     showVersion();
   }
 
   async function showVersion() {
-    const p = vp, rel = vrel, back = versions(p)[vi];
+    const p = vp, rel = vrel, back = versionsOf(p, rel)[vi];
     const my = ++vtoken;
     const card = viewer.querySelector("#cvCard");
     viewer.querySelector(".cv-backart").style.backgroundImage = back ? `url('${fileUrl(p, back)}')` : "";
-    const total = versions(p).length;
+    const total = versionsOf(p, rel).length;
     viewer.querySelector("#cvNav").style.visibility = total > 1 ? "visible" : "hidden";
     viewer.querySelector("#cvVer").textContent = total > 1 ? `Version ${vi + 1} of ${total}` : "";
     const n = versionCount(p, rel, vi);
@@ -298,6 +300,7 @@ const PM = (() => {
     .coll img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 6px; }
     .coll.r-rare { border-color: #4a90e2; }
     .coll.r-legendary { border-color: #f5c542; }
+    .coll.r-sticker { border-color: #ff5fa2; }
     .coll.missing { border-color: #333; }
     .coll.missing img { opacity: .18; filter: grayscale(1); }
     .coll-badge { position: absolute; right: -7px; bottom: -7px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: #fff; color: #111; font: 800 .75rem "DM Sans", sans-serif; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.6); }
@@ -313,8 +316,9 @@ const PM = (() => {
     .cv-card.flipped .cv-inner { transform: rotateY(180deg); }
     .cv-face { position: absolute; inset: 0; border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; border: 2px solid var(--border-color); background: #050505 center / cover no-repeat; }
     .cv-card.r-rare .cv-face { border-color: #4a90e2; }
+    .cv-card.r-sticker .cv-face { border-color: #ff5fa2; box-shadow: 0 0 22px rgba(255,95,162,.35); }
     .cv-card.r-legendary .cv-face { border-color: #f5c542; box-shadow: 0 0 22px rgba(245,197,66,.35); }
-    .cv-back { transform: rotateY(180deg); background: #1a0b0d; }
+    .cv-back { transform: rotateY(180deg); background: #1a0b0d; border: 0; }
     .cv-backart { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; transform: translate(-50%, -50%); background: center / cover no-repeat; }
     .cv-card.wide .cv-backart { width: 71.4286%; height: 140%; transform: translate(-50%, -50%) rotate(90deg); }
     .cv-hint { color: var(--text-secondary); font-size: .8rem; margin-bottom: 14px; }
@@ -327,6 +331,7 @@ const PM = (() => {
     .cv-rarity { margin-top: 6px; font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; font-weight: 700; color: var(--text-secondary); }
     .cv-rarity.r-rare { color: #6aa9ee; }
     .cv-rarity.r-legendary { color: #f5c542; }
+    .cv-rarity.r-sticker { color: #ff5fa2; }
     .cv-you { margin-top: 14px; font-weight: 600; }
     .cv-owned-title { margin-top: 20px; font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-secondary); font-weight: 700; margin-bottom: 8px; }
     .cv-owners { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; }
@@ -339,7 +344,7 @@ const PM = (() => {
 
   ready();
 
-  const versionOwned = (p, rel, back) => { const i = versions(p).indexOf(back || null); return i >= 0 && versionCount(p, rel, i) > 0; };
+  const versionOwned = (p, rel, back) => { const i = versionsOf(p, rel).indexOf(back || null); return i >= 0 && versionCount(p, rel, i) > 0; };
 
   return { versionOwned, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard };
 })();

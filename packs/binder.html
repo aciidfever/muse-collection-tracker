@@ -131,6 +131,8 @@
     .r-rare .rarity      { color: #6aa9ee; }
     .r-legendary .face.front { border-color: #f5c542; box-shadow: 0 0 38px rgba(245, 197, 66, .6), 0 14px 40px rgba(0,0,0,.6); }
     .r-legendary .rarity { color: #f5c542; }
+    .r-sticker .face.front { border-color: #ff5fa2; box-shadow: 0 0 34px rgba(255, 95, 162, .5), 0 14px 40px rgba(0,0,0,.6); }
+    .r-sticker .rarity { color: #ff5fa2; }
 
     /* legendary shine */
     .r-legendary .face.front .art,
@@ -253,7 +255,7 @@
     .modal-sub { font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-secondary); font-weight: 700; margin-bottom: 14px; }
     .modal-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
     /* custom card backs */
-    .face.back.has-art { background-size: cover; background-position: center; }
+    .face.back.has-art { background-size: cover; background-position: center; border: 0; }
     .face.back.has-art::before { display: none; }
   
     .binder-tabs { display: flex; flex-wrap: nowrap; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; width: 100%; max-width: 640px; padding: 4px 4px 12px; margin: 0 auto 8px; scrollbar-width: none; }
@@ -307,7 +309,7 @@
   <p class="pack-msg" id="bMsg">Loading your binder...</p>
 </main>
 
-<script src="/packs/packs-common.js?v=8"></script>
+<script src="/packs/packs-common.js?v=10"></script>
 <script>
 const $ = id => document.getElementById(id);
 let packs = [], active = 0;
