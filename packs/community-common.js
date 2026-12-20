@@ -59,13 +59,14 @@ const CM = (() => {
 
   function statsFor(counts, extra) {
     const packs = realPacks();
-    const out = { cards: 0, unique: 0, uniqueTotal: 0, master: 0, masterTotal: 0, opened: 0, byRarity: { common: 0, rare: 0, legendary: 0, sticker: 0, lyrics: 0 }, albums: [], trades: (extra && extra.trades) || 0, gifts: (extra && extra.gifts) || 0 };
+    const out = { totals: { common: 0, rare: 0, legendary: 0, sticker: 0, lyrics: 0 }, cards: 0, unique: 0, uniqueTotal: 0, master: 0, masterTotal: 0, opened: 0, byRarity: { common: 0, rare: 0, legendary: 0, sticker: 0, lyrics: 0 }, albums: [], trades: (extra && extra.trades) || 0, gifts: (extra && extra.gifts) || 0 };
     for (const p of packs) {
       const pc = counts[p.id] || {};
       out.opened += pc["~opened"] || 0;
       const cards = PM.allCards(p);
       let owned = 0, mOwned = 0, mTotal = 0;
       for (const rel of cards) {
+        const tr = PM.rarityOf(rel); if (out.totals[tr] !== undefined) out.totals[tr]++;
         const vs = PM.versionsOf(p, rel);
         let any = false;
         vs.forEach((b, i) => { const n = ownedVersion(pc, rel, b, i); mTotal++; if (n > 0) { mOwned++; any = true; out.cards += n; } });
@@ -82,20 +83,30 @@ const CM = (() => {
   const TIERS = (n, steps) => steps.filter(s => n >= s[0]).pop();
   function badgesFor(st) {
     const b = [];
-    const t1 = TIERS(st.unique, [[25, "Getting Started", "bronze"], [100, "Collector", "silver"], [250, "Archivist", "gold"], [500, "Curator", "legend"]]);
+    const t1 = TIERS(st.unique, [[25, "Easily", "bronze"], [250, "Hysteria", "silver"], [1000, "Fury", "gold"], [5000, "Invincible", "legend"]]);
     if (t1) b.push({ glyph: "◆", title: t1[1], desc: `${st.unique} different cards collected`, tier: t1[2] });
-    const t2 = TIERS(st.opened, [[10, "Pack Opener", "bronze"], [50, "Pack Fiend", "silver"], [100, "Pack Addict", "gold"], [500, "Pack Legend", "legend"]]);
+    if (st.uniqueTotal > 0 && st.unique >= st.uniqueTotal) b.push({ glyph: "☠", title: "Assassin", desc: `Every card in the game (${st.uniqueTotal})`, tier: "legend" });
+
+    const t2 = TIERS(st.opened, [[100, "Bliss", "bronze"], [1000, "Shine", "silver"], [5000, "Recess", "gold"], [15000, "Nishe", "legend"]]);
     if (t2) b.push({ glyph: "▤", title: t2[1], desc: `${st.opened} packs opened`, tier: t2[2] });
-    const t3 = TIERS(st.byRarity.legendary, [[1, "Legendary Find", "gold"], [5, "Legendary Hunter", "gold"], [10, "Legendary Hoard", "legend"], [25, "Legendary Vault", "legend"]]);
+
+    const t3 = TIERS(st.byRarity.legendary, [[5, "Explorer", "gold"], [50, "Glorious", "gold"], [250, "Uprising", "legend"], [500, "Aftermath", "legend"]]);
     if (t3) b.push({ glyph: "★", title: t3[1], desc: `${st.byRarity.legendary} Legendary cards`, tier: t3[2] });
-    const t4 = TIERS(st.byRarity.sticker, [[1, "Sticker Fan", "bronze"], [10, "Sticker Fiend", "silver"]]);
+    if (st.totals.legendary > 0 && st.byRarity.legendary >= st.totals.legendary) b.push({ glyph: "☠", title: "Reaper", desc: `Every Legendary card (${st.totals.legendary})`, tier: "legend" });
+
+    const t4 = TIERS(st.byRarity.sticker, [[25, "Euphoria", "bronze"], [50, "Cryogen", "silver"]]);
     if (t4) b.push({ glyph: "✦", title: t4[1], desc: `${st.byRarity.sticker} different stickers`, tier: t4[2] });
-    const t5 = TIERS(st.byRarity.lyrics, [[1, "Lyric Lover", "bronze"], [15, "Lyricist", "silver"], [40, "Poet", "gold"]]);
+    if (st.totals.sticker > 0 && st.byRarity.sticker >= st.totals.sticker) b.push({ glyph: "✦", title: "Overdue", desc: `Every sticker (${st.totals.sticker})`, tier: "legend" });
+
+    const t5 = TIERS(st.byRarity.lyrics, [[5, "Hoodoo", "bronze"], [100, "Algorithm", "silver"], [250, "Blackout", "gold"]]);
     if (t5) b.push({ glyph: "♪", title: t5[1], desc: `${st.byRarity.lyrics} different lyric cards`, tier: t5[2] });
-    const t6 = TIERS(st.trades, [[1, "Trader", "bronze"], [10, "Dealer", "silver"], [25, "Market Maker", "gold"]]);
+    if (st.totals.lyrics > 0 && st.byRarity.lyrics >= st.totals.lyrics) b.push({ glyph: "♪", title: "Psycho", desc: `Every lyric card (${st.totals.lyrics})`, tier: "legend" });
+
+    const t6 = TIERS(st.trades, [[1, "New Born", "bronze"], [50, "Twin", "silver"], [100, "Host", "gold"], [500, "The Void", "legend"]]);
     if (t6) b.push({ glyph: "⇄", title: t6[1], desc: `${st.trades} trades completed`, tier: t6[2] });
-    const t7 = TIERS(st.gifts, [[1, "Generous", "bronze"], [10, "Gift Giver", "silver"], [30, "Santa", "gold"]]);
+    const t7 = TIERS(st.gifts, [[1, "Unravelling", "bronze"], [100, "Prague", "silver"], [500, "Starlight", "gold"]]);
     if (t7) b.push({ glyph: "♥", title: t7[1], desc: `${st.gifts} cards gifted`, tier: t7[2] });
+
     for (const a of st.albums) {
       if (a.masterDone) b.push({ glyph: "✪", title: a.pack.title + " Master Set", desc: "Every card in every version", tier: "legend" });
       else if (a.complete) b.push({ glyph: "✔", title: a.pack.title + " Complete", desc: "Every card collected", tier: "gold" });
