@@ -88,7 +88,7 @@ const rarityOf = cardId => {
 const keyOf = (rel, back) => back ? rel + "||" + back : rel;
 // every owned "version" of a card: one per pack back (stickers have only their own back)
 function versionsOf(pack, rel) {
-  if (rarityOf(rel) === "sticker") return [(pack.stickerBacks && pack.stickerBacks[rel]) || null];
+  if (rarityOf(rel) === "sticker" || rarityOf(rel) === "lyrics") return [(pack.stickerBacks && pack.stickerBacks[rel]) || null];
   return pack.backs && pack.backs.length ? pack.backs : [null];
 }
 
@@ -132,7 +132,7 @@ async function normalize(env, userId, manifest) {
 
   const statements = [];
   for (const row of rows) {
-    if (rarityOf(row.card_id) === "sticker") continue;
+    if (rarityOf(row.card_id) === "sticker" || rarityOf(row.card_id) === "lyrics") continue;
     const pack = manifest.packs.find(p => p.id === row.pack_id);
     if (!pack || !pack.backs || !pack.backs.length) continue;
     statements.push(upsertCard(env, userId, row.pack_id, keyOf(row.card_id, pack.backs[0]), row.count));
