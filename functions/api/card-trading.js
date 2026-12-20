@@ -353,6 +353,17 @@ async function doAccept(env, userId, body) {
   await giveCard(env, userId, trade.give_pack, trade.give_card);
   await giveCard(env, trade.from_user, trade.want_pack, trade.want_card);
 
+  // note it in the community feed (never lets the trade fail)
+  try {
+    const who = await env.DB.prepare(`SELECT username FROM user_profiles WHERE user_id = ?`).bind(trade.from_user).first();
+    await env.DB.prepare(`
+      INSERT INTO card_activity (user_id, type, pack_id, card_id, detail) VALUES (?, 'trade', ?, ?, ?)
+    `).bind(userId, trade.give_pack, trade.give_card, JSON.stringify({
+      with: who ? who.username : null,
+      gave: { pack: trade.want_pack, card: trade.want_card }
+    })).run();
+  } catch (e) { /* the community tables may not exist yet */ }
+
   return { traded: { got: { pack: trade.give_pack, card: trade.give_card }, gave: { pack: trade.want_pack, card: trade.want_card } } };
 }
 

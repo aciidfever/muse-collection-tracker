@@ -136,6 +136,26 @@ export async function onRequestPost({ request, env }) {
 
     if (statements.length) await env.DB.batch(statements);
 
+    // remember rare moments for the community feed (this can never make a pull fail)
+    try {
+      const events = [];
+      for (const [card, amount] of entries) {
+        if ((parseInt(amount, 10) || 0) < 1 || !card || card.length > 300) continue;
+        const type = card.startsWith("Legendary/") ? "legendary" : card.startsWith("Stickers/") ? "sticker" : null;
+        if (type) events.push({ type, card });
+      }
+      if (events.length) {
+        const recent = (await env.DB.prepare(`
+          SELECT COUNT(*) AS n FROM card_activity WHERE user_id = ? AND created_at > datetime('now', '-1 hour')
+        `).bind(userId).first())?.n || 0;
+        if (recent < 12) {
+          await env.DB.batch(events.slice(0, 3).map(e => env.DB.prepare(`
+            INSERT INTO card_activity (user_id, type, pack_id, card_id) VALUES (?, ?, ?, ?)
+          `).bind(userId, e.type, pack, e.card)));
+        }
+      }
+    } catch (e) { /* the community tables may not exist yet */ }
+
     return Response.json({ success: true });
   } catch (error) {
     return Response.json(

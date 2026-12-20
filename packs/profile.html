@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collector | Muse Archive</title>
+
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/packs/community.css?v=1">
+  <script defer crossorigin="anonymous" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
+  <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="navbar">
+    <a href="/index.html" class="logo">
+      <img src="/images/muse-archive-logo.png" alt="Muse Archive" class="nav-logo">
+    </a>
+    <div class="nav-links">
+      <a href="/index.html">Home</a>
+      <a href="/singles-eps.html">Collections</a>
+      <a href="/gallery.html">Gallery</a>
+      <a href="/dashboard.html">Dashboard</a>
+    </div>
+    <div class="nav-account" id="navAccount">
+      <button type="button" class="login-button">Log in</button>
+      <button type="button" class="signup-button">Create account</button>
+    </div>
+  </nav>
+</header>
+
+<main class="packs-page">
+  <div class="cm-btns">
+    <a class="pack-button ghost small" href="/packs/community.html">&larr; Community</a>
+    <a class="pack-button ghost small" href="/packs/">Open packs</a>
+    <a class="pack-button ghost small" href="/packs/binder.html">My binder</a>
+  </div>
+  <div class="cm-wrap" id="root"><p class="cm-msg">Loading...</p></div>
+</main>
+
+<div class="cm-modal" id="modal" hidden>
+  <div class="cm-panel" role="dialog" aria-modal="true">
+    <button type="button" class="cm-x" id="mx" aria-label="Close">&times;</button>
+    <h2 id="mTitle"></h2>
+    <p class="sub" id="mSub"></p>
+    <div class="cm-controls" style="margin-bottom:12px"><select class="cm-select" id="mPack" aria-label="Album"></select></div>
+    <div class="cm-pickgrid" id="mGrid"></div>
+    <div class="cm-err" id="mErr"></div>
+    <div class="cm-foot"><span id="mCount"></span><div><button type="button" class="pack-button ghost small" id="mCancel">Cancel</button> <button type="button" class="pack-button small" id="mSave">Save</button></div></div>
+  </div>
+</div>
+
+<script src="/packs/packs-common.js?v=26"></script>
+<script src="/packs/community-common.js?v=1"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = CM.esc;
+let data = null, st = null, binderPack = 0, tab = "binder";
+
+function tileWithFlag(packId, key, kind) {
+  const p = CM.packById(packId); if (!p) return "";
+  const rel = CM.split(key).rel;
+  let flag = "";
+  if (PM.isSignedIn() && !data.user.isMe) {
+    const mine = PM.countOf(p, rel);
+    if (kind === "want" && mine > 1) flag = `<span class="cm-flag">You have a spare!</span>`;
+    if (kind === "trade" && mine === 0) flag = `<span class="cm-flag">You need this!</span>`;
+  }
+  return `<div class="cm-bitem">${CM.cardTile(packId, key)}<small>${esc(PM.cardName(rel, p))}</small><small>${esc(p.title)}</small>${flag}</div>`;
+}
+
+function render() {
+  const u = data.user, me = u.isMe;
+  document.title = u.name + " | Muse Archive";
+  const albums = st.albums;
+  const pct = st.masterTotal ? Math.round(st.master / st.masterTotal * 100) : 0;
+  const badges = CM.badgesFor(st);
+
+  $("root").innerHTML = `
+    ${me && !u.isPublic ? `<div class="pf-notice" style="margin:0 auto 18px">Only you can see this page right now. To let other collectors find you, make your profile public in <a href="/profile.html">your account settings</a>.</div>` : ""}
+    <div class="pf-head">
+      ${CM.avatar(u.avatar, u.name, "big")}
+      <h1>${esc(u.name)}</h1>
+      <div class="pf-user">@${esc(u.username)}${me ? " (you)" : ""}</div>
+      ${u.bio ? `<p class="pf-bio">${esc(u.bio)}</p>` : ""}
+      <a class="pack-button ghost small" href="/user.html?username=${encodeURIComponent(u.username)}">View main profile</a>
+    </div>
+
+    <div class="pf-tiles">
+      <div class="pf-tile"><b>${st.cards}</b><span>Cards</span></div>
+      <div class="pf-tile"><b>${st.unique}</b><span>Different</span></div>
+      <div class="pf-tile"><b>${pct}%</b><span>Master set</span></div>
+      <div class="pf-tile"><b>${st.opened}</b><span>Packs opened</span></div>
+      <div class="pf-tile"><b>${st.byRarity.legendary}</b><span>Legendary</span></div>
+      <div class="pf-tile"><b>${st.trades}</b><span>Trades</span></div>
+    </div>
+
+    <div class="pf-h">Badges</div>
+    ${badges.length
+      ? `<div class="pf-badges">${badges.map(b => `<span class="pf-badge ${b.tier}" title="${esc(b.desc)}"><i>${b.glyph}</i>${esc(b.title)}</span>`).join("")}</div>`
+      : `<div class="pf-empty">No badges yet. Open some packs!</div>`}
+
+    <div class="pf-h">Showcase ${me ? `<button type="button" class="pack-button ghost small" id="editShow">Edit</button>` : ""}</div>
+    <div id="showcase"></div>
+
+    <div class="pf-h">Album progress</div>
+    <div class="pf-prog">${albums.map(a => {
+      const p = a.total ? Math.round(a.owned / a.total * 100) : 0;
+      return `<div class="pf-row${a.complete ? " done" : ""}"><div class="top"><div>${esc(a.pack.title)}${a.masterDone ? " ✪" : a.complete ? " ✔" : ""}</div><span>${a.owned} / ${a.total} cards &middot; ${a.mOwned} / ${a.mTotal} master</span></div><div class="pf-bar"><i style="width:${p}%"></i></div></div>`;
+    }).join("")}</div>
+
+    <div class="cm-tabs" id="ptabs" style="margin-top:30px">
+      <button type="button" class="cm-tab" data-t="binder">Binder</button>
+      <button type="button" class="cm-tab" data-t="want">Wishlist</button>
+      <button type="button" class="cm-tab" data-t="trade">Trade list</button>
+      <button type="button" class="cm-tab" data-t="activity">Activity</button>
+    </div>
+    <div id="ptab"></div>`;
+
+  // showcase
+  const sc = data.showcase.map(i => CM.cardTile(i.pack, i.card)).join("");
+  $("showcase").innerHTML = sc
+    ? `<div class="pf-showcase">${sc}</div>`
+    : `<div class="pf-empty">${me ? "Pick up to 6 favourite cards to show off here." : "No showcase cards yet."}</div>`;
+  CM.wire($("showcase"));
+  if (me) $("editShow").addEventListener("click", editShowcase);
+
+  $("ptabs").addEventListener("click", e => { const b = e.target.closest(".cm-tab"); if (b) { tab = b.dataset.t; drawTab(); } });
+  drawTab();
+}
+
+function drawTab() {
+  document.querySelectorAll("#ptabs .cm-tab").forEach(b => b.classList.toggle("active", b.dataset.t === tab));
+  const el = $("ptab"), me = data.user.isMe;
+  if (tab === "binder") {
+    const packs = CM.realPacks();
+    if (binderPack >= packs.length) binderPack = 0;
+    el.innerHTML = `<div class="pf-pills">${packs.map((p, i) => `<button type="button" class="pf-pill${i === binderPack ? " active" : ""}" data-i="${i}">${esc(p.title)}</button>`).join("")}</div><div class="pf-bcount" id="bc"></div><div class="pf-grid" id="bg"></div>`;
+    el.querySelector(".pf-pills").addEventListener("click", e => { const b = e.target.closest(".pf-pill"); if (b) { binderPack = +b.dataset.i; drawTab(); } });
+    const p = packs[binderPack], pc = data.counts[p.id] || {}, a = st.albums.find(x => x.pack.id === p.id);
+    $("bc").innerHTML = `<b>${a.owned}</b> / ${a.total} collected &middot; <b>${a.mOwned}</b> / ${a.mTotal} master set`;
+    $("bg").innerHTML = PM.allCards(p).map(rel => {
+      const n = CM.copies(pc, rel, p);
+      return CM.cardTile(p.id, rel, { cls: n ? "" : "missing", badge: n > 1 ? "x" + n : "" });
+    }).join("");
+    CM.wire($("bg"));
+  } else if (tab === "want" || tab === "trade") {
+    const list = data[tab];
+    const edit = me ? `<div style="text-align:center;margin-bottom:16px"><button type="button" class="pack-button ghost small" id="editList">Edit ${tab === "want" ? "wishlist" : "trade list"}</button></div>` : "";
+    const empty = tab === "want"
+      ? (me ? "Add cards you're hunting for so other collectors can find you." : "Nothing on their wishlist.")
+      : (me ? "List the spare cards you'd trade. You need 2 or more copies of a card to list it." : "No spares listed.");
+    el.innerHTML = edit + (list.length ? `<div class="cm-board">${list.map(i => tileWithFlag(i.pack, i.card, tab)).join("")}</div>` : `<div class="pf-empty">${empty}</div>`);
+    CM.wire(el);
+    if (me) $("editList").addEventListener("click", () => editList(tab));
+  } else {
+    const a = data.activity;
+    el.innerHTML = a.length ? `<div class="cm-feed">${a.map(it => {
+      const card = esc(CM.cardLabel(it.pack, it.card)), pk = esc(CM.packLabel(it.pack));
+      let text;
+      if (it.type === "legendary") text = `Pulled a <span class="cm-tag-leg">Legendary</span>: ${card} <small>${pk}</small>`;
+      else if (it.type === "sticker") text = `Pulled a <span class="cm-tag-stk">sticker</span>: ${card} <small>${pk}</small>`;
+      else {
+        const gave = it.detail && it.detail.gave ? esc(CM.cardLabel(it.detail.gave.pack, it.detail.gave.card)) : "a card";
+        text = `Traded ${gave} for ${card}${it.detail && it.detail.with ? " with " + esc(it.detail.with) : ""} <small>${pk}</small>`;
+      }
+      return `<div class="cm-event">${CM.cardTile(it.pack, it.card)}<div class="cm-etext">${text}<small>${esc(CM.timeAgo(it.at))}</small></div></div>`;
+    }).join("")}</div>` : `<div class="pf-empty">No recent activity.</div>`;
+    CM.wire(el);
+  }
+}
+
+/* ---------- editing (your own profile) ---------- */
+let pick = null;
+function candidates(kind) {
+  const out = [];
+  for (const p of CM.realPacks()) {
+    const pc = data.counts[p.id] || {};
+    for (const rel of PM.allCards(p)) {
+      const vs = PM.versionsOf(p, rel);
+      if (kind === "want") { out.push({ pack: p.id, id: rel, rel }); continue; }
+      vs.forEach((b, i) => {
+        const key = PM.keyOf(rel, b);
+        const n = CM.ownedVersion(pc, rel, b, i);
+        if (kind === "showcase") { if (n > 0 && !out.some(o => o.pack === p.id && o.rel === rel)) out.push({ pack: p.id, id: (pc[key] ? key : (i === 0 && pc[rel] ? rel : key)), rel }); }
+        else if (n > 1) out.push({ pack: p.id, id: (pc[key] ? key : rel), rel, ver: vs.length > 1 ? i + 1 : 0 });
+      });
+    }
+  }
+  return out;
+}
+
+function openPicker(kind, title, sub, max) {
+  const items = candidates(kind);
+  const current = kind === "showcase" ? data.showcase : data[kind];
+  const sel = new Map();
+  current.forEach(c => { const m = items.find(i => i.pack === c.pack && (kind === "showcase" ? i.rel === CM.split(c.card).rel : i.id === c.card)); if (m) sel.set(m.pack + "|" + (kind === "showcase" ? m.rel : m.id), m); });
+  pick = { kind, items, sel, max };
+  $("mTitle").textContent = title; $("mSub").textContent = sub; $("mErr").textContent = "";
+  const packs = CM.realPacks().filter(p => items.some(i => i.pack === p.id));
+  if (!packs.length) { $("mPack").innerHTML = ""; $("mGrid").innerHTML = `<div class="pf-empty">${kind === "trade" ? "You don't have any spare copies yet. Open some packs!" : "You don't have any cards yet. Open some packs!"}</div>`; }
+  else { $("mPack").innerHTML = packs.map(p => `<option value="${esc(p.id)}">${esc(p.title)}</option>`).join(""); drawPick(); }
+  $("mSave").disabled = false; $("modal").hidden = false; document.body.style.overflow = "hidden";
+}
+const selKey = (kind, i) => i.pack + "|" + (kind === "showcase" ? i.rel : i.id);
+function drawPick() {
+  const { kind, items, sel } = pick, pid = $("mPack").value;
+  $("mGrid").innerHTML = items.filter(i => i.pack === pid).map(i => {
+    const p = CM.packById(i.pack);
+    return `<button type="button" class="coll r-${esc(PM.rarityOf(i.rel))}${sel.has(selKey(kind, i)) ? " picked" : ""}" data-k="${esc(selKey(kind, i))}" title="${esc(PM.cardName(i.rel, p))}${i.ver ? " (version " + i.ver + ")" : ""}"><img loading="lazy" alt="" src="${esc(PM.fileUrl(p, i.rel))}">${i.ver ? `<span class="coll-badge">v${i.ver}</span>` : ""}</button>`;
+  }).join("");
+  $("mGrid").querySelectorAll(".coll").forEach(btn => {
+    const img = btn.querySelector("img");
+    const check = () => { if (img.naturalWidth > img.naturalHeight * 1.05) btn.classList.add("wide"); else if (Math.abs(img.naturalWidth - img.naturalHeight) <= img.naturalHeight * 0.05) btn.classList.add("sq"); };
+    if (img.complete) check(); else img.addEventListener("load", check);
+    btn.addEventListener("click", () => {
+      const k = btn.dataset.k, item = pick.items.find(i => selKey(kind, i) === k);
+      if (sel.has(k)) sel.delete(k);
+      else { if (sel.size >= pick.max) { $("mErr").textContent = `You can pick up to ${pick.max}.`; return; } sel.set(k, item); }
+      $("mErr").textContent = ""; btn.classList.toggle("picked", sel.has(k)); count();
+    });
+  });
+  count();
+}
+const count = () => { $("mCount").textContent = `${pick.sel.size} / ${pick.max} picked`; };
+$("mPack").addEventListener("change", drawPick);
+const closeModal = () => { $("modal").hidden = true; document.body.style.overflow = ""; };
+$("mx").addEventListener("click", closeModal); $("mCancel").addEventListener("click", closeModal);
+$("modal").addEventListener("click", e => { if (e.target === $("modal")) closeModal(); });
+$("mSave").addEventListener("click", async () => {
+  $("mSave").disabled = true; $("mErr").textContent = "";
+  try {
+    await CM.api("", { action: "list", kind: pick.kind, items: [...pick.sel.values()].map(i => ({ pack: i.pack, card: i.id })) });
+    closeModal(); await load();
+  } catch (e) { $("mErr").textContent = e.message; $("mSave").disabled = false; }
+});
+const editShowcase = () => openPicker("showcase", "Your showcase", "Pick up to 6 of your cards to show at the top of your profile.", 6);
+const editList = kind => kind === "want"
+  ? openPicker("want", "Your wishlist", "Tap the cards you're hunting for.", 60)
+  : openPicker("trade", "Your trade list", "These are cards you have spare copies of. Tap the ones you'd trade.", 60);
+
+/* ---------- load ---------- */
+async function load() {
+  const u = new URLSearchParams(location.search).get("u");
+  await PM.ready();
+  if (!u && !PM.isSignedIn()) { $("root").innerHTML = '<p class="cm-msg">Log in to see your collector profile, or open someone\'s profile from the <a href="/packs/community.html" style="color:#fff">Community page</a>.</p>'; return; }
+  data = await CM.api("?action=profile" + (u ? "&u=" + encodeURIComponent(u) : ""));
+  st = CM.statsFor(data.counts, data.stats);
+  render();
+}
+CM.loadPacks().then(load).catch(e => { $("root").innerHTML = CM.errorHTML(e); });
+</script>
+</body>
+</html>
