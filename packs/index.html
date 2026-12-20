@@ -56,6 +56,7 @@
       aspect-ratio: 5 / 7;
       transition: transform .6s cubic-bezier(.3, .8, .3, 1);
     }
+    .card-rot.sq { aspect-ratio: 1 / 1; width: min(340px, 86vw); }
     .card-rot.turned { transform: rotate(90deg) scale(var(--s, 1)); }
 
     .card-wrap {
@@ -147,6 +148,7 @@
     /* sticker cards: just the die-cut shape, no card frame */
     .r-sticker .face { border: 0; background-color: transparent !important; box-shadow: none; filter: drop-shadow(0 0 2px rgba(255,255,255,.55)) drop-shadow(0 8px 14px rgba(0,0,0,.7)); }
     .r-sticker .rarity { color: #ff5fa2; }
+    .r-lyrics .rarity { color: #4cc3ff; }
 
     /* legendary shine */
     .r-legendary .face.front .art,
@@ -211,6 +213,7 @@
       background: linear-gradient(transparent, rgba(0,0,0,.9));
     }
     .mini.wide { aspect-ratio: 7 / 5; }
+    .mini.sq { aspect-ratio: 1 / 1; }
     .mini.r-rare { box-shadow: 0 0 12px rgba(74,144,226,.5); }
     .mini.r-legendary { box-shadow: 0 0 14px rgba(245,197,66,.6); }
     .mini.r-sticker { border-color: transparent; background-color: transparent; background-size: contain; background-repeat: no-repeat; background-position: center; }
@@ -357,7 +360,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=23"></script>
+<script src="/packs/packs-common.js?v=25"></script>
 <script>
 /* =====================================================
    SETTINGS
@@ -371,6 +374,8 @@ const CARDS_PER_PACK = 5;
 const LEGENDARY_CHANCE = 1 / 12;
 // 1 in 20 packs swaps one Common for a Sticker Card (only for packs that have a Stickers folder)
 const STICKER_CHANCE = 1 / 20;
+// 1 in 3 packs also gets a Lyrics Card (only for packs that have a Lyrics folder)
+const LYRICS_CHANCE = 1 / 3;
 const RARITY_WEIGHTS = { common: 70, rare: 25, legendary: 5 };
 
 // Secret bonus packs: a tiny chance that a pack is ALL legendary, with a message at the top.
@@ -430,7 +435,7 @@ function pickCard(p, forceRarity, skip) {
   let list = p.cards[rarity];
   if (skip && skip.size) { const left = list.filter(x => !skip.has(x)); if (left.length) list = left; }
   const rel = list[Math.floor(Math.random() * list.length)];
-  const backRel = rarity === "sticker" ? ((p.stickerBacks && p.stickerBacks[rel]) || null)
+  const backRel = (rarity === "sticker" || rarity === "lyrics") ? ((p.stickerBacks && p.stickerBacks[rel]) || null)
     : (p.backs && p.backs.length ? p.backs[Math.floor(Math.random() * p.backs.length)] : null);
   const back = backRel ? fileUrl(p, backRel) : null;
   return { backRel, rel, name: (p.names && p.names[rel]) || cardName(rel), image: fileUrl(p, rel), rarity, back };
@@ -448,6 +453,7 @@ function buildPack(p) {
     if (has("legendary") && Math.random() < LEGENDARY_CHANCE) plan.push("legendary");
     if (has("rare")) plan.push("rare");
     if (has("sticker") && Math.random() < STICKER_CHANCE) plan.push("sticker");
+    if (has("lyrics") && Math.random() < LYRICS_CHANCE) plan.push("lyrics");
     while (plan.length < CARDS_PER_PACK) plan.push(has("common") ? "common" : (has("rare") ? "rare" : "legendary"));
     for (let i = plan.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [plan[i], plan[j]] = [plan[j], plan[i]]; }
   }
@@ -472,7 +478,7 @@ function cardHTML(card, sideways) {
     : `<div class="face back"><img src="/images/muse-archive-icon.png" alt=""></div>`;
   return `
     <div class="new-tag" id="newTag">NEW</div>
-    <div class="card-rot" id="rot" data-sideways="${sideways ? 1 : 0}">
+    <div class="card-rot${card.sq ? " sq" : ""}" id="rot" data-sideways="${sideways ? 1 : 0}">
       <div class="card-wrap enter r-${esc(card.rarity)}" id="card" role="button" tabindex="0" aria-label="Card, tap to flip">
         <div class="card-inner">
           ${back}
@@ -484,6 +490,14 @@ function cardHTML(card, sideways) {
 }
 
 // a card is "sideways" if its picture is wider than it is tall
+function isSquare(src) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve(Math.abs(img.naturalWidth - img.naturalHeight) <= img.naturalHeight * 0.05);
+    img.onerror = () => resolve(false);
+    img.src = src;
+  });
+}
 function isWide(src) {
   return new Promise(resolve => {
     const img = new Image();
@@ -501,9 +515,9 @@ function showCard() {
   hint.textContent = "Tap the card to flip it";
   // make sure the back is loaded too so it doesn't pop in
   if (card.back) { const b = new Image(); b.src = card.back; }
-  isWide(card.image).then(wide => {
+  Promise.all([isWide(card.image), isSquare(card.image)]).then(([wide, sq]) => {
     if (myId !== renderId) return;
-    card.wide = wide;
+    card.wide = wide; card.sq = sq;
     slot.innerHTML = cardHTML(card, wide);
     busy = false;
     const el = $("card");
@@ -564,8 +578,9 @@ async function showSummary() {
   summaryEl.hidden = false;
   $("summaryTitle").textContent = `Your ${current.title} pull`;
   for (const c of pack) if (c.wide === undefined) c.wide = await isWide(c.image);
+  for (const c of pack) if (c.sq === undefined) c.sq = await isSquare(c.image);
   $("summaryGrid").innerHTML = pack.map(c =>
-    `<div class="mini-wrap"><div class="new-tag${c.isNew ? " show" : ""}">NEW</div><div class="mini${c.wide ? " wide" : ""} r-${esc(c.rarity)}" style="background-image:url('${esc(c.image)}')"></div></div>`
+    `<div class="mini-wrap"><div class="new-tag${c.isNew ? " show" : ""}">NEW</div><div class="mini${c.wide ? " wide" : ""}${c.sq ? " sq" : ""} r-${esc(c.rarity)}" style="background-image:url('${esc(c.image)}')"></div></div>`
   ).join("");
 }
 

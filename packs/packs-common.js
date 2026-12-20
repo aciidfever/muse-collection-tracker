@@ -7,7 +7,7 @@ const PM = (() => {
   const fileUrl = (p, rel) => "/packs/" + [p.id, ...rel.split("/")].map(encodeURIComponent).join("/");
   const cardName = (rel, p) => (p && p.names && p.names[rel]) || rel.split("/").pop().replace(/\.[^.]+$/, "").replace(/ front$/i, "");
   const rarityOf = rel => { const r = rel.split("/")[0].toLowerCase(); return r === "stickers" ? "sticker" : r; };
-  const allCards = p => ["common", "rare", "legendary", "sticker"].flatMap(r => (p.cards[r] || []));
+  const allCards = p => ["common", "rare", "legendary", "sticker", "lyrics"].flatMap(r => (p.cards[r] || []));
   const totalCards = p => allCards(p).length;
 
   /* ---------- sign-in ---------- */
@@ -174,7 +174,7 @@ const PM = (() => {
   const keyOf = (rel, back) => back ? rel + "||" + back : rel;
   const versions = p => (p.backs && p.backs.length ? p.backs : [null]);
   // a sticker card has just one version: its own back. Every other card has one version per pack back.
-  const versionsOf = (p, rel) => rarityOf(rel) === "sticker" ? [(p.stickerBacks && p.stickerBacks[rel]) || null] : versions(p);
+  const versionsOf = (p, rel) => (rarityOf(rel) === "sticker" || rarityOf(rel) === "lyrics") ? [(p.stickerBacks && p.stickerBacks[rel]) || null] : versions(p);
   function versionCount(p, rel, i) {
     const mine = counts[p.id] || {};
     const back = versionsOf(p, rel)[i];
@@ -205,7 +205,7 @@ const PM = (() => {
     }).join("");
     el.querySelectorAll(".coll").forEach(btn => {
       const img = btn.querySelector("img");
-      const check = () => { if (img.naturalWidth > img.naturalHeight * 1.05) btn.classList.add("wide"); };
+      const check = () => { if (img.naturalWidth > img.naturalHeight * 1.05) btn.classList.add("wide"); else if (Math.abs(img.naturalWidth - img.naturalHeight) <= img.naturalHeight * 0.05) btn.classList.add("sq"); };
       if (img.complete) check(); else img.addEventListener("load", check);
       btn.addEventListener("click", () => viewCard(p, btn.dataset.rel));
     });
@@ -323,14 +323,15 @@ const PM = (() => {
     if (!viewer) buildViewer();
     const card = viewer.querySelector("#cvCard");
     const src = fileUrl(p, rel);
+    let sq = false;
     const wide = await new Promise(res => {
       const im = new Image();
-      im.onload = () => res(im.naturalWidth > im.naturalHeight * 1.05);
+      im.onload = () => { sq = Math.abs(im.naturalWidth - im.naturalHeight) <= im.naturalHeight * 0.05; res(im.naturalWidth > im.naturalHeight * 1.05); };
       im.onerror = () => res(false);
       im.src = src;
     });
     vp = p; vrel = rel; vi = 0;
-    card.className = "cv-card r-" + rarityOf(rel) + (wide ? " wide" : "");
+    card.className = "cv-card r-" + rarityOf(rel) + (wide ? " wide" : "") + (sq ? " sq" : "");
     viewer.querySelector(".cv-front").style.backgroundImage = `url('${src}')`;
     viewer.querySelector(".cv-name").textContent = cardName(rel, p);
     const r = rarityOf(rel);
@@ -353,6 +354,7 @@ const PM = (() => {
     .auth-note .link-button { display: inline; padding: 0; color: #f5c542; text-decoration: underline; }
     .coll { position: relative; width: min(100px, 27vw); aspect-ratio: 5 / 7; border-radius: 8px; border: 2px solid var(--border-color); overflow: visible; background: #050505; padding: 0; cursor: pointer; font: inherit; }
     .coll.wide { aspect-ratio: 7 / 5; }
+    .coll.sq { aspect-ratio: 1 / 1; }
     .coll img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 6px; }
     .coll.r-rare { border-color: #4a90e2; }
     .coll.r-legendary { border-color: #f5c542; }
@@ -369,6 +371,7 @@ const PM = (() => {
     .cv-stage { text-align: center; }
     .cv-card { width: min(250px, 62vw); aspect-ratio: 5 / 7; perspective: 1200px; cursor: pointer; margin: 0 auto; -webkit-tap-highlight-color: transparent; }
     .cv-card.wide { width: min(350px, 82vw); aspect-ratio: 7 / 5; }
+    .cv-card.sq { width: min(300px, 76vw); aspect-ratio: 1 / 1; }
     .cv-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .6s; }
     .cv-card.flipped .cv-inner { transform: rotateY(180deg); }
     .cv-face { position: absolute; inset: 0; border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; border: 2px solid var(--border-color); background: #050505 center / cover no-repeat; }
@@ -389,6 +392,7 @@ const PM = (() => {
     .cv-rarity.r-rare { color: #6aa9ee; }
     .cv-rarity.r-legendary { color: #f5c542; }
     .cv-rarity.r-sticker { color: #ff5fa2; }
+    .cv-rarity.r-lyrics { color: #4cc3ff; }
     .cv-you { margin-top: 14px; font-weight: 600; }
     .cv-owned-title { margin-top: 20px; font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-secondary); font-weight: 700; margin-bottom: 8px; }
     .cv-owners { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }

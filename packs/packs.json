@@ -76,9 +76,49 @@
           "Legendary/gif13_68fb1d7e.gif",
           "Legendary/gif14_752d789c.gif"
         ],
-        "sticker": []
+        "sticker": [
+          "Stickers/Logo Front.png",
+          "Stickers/Showbiz Girl Front.png",
+          "Stickers/Vinyl Front.png",
+          "Stickers/Cave Girl 1 Front.png",
+          "Stickers/Cave Girl 2 Front.png"
+        ],
+        "lyrics": [
+          "Lyrics/Showbiz.jpg",
+          "Lyrics/Muscle Museum.jpg",
+          "Lyrics/Fillip.jpg",
+          "Lyrics/Falling Down.jpg",
+          "Lyrics/Sunburn.jpg",
+          "Lyrics/Unintended.jpg",
+          "Lyrics/Sober.jpg",
+          "Lyrics/Escape.jpg",
+          "Lyrics/Cave.jpg",
+          "Lyrics/Spiral Static.jpg",
+          "Lyrics/Uno.jpg",
+          "Lyrics/Overdue.jpg",
+          "Lyrics/Hate This and Ill Love You.jpg"
+        ]
       },
-      "stickerBacks": {},
+      "stickerBacks": {
+        "Stickers/Logo Front.png": "Stickers/Logo Back.png",
+        "Stickers/Showbiz Girl Front.png": "Stickers/Showbiz Girl Back.png",
+        "Stickers/Vinyl Front.png": "Stickers/Vinyl Back.png",
+        "Stickers/Cave Girl 1 Front.png": "Stickers/Cave Girl 1 Back.png",
+        "Stickers/Cave Girl 2 Front.png": "Stickers/Cave Girl 2 Back.png",
+        "Lyrics/Showbiz.jpg": "Lyrics/Lyrics Back.jpg",
+        "Lyrics/Muscle Museum.jpg": "Lyrics/Lyrics Back.jpg",
+        "Lyrics/Fillip.jpg": "Lyrics/Lyrics Back.jpg",
+        "Lyrics/Falling Down.jpg": "Lyrics/Lyrics Back.jpg",
+        "Lyrics/Sunburn.jpg": "Lyrics/Lyrics Back.jpg",
+        "Lyrics/Unintended.jpg": "Lyrics/Lyrics Back.jpg",
+        "Lyrics/Sober.jpg": "Lyrics/Lyrics Back.jpg",
+        "Lyrics/Escape.jpg": "Lyrics/Lyrics Back.jpg",
+        "Lyrics/Cave.jpg": "Lyrics/Lyrics Back.jpg",
+        "Lyrics/Spiral Static.jpg": "Lyrics/Lyrics Back.jpg",
+        "Lyrics/Uno.jpg": "Lyrics/Lyrics Back.jpg",
+        "Lyrics/Overdue.jpg": "Lyrics/Lyrics Back.jpg",
+        "Lyrics/Hate This and Ill Love You.jpg": "Lyrics/Lyrics Back.jpg"
+      },
       "names": {
         "Common/1.jpg": "Muse",
         "Common/2.jpg": "Matt Bellamy",
@@ -139,7 +179,20 @@
         "Legendary/gif11_3c5f6d18.gif": "Matt Bellamy (Freak)",
         "Legendary/gif12_d3c6ae13.gif": "Chris Wolstenholme (Smoking)",
         "Legendary/gif13_68fb1d7e.gif": "Matt Bellamy (Cat Coded)",
-        "Legendary/gif14_752d789c.gif": "Matt Bellamy (Guitar Ass)"
+        "Legendary/gif14_752d789c.gif": "Matt Bellamy (Guitar Ass)",
+        "Lyrics/Showbiz.jpg": "Showbiz",
+        "Lyrics/Muscle Museum.jpg": "Muscle Museum",
+        "Lyrics/Fillip.jpg": "Fillip",
+        "Lyrics/Falling Down.jpg": "Falling Down",
+        "Lyrics/Sunburn.jpg": "Sunburn",
+        "Lyrics/Unintended.jpg": "Unintended",
+        "Lyrics/Sober.jpg": "Sober",
+        "Lyrics/Escape.jpg": "Escape",
+        "Lyrics/Cave.jpg": "Cave",
+        "Lyrics/Spiral Static.jpg": "Spiral Static",
+        "Lyrics/Uno.jpg": "Uno",
+        "Lyrics/Overdue.jpg": "Overdue",
+        "Lyrics/Hate This and Ill Love You.jpg": "Hate This and I'll Love You"
       }
     },
     {

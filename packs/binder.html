@@ -134,6 +134,7 @@
     /* sticker cards: just the die-cut shape, no card frame */
     .r-sticker .face { border: 0; background-color: transparent !important; box-shadow: none; filter: drop-shadow(0 0 2px rgba(255,255,255,.55)) drop-shadow(0 8px 14px rgba(0,0,0,.7)); }
     .r-sticker .rarity { color: #ff5fa2; }
+    .r-lyrics .rarity { color: #4cc3ff; }
 
     /* legendary shine */
     .r-legendary .face.front .art,
@@ -197,6 +198,7 @@
       background: linear-gradient(transparent, rgba(0,0,0,.9));
     }
     .mini.wide { aspect-ratio: 7 / 5; }
+    .mini.sq { aspect-ratio: 1 / 1; }
     .mini.r-rare { border-color: #4a90e2; }
     .mini.r-legendary { border-color: #f5c542; }
   
@@ -320,8 +322,8 @@
   <p class="pack-msg" id="bMsg">Loading your binder...</p>
 </main>
 
-<script src="/packs/packs-common.js?v=23"></script>
-<script src="/packs/trading.js?v=9"></script>
+<script src="/packs/packs-common.js?v=25"></script>
+<script src="/packs/trading.js?v=11"></script>
 <script>
 const $ = id => document.getElementById(id);
 let packs = [], active = 0;

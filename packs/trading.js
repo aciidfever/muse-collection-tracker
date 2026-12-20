@@ -85,7 +85,7 @@ const PMTrade = (() => {
     el.innerHTML = html;
     modal.scrollTop = 0;
     el.querySelectorAll(".tp-card img").forEach(img => {
-      const check = () => { if (img.naturalWidth > img.naturalHeight * 1.05) img.closest(".tp-card").classList.add("wide"); };
+      const check = () => { if (img.naturalWidth > img.naturalHeight * 1.05) img.closest(".tp-card").classList.add("wide"); else if (Math.abs(img.naturalWidth - img.naturalHeight) <= img.naturalHeight * 0.05) img.closest(".tp-card").classList.add("sq"); };
       if (img.complete) check(); else img.addEventListener("load", check);
     });
     return el;
@@ -268,7 +268,7 @@ const PMTrade = (() => {
       const p = packById(id), set = new Set();
       for (const k of owned[id] || []) {
         const { rel, back } = split(k);
-        set.add(!back && p && p.backs && p.backs.length && PM.rarityOf(rel) !== "sticker" ? keyOf(rel, p.backs[0]) : k);
+        set.add(!back && p && p.backs && p.backs.length && PM.rarityOf(rel) !== "sticker" && PM.rarityOf(rel) !== "lyrics" ? keyOf(rel, p.backs[0]) : k);
       }
       return set;
     };
@@ -491,6 +491,8 @@ const PMTrade = (() => {
     .tp-pick:hover .tp-card { outline: 2px solid #f5c542; }
     .tp-card { position: relative; display: inline-block; width: 92px; aspect-ratio: 5 / 7; border-radius: 8px; border: 2px solid var(--border-color); background: #050505; vertical-align: top; }
     .tp-card.wide { width: 128px; aspect-ratio: 7 / 5; }
+    .tp-card.sq { width: 100px; aspect-ratio: 1 / 1; }
+    .tp-card.big.sq { width: min(200px, 50vw); }
     .tp-card.big { width: min(190px, 48vw); }
     .tp-card.big.wide { width: min(270px, 70vw); }
     .tp-card > img:first-child { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 6px; }
