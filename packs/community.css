@@ -149,3 +149,20 @@
   .pf-collapse[aria-expanded="false"] .pf-caret { transform: rotate(-90deg); }
   .pf-prog.closed { display: none; }
 }
+
+.pf-mark { display: inline-flex; vertical-align: -2px; color: #f5c542; }
+.pf-badge i svg { display: block; }
+
+/* badge progress */
+.bp-list { display: flex; flex-direction: column; gap: 12px; max-width: 720px; margin: 0 auto; }
+.bp-row { background: #111; border: 1px solid var(--border-color); border-radius: 14px; padding: 14px 16px; display: flex; gap: 14px; align-items: center; }
+.bp-icon { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #222; color: #666; }
+.bp-icon.bronze { background: #cd8b5a; color: #111; } .bp-icon.silver { background: #cfd5dc; color: #111; } .bp-icon.gold { background: #f5c542; color: #111; }
+.bp-icon.legend { background: linear-gradient(135deg, #ff5f7a, #f5c542 55%, #7bd7ff); color: #111; }
+.bp-main { flex: 1 1 auto; min-width: 0; }
+.bp-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 4px; }
+.bp-top b { font-size: 1rem; } .bp-top span { color: var(--text-secondary); font-size: .8rem; white-space: nowrap; }
+.bp-sub { color: var(--text-secondary); font-size: .82rem; margin-top: 7px; line-height: 1.4; }
+.bp-sub b { color: #f5c542; }
+.bp-h { font-family: "Playfair Display", serif; font-size: 1.3rem; margin: 26px auto 12px; max-width: 720px; }
+.bp-note { color: var(--text-secondary); font-size: .8rem; margin-top: 4px; }

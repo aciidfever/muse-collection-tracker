@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/packs/community.css?v=3">
+  <link rel="stylesheet" href="/packs/community.css?v=4">
   <script defer crossorigin="anonymous" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
   <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
 </head>
@@ -50,8 +50,8 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=30"></script>
-<script src="/packs/community-common.js?v=5"></script>
+<script src="/packs/packs-common.js?v=32"></script>
+<script src="/packs/community-common.js?v=6"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = CM.esc;
@@ -97,7 +97,7 @@ function render() {
 
     <div class="pf-h">Badges</div>
     ${badges.length
-      ? `<div class="pf-badges">${badges.map(b => `<span class="pf-badge ${b.tier}" title="${esc(b.desc)}"><i>${b.glyph}</i>${esc(b.title)}</span>`).join("")}</div>`
+      ? `<div class="pf-badges">${badges.map(b => `<span class="pf-badge ${b.tier}" title="${esc(b.desc)}"><i>${CM.icon(b.glyph, 15)}</i>${esc(b.title)}</span>`).join("")}</div>`
       : `<div class="pf-empty">No badges yet. Open some packs!</div>`}
 
     <div class="pf-h">Showcase ${me ? `<button type="button" class="pack-button ghost small" id="editShow">Edit</button>` : ""}</div>
@@ -106,7 +106,7 @@ function render() {
     <div class="pf-h pf-collapse" id="progH" role="button" tabindex="0" aria-expanded="true">Album progress <span class="pf-caret">&#9662;</span></div>
     <div class="pf-prog" id="progBody">${albums.map(a => {
       const p = a.total ? Math.round(a.owned / a.total * 100) : 0;
-      return `<div class="pf-row${a.complete ? " done" : ""}"><div class="top"><div>${esc(a.pack.title)}${a.masterDone ? " ✪" : a.complete ? " ✔" : ""}</div><span>${a.owned} / ${a.total} cards &middot; ${a.mOwned} / ${a.mTotal} master</span></div><div class="pf-bar"><i style="width:${p}%"></i></div></div>`;
+      return `<div class="pf-row${a.complete ? " done" : ""}"><div class="top"><div>${esc(a.pack.title)}${a.masterDone ? ` <span class="pf-mark">${CM.icon("✪", 14)}</span>` : a.complete ? ` <span class="pf-mark">${CM.icon("✔", 14)}</span>` : ""}</div><span>${a.owned} / ${a.total} cards &middot; ${a.mOwned} / ${a.mTotal} master</span></div><div class="pf-bar"><i style="width:${p}%"></i></div></div>`;
     }).join("")}</div>
 
     <div class="cm-tabs" id="ptabs" style="margin-top:30px">

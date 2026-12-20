@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/packs/community.css?v=3">
+  <link rel="stylesheet" href="/packs/community.css?v=4">
   <script defer crossorigin="anonymous" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
   <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
 </head>
@@ -45,6 +45,7 @@
       <button type="button" class="cm-tab active" data-t="people">Collectors</button>
       <button type="button" class="cm-tab" data-t="feed">Activity</button>
       <button type="button" class="cm-tab" data-t="board">Trade board</button>
+      <button type="button" class="cm-tab" data-t="badges">My badges</button>
     </div>
 
     <section class="cm-pane" id="pane-people">
@@ -66,6 +67,10 @@
       <div class="cm-feed" id="feed"></div>
     </section>
 
+    <section class="cm-pane" id="pane-badges" hidden>
+      <div id="badgeProg"><p class="cm-msg">Loading...</p></div>
+    </section>
+
     <section class="cm-pane" id="pane-board" hidden>
       <div class="cm-controls">
         <div class="cm-seg" id="kind"><button type="button" class="active" data-k="trade">Spares to trade</button><button type="button" data-k="want">Looking for</button></div>
@@ -76,8 +81,8 @@
   </div>
 </main>
 
-<script src="/packs/packs-common.js?v=30"></script>
-<script src="/packs/community-common.js?v=5"></script>
+<script src="/packs/packs-common.js?v=32"></script>
+<script src="/packs/community-common.js?v=6"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = CM.esc;
@@ -87,7 +92,7 @@ let page = 0, loaded = {}, kind = "trade";
 function openTab(t) {
   document.querySelectorAll(".cm-tab").forEach(b => b.classList.toggle("active", b.dataset.t === t));
   document.querySelectorAll(".cm-pane").forEach(p => p.hidden = p.id !== "pane-" + t);
-  if (!loaded[t]) { loaded[t] = true; ({ people: loadPeople, feed: loadFeed, board: loadBoard })[t](); }
+  if (!loaded[t]) { loaded[t] = true; ({ people: loadPeople, feed: loadFeed, board: loadBoard, badges: loadBadges })[t](); }
   try { history.replaceState(null, "", "#" + t); } catch (e) {}
 }
 $("tabs").addEventListener("click", e => { const b = e.target.closest(".cm-tab"); if (b) openTab(b.dataset.t); });
@@ -157,13 +162,43 @@ async function loadBoard() {
     CM.wire($("board"));
   } catch (e) { $("board").innerHTML = CM.errorHTML(e); }
 }
+/* ---------- badge progress ---------- */
+async function loadBadges() {
+  const el = $("badgeProg");
+  await PM.ready();
+  if (!PM.isSignedIn()) { el.innerHTML = '<p class="cm-msg">Log in to see how close you are to your next badges.</p>'; return; }
+  try {
+    const d = await CM.api("?action=profile");
+    const st = CM.statsFor(d.counts, d.stats);
+    const nf = n => Number(n).toLocaleString();
+    const rows = CM.progressFor(st).map(r => {
+      const n = r.next;
+      const head = r.current ? esc(r.current.title) : "No badge yet";
+      const sub = r.done ? `<div class="bp-sub">You've earned every badge in this set. Nice!</div>`
+        : `<div class="bp-sub">Next: <b>${esc(n.title)}</b> at ${nf(n.target)} ${esc(r.unit)} &middot; ${nf(Math.max(0, n.target - r.value))} to go</div>` + (r.unreachable ? `<div class="bp-note">Only ${nf(r.total)} exist right now, so this unlocks when more are added.</div>` : "");
+      return `<div class="bp-row"><div class="bp-icon ${r.current ? r.current.tier : ""}">${CM.icon(r.current ? r.current.glyph : (n ? n.glyph : "✦"), 22)}</div>
+        <div class="bp-main"><div class="bp-top"><b>${esc(r.label)}: ${head}</b><span>${r.done ? "100%" : r.pct + "%"}</span></div>
+        <div class="pf-bar"><i style="width:${r.pct}%"></i></div>
+        <div class="bp-sub" style="margin-top:6px">${nf(r.value)} ${esc(r.unit)}</div>${sub}</div></div>`;
+    }).join("");
+    const albums = st.albums.map(a => {
+      const cp = a.total ? Math.floor(a.owned / a.total * 100) : 0, mp = a.mTotal ? Math.floor(a.mOwned / a.mTotal * 100) : 0;
+      return `<div class="bp-row"><div class="bp-icon ${a.masterDone ? "legend" : a.complete ? "gold" : ""}">${CM.icon(a.masterDone ? "✪" : "✔", 22)}</div>
+        <div class="bp-main"><div class="bp-top"><b>${esc(a.pack.title)}</b><span>${a.masterDone ? "Master Set" : a.complete ? "Complete" : ""}</span></div>
+        <div class="bp-sub" style="margin:0 0 4px">Complete: ${a.owned} / ${a.total} (${cp}%)</div><div class="pf-bar"><i style="width:${cp}%"></i></div>
+        <div class="bp-sub" style="margin:8px 0 4px">Master Set: ${a.mOwned} / ${a.mTotal} (${mp}%)</div><div class="pf-bar"><i style="width:${mp}%"></i></div></div></div>`;
+    }).join("");
+    el.innerHTML = `<div class="bp-list">${rows}</div><h2 class="bp-h" style="text-align:left">Albums</h2><div class="bp-list">${albums}</div>`;
+  } catch (e) { el.innerHTML = CM.errorHTML(e); }
+}
+
 $("kind").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; kind = b.dataset.k; $("kind").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b)); loadBoard(); });
 $("boardPack").addEventListener("change", loadBoard);
 
 CM.loadPacks().then(() => {
   $("boardPack").innerHTML = '<option value="">All albums</option>' + CM.realPacks().map(p => `<option value="${esc(p.id)}">${esc(p.title)}</option>`).join("");
   const h = (location.hash || "").slice(1);
-  openTab(["people", "feed", "board"].includes(h) ? h : "people");
+  openTab(["people", "feed", "board", "badges"].includes(h) ? h : "people");
 }).catch(() => { $("people").innerHTML = '<p class="cm-msg">Couldn\'t load. Try refreshing.</p>'; });
 </script>
 </body>

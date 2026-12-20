@@ -44,7 +44,9 @@
     .pack-button:active { transform: scale(.97); }
 
     /* ---------- the card stage ---------- */
-    .stage { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+    .stage { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .packs-intro.opening { margin-bottom: 0; }
+    .packs-intro.opening .intro-btns { display: none; }
     .stage[hidden], .summary[hidden], .start[hidden] { display: none; }
 
     .counter { color: var(--text-secondary); font-weight: 600; letter-spacing: .08em; font-size: .9rem; }
@@ -308,8 +310,8 @@
 
 <main class="packs-page">
 
-  <section class="packs-intro">
-    <div id="packTabs" data-active="packs"></div>
+  <div id="packTabs" data-active="packs"></div>
+  <section class="packs-intro" id="intro">
     <div id="introHead">
       <p class="eyebrow">TRY YOUR LUCK</p>
       <h1>Muse <span>Card Packs</span></h1>
@@ -361,7 +363,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=30"></script>
+<script src="/packs/packs-common.js?v=32"></script>
 <script>
 /* =====================================================
    SETTINGS
@@ -589,6 +591,7 @@ function showPicker() {
   pickerEl.hidden = false;
   $("introHead").hidden = false;
   $("allPacksBtn").hidden = true;
+  $("intro").classList.remove("opening");
   $("introText").hidden = false;
   $("bonusBanner").hidden = true;
   $("introText").textContent = "Pick a pack to open. Tap a card to flip it, tap again for the next one.";
@@ -615,6 +618,7 @@ async function openPack(p) {
   stageEl.hidden = false;
   $("introHead").hidden = true;
   $("allPacksBtn").hidden = true;
+  $("intro").classList.add("opening");
   $("introText").hidden = true;
   const bn = $("bonusBanner");
   if (bonusOn) { const b = BONUS[p.id]; bn.innerHTML = `<b>${esc(b.title)}</b><span>${esc(b.text)}</span>`; bn.hidden = false; }

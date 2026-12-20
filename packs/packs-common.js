@@ -19,10 +19,11 @@ const PM = (() => {
   }
   function writeLocal(o) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(o)); } catch (e) {} }
 
-  async function post(packId, cards) {
-    const t = await token();
+  async function post(packId, cards, tok) {
+    const t = tok || await token();
     if (!t) throw new Error("no token");
     const r = await fetch("/api/card-packs", {
+      keepalive: true,
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + t },
       body: JSON.stringify({ pack: packId, cards })
@@ -43,7 +44,7 @@ const PM = (() => {
         const t = await token();
         const r = await fetch("/api/card-packs", { headers: { Authorization: "Bearer " + t } });
         const data = await r.json();
-        if (data.success) { counts = data.counts || {}; return; }
+        if (data.success) { counts = withUnsaved(data.counts); return; }
       } catch (e) { /* fall through to local */ }
       signedIn = false;
     }
@@ -151,7 +152,7 @@ const PM = (() => {
     if (!t) return;
     const r = await fetch("/api/card-packs", { headers: { Authorization: "Bearer " + t } });
     const data = await r.json();
-    if (data.success) { counts = data.counts || {}; listeners.forEach(fn => { try { fn(); } catch (e) {} });
+    if (data.success) { counts = withUnsaved(data.counts); listeners.forEach(fn => { try { fn(); } catch (e) {} });
       if (viewer && !viewer.hidden) showVersion();
     }
   }
@@ -168,8 +169,9 @@ const PM = (() => {
         setupNav();
       }
     } catch (e) { console.error("Sign-in failed to load:", e); signedIn = false; }
+    if (signedIn) { loadOutbox(); freshToken(); await flush(); }
     await loadCounts();
-    document.documentElement.classList.toggle("pm-in", signedIn);
+    document.documentElement.classList.toggle("pm-out", !signedIn);
     loadWish();
     updateTabDot();
     setInterval(updateTabDot, 60000);
@@ -249,10 +251,51 @@ const PM = (() => {
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireButtons); else wireButtons();
 
+  /* ---------- saving pulls: kept safe until the server has them ---------- */
+  let pending = {}, inflight = {}, flushing = false, flushTimer = null, lastTok = null, lastTokAt = 0;
+  const outboxKey = () => "pmOutbox:" + ((clerk && clerk.user && clerk.user.id) || "");
+  function loadOutbox() { try { pending = JSON.parse(localStorage.getItem(outboxKey())) || {}; } catch (e) { pending = {}; } }
+  function saveOutbox() { try { localStorage.setItem(outboxKey(), JSON.stringify(pending)); } catch (e) {} }
+  function addTo(box, packId, rel, n) { (box[packId] = box[packId] || {})[rel] = (box[packId][rel] || 0) + n; }
+  // what the server says, plus anything still on its way, so the numbers never jump back
+  function withUnsaved(server) {
+    const out = JSON.parse(JSON.stringify(server || {}));
+    for (const box of [pending, inflight]) for (const [pk, cs] of Object.entries(box)) for (const [rel, n] of Object.entries(cs)) if (n > 0) addTo(out, pk, rel, n);
+    return out;
+  }
+  async function freshToken() { const t = await token(); if (t) { lastTok = t; lastTokAt = Date.now(); } return t; }
+  async function flush(leaving) {
+    if (flushing || !signedIn) return;
+    let tok = null;
+    if (leaving) { if (!lastTok || Date.now() - lastTokAt > 50000) return; tok = lastTok; }
+    const packIds = Object.keys(pending).filter(k => Object.keys(pending[k]).length);
+    if (!packIds.length) return;
+    flushing = true;
+    let failed = false;
+    try {
+      for (const pk of packIds) {
+        const send = {};
+        for (const [rel, n] of Object.entries(pending[pk]).slice(0, 100)) send[rel] = Math.min(n, 50);
+        for (const [rel, n] of Object.entries(send)) { pending[pk][rel] -= n; if (pending[pk][rel] <= 0) delete pending[pk][rel]; addTo(inflight, pk, rel, n); }
+        if (!Object.keys(pending[pk]).length) delete pending[pk];
+        saveOutbox();
+        try { await post(pk, send, tok); }
+        catch (e) { failed = true; for (const [rel, n] of Object.entries(send)) addTo(pending, pk, rel, n); saveOutbox(); }
+        finally { for (const [rel, n] of Object.entries(send)) { inflight[pk][rel] -= n; if (inflight[pk][rel] <= 0) delete inflight[pk][rel]; } }
+        if (failed) break;
+      }
+    } finally { flushing = false; }
+    if (failed) { clearTimeout(flushTimer); flushTimer = setTimeout(() => flush(), 8000); }
+    else if (Object.keys(pending).length) flush();
+  }
+  function scheduleFlush() { clearTimeout(flushTimer); flushTimer = setTimeout(() => flush(), 500); }
+  addEventListener("pagehide", () => flush(true));
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(true); });
+
   function addPull(packId, rel) {
     (counts[packId] = counts[packId] || {})[rel] = (counts[packId][rel] || 0) + 1;
     if (signedIn) {
-      post(packId, { [rel]: 1 }).catch(() => {});
+      addTo(pending, packId, rel, 1); saveOutbox(); freshToken(); scheduleFlush();
     } else {
       const local = readLocal();
       (local[packId] = local[packId] || {})[rel] = (local[packId][rel] || 0) + 1;
@@ -420,7 +463,7 @@ const PM = (() => {
       };
       const draw = () => {
         if (!list.length) { owners.innerHTML = `<span class="cv-none">No one yet</span>`; return; }
-        if (!phone || list.length <= PER) { owners.innerHTML = list.map(row).join(""); wire(); return; }
+        if (true || !phone || list.length <= PER) { owners.innerHTML = list.map(row).join(""); wire(); return; }
         const pages = Math.ceil(list.length / PER);
         owners.innerHTML = list.slice(page * PER, page * PER + PER).map((o, i) => row(o, page * PER + i)).join("") +
           `<div class="cv-pager"><button type="button" class="cv-pg" data-d="-1" aria-label="Previous people"${page === 0 ? " disabled" : ""}>&#9664;</button><span>${page + 1} / ${pages}</span><button type="button" class="cv-pg" data-d="1" aria-label="More people"${page >= pages - 1 ? " disabled" : ""}>&#9654;</button></div>`;
@@ -535,14 +578,18 @@ const PM = (() => {
     .cv-side:hover:not(:disabled) { background: var(--red-primary); border-color: var(--red-primary); }
     .cv-side:disabled { opacity: .25; cursor: default; }
     @media (max-width: 600px) {
-      html.pm-in .site-header { display: none; }
+      .site-header { display: none; }
+      html.pm-out .site-header { display: block; }
       .cv { padding: 8px 6px; }
-      .cv-panel { padding: 34px 12px 16px; gap: 12px; }
-      .cv-hint { margin-bottom: 8px; }
-      .cv-nav { margin-top: 10px; }
-      .cv-card { width: min(250px, 62vw, max(150px, calc((100vh - 360px) * .714))); width: min(250px, 62vw, max(150px, calc((100dvh - 360px) * .714))); }
-      .cv-card.wide { width: min(350px, 82vw, max(200px, calc((100dvh - 360px) * 1.4))); }
-      .cv-card.sq { width: min(300px, 76vw, max(150px, calc(100dvh - 360px))); }
+      .cv-panel { padding: 30px 12px 12px; gap: 8px; }
+      .cv-hint { display: none; }
+      .cv-nav { margin-top: 10px; gap: 10px; }
+      .cv-arrow { width: 38px; height: 38px; }
+      .cv-owned-title { margin-top: 10px; margin-bottom: 4px; }
+      .cv-owners { max-height: 92px; }
+      .cv-card { width: min(250px, 62vw, max(150px, calc((100vh - 470px) * .714))); width: min(250px, 62vw, max(120px, calc((100dvh - 470px) * .714))); }
+      .cv-card.wide { width: min(350px, 82vw, max(170px, calc((100dvh - 470px) * 1.4))); }
+      .cv-card.sq { width: min(300px, 76vw, max(130px, calc(100dvh - 470px))); }
       .cv-name { font-size: 1.3rem; }
       .cv-you { margin-top: 8px; }
       .cv-side { width: 34px; height: 54px; }

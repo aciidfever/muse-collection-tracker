@@ -80,38 +80,76 @@ const CM = (() => {
   }
 
   /* ---------- badges ---------- */
-  const TIERS = (n, steps) => steps.filter(s => n >= s[0]).pop();
+  // drawn icons (so they look the same everywhere and never turn into emoji)
+  const ICON_SVG = {
+    "⑂": '<circle cx="6" cy="5.5" r="2.3"/><circle cx="18" cy="5.5" r="2.3"/><circle cx="12" cy="18.5" r="2.3"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 8v2c0 1.7 1.3 3 3 3h6c1.7 0 3-1.3 3-3V8M12 13v3"/>',
+    "✦": '<path d="M12 2.5l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z"/>',
+    "☠": '<path fill-rule="evenodd" d="M12 3C7.7 3 4.6 6 4.6 10c0 2.4 1.1 4.1 2.7 5.2V19a1 1 0 0 0 1 1h1.2v-2h1.5v2h1.5v-2h1.5v2h1.2a1 1 0 0 0 1-1v-3.8c1.6-1.1 2.7-2.8 2.7-5.2C19.4 6 16.3 3 12 3zM9 9.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zm6 0a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/>',
+    "★": '<path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7-4.9-4.6 6.6-.8z"/>',
+    "꩜": '<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 12.2a1.2 1.2 0 0 1 1.2-1.2 2.6 2.6 0 0 1 2.6 2.6 4.4 4.4 0 0 1-4.4 4.4 6.2 6.2 0 0 1-6.2-6.2 8 8 0 0 1 8-8 9.6 9.6 0 0 1 9.6 9.6"/>',
+    "♪": '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 17.5V5l10-2v12.5"/><circle cx="6.5" cy="17.5" r="2.7"/><circle cx="16.5" cy="15.5" r="2.7"/>',
+    "⇄": '<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 8h15m-4-4l4 4-4 4M20 16H5m4-4l-4 4 4 4"/>',
+    "♥": '<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>',
+    "✔": '<path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.5l5 5L19.5 7"/>',
+    "✪": '<circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6.4l1.7 3.6 3.9.5-2.9 2.7.8 3.9-3.5-2-3.5 2 .8-3.9-2.9-2.7 3.9-.5z"/>'
+  };
+  const icon = (g, size) => `<svg viewBox="0 0 24 24" width="${size || 16}" height="${size || 16}" fill="currentColor" aria-hidden="true">${ICON_SVG[g] || ""}</svg>`;
+
+  // every badge ladder: what is counted, the steps, and the "own everything" badge at the end
+  const LADDERS = [
+    { key: "cards", label: "Different cards", unit: "different cards", get: st => st.unique, total: st => st.uniqueTotal, desc: n => `${n} different cards collected`,
+      steps: [[25, "Easily", "bronze", "⑂"], [250, "Hysteria", "silver", "⑂"], [1000, "Fury", "gold", "⑂"], [5000, "Invincible", "legend", "⑂"]],
+      max: { title: "Assassin", glyph: "☠", desc: t => `Every card in the game (${t})` } },
+    { key: "packs", label: "Packs opened", unit: "packs opened", get: st => st.opened, desc: n => `${n} packs opened`,
+      steps: [[100, "Bliss", "bronze", "✦"], [1000, "Shine", "silver", "✦"], [5000, "Recess", "gold", "✦"], [15000, "Nishe", "legend", "☠"]] },
+    { key: "legendary", label: "Legendary cards", unit: "Legendary cards", get: st => st.byRarity.legendary, total: st => st.totals.legendary, desc: n => `${n} Legendary cards`,
+      steps: [[5, "Explorer", "gold", "★"], [50, "Glorious", "gold", "★"], [250, "Uprising", "legend", "★"], [500, "Aftermath", "legend", "★"]],
+      max: { title: "Reaper", glyph: "☠", desc: t => `Every Legendary card (${t})` } },
+    { key: "stickers", label: "Stickers", unit: "different stickers", get: st => st.byRarity.sticker, total: st => st.totals.sticker, desc: n => `${n} different stickers`,
+      steps: [[25, "Euphoria", "bronze", "꩜"], [50, "Cryogen", "silver", "꩜"]],
+      max: { title: "Overdue", glyph: "☠", desc: t => `Every sticker (${t})` } },
+    { key: "lyrics", label: "Lyric cards", unit: "different lyric cards", get: st => st.byRarity.lyrics, total: st => st.totals.lyrics, desc: n => `${n} different lyric cards`,
+      steps: [[5, "Hoodoo", "bronze", "♪"], [100, "Algorithm", "silver", "♪"], [250, "Blackout", "gold", "♪"]],
+      max: { title: "Psycho", glyph: "☠", desc: t => `Every lyric card (${t})` } },
+    { key: "trades", label: "Trades", unit: "trades", get: st => st.trades, desc: n => `${n} trades completed`,
+      steps: [[1, "New Born", "bronze", "⇄"], [50, "Twin", "silver", "⇄"], [100, "Host", "gold", "⇄"], [500, "The Void", "legend", "☠"]] },
+    { key: "gifts", label: "Gifts", unit: "cards gifted", get: st => st.gifts, desc: n => `${n} cards gifted`,
+      steps: [[1, "Unravelling", "bronze", "♥"], [100, "Prague", "silver", "♥"], [500, "Starlight", "gold", "☠"]] }
+  ];
+
   function badgesFor(st) {
     const b = [];
-    const t1 = TIERS(st.unique, [[25, "Easily", "bronze"], [250, "Hysteria", "silver"], [1000, "Fury", "gold"], [5000, "Invincible", "legend"]]);
-    if (t1) b.push({ glyph: "⑂", title: t1[1], desc: `${st.unique} different cards collected`, tier: t1[2] });
-    if (st.uniqueTotal > 0 && st.unique >= st.uniqueTotal) b.push({ glyph: "☠", title: "Assassin", desc: `Every card in the game (${st.uniqueTotal})`, tier: "legend" });
-
-    const t2 = TIERS(st.opened, [[100, "Bliss", "bronze"], [1000, "Shine", "silver"], [5000, "Recess", "gold"], [15000, "Nishe", "legend"]]);
-    if (t2) b.push({ glyph: t2[1] === "Nishe" ? "☠" : "✦", title: t2[1], desc: `${st.opened} packs opened`, tier: t2[2] });
-
-    const t3 = TIERS(st.byRarity.legendary, [[5, "Explorer", "gold"], [50, "Glorious", "gold"], [250, "Uprising", "legend"], [500, "Aftermath", "legend"]]);
-    if (t3) b.push({ glyph: "★", title: t3[1], desc: `${st.byRarity.legendary} Legendary cards`, tier: t3[2] });
-    if (st.totals.legendary > 0 && st.byRarity.legendary >= st.totals.legendary) b.push({ glyph: "☠", title: "Reaper", desc: `Every Legendary card (${st.totals.legendary})`, tier: "legend" });
-
-    const t4 = TIERS(st.byRarity.sticker, [[25, "Euphoria", "bronze"], [50, "Cryogen", "silver"]]);
-    if (t4) b.push({ glyph: "꩜", title: t4[1], desc: `${st.byRarity.sticker} different stickers`, tier: t4[2] });
-    if (st.totals.sticker > 0 && st.byRarity.sticker >= st.totals.sticker) b.push({ glyph: "☠", title: "Overdue", desc: `Every sticker (${st.totals.sticker})`, tier: "legend" });
-
-    const t5 = TIERS(st.byRarity.lyrics, [[5, "Hoodoo", "bronze"], [100, "Algorithm", "silver"], [250, "Blackout", "gold"]]);
-    if (t5) b.push({ glyph: "♪", title: t5[1], desc: `${st.byRarity.lyrics} different lyric cards`, tier: t5[2] });
-    if (st.totals.lyrics > 0 && st.byRarity.lyrics >= st.totals.lyrics) b.push({ glyph: "☠", title: "Psycho", desc: `Every lyric card (${st.totals.lyrics})`, tier: "legend" });
-
-    const t6 = TIERS(st.trades, [[1, "New Born", "bronze"], [50, "Twin", "silver"], [100, "Host", "gold"], [500, "The Void", "legend"]]);
-    if (t6) b.push({ glyph: t6[1] === "The Void" ? "☠" : "⇄", title: t6[1], desc: `${st.trades} trades completed`, tier: t6[2] });
-    const t7 = TIERS(st.gifts, [[1, "Unravelling", "bronze"], [100, "Prague", "silver"], [500, "Starlight", "gold"]]);
-    if (t7) b.push({ glyph: t7[1] === "Starlight" ? "☠" : "♥", title: t7[1], desc: `${st.gifts} cards gifted`, tier: t7[2] });
-
+    for (const L of LADDERS) {
+      const v = L.get(st);
+      const hit = L.steps.filter(s => v >= s[0]).pop();
+      if (hit) b.push({ glyph: hit[3], title: hit[1], desc: L.desc(v), tier: hit[2] });
+      const t = L.total ? L.total(st) : 0;
+      if (L.max && t > 0 && v >= t) b.push({ glyph: L.max.glyph, title: L.max.title, desc: L.max.desc(t), tier: "legend" });
+    }
     for (const a of st.albums) {
       if (a.masterDone) b.push({ glyph: "✪", title: a.pack.title + " Master Set", desc: "Every card in every version", tier: "legend" });
       else if (a.complete) b.push({ glyph: "✔", title: a.pack.title + " Complete", desc: "Every card collected", tier: "gold" });
     }
     return b;
+  }
+
+  // how close someone is to the next badge in each ladder
+  function progressFor(st) {
+    const out = [];
+    for (const L of LADDERS) {
+      const v = L.get(st), t = L.total ? L.total(st) : 0;
+      const reached = L.steps.filter(s => v >= s[0]);
+      const cur = reached.length ? reached[reached.length - 1] : null;
+      let next = L.steps.find(s => v < s[0]);
+      let nextInfo = next ? { title: next[1], glyph: next[3], tier: next[2], target: next[0] } : null;
+      const maxDone = L.max && t > 0 && v >= t;
+      if (!nextInfo && L.max && !maxDone && t > 0) nextInfo = { title: L.max.title, glyph: L.max.glyph, tier: "legend", target: t };
+      const curInfo = maxDone ? { title: L.max.title, glyph: L.max.glyph, tier: "legend" } : cur ? { title: cur[1], glyph: cur[3], tier: cur[2] } : null;
+      const prevTarget = cur ? cur[0] : 0;
+      const pct = nextInfo ? Math.max(0, Math.min(100, Math.floor((v - 0) / nextInfo.target * 100))) : 100;
+      out.push({ total: t, key: L.key, label: L.label, unit: L.unit, value: v, current: curInfo, next: nextInfo, pct, done: !nextInfo, unreachable: !!(nextInfo && L.total && nextInfo.target > t && t > 0 && nextInfo.title !== (L.max && L.max.title)), prevTarget });
+    }
+    return out;
   }
 
   /* ---------- small pieces ---------- */
@@ -142,5 +180,5 @@ const CM = (() => {
     return `<p class="cm-msg">${esc(e.message || "Couldn't load this.")}</p>`;
   }
 
-  return { esc, loadPacks, packById, realPacks, api, split, timeAgo, avatar, statsFor, badgesFor, cardTile, wire, cardLabel, packLabel, errorHTML, copies, ownedVersion };
+  return { esc, loadPacks, packById, realPacks, api, split, timeAgo, avatar, statsFor, badgesFor, progressFor, icon, cardTile, wire, cardLabel, packLabel, errorHTML, copies, ownedVersion };
 })();

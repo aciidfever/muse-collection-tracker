@@ -462,8 +462,8 @@ const PMTrade = (() => {
   const css = document.createElement("style");
   css.textContent = `
     .tb-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 auto 16px; }
-    .tb-btn { position: relative; background: rgba(245,197,66,.10); color: #f5c542; border: 1px solid rgba(245,197,66,.55); border-radius: 999px; padding: 10px 20px; font: 700 .9rem "DM Sans", sans-serif; cursor: pointer; }
-    .tb-btn:hover { background: #f5c542; border-color: #f5c542; color: #111; }
+    .tb-btn { position: relative; background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.6); border-radius: 999px; padding: 10px 20px; font: 700 .9rem "DM Sans", sans-serif; cursor: pointer; }
+    .tb-btn:hover { background: #fff; border-color: #fff; color: #111; }
     .tb-dot { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #f5c542; color: #111; font: 800 .7rem "DM Sans", sans-serif; display: flex; align-items: center; justify-content: center; }
     .tb-dot[hidden] { display: none; }
     .tm-tabsrow { display: flex; align-items: center; gap: 8px; margin: 6px 0 12px; }
