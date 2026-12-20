@@ -1474,12 +1474,70 @@
     {
       "id": "Origin of Muse",
       "title": "Origin of Muse",
-      "cover": null,
-      "backs": [],
+      "cover": "Backs/Card Back #1.jpg",
+      "backs": [
+        "Backs/Card Back #1.jpg",
+        "Backs/Card Back #2.jpg"
+      ],
       "cards": {
-        "common": [],
-        "rare": [],
-        "legendary": []
+        "common": [
+          "Common/OM 1.jpg",
+          "Common/OM 2.jpg",
+          "Common/OM 3.jpg",
+          "Common/OM 4.jpg",
+          "Common/OM 6.jpg",
+          "Common/OM 9.jpg",
+          "Common/OM 10.jpg",
+          "Common/OM 12.jpg",
+          "Common/OM 13.jpg",
+          "Common/OM 14.jpg",
+          "Common/OM 15.jpg",
+          "Common/OM 16.jpg",
+          "Common/OM 17.jpg",
+          "Common/OM 19.jpg",
+          "Common/OM 20.jpg",
+          "Common/OM 21.jpg",
+          "Common/OM 22.jpg",
+          "Common/OM 23.jpg",
+          "Common/OM 24.jpg",
+          "Common/OM 25.jpg",
+          "Common/OM 26.jpg",
+          "Common/OM 27.jpg",
+          "Common/OM 28.jpg",
+          "Common/OM 29.jpg",
+          "Common/OM 30.jpg",
+          "Common/OM 31.jpg",
+          "Common/OM 32.jpg",
+          "Common/OM 34.jpg",
+          "Common/OM 35.jpg",
+          "Common/OM 37.jpg",
+          "Common/OM 38.jpg",
+          "Common/OM 39.jpg",
+          "Common/OM 42.jpg",
+          "Common/OM 44.jpg"
+        ],
+        "rare": [
+          "Rare/OM B5.jpg",
+          "Rare/OM B7.jpg",
+          "Rare/OM B8.jpg",
+          "Rare/OM B11.jpg",
+          "Rare/OM B18.jpg",
+          "Rare/OM B33.jpg",
+          "Rare/OM B36.jpg",
+          "Rare/OM B40.jpg",
+          "Rare/OM B41.jpg",
+          "Rare/OM B43.jpg",
+          "Rare/OM B45.jpg",
+          "Rare/OM B46.jpg"
+        ],
+        "legendary": [
+          "Legendary/gif01.gif",
+          "Legendary/gif02.gif",
+          "Legendary/gif03.gif",
+          "Legendary/gif04.gif",
+          "Legendary/gif05.gif",
+          "Legendary/gif06.gif"
+        ]
       },
       "names": {}
     }
