@@ -81,7 +81,14 @@
           "Stickers/Showbiz Girl Front.png",
           "Stickers/Vinyl Front.png",
           "Stickers/Cave Girl 1 Front.png",
-          "Stickers/Cave Girl 2 Front.png"
+          "Stickers/Cave Girl 2 Front.png",
+          "Stickers/Muscle Museum EP Front.png",
+          "Stickers/Sunburn 1 Front.png",
+          "Stickers/Sunburn 3 Front.png",
+          "Stickers/Sunburn 2 Front.png",
+          "Stickers/Unintended 1 Front.png",
+          "Stickers/Unintended 2 Front.png",
+          "Stickers/Unintended 3 Front.png"
         ],
         "lyrics": [
           "Lyrics/Showbiz.jpg",
@@ -117,7 +124,14 @@
         "Lyrics/Spiral Static.jpg": "Lyrics/Lyrics Back.jpg",
         "Lyrics/Uno.jpg": "Lyrics/Lyrics Back.jpg",
         "Lyrics/Overdue.jpg": "Lyrics/Lyrics Back.jpg",
-        "Lyrics/Hate This and Ill Love You.jpg": "Lyrics/Lyrics Back.jpg"
+        "Lyrics/Hate This and Ill Love You.jpg": "Lyrics/Lyrics Back.jpg",
+        "Stickers/Muscle Museum EP Front.png": "Stickers/Muscle Museum EP Back.png",
+        "Stickers/Sunburn 1 Front.png": "Stickers/Sunburn 1 Back.png",
+        "Stickers/Sunburn 3 Front.png": "Stickers/Sunburn 3 Back.png",
+        "Stickers/Sunburn 2 Front.png": "Stickers/Sunburn 2 Back.png",
+        "Stickers/Unintended 1 Front.png": "Stickers/Unintended 1 Back.png",
+        "Stickers/Unintended 2 Front.png": "Stickers/Unintended 2 Back.png",
+        "Stickers/Unintended 3 Front.png": "Stickers/Unintended 3 Back.png"
       },
       "names": {
         "Common/1.jpg": "Muse",
