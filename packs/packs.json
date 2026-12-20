@@ -455,9 +455,19 @@
           "Legendary/Card_GIF_B8.gif",
           "Legendary/Card_GIF_B9.gif"
         ],
-        "sticker": []
+        "sticker": [
+          "Stickers/Butterflies 1 Front.png",
+          "Stickers/Butterflies 2 Front.png",
+          "Stickers/Spaceship Front.png",
+          "Stickers/Shadow Front.png"
+        ]
       },
-      "stickerBacks": {},
+      "stickerBacks": {
+        "Stickers/Butterflies 1 Front.png": "Stickers/Butterflies 1 Back.png",
+        "Stickers/Butterflies 2 Front.png": "Stickers/Butterflies 2 Back.png",
+        "Stickers/Spaceship Front.png": "Stickers/Spaceship Back.png",
+        "Stickers/Shadow Front.png": "Stickers/Shadow Back.png"
+      },
       "names": {
         "Common/Card_4.jpg": "Muse I",
         "Common/Card_5.jpg": "Muse II",
