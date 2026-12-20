@@ -133,7 +133,16 @@
     /* NEW tag */
     .new-tag { display: inline-block; background: #fff; color: #111; font: 800 .75rem "DM Sans", sans-serif; letter-spacing: .16em; padding: 5px 12px; border-radius: 999px; margin-bottom: 14px; visibility: hidden; }
     #cardSlot { position: relative; }
-    #newTag { position: absolute; top: -12px; left: 0; right: 0; margin: 0 auto; width: max-content; z-index: 3; }
+    #newTag { position: absolute; top: -34px; left: 0; right: 0; margin: 0 auto; width: max-content; z-index: 3; }
+    .stage-top { transition: transform .2s ease; }
+    .stage.has-new .stage-top { transform: translateY(-32px); }
+    @media (min-width: 601px) { .stage { margin-top: 44px; } }
+    @media (max-width: 600px) {
+      /* centre the counter, card and hint between the top of the screen and the bottom bar */
+      .stage:not([hidden]) { position: fixed; left: 0; right: 0; top: 0; bottom: 86px; justify-content: center; z-index: 5; pointer-events: none; }
+      .stage > * { pointer-events: auto; }
+      html.pm-out .stage:not([hidden]) { top: 150px; }
+    }
     .new-tag.show { visibility: visible; animation: tagpop .35s ease-out; }
     @keyframes tagpop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
     .mini-wrap { display: flex; flex-direction: column; align-items: center; }
@@ -365,7 +374,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=33"></script>
+<script src="/packs/packs-common.js?v=35"></script>
 <script>
 /* =====================================================
    SETTINGS
@@ -535,6 +544,7 @@ function showCard() {
   const card = pack[index];
   const myId = ++renderId;
   busy = true;
+  $("stage").classList.remove("has-new");
   counter.textContent = `${index + 1} / ${pack.length}`;
   hint.textContent = "Tap the card to flip it";
   // make sure the back is loaded too so it doesn't pop in
@@ -557,7 +567,7 @@ function onTap() {
     el.classList.add("flipped");
     if (index === 0) PM.addOpened(current.id);
     PM.addPull(pack[index].packId || current.id, PM.keyOf(pack[index].rel, pack[index].backRel));
-    if (pack[index].isNew) $("newTag").classList.add("show");
+    if (pack[index].isNew) { $("newTag").classList.add("show"); $("stage").classList.add("has-new"); }
     hint.textContent = index === pack.length - 1 ? "Tap to see your whole pull" : "Tap for the next card";
     const rot = $("rot");
     if (rot.dataset.sideways === "1") {

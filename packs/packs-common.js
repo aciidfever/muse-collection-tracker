@@ -448,7 +448,7 @@ const PM = (() => {
       // people with spare copies first
       const list = (data.owners || []).slice().sort((a, b) => (b.count > 1) - (a.count > 1) || b.count - a.count);
       const phone = window.matchMedia && matchMedia("(max-width: 600px)").matches;
-      const PER = 3;
+      const PER = 6;
       let page = 0;
       const row = (o, k) => {
         const canTrade = signedIn && window.PMTrade && o.count > 1 && o.username !== myUsername;
@@ -459,11 +459,11 @@ const PM = (() => {
           const o = list[+btn.dataset.k];
           PMTrade.propose(p, rel, back, o.username, o.display_name);
         }));
-        owners.querySelectorAll(".cv-pg").forEach(b => b.addEventListener("click", () => { page += +b.dataset.d; draw(); }));
+        owners.querySelectorAll(".cv-pg").forEach(b => b.addEventListener("click", () => { page += +b.dataset.d; draw(); fitViewer(); }));
       };
       const draw = () => {
         if (!list.length) { owners.innerHTML = `<span class="cv-none">No one yet</span>`; return; }
-        if (true || !phone || list.length <= PER) { owners.innerHTML = list.map(row).join(""); wire(); return; }
+        if (!phone || list.length <= PER) { owners.innerHTML = list.map(row).join(""); wire(); return; }
         const pages = Math.ceil(list.length / PER);
         owners.innerHTML = list.slice(page * PER, page * PER + PER).map((o, i) => row(o, page * PER + i)).join("") +
           `<div class="cv-pager"><button type="button" class="cv-pg" data-d="-1" aria-label="Previous people"${page === 0 ? " disabled" : ""}>&#9664;</button><span>${page + 1} / ${pages}</span><button type="button" class="cv-pg" data-d="1" aria-label="More people"${page >= pages - 1 ? " disabled" : ""}>&#9654;</button></div>`;
@@ -531,6 +531,7 @@ const PM = (() => {
     const rEl = viewer.querySelector(".cv-rarity");
     rEl.textContent = r;
     rEl.className = "cv-rarity r-" + r;
+    viewer.querySelector(".cv-panel").classList.toggle("is-wide", !!wide);
     viewer.querySelector(".cv-sprev").style.display = vnav ? "" : "none";
     viewer.querySelector(".cv-snext").style.display = vnav ? "" : "none";
     if (vnav) { viewer.querySelector(".cv-sprev").disabled = vnav.i === 0; viewer.querySelector(".cv-snext").disabled = vnav.i === vnav.items.length - 1; }
@@ -606,6 +607,7 @@ const PM = (() => {
       html.pm-out .site-header { display: block; }
       .cv { padding: 8px 6px; }
       .cv-panel { padding: 30px 12px 12px; gap: 8px; flex-direction: column; flex-wrap: nowrap; }
+      .cv-panel.is-wide { padding-top: 76px; }
       .cv-hint { display: none; }
       .cv-nav { margin-top: 10px; gap: 10px; }
       .cv-arrow { width: 38px; height: 38px; }

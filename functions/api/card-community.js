@@ -97,8 +97,83 @@ const json = data => Response.json({ success: true, ...data });
 
 /* ---------- reading ---------- */
 
-// the collector directory: public members who have cards
+/* ---------- the collector directory counts cards the same way the profile page does ---------- */
+const RARITIES = ["common", "rare", "legendary", "sticker", "lyrics"];
+const rarityOf = rel => { const r = rel.split("/")[0].toLowerCase(); return r === "stickers" ? "sticker" : r; };
+
+async function loadManifest(env, url) {
+  try {
+    const u = new URL("/packs/packs.json", url);
+    const r = env.ASSETS ? await env.ASSETS.fetch(u) : await fetch(u);
+    if (!r.ok) return null;
+    const m = await r.json();
+    return Array.isArray(m.packs) ? m.packs : null;
+  } catch (e) { return null; }
+}
+
+// packId -> Map(card id as stored -> card path), only for cards that really exist in a real album
+function validCards(packs) {
+  const map = new Map();
+  for (const p of packs) {
+    if (p.soon || p.virtual) continue;
+    const cards = RARITIES.flatMap(r => (p.cards && p.cards[r]) || []);
+    if (!cards.length) continue;
+    const m = new Map();
+    for (const rel of cards) {
+      const r = rarityOf(rel);
+      const vs = (r === "sticker" || r === "lyrics") ? [(p.stickerBacks && p.stickerBacks[rel]) || null] : (p.backs && p.backs.length ? p.backs : [null]);
+      vs.forEach((b, i) => { m.set(b ? rel + "||" + b : rel, rel); if (i === 0 && b) m.set(rel, rel); });
+    }
+    map.set(p.id, m);
+  }
+  return map;
+}
+
 async function directory(env, url) {
+  const packs = await loadManifest(env, url);
+  if (!packs) return directorySql(env, url);
+  const valid = validCards(packs);
+  const q = String(url.searchParams.get("q") || "").trim().slice(0, 40).replace(/[%_]/g, "");
+  const page = Math.max(0, parseInt(url.searchParams.get("page"), 10) || 0);
+  const binds = [];
+  let where = "up.is_public = 1";
+  if (q) { where += " AND (up.username LIKE ? OR up.display_name LIKE ?)"; binds.push(`%${q}%`, `%${q}%`); }
+  const rows = (await env.DB.prepare(`
+    SELECT up.user_id, up.username, up.display_name, up.avatar_url, c.pack_id, c.card_id, c.count, c.updated_at
+    FROM user_profiles up JOIN user_pack_cards c ON c.user_id = up.user_id
+    WHERE ${where} AND c.count > 0
+  `).bind(...binds).all()).results || [];
+  const users = new Map();
+  for (const r of rows) {
+    let u = users.get(r.user_id);
+    if (!u) users.set(r.user_id, u = { username: r.username, name: r.display_name || r.username, avatar: r.avatar_url, total: 0, opened: 0, uniq: new Set(), leg: new Set(), lastActive: "" });
+    if (String(r.updated_at || "") > u.lastActive) u.lastActive = String(r.updated_at);
+    const m = valid.get(r.pack_id);
+    if (!m) continue;
+    if (r.card_id === "~opened") { u.opened += r.count; continue; }
+    const rel = m.get(r.card_id);
+    if (rel === undefined) continue;
+    u.total += r.count;
+    const k = r.pack_id + "|" + rel;
+    u.uniq.add(k);
+    if (rarityOf(rel) === "legendary") u.leg.add(k);
+  }
+  let list = [...users.values()].filter(u => u.total > 0 || u.opened > 0).map(u => ({
+    username: u.username, name: u.name, avatar: u.avatar, total: u.total, opened: u.opened, legendary: u.leg.size, versions: u.uniq.size, lastActive: u.lastActive
+  }));
+  const by = url.searchParams.get("sort");
+  const nameCmp = (a, b) => a.username.toLowerCase().localeCompare(b.username.toLowerCase());
+  list.sort(by === "packs" ? (a, b) => b.opened - a.opened || nameCmp(a, b)
+    : by === "legendary" ? (a, b) => b.legendary - a.legendary || b.total - a.total || nameCmp(a, b)
+    : by === "recent" ? (a, b) => (b.lastActive > a.lastActive ? 1 : b.lastActive < a.lastActive ? -1 : 0)
+    : by === "name" ? nameCmp
+    : (a, b) => b.total - a.total || nameCmp(a, b));
+  const slice = list.slice(page * PAGE, page * PAGE + PAGE + 1);
+  return json({ more: slice.length > PAGE, collectors: slice.slice(0, PAGE) });
+}
+
+// the collector directory: public members who have cards
+async function directorySql(env, url) {
   const q = String(url.searchParams.get("q") || "").trim().slice(0, 40).replace(/[%_]/g, "");
   const page = Math.max(0, parseInt(url.searchParams.get("page"), 10) || 0);
   const sorts = {

@@ -171,5 +171,5 @@
 
 .cm-glyph { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; line-height: 1; font-family: "DM Sans", "Segoe UI Symbol", sans-serif; font-weight: 700; text-align: center; }
 .pf-badge i .cm-glyph { width: auto; height: auto; }
-.coll-back { position: absolute; right: -6px; bottom: -6px; width: 38%; aspect-ratio: 5 / 7; border: 2px solid #fff; border-radius: 4px; overflow: hidden; background: #000; box-shadow: 0 2px 6px rgba(0,0,0,.7); pointer-events: none; }
+.coll-back { position: absolute; left: -6px; bottom: -6px; width: 38%; aspect-ratio: 5 / 7; border: 2px solid #fff; border-radius: 4px; overflow: hidden; background: #000; box-shadow: 0 2px 6px rgba(0,0,0,.7); pointer-events: none; }
 .coll-back img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0; opacity: 1 !important; filter: none !important; }
