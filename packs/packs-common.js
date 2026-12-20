@@ -391,7 +391,7 @@ const PM = (() => {
     .cv-rarity { margin-top: 6px; font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; font-weight: 700; color: var(--text-secondary); }
     .cv-rarity.r-rare { color: #6aa9ee; }
     .cv-rarity.r-legendary { color: #f5c542; }
-    .cv-rarity.r-sticker { color: #ff5fa2; }
+    .cv-rarity.r-sticker { color: #b57bff; }
     .cv-rarity.r-lyrics { color: #4cc3ff; }
     .cv-you { margin-top: 14px; font-weight: 600; }
     .cv-owned-title { margin-top: 20px; font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-secondary); font-weight: 700; margin-bottom: 8px; }
