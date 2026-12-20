@@ -116,9 +116,9 @@ async function directory(env, url) {
   const rows = (await env.DB.prepare(`
     SELECT up.username, up.display_name, up.avatar_url,
       SUM(CASE WHEN c.card_id != '~opened' THEN c.count ELSE 0 END) AS total,
-      SUM(CASE WHEN c.card_id = '~opened' THEN c.count ELSE 0 END) AS opened,
-      SUM(CASE WHEN c.card_id LIKE 'Legendary/%' AND c.count > 0 THEN 1 ELSE 0 END) AS legendary,
-      SUM(CASE WHEN c.card_id != '~opened' AND c.count > 0 THEN 1 ELSE 0 END) AS versions,
+      SUM(CASE WHEN c.card_id = '~opened' AND c.pack_id != 'Lyrics Pack' THEN c.count ELSE 0 END) AS opened,
+      COUNT(DISTINCT CASE WHEN c.card_id LIKE 'Legendary/%' AND c.count > 0 THEN c.pack_id || '|' || substr(c.card_id, 1, instr(c.card_id || '||', '||') - 1) END) AS legendary,
+      COUNT(DISTINCT CASE WHEN c.card_id != '~opened' AND c.count > 0 THEN c.pack_id || '|' || substr(c.card_id, 1, instr(c.card_id || '||', '||') - 1) END) AS versions,
       MAX(c.updated_at) AS last_active
     FROM user_profiles up
     JOIN user_pack_cards c ON c.user_id = up.user_id

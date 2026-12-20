@@ -93,7 +93,7 @@ const CM = (() => {
     "✔": '<path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.5l5 5L19.5 7"/>',
     "✪": '<circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6.4l1.7 3.6 3.9.5-2.9 2.7.8 3.9-3.5-2-3.5 2 .8-3.9-2.9-2.7 3.9-.5z"/>'
   };
-  const icon = (g, size) => `<svg viewBox="0 0 24 24" width="${size || 16}" height="${size || 16}" fill="currentColor" aria-hidden="true">${ICON_SVG[g] || ""}</svg>`;
+  const icon = (g, size) => g === "⑂" ? `<span class="cm-glyph" style="font-size:${Math.round((size || 16) * 1.05)}px">⑂</span>` : `<svg viewBox="0 0 24 24" width="${size || 16}" height="${size || 16}" fill="currentColor" aria-hidden="true">${ICON_SVG[g] || ""}</svg>`;
 
   // every badge ladder: what is counted, the steps, and the "own everything" badge at the end
   const LADDERS = [

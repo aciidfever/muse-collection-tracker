@@ -470,10 +470,32 @@ const PM = (() => {
         wire();
       };
       draw();
+      fitViewer();
     } catch (e) {
       if (my === vtoken) owners.innerHTML = `<span class="cv-none">Couldn't load the list</span>`;
     }
   }
+
+  // on phones, shrink the card until the whole viewer fits on the screen (no scrolling)
+  function fitViewer() {
+    if (!viewer || viewer.hidden) return;
+    const card = viewer.querySelector("#cvCard");
+    card.style.width = "";
+    if (!(window.matchMedia && matchMedia("(max-width: 600px)").matches)) return;
+    const panel = viewer.querySelector(".cv-panel");
+    const avail = Math.min(innerHeight, window.visualViewport ? visualViewport.height : innerHeight) - 4;
+    for (let i = 0; i < 5; i++) {
+      const need = panel.getBoundingClientRect().height + 16;
+      const over = need - avail;
+      if (over <= 0) break;
+      const r = card.getBoundingClientRect();
+      if (r.height <= 110) break;
+      const nh = Math.max(110, r.height - over - 2);
+      card.style.width = (r.width * nh / r.height) + "px";
+    }
+  }
+  addEventListener("resize", () => fitViewer());
+  if (window.visualViewport) visualViewport.addEventListener("resize", () => fitViewer());
 
   // the cards sitting next to a tapped card, so the viewer can step through them
   function navFrom(btn, resolve) {
@@ -516,6 +538,8 @@ const PM = (() => {
     document.body.style.overflow = "hidden";
     viewer.scrollTop = 0;
     showVersion();
+    fitViewer();
+    requestAnimationFrame(fitViewer);
   }
 
   /* ---------- styles for the pieces above ---------- */
@@ -530,7 +554,7 @@ const PM = (() => {
     .ptab { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 14px; border-radius: 16px; border: 1px solid transparent; color: #8a948e; text-decoration: none; font: 600 .78rem "DM Sans", sans-serif; }
     .ptab:hover { color: #e8ece9; }
     .ptab.active { color: #fff; background: rgba(165,29,41,.22); border-color: rgba(165,29,41,.55); }
-    .ptab.active::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 26px; height: 3px; border-radius: 3px; background: #f5c542; transform: translateX(-50%); }
+    .ptab.active::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 26px; height: 3px; border-radius: 3px; background: #ff1f3d; transform: translateX(-50%); }
     .ptab svg { display: block; }
     @media (max-width: 600px) { .ptabs { position: fixed; left: 10px; right: 10px; bottom: 10px; width: auto; margin: 0; z-index: 900; border-radius: 20px; padding: 6px; background: rgba(14,18,16,.96); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); } body { padding-bottom: 100px; } .ptab { font-size: .7rem; padding: 10px 2px 13px; } .ptab svg { width: 22px; height: 22px; } }
     .coll { position: relative; width: min(100px, 27vw); aspect-ratio: 5 / 7; border-radius: 8px; border: 2px solid var(--border-color); overflow: visible; background: #050505; padding: 0; cursor: pointer; font: inherit; }
@@ -581,7 +605,7 @@ const PM = (() => {
       .site-header { display: none; }
       html.pm-out .site-header { display: block; }
       .cv { padding: 8px 6px; }
-      .cv-panel { padding: 30px 12px 12px; gap: 8px; }
+      .cv-panel { padding: 30px 12px 12px; gap: 8px; flex-direction: column; flex-wrap: nowrap; }
       .cv-hint { display: none; }
       .cv-nav { margin-top: 10px; gap: 10px; }
       .cv-arrow { width: 38px; height: 38px; }

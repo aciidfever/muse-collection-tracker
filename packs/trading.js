@@ -570,8 +570,8 @@ const PMTrade = (() => {
     .cv-act { background: #1b1b1b; color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 999px; padding: 8px 16px; font: 700 .8rem "DM Sans", sans-serif; cursor: pointer; }
     .cv-act:hover { background: var(--red-primary); border-color: var(--red-primary); }
     .cv-ownrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .cv-trade { background: #1b1b1b; color: #f5c542; border: 1px solid #5a4a1a; border-radius: 999px; padding: 3px 12px; font: 700 .72rem "DM Sans", sans-serif; cursor: pointer; }
-    .cv-trade:hover { background: #f5c542; color: #111; }
+    .cv-trade { background: #14301d; color: #4ade80; border: 1px solid #1f6b3a; border-radius: 999px; padding: 3px 12px; font: 700 .72rem "DM Sans", sans-serif; cursor: pointer; }
+    .cv-trade:hover { background: #22c55e; border-color: #22c55e; color: #fff; }
     @media (max-width: 600px) { .cv-actions { justify-content: center; } .cv-ownrow { justify-content: center; } }
   `;
   document.head.appendChild(css);
