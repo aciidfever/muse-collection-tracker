@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/packs/community.css?v=2">
+  <link rel="stylesheet" href="/packs/community.css?v=3">
   <script defer crossorigin="anonymous" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
   <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
 </head>
@@ -34,11 +34,7 @@
 </header>
 
 <main class="packs-page">
-  <div class="cm-btns">
-    <a class="pack-button ghost small" href="/packs/community.html">&larr; Community</a>
-    <a class="pack-button ghost small" href="/packs/">Open packs</a>
-    <a class="pack-button ghost small" href="/packs/binder.html">My binder</a>
-  </div>
+  <div id="packTabs" data-active="profile"></div>
   <div class="cm-wrap" id="root"><p class="cm-msg">Loading...</p></div>
 </main>
 
@@ -54,8 +50,8 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=27"></script>
-<script src="/packs/community-common.js?v=3"></script>
+<script src="/packs/packs-common.js?v=29"></script>
+<script src="/packs/community-common.js?v=4"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = CM.esc;
@@ -253,6 +249,7 @@ $("mSave").addEventListener("click", async () => {
   $("mSave").disabled = true; $("mErr").textContent = "";
   try {
     await CM.api("", { action: "list", kind: pick.kind, items: [...pick.sel.values()].map(i => ({ pack: i.pack, card: i.id })) });
+    if (pick.kind === "want") PM.loadWish();
     closeModal(); await load();
   } catch (e) { $("mErr").textContent = e.message; $("mSave").disabled = false; }
 });

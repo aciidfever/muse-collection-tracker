@@ -132,6 +132,7 @@ const CM = (() => {
       if (img.complete) check(); else img.addEventListener("load", check);
       btn.addEventListener("click", () => { const p = packById(btn.dataset.pack); if (p) PM.viewCard(p, btn.dataset.rel); });
     });
+    PM.paintHearts(root);
   }
   const cardLabel = (packId, key) => { const p = packById(packId); return p ? PM.cardName(split(key).rel, p) : "a card"; };
   const packLabel = packId => { const p = packById(packId); return p ? p.title : packId; };

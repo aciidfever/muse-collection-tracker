@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/packs/community.css?v=2">
+  <link rel="stylesheet" href="/packs/community.css?v=3">
   <script defer crossorigin="anonymous" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
   <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
 </head>
@@ -34,13 +34,9 @@
 </header>
 
 <main class="packs-page">
+  <div id="packTabs" data-active="community"></div>
   <section class="packs-intro">
     <h1>Card <span>Community</span></h1>
-    <div class="cm-btns">
-      <a class="pack-button" href="/packs/">Open packs</a>
-      <a class="pack-button ghost" href="/packs/binder.html">Binder</a>
-      <a class="pack-button ghost" href="/packs/profile.html">My profile</a>
-    </div>
     <p>Meet other collectors, see what they're pulling and find people to trade with.</p>
   </section>
 
@@ -80,8 +76,8 @@
   </div>
 </main>
 
-<script src="/packs/packs-common.js?v=27"></script>
-<script src="/packs/community-common.js?v=3"></script>
+<script src="/packs/packs-common.js?v=29"></script>
+<script src="/packs/community-common.js?v=4"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = CM.esc;

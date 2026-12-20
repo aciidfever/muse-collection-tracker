@@ -50,6 +50,71 @@ const PM = (() => {
     counts = readLocal();
   }
 
+  /* ---------- the pages bar (Packs / Binder / Community / Profile) ---------- */
+  const TAB_ICONS = {
+    home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/>',
+    packs: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 8h12"/>',
+    binder: '<rect x="4" y="4" width="12" height="16" rx="2"/><path d="M16 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-3"/>',
+    community: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.6.3 4.5 2.4 4.5 5.8"/>',
+    profile: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/>'
+  };
+  function mountTabs() {
+    const host = document.getElementById("packTabs");
+    if (!host) return;
+    let active = host.dataset.active || "";
+    if (active === "profile" && /[?&]u=/.test(location.search)) active = "community";
+    const items = [["home", "Home", "/index.html"], ["packs", "Packs", "/packs/"], ["binder", "Binder", "/packs/binder.html"], ["community", "Community", "/packs/community.html"], ["profile", "Profile", "/packs/profile.html"]];
+    host.className = "ptabs";
+    host.innerHTML = items.map(([k, label, href]) => `<a class="ptab${k === active ? " active" : ""}" href="${href}"${k === active ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_ICONS[k]}</svg><span>${label}</span></a>`).join("");
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountTabs); else mountTabs();
+
+  /* ---------- wishlist (hearts) ---------- */
+  const wish = new Map();            // "pack\u0000rel" -> {pack, card}
+  const wkey = (pack, rel) => pack + "\u0000" + rel;
+  const isWished = (p, rel) => wish.has(wkey(p.id, rel));
+  async function loadWish() {
+    wish.clear();
+    if (!signedIn) return;
+    try {
+      const t = await token();
+      const r = await fetch("/api/card-community?action=profile", { headers: { Authorization: "Bearer " + t } });
+      const d = await r.json();
+      if (d && d.success) (d.want || []).forEach(i => wish.set(wkey(i.pack, i.card), { pack: i.pack, card: i.card }));
+    } catch (e) { /* wishlist just stays empty */ }
+    paintHearts();
+  }
+  function paintHearts(root) {
+    (root || document).querySelectorAll(".coll[data-pack][data-rel]").forEach(b => {
+      const on = wish.has(wkey(b.dataset.pack, b.dataset.rel));
+      let h = b.querySelector(".coll-heart");
+      if (on && !h) { h = document.createElement("span"); h.className = "coll-heart"; h.textContent = "\u2665"; h.setAttribute("aria-label", "On your wishlist"); b.appendChild(h); }
+      else if (!on && h) h.remove();
+    });
+  }
+  // returns {ok, on, error}
+  async function toggleWish(p, rel) {
+    const k = wkey(p.id, rel), had = wish.has(k);
+    if (!had && wish.size >= 60) return { ok: false, on: false, error: "Your wishlist is full (60 cards)." };
+    if (had) wish.delete(k); else wish.set(k, { pack: p.id, card: rel });
+    paintHearts();
+    try {
+      const t = await token();
+      const r = await fetch("/api/card-community", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + t },
+        body: JSON.stringify({ action: "list", kind: "want", items: [...wish.values()] })
+      });
+      const d = await r.json();
+      if (!r.ok || !d.success) throw new Error((d && d.error) || "failed");
+      return { ok: true, on: !had };
+    } catch (e) {
+      if (had) wish.set(k, { pack: p.id, card: rel }); else wish.delete(k);
+      paintHearts();
+      return { ok: false, on: had, error: String(e.message || "Couldn't save your wishlist.") };
+    }
+  }
+
   const listeners = [];
   const onUpdate = fn => listeners.push(fn);
   let myUsername = null;
@@ -78,6 +143,7 @@ const PM = (() => {
       }
     } catch (e) { console.error("Sign-in failed to load:", e); signedIn = false; }
     await loadCounts();
+    loadWish();
   }
 
   /* ---------- the log in / profile picture on the nav bar ---------- */
@@ -198,7 +264,7 @@ const PM = (() => {
   function renderGrid(el, p) {
     el.innerHTML = allCards(p).map(rel => {
       const n = countOf(p, rel);
-      return `<button type="button" class="coll r-${richRarity(rel)}${n ? "" : " missing"}" data-rel="${esc(rel)}" aria-label="${esc(cardName(rel, p))}">
+      return `<button type="button" class="coll r-${richRarity(rel)}${n ? "" : " missing"}" data-pack="${esc(p.id)}" data-rel="${esc(rel)}" aria-label="${esc(cardName(rel, p))}">
         <img loading="lazy" alt="" src="${esc(fileUrl(p, rel))}">
         ${n > 1 ? `<span class="coll-badge">x${n}</span>` : ""}
       </button>`;
@@ -209,6 +275,7 @@ const PM = (() => {
       if (img.complete) check(); else img.addEventListener("load", check);
       btn.addEventListener("click", () => viewCard(p, btn.dataset.rel));
     });
+    paintHearts(el);
   }
   const richRarity = rel => rarityOf(rel);
 
@@ -283,6 +350,19 @@ const PM = (() => {
       g.addEventListener("click", () => PMTrade.gift(p, rel, back));
       actions.appendChild(g);
     }
+    if (signedIn) {
+      const w = document.createElement("button");
+      w.type = "button"; w.className = "cv-act cv-wish";
+      const label = () => { w.classList.toggle("on", isWished(p, rel)); w.innerHTML = isWished(p, rel) ? "&#9829; On your wishlist" : "&#9825; Add to wishlist"; };
+      label();
+      w.addEventListener("click", async () => {
+        w.disabled = true;
+        const res = await toggleWish(p, rel);
+        w.disabled = false; label();
+        if (!res.ok) { w.textContent = res.error; setTimeout(label, 2500); }
+      });
+      actions.appendChild(w);
+    }
     const owners = viewer.querySelector(".cv-owners");
     owners.textContent = "Loading...";
     try {
@@ -352,6 +432,13 @@ const PM = (() => {
     .nav-account button:hover { background: #a51d29; border-color: #a51d29; color: white; }
     .auth-note { color: var(--text-secondary); font-size: .85rem; text-align: center; margin: 0 auto 18px; max-width: 460px; }
     .auth-note .link-button { display: inline; padding: 0; color: #f5c542; text-decoration: underline; }
+    .ptabs { width: 100%; box-sizing: border-box; display: flex; justify-content: space-between; gap: 4px; max-width: 640px; margin: 0 auto 24px; padding: 8px; background: #0e1210; border: 1px solid #1f2a24; border-radius: 22px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+    .ptab { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 14px; border-radius: 16px; border: 1px solid transparent; color: #8a948e; text-decoration: none; font: 600 .78rem "DM Sans", sans-serif; }
+    .ptab:hover { color: #e8ece9; }
+    .ptab.active { color: #fff; background: rgba(165,29,41,.22); border-color: rgba(165,29,41,.55); }
+    .ptab.active::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 26px; height: 3px; border-radius: 3px; background: #f5c542; transform: translateX(-50%); }
+    .ptab svg { display: block; }
+    @media (max-width: 600px) { .ptabs { position: fixed; left: 10px; right: 10px; bottom: 10px; width: auto; margin: 0; z-index: 900; border-radius: 20px; padding: 6px; background: rgba(14,18,16,.96); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); } body { padding-bottom: 100px; } .ptab { font-size: .7rem; padding: 10px 2px 13px; } .ptab svg { width: 22px; height: 22px; } }
     .coll { position: relative; width: min(100px, 27vw); aspect-ratio: 5 / 7; border-radius: 8px; border: 2px solid var(--border-color); overflow: visible; background: #050505; padding: 0; cursor: pointer; font: inherit; }
     .coll.wide { aspect-ratio: 7 / 5; }
     .coll.sq { aspect-ratio: 1 / 1; }
@@ -362,6 +449,13 @@ const PM = (() => {
     .coll.r-sticker img { object-fit: contain; }
     .coll.missing { border-color: #333; }
     .coll.missing img { opacity: .18; filter: grayscale(1); }
+    .coll-heart { position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 50%; background: #fff; color: #e0245e; font-size: .8rem; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.6); pointer-events: none; z-index: 2; }
+    .cv-actions { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .cv-actions:empty { display: none; }
+    .cv-act { background: #1b1b1b; color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 999px; padding: 8px 16px; font: 700 .8rem "DM Sans", sans-serif; cursor: pointer; }
+    .cv-act:hover { background: var(--red-primary); border-color: var(--red-primary); }
+    @media (max-width: 600px) { .cv-actions { justify-content: center; } }
+    .cv-wish.on { background: #e0245e; border-color: #e0245e; color: #fff; }
     .coll-badge { position: absolute; right: -7px; bottom: -7px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: #fff; color: #111; font: 800 .75rem "DM Sans", sans-serif; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.6); }
 
     .cv { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,.88); overflow-y: auto; display: flex; padding: 16px 12px; }
@@ -451,5 +545,5 @@ const PM = (() => {
 
   const versionOwned = (p, rel, back) => { const i = versionsOf(p, rel).indexOf(back || null); return i >= 0 && versionCount(p, rel, i) > 0; };
 
-  return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, versionCount, versionOwned, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard, addOpened, openedCount };
+  return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, versionCount, versionOwned, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard, addOpened, openedCount, paintHearts, isWished, toggleWish, loadWish };
 })();
