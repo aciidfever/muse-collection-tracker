@@ -65,9 +65,35 @@ const PM = (() => {
     if (active === "profile" && /[?&]u=/.test(location.search)) active = "community";
     const items = [["home", "Home", "/index.html"], ["packs", "Packs", "/packs/"], ["binder", "Binder", "/packs/binder.html"], ["community", "Community", "/packs/community.html"], ["profile", "Profile", "/packs/profile.html"]];
     host.className = "ptabs";
-    host.innerHTML = items.map(([k, label, href]) => `<a class="ptab${k === active ? " active" : ""}" href="${href}"${k === active ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_ICONS[k]}</svg><span>${label}</span></a>`).join("");
+    host.innerHTML = items.map(([k, label, href]) => `<a class="ptab${k === active ? " active" : ""}" data-k="${k}" href="${href}"${k === active ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_ICONS[k]}</svg><span>${label}</span></a>`).join("");
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountTabs); else mountTabs();
+
+  // slide a row of tabs sideways without moving the page up or down
+  function scrollTabTo(box, el, smooth) {
+    if (!box || !el) return;
+    const b = box.getBoundingClientRect(), e = el.getBoundingClientRect();
+    box.scrollTo({ left: box.scrollLeft + (e.left - b.left) - (b.width - e.width) / 2, behavior: smooth ? "smooth" : "auto" });
+  }
+
+  // the little number on the Binder button when a trade or gift is waiting
+  async function updateTabDot() {
+    const tab = document.querySelector('.ptab[data-k="binder"]');
+    if (!tab || !signedIn) return;
+    try {
+      const t = await token();
+      const r = await fetch("/api/card-trading", { headers: { Authorization: "Bearer " + t } });
+      const s = await r.json();
+      if (!s || !s.success) return;
+      let sg = "", st = [];
+      try { sg = localStorage.getItem("pmGiftSeen") || ""; st = JSON.parse(localStorage.getItem("pmTradesSeen") || "[]"); } catch (e) {}
+      const n = (s.incoming || []).length + (s.received || []).filter(g => String(g.at) > sg).length + (s.resolved || []).filter(x => !st.includes(x.id)).length;
+      let d = tab.querySelector(".ptab-dot");
+      if (!n) { if (d) d.remove(); return; }
+      if (!d) { d = document.createElement("span"); d.className = "ptab-dot"; tab.appendChild(d); }
+      d.textContent = n;
+    } catch (e) {}
+  }
 
   /* ---------- wishlist (hearts) ---------- */
   const wish = new Map();            // "pack\u0000rel" -> {pack, card}
@@ -88,7 +114,7 @@ const PM = (() => {
     (root || document).querySelectorAll(".coll[data-pack][data-rel]").forEach(b => {
       const on = wish.has(wkey(b.dataset.pack, b.dataset.rel));
       let h = b.querySelector(".coll-heart");
-      if (on && !h) { h = document.createElement("span"); h.className = "coll-heart"; h.textContent = "\u2665"; h.setAttribute("aria-label", "On your wishlist"); b.appendChild(h); }
+      if (on && !h) { h = document.createElement("span"); h.className = "coll-heart"; h.innerHTML = '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'; h.setAttribute("aria-label", "On your wishlist"); b.appendChild(h); }
       else if (!on && h) h.remove();
     });
   }
@@ -143,7 +169,10 @@ const PM = (() => {
       }
     } catch (e) { console.error("Sign-in failed to load:", e); signedIn = false; }
     await loadCounts();
+    document.documentElement.classList.toggle("pm-in", signedIn);
     loadWish();
+    updateTabDot();
+    setInterval(updateTabDot, 60000);
   }
 
   /* ---------- the log in / profile picture on the nav bar ---------- */
@@ -273,7 +302,7 @@ const PM = (() => {
       const img = btn.querySelector("img");
       const check = () => { if (img.naturalWidth > img.naturalHeight * 1.05) btn.classList.add("wide"); else if (Math.abs(img.naturalWidth - img.naturalHeight) <= img.naturalHeight * 0.05) btn.classList.add("sq"); };
       if (img.complete) check(); else img.addEventListener("load", check);
-      btn.addEventListener("click", () => viewCard(p, btn.dataset.rel));
+      btn.addEventListener("click", () => viewCard(p, btn.dataset.rel, navFrom(btn, () => p)));
     });
     paintHearts(el);
   }
@@ -311,6 +340,10 @@ const PM = (() => {
           <div class="cv-owners"></div>
         </div>
       </div>`;
+    viewer.insertAdjacentHTML("beforeend", '<button type="button" class="cv-side cv-sprev" aria-label="Previous card">&#10094;</button><button type="button" class="cv-side cv-snext" aria-label="Next card">&#10095;</button>');
+    viewer.querySelector(".cv-sprev").addEventListener("click", () => stepCard(-1));
+    viewer.querySelector(".cv-snext").addEventListener("click", () => stepCard(1));
+    document.addEventListener("keydown", e => { if (viewer.hidden) return; if (e.key === "ArrowLeft") stepCard(-1); else if (e.key === "ArrowRight") stepCard(1); });
     document.body.appendChild(viewer);
     const close = () => { viewer.hidden = true; document.body.style.overflow = ""; };
     viewer.querySelector(".cv-close").addEventListener("click", close);
@@ -353,7 +386,7 @@ const PM = (() => {
     if (signedIn) {
       const w = document.createElement("button");
       w.type = "button"; w.className = "cv-act cv-wish";
-      const label = () => { w.classList.toggle("on", isWished(p, rel)); w.innerHTML = isWished(p, rel) ? "&#9829; On your wishlist" : "&#9825; Add to wishlist"; };
+      const label = () => { w.classList.toggle("on", isWished(p, rel)); w.innerHTML = isWished(p, rel) ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> On your wishlist' : '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> Add to wishlist'; };
       label();
       w.addEventListener("click", async () => {
         w.disabled = true;
@@ -399,7 +432,22 @@ const PM = (() => {
     }
   }
 
-  async function viewCard(p, rel) {
+  // the cards sitting next to a tapped card, so the viewer can step through them
+  function navFrom(btn, resolve) {
+    const els = [...btn.parentElement.querySelectorAll(".coll[data-rel]")];
+    const items = [], at = [];
+    els.forEach(b => { const q = resolve(b.dataset.pack); if (q) { if (b === btn) at.push(items.length); items.push({ p: q, rel: b.dataset.rel }); } });
+    return { items, i: at.length ? at[0] : 0 };
+  }
+  let vnav = null;
+  function stepCard(d) {
+    if (!vnav || viewer.hidden) return;
+    const n = vnav.i + d;
+    if (n < 0 || n >= vnav.items.length) return;
+    viewCard(vnav.items[n].p, vnav.items[n].rel, { items: vnav.items, i: n });
+  }
+  async function viewCard(p, rel, nav) {
+    vnav = nav && nav.items && nav.items.length > 1 ? nav : null;
     if (!viewer) buildViewer();
     const card = viewer.querySelector("#cvCard");
     const src = fileUrl(p, rel);
@@ -418,6 +466,9 @@ const PM = (() => {
     const rEl = viewer.querySelector(".cv-rarity");
     rEl.textContent = r;
     rEl.className = "cv-rarity r-" + r;
+    viewer.querySelector(".cv-sprev").style.display = vnav ? "" : "none";
+    viewer.querySelector(".cv-snext").style.display = vnav ? "" : "none";
+    if (vnav) { viewer.querySelector(".cv-sprev").disabled = vnav.i === 0; viewer.querySelector(".cv-snext").disabled = vnav.i === vnav.items.length - 1; }
     viewer.hidden = false;
     document.body.style.overflow = "hidden";
     viewer.scrollTop = 0;
@@ -449,12 +500,15 @@ const PM = (() => {
     .coll.r-sticker img { object-fit: contain; }
     .coll.missing { border-color: #333; }
     .coll.missing img { opacity: .18; filter: grayscale(1); }
+    .ptab-dot { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #f5c542; color: #111; font: 800 .68rem "DM Sans", sans-serif; display: flex; align-items: center; justify-content: center; }
     .coll-heart { position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 50%; background: #fff; color: #e0245e; font-size: .8rem; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.6); pointer-events: none; z-index: 2; }
     .cv-actions { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
     .cv-actions:empty { display: none; }
     .cv-act { background: #1b1b1b; color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 999px; padding: 8px 16px; font: 700 .8rem "DM Sans", sans-serif; cursor: pointer; }
     .cv-act:hover { background: var(--red-primary); border-color: var(--red-primary); }
     @media (max-width: 600px) { .cv-actions { justify-content: center; } }
+    .cv-wish { display: inline-flex; align-items: center; gap: 6px; }
+    .coll-heart svg { display: block; }
     .cv-wish.on { background: #e0245e; border-color: #e0245e; color: #fff; }
     .coll-badge { position: absolute; right: -7px; bottom: -7px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: #fff; color: #111; font: 800 .75rem "DM Sans", sans-serif; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.6); }
 
@@ -475,6 +529,24 @@ const PM = (() => {
     .cv-back { transform: rotateY(180deg); background: #1a0b0d; border: 0; }
     .cv-backart { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; transform: translate(-50%, -50%); background: center / cover no-repeat; }
     .cv-card.wide .cv-backart { width: 71.4286%; height: 140%; transform: translate(-50%, -50%) rotate(90deg); }
+    .cv-side { position: fixed; top: 50%; transform: translateY(-50%); z-index: 2; width: 46px; height: 64px; border: 1px solid var(--border-color); background: rgba(20,20,20,.85); color: #fff; font-size: 1.3rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .cv-sprev { left: 0; border-radius: 0 14px 14px 0; border-left: 0; }
+    .cv-snext { right: 0; border-radius: 14px 0 0 14px; border-right: 0; }
+    .cv-side:hover:not(:disabled) { background: var(--red-primary); border-color: var(--red-primary); }
+    .cv-side:disabled { opacity: .25; cursor: default; }
+    @media (max-width: 600px) {
+      html.pm-in .site-header { display: none; }
+      .cv { padding: 8px 6px; }
+      .cv-panel { padding: 34px 12px 16px; gap: 12px; }
+      .cv-hint { margin-bottom: 8px; }
+      .cv-nav { margin-top: 10px; }
+      .cv-card { width: min(250px, 62vw, max(150px, calc((100vh - 360px) * .714))); width: min(250px, 62vw, max(150px, calc((100dvh - 360px) * .714))); }
+      .cv-card.wide { width: min(350px, 82vw, max(200px, calc((100dvh - 360px) * 1.4))); }
+      .cv-card.sq { width: min(300px, 76vw, max(150px, calc(100dvh - 360px))); }
+      .cv-name { font-size: 1.3rem; }
+      .cv-you { margin-top: 8px; }
+      .cv-side { width: 34px; height: 54px; }
+    }
     .cv-hint { color: var(--text-secondary); font-size: .8rem; margin-bottom: 14px; }
     .cv-nav { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 16px; }
     .cv-arrow { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border-color); background: #1b1b1b; color: var(--text-primary); font-size: 1.2rem; cursor: pointer; }
@@ -545,5 +617,5 @@ const PM = (() => {
 
   const versionOwned = (p, rel, back) => { const i = versionsOf(p, rel).indexOf(back || null); return i >= 0 && versionCount(p, rel, i) > 0; };
 
-  return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, versionCount, versionOwned, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard, addOpened, openedCount, paintHearts, isWished, toggleWish, loadWish };
+  return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, versionCount, versionOwned, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard, addOpened, openedCount, paintHearts, isWished, toggleWish, loadWish, scrollTabTo, updateTabDot, navFrom };
 })();

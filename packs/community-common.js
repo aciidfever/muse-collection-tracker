@@ -130,7 +130,7 @@ const CM = (() => {
       const img = btn.querySelector("img");
       const check = () => { if (img.naturalWidth > img.naturalHeight * 1.05) btn.classList.add("wide"); else if (Math.abs(img.naturalWidth - img.naturalHeight) <= img.naturalHeight * 0.05) btn.classList.add("sq"); };
       if (img.complete) check(); else img.addEventListener("load", check);
-      btn.addEventListener("click", () => { const p = packById(btn.dataset.pack); if (p) PM.viewCard(p, btn.dataset.rel); });
+      btn.addEventListener("click", () => { const p = packById(btn.dataset.pack); if (p) PM.viewCard(p, btn.dataset.rel, PM.navFrom(btn, packById)); });
     });
     PM.paintHearts(root);
   }

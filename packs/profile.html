@@ -50,8 +50,8 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=29"></script>
-<script src="/packs/community-common.js?v=4"></script>
+<script src="/packs/packs-common.js?v=30"></script>
+<script src="/packs/community-common.js?v=5"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = CM.esc;
@@ -144,7 +144,7 @@ function drawTab() {
     const fill = first => {
       el.querySelectorAll(".pf-pill").forEach((b, i) => {
         b.classList.toggle("active", i === binderPack);
-        if (i === binderPack) b.scrollIntoView({ inline: "center", block: "nearest", behavior: first ? "auto" : "smooth" });
+        if (i === binderPack) PM.scrollTabTo($("pPills"), b, !first);
       });
       $("pPrev").disabled = binderPack === 0;
       $("pNext").disabled = binderPack === packs.length - 1;

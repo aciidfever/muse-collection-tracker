@@ -361,7 +361,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=29"></script>
+<script src="/packs/packs-common.js?v=30"></script>
 <script>
 /* =====================================================
    SETTINGS
@@ -589,6 +589,7 @@ function showPicker() {
   pickerEl.hidden = false;
   $("introHead").hidden = false;
   $("allPacksBtn").hidden = true;
+  $("introText").hidden = false;
   $("bonusBanner").hidden = true;
   $("introText").textContent = "Pick a pack to open. Tap a card to flip it, tap again for the next one.";
 }
@@ -613,8 +614,8 @@ async function openPack(p) {
   summaryEl.hidden = true;
   stageEl.hidden = false;
   $("introHead").hidden = true;
-  $("allPacksBtn").hidden = false;
-  $("introText").textContent = p.title;
+  $("allPacksBtn").hidden = true;
+  $("introText").hidden = true;
   const bn = $("bonusBanner");
   if (bonusOn) { const b = BONUS[p.id]; bn.innerHTML = `<b>${esc(b.title)}</b><span>${esc(b.text)}</span>`; bn.hidden = false; }
   else { bn.hidden = true; bn.innerHTML = ""; }
