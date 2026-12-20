@@ -1670,6 +1670,16 @@
         "Legendary/gif05.gif": "Dom doing lines off models' tits",
         "Legendary/gif06.gif": "Did you have to say it?!"
       }
+    },
+    {
+      "id": "Lyrics Pack",
+      "title": "Lyrics Pack",
+      "virtual": "lyrics",
+      "cover": "Cover.jpg",
+      "cards": {
+        "lyrics": []
+      },
+      "names": {}
     }
   ]
 }

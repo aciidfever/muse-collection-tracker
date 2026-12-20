@@ -416,6 +416,7 @@ function cardName(rel) {
 }
 
 function totalCards(p) {
+  if (p.virtual) return 0;
   return Object.values(p.cards).reduce((n, list) => n + list.length, 0);
 }
 
@@ -441,7 +442,25 @@ function pickCard(p, forceRarity, skip) {
   return { backRel, rel, name: (p.names && p.names[rel]) || cardName(rel), image: fileUrl(p, rel), rarity, back };
 }
 
+// Lyrics Pack: 3 lyric cards from any album; each one counts for its own album
+const LYRICS_PACK_SIZE = 3;
+function buildLyricsPack() {
+  const pool = [];
+  for (const p of packs) if (!p.virtual && !p.soon) for (const rel of (p.cards.lyrics || [])) pool.push({ p, rel });
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const seen = new Set();
+  return pool.slice(0, LYRICS_PACK_SIZE).map(({ p, rel }) => {
+    const backRel = (p.stickerBacks && p.stickerBacks[rel]) || null;
+    const c = { packId: p.id, backRel, rel, name: (p.names && p.names[rel]) || cardName(rel), image: fileUrl(p, rel), rarity: "lyrics", back: backRel ? fileUrl(p, backRel) : null };
+    const k = p.id + "|" + PM.keyOf(rel, backRel);
+    c.isNew = !PM.versionOwned(p, rel, backRel) && !seen.has(k);
+    seen.add(k);
+    return c;
+  });
+}
+
 function buildPack(p) {
+  if (p.virtual === "lyrics") return buildLyricsPack();
   const cards = [], seen = new Set();
   const b = BONUS[p.id];
   bonusOn = !!(b && (p.cards.legendary || []).length && Math.random() < b.chance);
@@ -532,7 +551,7 @@ function onTap() {
   if (!el.classList.contains("flipped")) {
     el.classList.add("flipped");
     if (index === 0) PM.addOpened(current.id);
-    PM.addPull(current.id, PM.keyOf(pack[index].rel, pack[index].backRel));
+    PM.addPull(pack[index].packId || current.id, PM.keyOf(pack[index].rel, pack[index].backRel));
     if (pack[index].isNew) $("newTag").classList.add("show");
     hint.textContent = index === pack.length - 1 ? "Tap to see your whole pull" : "Tap for the next card";
     const rot = $("rot");
@@ -609,8 +628,11 @@ function showModal(p) {
   const total = totalCards(p);
   $("mArt").style.backgroundImage = p.cover ? `url('${fileUrl(p, p.cover)}')` : "";
   $("mTitle").textContent = p.title;
-  $("mCount").innerHTML = `<b>${PM.ownedCount(p)}</b> / ${total} collected<br><b>${PM.masterOwned(p)}</b> / ${PM.masterTotal(p)} master set`;
-  PM.renderGrid($("mGrid"), p);
+  if (p.virtual) { $("mCount").textContent = "3 lyric cards from any album. Each one counts for its own album."; $("mGrid").innerHTML = ""; }
+  else {
+    $("mCount").innerHTML = `<b>${PM.ownedCount(p)}</b> / ${total} collected<br><b>${PM.masterOwned(p)}</b> / ${PM.masterTotal(p)} master set`;
+    PM.renderGrid($("mGrid"), p);
+  }
   modal.hidden = false;
   document.body.style.overflow = "hidden";
   modal.scrollTop = 0;
@@ -625,7 +647,7 @@ function renderPicker() {
   const grid = $("packGrid");
   if (!packs.length) { grid.innerHTML = '<p class="pack-msg">No packs yet. Check back soon.</p>'; return; }
   grid.innerHTML = packs.map((p, i) => {
-    const count = p.soon ? 0 : totalCards(p);
+    const count = p.soon ? 0 : (p.virtual ? 1 : totalCards(p));
     const art = p.cover
       ? `<div class="pack-art" style="background-image:url('${esc(fileUrl(p, p.cover))}')"></div>`
       : `<div class="pack-art"><img src="/images/muse-archive-icon.png" alt=""></div>`;
@@ -633,7 +655,7 @@ function renderPicker() {
       <button class="pack-tile" type="button" data-i="${i}" ${count ? "" : "disabled"}>
         ${art}
         <div class="pack-name">${esc(p.title)}</div>
-        <div class="pack-meta">${count ? PM.ownedCount(p) + " / " + count + " collected<br>" + PM.masterOwned(p) + " / " + PM.masterTotal(p) + " master set" : "Coming soon"}</div>
+        <div class="pack-meta">${p.virtual ? "3 lyric cards from any album" : count ? PM.ownedCount(p) + " / " + count + " collected<br>" + PM.masterOwned(p) + " / " + PM.masterTotal(p) + " master set" : "Coming soon"}</div>
       </button>`;
   }).join("");
   grid.querySelectorAll(".pack-tile").forEach(btn =>
