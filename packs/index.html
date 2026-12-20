@@ -133,9 +133,8 @@
     /* NEW tag */
     .new-tag { display: inline-block; background: #fff; color: #111; font: 800 .75rem "DM Sans", sans-serif; letter-spacing: .16em; padding: 5px 12px; border-radius: 999px; margin-bottom: 14px; visibility: hidden; }
     #cardSlot { position: relative; }
-    #newTag { position: absolute; top: -34px; left: 0; right: 0; margin: 0 auto; width: max-content; z-index: 3; }
-    .stage-top { transition: transform .2s ease; }
-    .stage.has-new .stage-top { transform: translateY(-32px); }
+    .card-holder { position: relative; width: max-content; margin: 0 auto; }
+    #newTag { position: absolute; top: -33px; left: 0; margin: 0; z-index: 3; background: #fff; color: #111; }
     @media (min-width: 601px) { .stage { margin-top: 44px; } }
     @media (max-width: 600px) {
       /* centre the counter, card and hint between the top of the screen and the bottom bar */
@@ -291,6 +290,15 @@
     .modal .pack-button { margin-bottom: 26px; }
     .modal-sub { font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-secondary); font-weight: 700; margin-bottom: 14px; }
     @media (min-width: 900px) { .modal-panel { max-width: 800px; } .modal-grid .coll { width: calc((100% - 50px) / 6); } }
+    .rates { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin: -8px 0 26px; }
+    .rate { background: #0b0b0b; border: 1px solid var(--border-color); border-radius: 12px; padding: 9px 6px; display: flex; flex-direction: column; gap: 3px; align-items: center; }
+    .rate-name { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--text-secondary); }
+    .rate b { color: #fff; font-size: 1.05rem; }
+    .rate.r-rare .rate-name { color: #6aa9ee; } .rate.r-legendary .rate-name { color: #f5c542; } .rate.r-sticker .rate-name { color: #b57bff; } .rate.r-lyrics .rate-name { color: #4cc3ff; }
+    .rates:empty { display: none; }
+    @media (max-width: 600px) { .rates { grid-template-columns: repeat(2, 1fr); } }
+    .rates-side { display: none; }
+    @media (min-width: 1000px) { .stage { position: relative; } .rates-side:not(:empty) { display: flex; flex-direction: column; gap: 8px; position: absolute; left: max(24px, calc(50% - 560px)); top: 30px; width: 120px; } .rates-side .rate { align-items: flex-start; padding: 9px 12px; } }
     .modal-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
     /* custom card backs */
     .face.back.has-art { background-size: cover; background-position: center; border: 0; }
@@ -322,17 +330,7 @@
 <main class="packs-page">
 
   <div id="packTabs" data-active="packs"></div>
-  <section class="packs-intro" id="intro">
-    <div id="introHead">
-      <p class="eyebrow">TRY YOUR LUCK</p>
-      <h1>Muse <span>Card Packs</span></h1>
-    </div>
-    <div class="intro-btns">
-      <button class="pack-button" id="allPacksBtn" type="button" hidden>All packs</button>
-    </div>
-    <p id="introText">Pick a pack to open. Tap a card to flip it, tap again for the next one.</p>
-    <div class="bonus-banner" id="bonusBanner" hidden></div>
-  </section>
+  <div id="intro"><div class="bonus-banner" id="bonusBanner" hidden></div></div>
 
   <!-- choose a pack -->
   <section class="picker" id="picker">
@@ -342,6 +340,7 @@
 
   <!-- one card at a time -->
   <section class="stage" id="stage" hidden>
+    <aside class="rates-side" id="ratesSide"></aside>
     <div class="stage-top">
       <div class="counter" id="counter" style="width:100%;text-align:center"></div>
     </div>
@@ -369,12 +368,13 @@
     <div class="modal-title" id="mTitle"></div>
     <div class="modal-count" id="mCount"></div>
     <button class="pack-button" id="mOpen" type="button">Open a pack</button>
+    <div class="rates" id="mRates"></div>
     <div class="modal-sub">Cards in this pack</div>
     <div class="modal-grid" id="mGrid"></div>
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=35"></script>
+<script src="/packs/packs-common.js?v=36"></script>
 <script>
 /* =====================================================
    SETTINGS
@@ -510,7 +510,7 @@ function cardHTML(card, sideways) {
     ? `<div class="face back has-art" style="background-image:url('${esc(card.back)}')"></div>`
     : `<div class="face back"><img src="/images/muse-archive-icon.png" alt=""></div>`;
   return `
-    <div class="new-tag" id="newTag">NEW</div>
+    <div class="card-holder"><div class="new-tag" id="newTag">NEW</div>
     <div class="card-rot${card.sq ? " sq" : ""}" id="rot" data-sideways="${sideways ? 1 : 0}">
       <div class="card-wrap enter r-${esc(card.rarity)}" id="card" role="button" tabindex="0" aria-label="Card, tap to flip">
         <div class="card-inner">
@@ -519,7 +519,7 @@ function cardHTML(card, sideways) {
           </div>
         </div>
       </div>
-    </div>`;
+    </div></div>`;
 }
 
 // a card is "sideways" if its picture is wider than it is tall
@@ -544,7 +544,6 @@ function showCard() {
   const card = pack[index];
   const myId = ++renderId;
   busy = true;
-  $("stage").classList.remove("has-new");
   counter.textContent = `${index + 1} / ${pack.length}`;
   hint.textContent = "Tap the card to flip it";
   // make sure the back is loaded too so it doesn't pop in
@@ -567,7 +566,7 @@ function onTap() {
     el.classList.add("flipped");
     if (index === 0) PM.addOpened(current.id);
     PM.addPull(pack[index].packId || current.id, PM.keyOf(pack[index].rel, pack[index].backRel));
-    if (pack[index].isNew) { $("newTag").classList.add("show"); $("stage").classList.add("has-new"); }
+    if (pack[index].isNew) { $("newTag").classList.add("show"); }
     hint.textContent = index === pack.length - 1 ? "Tap to see your whole pull" : "Tap for the next card";
     const rot = $("rot");
     if (rot.dataset.sideways === "1") {
@@ -601,12 +600,7 @@ function showPicker() {
   stageEl.hidden = true;
   summaryEl.hidden = true;
   pickerEl.hidden = false;
-  $("introHead").hidden = false;
-  $("allPacksBtn").hidden = true;
-  $("intro").classList.remove("opening");
-  $("introText").hidden = false;
   $("bonusBanner").hidden = true;
-  $("introText").textContent = "Pick a pack to open. Tap a card to flip it, tap again for the next one.";
 }
 
 async function showSummary() {
@@ -628,10 +622,7 @@ async function openPack(p) {
   pickerEl.hidden = true;
   summaryEl.hidden = true;
   stageEl.hidden = false;
-  $("introHead").hidden = true;
-  $("allPacksBtn").hidden = true;
-  $("intro").classList.add("opening");
-  $("introText").hidden = true;
+  $("ratesSide").innerHTML = ratesHTML(p);
   const bn = $("bonusBanner");
   if (bonusOn) { const b = BONUS[p.id]; bn.innerHTML = `<b>${esc(b.title)}</b><span>${esc(b.text)}</span>`; bn.hidden = false; }
   else { bn.hidden = true; bn.innerHTML = ""; }
@@ -641,7 +632,26 @@ async function openPack(p) {
 
 /* ---------- pack popup ---------- */
 const modal = $("modal");
+// the chance of each kind of card turning up in a pack
+function ratesFor(p) {
+  if (p.virtual) return [];
+  const has = r => (p.cards[r] || []).length > 0;
+  const out = [];
+  if (has("common")) out.push(["common", "Common", 100]);
+  if (has("rare")) out.push(["rare", "Rare", 100]);
+  if (has("legendary")) out.push(["legendary", "Legendary", LEGENDARY_CHANCE * 100]);
+  if (has("sticker")) out.push(["sticker", "Sticker", STICKER_CHANCE * 100]);
+  if (has("lyrics")) out.push(["lyrics", "Lyrics", LYRICS_CHANCE * 100]);
+  if (BONUS[p.id] && has("legendary")) out.push(["legendary", "Legendary pack", BONUS[p.id].chance * 100]);
+  return out;
+}
+const pctText = n => (Math.round(n * 10) / 10).toString().replace(/\.0$/, "") + "%";
+function ratesHTML(p) {
+  return ratesFor(p).map(([k, label, n]) => `<div class="rate r-${k}"><span class="rate-name">${esc(label)}</span><b>${pctText(n)}</b></div>`).join("");
+}
+
 function showModal(p) {
+  $("mRates").innerHTML = ratesHTML(p);
   current = p;
   const total = totalCards(p);
   $("mArt").style.backgroundImage = p.cover ? `url('${fileUrl(p, p.cover)}')` : "";
@@ -682,7 +692,6 @@ function renderPicker() {
 
 $("againBtn").addEventListener("click", () => openPack(current));
 $("allBtn").addEventListener("click", showPicker);
-$("allPacksBtn").addEventListener("click", showPicker);
 
 fetch(MANIFEST_URL, { cache: "no-cache" })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })

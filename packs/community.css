@@ -142,15 +142,12 @@
 @keyframes pfFade { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
 .pf-fade { animation: pfFade .28s ease; }
 
-/* collapsible album progress (mobile only) */
-.pf-caret { display: none; }
-@media (max-width: 600px) {
-  .pf-tiles { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .pf-collapse { cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
-  .pf-caret { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: #1b1b1b; border: 1px solid var(--border-color); font-size: 1.5rem; line-height: 1; color: #fff; transition: transform .2s; }
-  .pf-collapse[aria-expanded="false"] .pf-caret { transform: rotate(-90deg); }
-  .pf-prog.closed { display: none; }
-}
+/* collapsible album progress */
+@media (max-width: 600px) { .pf-tiles { grid-template-columns: repeat(3, 1fr); gap: 8px; } }
+.pf-collapse { cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+.pf-caret { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: #1b1b1b; border: 1px solid var(--border-color); font-size: 1.5rem; line-height: 1; color: #fff; transition: transform .2s; }
+.pf-collapse[aria-expanded="false"] .pf-caret { transform: rotate(-90deg); }
+.pf-prog.closed { display: none; }
 
 .pf-mark { display: inline-flex; vertical-align: -2px; color: #f5c542; }
 .pf-badge i svg { display: block; }

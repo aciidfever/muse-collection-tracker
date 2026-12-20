@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/packs/community.css?v=6">
+  <link rel="stylesheet" href="/packs/community.css?v=7">
   <script defer crossorigin="anonymous" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
   <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
 </head>
@@ -50,7 +50,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=35"></script>
+<script src="/packs/packs-common.js?v=36"></script>
 <script src="/packs/community-common.js?v=7"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -127,7 +127,7 @@ function render() {
 
   const ph = $("progH"), pb = $("progBody");
   const togg = () => { const c = pb.classList.toggle("closed"); ph.setAttribute("aria-expanded", String(!c)); };
-  if (window.matchMedia("(max-width: 600px)").matches) togg();
+  togg();
   ph.addEventListener("click", togg);
   ph.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togg(); } });
   $("ptabs").addEventListener("click", e => { const b = e.target.closest(".cm-tab"); if (b) { tab = b.dataset.t; drawTab(); } });
