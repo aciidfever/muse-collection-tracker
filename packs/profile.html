@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/packs/community.css?v=1">
+  <link rel="stylesheet" href="/packs/community.css?v=2">
   <script defer crossorigin="anonymous" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
   <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
 </head>
@@ -107,8 +107,8 @@ function render() {
     <div class="pf-h">Showcase ${me ? `<button type="button" class="pack-button ghost small" id="editShow">Edit</button>` : ""}</div>
     <div id="showcase"></div>
 
-    <div class="pf-h">Album progress</div>
-    <div class="pf-prog">${albums.map(a => {
+    <div class="pf-h pf-collapse" id="progH" role="button" tabindex="0" aria-expanded="true">Album progress <span class="pf-caret">&#9662;</span></div>
+    <div class="pf-prog" id="progBody">${albums.map(a => {
       const p = a.total ? Math.round(a.owned / a.total * 100) : 0;
       return `<div class="pf-row${a.complete ? " done" : ""}"><div class="top"><div>${esc(a.pack.title)}${a.masterDone ? " ✪" : a.complete ? " ✔" : ""}</div><span>${a.owned} / ${a.total} cards &middot; ${a.mOwned} / ${a.mTotal} master</span></div><div class="pf-bar"><i style="width:${p}%"></i></div></div>`;
     }).join("")}</div>
@@ -129,6 +129,11 @@ function render() {
   CM.wire($("showcase"));
   if (me) $("editShow").addEventListener("click", editShowcase);
 
+  const ph = $("progH"), pb = $("progBody");
+  const togg = () => { const c = pb.classList.toggle("closed"); ph.setAttribute("aria-expanded", String(!c)); };
+  if (window.matchMedia("(max-width: 600px)").matches) togg();
+  ph.addEventListener("click", togg);
+  ph.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togg(); } });
   $("ptabs").addEventListener("click", e => { const b = e.target.closest(".cm-tab"); if (b) { tab = b.dataset.t; drawTab(); } });
   drawTab();
 }
@@ -139,15 +144,28 @@ function drawTab() {
   if (tab === "binder") {
     const packs = CM.realPacks();
     if (binderPack >= packs.length) binderPack = 0;
-    el.innerHTML = `<div class="pf-pills">${packs.map((p, i) => `<button type="button" class="pf-pill${i === binderPack ? " active" : ""}" data-i="${i}">${esc(p.title)}</button>`).join("")}</div><div class="pf-bcount" id="bc"></div><div class="pf-grid" id="bg"></div>`;
-    el.querySelector(".pf-pills").addEventListener("click", e => { const b = e.target.closest(".pf-pill"); if (b) { binderPack = +b.dataset.i; drawTab(); } });
-    const p = packs[binderPack], pc = data.counts[p.id] || {}, a = st.albums.find(x => x.pack.id === p.id);
-    $("bc").innerHTML = `<b>${a.owned}</b> / ${a.total} collected &middot; <b>${a.mOwned}</b> / ${a.mTotal} master set`;
-    $("bg").innerHTML = PM.allCards(p).map(rel => {
-      const n = CM.copies(pc, rel, p);
-      return CM.cardTile(p.id, rel, { cls: n ? "" : "missing", badge: n > 1 ? "x" + n : "" });
-    }).join("");
-    CM.wire($("bg"));
+    el.innerHTML = `<div class="pf-pillrow"><button type="button" class="pf-arrow" id="pPrev" aria-label="Previous album">&#9664;</button><div class="pf-pills" id="pPills">${packs.map((p, i) => `<button type="button" class="pf-pill" data-i="${i}">${esc(p.title)}</button>`).join("")}</div><button type="button" class="pf-arrow" id="pNext" aria-label="Next album">&#9654;</button></div><div class="pf-bcount" id="bc"></div><div class="pf-grid" id="bg"></div>`;
+    const fill = first => {
+      el.querySelectorAll(".pf-pill").forEach((b, i) => {
+        b.classList.toggle("active", i === binderPack);
+        if (i === binderPack) b.scrollIntoView({ inline: "center", block: "nearest", behavior: first ? "auto" : "smooth" });
+      });
+      $("pPrev").disabled = binderPack === 0;
+      $("pNext").disabled = binderPack === packs.length - 1;
+      const p = packs[binderPack], pc = data.counts[p.id] || {}, a = st.albums.find(x => x.pack.id === p.id);
+      $("bc").innerHTML = `<b>${a.owned}</b> / ${a.total} collected &middot; <b>${a.mOwned}</b> / ${a.mTotal} master set`;
+      $("bg").innerHTML = PM.allCards(p).map(rel => {
+        const n = CM.copies(pc, rel, p);
+        return CM.cardTile(p.id, rel, { cls: n ? "" : "missing", badge: n > 1 ? "x" + n : "" });
+      }).join("");
+      CM.wire($("bg"));
+      $("bg").classList.remove("pf-fade"); void $("bg").offsetWidth; $("bg").classList.add("pf-fade");
+    };
+    const go = i => { binderPack = Math.max(0, Math.min(packs.length - 1, i)); fill(); };
+    $("pPills").addEventListener("click", e => { const b = e.target.closest(".pf-pill"); if (b) go(+b.dataset.i); });
+    $("pPrev").addEventListener("click", () => go(binderPack - 1));
+    $("pNext").addEventListener("click", () => go(binderPack + 1));
+    fill(true);
   } else if (tab === "want" || tab === "trade") {
     const list = data[tab];
     const edit = me ? `<div style="text-align:center;margin-bottom:16px"><button type="button" class="pack-button ghost small" id="editList">Edit ${tab === "want" ? "wishlist" : "trade list"}</button></div>` : "";

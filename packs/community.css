@@ -129,3 +129,23 @@
 .cm-foot span { color: var(--text-secondary); font-size: .85rem; }
 .cm-err { color: #ff8a8a; font-size: .85rem; margin-top: 8px; text-align: center; }
 @media (max-width: 600px) { .packs-page { padding: 28px 14px 50px; } }
+
+/* binder arrows + smooth motion inside profile */
+.pf-pillrow { display: flex; align-items: center; gap: 8px; }
+.pf-pillrow .pf-pills { flex: 1 1 auto; min-width: 0; }
+.pf-arrow { display: none; flex: 0 0 auto; background: #151515; color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 999px; width: 40px; height: 40px; cursor: pointer; font-size: 1rem; margin-bottom: 10px; }
+.pf-arrow:hover:not(:disabled) { background: var(--red-primary); border-color: var(--red-primary); }
+.pf-arrow:disabled { opacity: .3; cursor: default; }
+@media (min-width: 900px) { .pf-arrow { display: block; } }
+@keyframes pfFade { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+.pf-fade { animation: pfFade .28s ease; }
+
+/* collapsible album progress (mobile only) */
+.pf-caret { display: none; }
+@media (max-width: 600px) {
+  .pf-tiles { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pf-collapse { cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+  .pf-caret { display: inline; transition: transform .2s; }
+  .pf-collapse[aria-expanded="false"] .pf-caret { transform: rotate(-90deg); }
+  .pf-prog.closed { display: none; }
+}

@@ -289,32 +289,40 @@ const PMTrade = (() => {
       return;
     }
     let at = Math.max(0, albums.findIndex(a => a.p.id === wantPack));
-    const draw = () => {
+    const el = show(`<h2 class="tm-title">Trade with ${esc(name)}</h2>${want}
+      <p class="tm-sub">Pick a spare ${esc(rarity)} card to give them. Only cards ${esc(name)} doesn't have yet are shown.</p>
+      <div class="tm-tabsrow">
+        <button type="button" class="tm-arrow" data-d="-1" aria-label="Previous album">&#9664;</button>
+        <div class="tm-tabs">${albums.map((x, n) => `<button type="button" class="tm-tab" data-i="${n}">${esc(x.p.title)}</button>`).join("")}</div>
+        <button type="button" class="tm-arrow" data-d="1" aria-label="Next album">&#9654;</button>
+      </div>
+      <div class="tp-grid" id="tmAlbum"></div>
+      <div class="tm-actions"><button type="button" class="tm-btn ghost" data-back>Cancel</button></div>`);
+    const grid = el.querySelector("#tmAlbum");
+    const tabs = el.querySelectorAll(".tm-tab"), arrows = el.querySelectorAll(".tm-arrow");
+    const draw = (first) => {
       const a = albums[at];
-      const el = show(`<h2 class="tm-title">Trade with ${esc(name)}</h2>${want}
-        <p class="tm-sub">Pick a spare ${esc(rarity)} card to give them. Only cards ${esc(name)} doesn't have yet are shown.</p>
-        <div class="tm-tabsrow">
-          <button type="button" class="tm-arrow" data-d="-1" aria-label="Previous album"${at === 0 ? " disabled" : ""}>&#9664;</button>
-          <div class="tm-tabs">${albums.map((x, n) => `<button type="button" class="tm-tab${n === at ? " active" : ""}" data-i="${n}">${esc(x.p.title)}</button>`).join("")}</div>
-          <button type="button" class="tm-arrow" data-d="1" aria-label="Next album"${at === albums.length - 1 ? " disabled" : ""}>&#9654;</button>
-        </div>
-        <div class="tp-grid" id="tmAlbum">${a.list.map(d => `<button type="button" class="tp-pick" data-pack="${esc(d.packId)}" data-key="${esc(d.key)}" aria-label="${esc(cardLabel(d.packId, d.key))}">${thumb(d.packId, d.key, { badge: "x" + d.count })}</button>`).join("")}</div>
-        <div class="tm-actions"><button type="button" class="tm-btn ghost" data-back>Cancel</button></div>`);
-      el.querySelector(".tm-tab.active")?.scrollIntoView({ inline: "center", block: "nearest" });
-      el.querySelectorAll(".tm-tab").forEach(b => b.addEventListener("click", () => { at = +b.dataset.i; draw(); }));
-      el.querySelectorAll(".tm-arrow").forEach(b => b.addEventListener("click", () => { at += +b.dataset.d; draw(); }));
-      el.querySelectorAll(".tp-pick").forEach(b => b.addEventListener("click", () => proposeConfirm(b.dataset.pack, b.dataset.key, wantPack, wantKey, username, displayName)));
-      el.querySelector("[data-back]").addEventListener("click", close);
-      let sx = null;
-      const grid = el.querySelector("#tmAlbum");
-      grid.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
-      grid.addEventListener("touchend", e => {
-        if (sx === null) return;
-        const dx = e.changedTouches[0].clientX - sx; sx = null;
-        if (Math.abs(dx) > 70) { const n = at + (dx < 0 ? 1 : -1); if (n >= 0 && n < albums.length) { at = n; draw(); } }
-      }, { passive: true });
+      tabs.forEach((t, n) => {
+        t.classList.toggle("active", n === at);
+        if (n === at) t.scrollIntoView({ inline: "center", block: "nearest", behavior: first ? "auto" : "smooth" });
+      });
+      arrows[0].disabled = at === 0;
+      arrows[1].disabled = at === albums.length - 1;
+      grid.innerHTML = a.list.map(d => `<button type="button" class="tp-pick" data-pack="${esc(d.packId)}" data-key="${esc(d.key)}" aria-label="${esc(cardLabel(d.packId, d.key))}">${thumb(d.packId, d.key, { badge: "x" + d.count })}</button>`).join("");
+      grid.classList.remove("tm-fade"); void grid.offsetWidth; grid.classList.add("tm-fade");
     };
-    draw();
+    tabs.forEach(b => b.addEventListener("click", () => { at = +b.dataset.i; draw(); }));
+    arrows.forEach(b => b.addEventListener("click", () => { const n = at + +b.dataset.d; if (n >= 0 && n < albums.length) { at = n; draw(); } }));
+    grid.addEventListener("click", e => { const b = e.target.closest(".tp-pick"); if (b) proposeConfirm(b.dataset.pack, b.dataset.key, wantPack, wantKey, username, displayName); });
+    el.querySelector("[data-back]").addEventListener("click", close);
+    let sx = null;
+    grid.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+    grid.addEventListener("touchend", e => {
+      if (sx === null) return;
+      const dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (Math.abs(dx) > 70) { const n = at + (dx < 0 ? 1 : -1); if (n >= 0 && n < albums.length) { at = n; draw(); } }
+    }, { passive: true });
+    draw(true);
   }
 
   function proposeConfirm(givePack, giveKey, wantPack, wantKey, username, displayName, note) {
@@ -486,6 +494,8 @@ const PMTrade = (() => {
     .tm-field { display: block; max-width: 320px; margin: 0 auto; font-size: .8rem; color: var(--text-secondary); font-weight: 600; }
     .tm-field input { display: block; width: 100%; margin-top: 6px; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: #0a0a0a; color: var(--text-primary); font: 500 1rem "DM Sans", sans-serif; }
 
+    @keyframes tmFade { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+    .tm-fade { animation: tmFade .28s ease; }
     .tp-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
     .tp-pick { background: none; border: none; padding: 0; cursor: pointer; }
     .tp-pick:hover .tp-card { outline: 2px solid #f5c542; }
