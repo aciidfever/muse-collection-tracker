@@ -922,6 +922,29 @@
         }
         }
 
+        /* UNDER CONSTRUCTION: set to false to open public profiles to everyone */
+        const PROFILE_CONSTRUCTION_MODE = true;
+        const PROFILE_ADMIN_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
+        const PROFILE_ALLOWED_USERNAMES = ["domhoward", "matthewbellamy", "chriswolstenholme"];
+
+        if (PROFILE_CONSTRUCTION_MODE) {
+          const myName = String((clerk && clerk.user && clerk.user.username) || "").toLowerCase();
+          const allowedToView =
+            currentUserId === PROFILE_ADMIN_ID ||
+            PROFILE_ALLOWED_USERNAMES.includes(myName);
+
+          if (!allowedToView) {
+            container.innerHTML = `
+              <div class="profile-error">
+                <h1>Under construction</h1>
+                <p>Member profiles are being worked on and will be back soon. Check back later!</p>
+                <a href="index.html">Return to Muse Archive</a>
+              </div>
+            `;
+            return;
+          }
+        }
+
         if (!username) {
           container.innerHTML = `
             <div class="profile-error">
