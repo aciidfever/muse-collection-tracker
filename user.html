@@ -789,6 +789,70 @@
         padding: 12px;
       }
     }
+
+    /* DARK THEME (matches dashboard) */
+    .public-profile { color: var(--text-primary); }
+    .profile-cover { background-color: var(--bg-secondary); }
+    .profile-avatar { border-color: var(--bg-main); background: var(--bg-secondary); }
+    .profile-heading h1 { color: var(--text-primary); }
+    .profile-username { color: var(--text-secondary); }
+    .follow-button { background: var(--red-primary); }
+    .follow-button:hover { background: var(--red-glow); }
+    .profile-content { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary); }
+    .profile-section-title { color: var(--text-primary); }
+    .decoration-group h3 { color: var(--text-primary); }
+    .profile-bio, .profile-favourite { color: var(--text-secondary); }
+    .profile-favourite strong { color: var(--text-primary); }
+    .profile-social-link { background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary); }
+    .profile-social-link:hover { background: var(--red-primary); color: #fff; }
+    .profile-stat { background: var(--bg-card); border: 1px solid var(--border-color); }
+    .profile-stat strong { color: var(--text-primary); }
+    .profile-stat span { color: var(--text-secondary); }
+    .profile-stat-link:hover { border-color: var(--red-primary); }
+    .profile-error { color: var(--text-secondary); }
+    .profile-error h1 { color: var(--text-primary); }
+    .profile-error a { color: var(--red-glow); }
+    .showcase-card { background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary); }
+    .showcase-card:hover { border-color: var(--red-primary); }
+    .showcase-card img { background: var(--bg-card); }
+    .showcase-card-info span { color: var(--text-secondary); }
+    .showcase-empty { grid-column: 1 / -1; margin: 0; color: var(--text-secondary); line-height: 1.6; }
+    .comment-form textarea { background: var(--bg-secondary); color: var(--text-primary); border-color: var(--border-color); }
+    .comment-form textarea:focus { border-color: var(--red-primary); }
+    .comment-character-count, .comment-date, .comments-empty { color: var(--text-secondary); }
+    .comment-submit-button { background: var(--red-primary); }
+    .comment-submit-button:hover { background: var(--red-glow); }
+    .comment-sign-in { background: var(--bg-secondary); color: var(--text-secondary); }
+    .comment-sign-in a, .comment-author, .comments-message { color: var(--red-glow); }
+    .comment-card { background: var(--bg-secondary); border: 1px solid var(--border-color); }
+    .comment-avatar { background: var(--bg-card); }
+    .comment-text { color: var(--text-primary); }
+    .comment-delete-button { background: transparent; color: var(--text-primary); border-color: var(--border-color); }
+    .comment-delete-button:hover { background: var(--bg-card); border-color: var(--red-primary); }
+
+    /* CARDS SECTION */
+    .cards-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .cards-stat { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; padding: 14px; text-align: center; }
+    .cards-stat strong { display: block; font-size: 24px; color: var(--text-primary); }
+    .cards-stat span { color: var(--text-secondary); font-size: 12px; }
+    .cards-showcase { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .cards-showcase img { width: 100%; aspect-ratio: 5 / 7; object-fit: contain; border-radius: 8px; background: var(--bg-secondary); }
+    .cards-link { display: inline-block; color: var(--red-glow); font-weight: 700; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
+    .cards-link:hover { color: #fff; }
+
+    @media (max-width: 600px) {
+      .profile-details { margin-top: -14px; }
+      .profile-content { padding: 18px; }
+      .cards-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .cards-showcase { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+
+      /* stamps and blinkies: even spacing */
+      .profile-decoration-content { padding: 14px; }
+      .stamps-gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center; justify-content: stretch; padding-top: 0; }
+      .stamps-gallery img, .stamps-gallery img[src*=".gif" i] { width: 100% !important; height: auto !important; max-width: none !important; max-height: none !important; aspect-ratio: 1; object-fit: contain !important; }
+      .blinkies-gallery { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin-top: 12px; padding-top: 0; }
+      .blinkies-gallery img { max-width: 100%; max-height: 50px; }
+    }
   </style>
 </head>
 
@@ -1177,7 +1241,7 @@
               `;
             }).join("")
           : `
-            <p class="profile-bio">
+            <p class="showcase-empty">
               This member hasn't added any showcase items yet.
             </p>
           `;
@@ -1262,6 +1326,11 @@
             <div class="showcase-grid">${showcaseHTML}</div>
           </section>
 
+          <section class="profile-content" id="cards-section" hidden>
+            <h2 class="profile-section-title">Cards</h2>
+            <div id="cards-body"></div>
+          </section>
+
           <section class="profile-content" id="comments-section">
 
             <div id="comment-form-container"></div>
@@ -1271,6 +1340,73 @@
             </div>
           </section>
         `;
+
+        // CARDS SECTION (card game collection)
+
+        (async () => {
+          const cardsSection = document.getElementById("cards-section");
+          const cardsBody = document.getElementById("cards-body");
+
+          try {
+            const cardsResponse = await fetch(
+              `/api/card-community?action=profile&u=${encodeURIComponent(profile.username)}`,
+              { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+            );
+            const cardsData = await cardsResponse.json();
+
+            if (!cardsResponse.ok) return;
+
+            let total = 0;
+            let opened = 0;
+            const different = new Set();
+            const legendary = new Set();
+
+            for (const [packId, cards] of Object.entries(cardsData.counts || {})) {
+              for (const [cardId, count] of Object.entries(cards)) {
+                const n = Number(count) || 0;
+
+                if (cardId === "~opened") {
+                  opened += n;
+                  continue;
+                }
+
+                total += n;
+                const rel = cardId.split("||")[0];
+                different.add(packId + "|" + rel);
+                if (rel.startsWith("Legendary/")) legendary.add(packId + "|" + rel);
+              }
+            }
+
+            const thumbs = (cardsData.showcase || []).slice(0, 6).map(item => {
+              const rel = String(item.card || "").split("||")[0];
+              const src = "/packs/" + [item.pack, ...rel.split("/")]
+                .map(encodeURIComponent).join("/");
+
+              return `<img src="${escapeHTML(src)}" alt="" loading="lazy">`;
+            }).join("");
+
+            cardsBody.innerHTML = `
+              <div class="cards-stats">
+                <div class="cards-stat"><strong>${total}</strong><span>Cards</span></div>
+                <div class="cards-stat"><strong>${different.size}</strong><span>Different</span></div>
+                <div class="cards-stat"><strong>${legendary.size}</strong><span>Legendary</span></div>
+                <div class="cards-stat"><strong>${opened}</strong><span>Packs opened</span></div>
+              </div>
+
+              ${thumbs
+                ? `<div class="cards-showcase">${thumbs}</div>`
+                : `<p class="showcase-empty">No card showcase yet.</p>`}
+
+              <a class="cards-link" href="packs/profile.html?u=${encodeURIComponent(profile.username)}">
+                View card collection &rarr;
+              </a>
+            `;
+
+            cardsSection.hidden = false;
+          } catch (cardsError) {
+            console.error("Could not load cards:", cardsError);
+          }
+        })();
 
         // FOLLOW / UNFOLLOW BUTTON
 
