@@ -323,6 +323,11 @@ async function profile(env, url, viewerId) {
     },
     counts,
     showcase: pick("showcase").filter(i => owns(i.pack, i.card) > 0),
+    main: (() => {
+      const up = pick("main_up").filter(i => owns(i.pack, i.card) > 0).slice(0, 6);
+      const side = pick("main_side").filter(i => owns(i.pack, i.card) > 0).slice(0, 4);
+      return side.length && !up.length ? { mode: "side", items: side } : { mode: up.length ? "up" : null, items: up };
+    })(),
     want: pick("want"),
     trade: pick("trade").filter(i => owns(i.pack, i.card) > 1),
     stats: { trades, gifts },
@@ -358,15 +363,15 @@ async function ownsCard(env, userId, pack, card, atLeast) {
 
 // replace one of your three lists
 async function saveList(env, userId, kind, rawItems) {
-  if (!["showcase", "want", "trade"].includes(kind)) throw new HttpError("Unknown list.");
-  const max = kind === "showcase" ? MAX_SHOWCASE : MAX_LIST;
+  if (!["showcase", "want", "trade", "main_up", "main_side"].includes(kind)) throw new HttpError("Unknown list.");
+  const max = kind === "main_side" ? 4 : (kind === "showcase" || kind === "main_up") ? MAX_SHOWCASE : MAX_LIST;
   const seen = new Set(), items = [];
   for (const it of (Array.isArray(rawItems) ? rawItems : []).slice(0, max * 2)) {
     const pack = clean(it && it.pack, 200), card = clean(it && it.card);
     const key = pack + "\u0000" + card;
     if (seen.has(key)) continue;
     seen.add(key);
-    if (kind === "showcase" && !(await ownsCard(env, userId, pack, card, 1))) throw new HttpError("You can only show cards you own.");
+    if ((kind === "showcase" || kind.startsWith("main_")) && !(await ownsCard(env, userId, pack, card, 1))) throw new HttpError("You can only show cards you own.");
     if (kind === "trade" && !(await ownsCard(env, userId, pack, card, 2))) throw new HttpError("Only cards you have a spare copy of can go on your trade list.");
     items.push({ pack, card });
     if (items.length >= max) break;

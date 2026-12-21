@@ -43,6 +43,7 @@
     <button type="button" class="cm-x" id="mx" aria-label="Close">&times;</button>
     <h2 id="mTitle"></h2>
     <p class="sub" id="mSub"></p>
+    <div class="cm-controls" id="mMode" style="margin-bottom:12px" hidden><button type="button" class="pack-button small" data-m="up">6 standing cards</button> <button type="button" class="pack-button ghost small" data-m="side">4 sideways cards</button></div>
     <div class="cm-controls" style="margin-bottom:12px"><select class="cm-select" id="mPack" aria-label="Album"></select></div>
     <div class="cm-pickgrid" id="mGrid"></div>
     <div class="cm-err" id="mErr"></div>
@@ -103,6 +104,9 @@ function render() {
     <div class="pf-h">Showcase ${me ? `<button type="button" class="pack-button ghost small" id="editShow">Edit</button>` : ""}</div>
     <div id="showcase"></div>
 
+    ${me ? `<div class="pf-h">Main profile cards <button type="button" class="pack-button ghost small" id="editMain">Choose</button></div>
+    <div id="mainCards"></div>` : ""}
+
     <div class="pf-h pf-collapse" id="progH" role="button" tabindex="0" aria-expanded="true">Album progress <span class="pf-caret">&#9662;</span></div>
     <div class="pf-prog" id="progBody">${albums.map(a => {
       const p = a.total ? Math.round(a.owned / a.total * 100) : 0;
@@ -124,6 +128,12 @@ function render() {
     : `<div class="pf-empty">${me ? "Pick up to 6 favourite cards to show off here." : "No showcase cards yet."}</div>`;
   CM.wire($("showcase"));
   if (me) $("editShow").addEventListener("click", editShowcase);
+  if (me) {
+    const mc = (data.main && data.main.items || []).map(i => CM.cardTile(i.pack, i.card)).join("");
+    $("mainCards").innerHTML = mc ? `<div class="pf-showcase">${mc}</div>` : `<div class="pf-empty">Pick 6 standing or 4 sideways cards to show on your main profile.</div>`;
+    CM.wire($("mainCards"));
+    $("editMain").addEventListener("click", () => openPicker(data.main && data.main.mode === "side" ? "main_side" : "main_up", "Main profile cards", "These show in the Cards box on your main profile.", data.main && data.main.mode === "side" ? 4 : 6));
+  }
 
   const ph = $("progH"), pb = $("progBody");
   const togg = () => { const c = pb.classList.toggle("closed"); ph.setAttribute("aria-expanded", String(!c)); };
@@ -200,7 +210,7 @@ function candidates(kind) {
       vs.forEach((b, i) => {
         const key = PM.keyOf(rel, b);
         const n = CM.ownedVersion(pc, rel, b, i);
-        if (kind === "showcase") { if (n > 0 && !out.some(o => o.pack === p.id && o.rel === rel)) out.push({ pack: p.id, id: (pc[key] ? key : (i === 0 && pc[rel] ? rel : key)), rel }); }
+        if (kind === "showcase" || kind.startsWith("main_")) { if (n > 0 && !out.some(o => o.pack === p.id && o.rel === rel)) out.push({ pack: p.id, id: (pc[key] ? key : (i === 0 && pc[rel] ? rel : key)), rel }); }
         else if (n > 1) out.push({ pack: p.id, id: (pc[key] ? key : rel), rel, ver: vs.length > 1 ? i + 1 : 0, back: vs.length > 1 ? b : null });
       });
     }
@@ -210,17 +220,21 @@ function candidates(kind) {
 
 function openPicker(kind, title, sub, max) {
   const items = candidates(kind);
-  const current = kind === "showcase" ? data.showcase : data[kind];
+  const isShow = kind === "showcase" || kind.startsWith("main_");
+  const current = kind === "showcase" ? data.showcase : isShow ? (data.main && data.main.mode === (kind === "main_side" ? "side" : "up") ? data.main.items : []) : data[kind];
   const sel = new Map();
-  current.forEach(c => { const m = items.find(i => i.pack === c.pack && (kind === "showcase" ? i.rel === CM.split(c.card).rel : i.id === c.card)); if (m) sel.set(m.pack + "|" + (kind === "showcase" ? m.rel : m.id), m); });
+  current.forEach(c => { const m = items.find(i => i.pack === c.pack && (isShow ? i.rel === CM.split(c.card).rel : i.id === c.card)); if (m) sel.set(m.pack + "|" + (isShow ? m.rel : m.id), m); });
   pick = { kind, items, sel, max };
+  const isMain = kind.startsWith("main_");
+  $("mMode").hidden = !isMain;
+  if (isMain) setMode(kind === "main_side" ? "side" : "up", false);
   $("mTitle").textContent = title; $("mSub").textContent = sub; $("mErr").textContent = "";
   const packs = CM.realPacks().filter(p => items.some(i => i.pack === p.id));
   if (!packs.length) { $("mPack").innerHTML = ""; $("mGrid").innerHTML = `<div class="pf-empty">${kind === "trade" ? "You don't have any spare copies yet. Open some packs!" : "You don't have any cards yet. Open some packs!"}</div>`; }
   else { $("mPack").innerHTML = packs.map(p => `<option value="${esc(p.id)}">${esc(p.title)}</option>`).join(""); drawPick(); }
   $("mSave").disabled = false; $("modal").hidden = false; document.body.style.overflow = "hidden";
 }
-const selKey = (kind, i) => i.pack + "|" + (kind === "showcase" ? i.rel : i.id);
+const selKey = (kind, i) => i.pack + "|" + ((kind === "showcase" || kind.startsWith("main_")) ? i.rel : i.id);
 function drawPick() {
   const { kind, items, sel } = pick, pid = $("mPack").value;
   $("mGrid").innerHTML = items.filter(i => i.pack === pid).map(i => {
@@ -229,7 +243,7 @@ function drawPick() {
   }).join("");
   $("mGrid").querySelectorAll(".coll").forEach(btn => {
     const img = btn.querySelector("img");
-    const check = () => { if (img.naturalWidth > img.naturalHeight * 1.05) btn.classList.add("wide"); else if (Math.abs(img.naturalWidth - img.naturalHeight) <= img.naturalHeight * 0.05) btn.classList.add("sq"); };
+    const check = () => { if (img.naturalWidth > img.naturalHeight * 1.05) btn.classList.add("wide"); else if (Math.abs(img.naturalWidth - img.naturalHeight) <= img.naturalHeight * 0.05) btn.classList.add("sq"); if (kind.startsWith("main_")) btn.style.display = (kind === "main_side") === btn.classList.contains("wide") ? "" : "none"; };
     if (img.complete) check(); else img.addEventListener("load", check);
     btn.addEventListener("click", () => {
       const k = btn.dataset.k, item = pick.items.find(i => selKey(kind, i) === k);
@@ -240,6 +254,14 @@ function drawPick() {
   });
   count();
 }
+function setMode(m, reset = true) {
+  pick.kind = m === "side" ? "main_side" : "main_up"; pick.max = m === "side" ? 4 : 6;
+  if (reset) pick.sel.clear();
+  document.querySelectorAll("#mMode button").forEach(b => b.classList.toggle("ghost", b.dataset.m !== m));
+  $("mErr").textContent = "";
+  if ($("mPack").value) drawPick();
+}
+$("mMode").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (b) setMode(b.dataset.m); });
 const count = () => { $("mCount").textContent = `${pick.sel.size} / ${pick.max} picked`; };
 $("mPack").addEventListener("change", drawPick);
 const closeModal = () => { $("modal").hidden = true; document.body.style.overflow = ""; };
@@ -248,6 +270,7 @@ $("modal").addEventListener("click", e => { if (e.target === $("modal")) closeMo
 $("mSave").addEventListener("click", async () => {
   $("mSave").disabled = true; $("mErr").textContent = "";
   try {
+    if (pick.kind.startsWith("main_")) await CM.api("", { action: "list", kind: pick.kind === "main_up" ? "main_side" : "main_up", items: [] });
     await CM.api("", { action: "list", kind: pick.kind, items: [...pick.sel.values()].map(i => ({ pack: i.pack, card: i.id })) });
     if (pick.kind === "want") PM.loadWish();
     closeModal(); await load();

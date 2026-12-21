@@ -830,28 +830,57 @@
     .comment-delete-button { background: transparent; color: var(--text-primary); border-color: var(--border-color); }
     .comment-delete-button:hover { background: var(--bg-card); border-color: var(--red-primary); }
 
+    /* SOCIAL BUTTONS */
+    .profile-social-link { background: var(--red-primary); border-color: var(--red-primary); color: #fff; }
+    .profile-social-link:hover { background: var(--red-glow); border-color: var(--red-glow); color: #fff; }
+
+    /* STAT NUMBERS */
+    .profile-stat strong { color: var(--red-glow); }
+
+    /* STAMPS AND BLINKIES (desktop) */
+    .profile-decoration-content { padding: 2px 16px 10px; }
+    .stamps-gallery { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 3px; justify-content: stretch; align-items: center; padding-top: 0; }
+    .stamps-gallery img, .stamps-gallery img[src*=".gif" i] { width: 100% !important; height: auto !important; max-width: none !important; max-height: none !important; aspect-ratio: 1; object-fit: contain !important; }
+    .blinkies-gallery { justify-content: center; gap: 4px; margin-top: 2px; }
+
     /* CARDS SECTION */
-    .cards-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .cards-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
     .cards-stat { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; padding: 14px; text-align: center; }
-    .cards-stat strong { display: block; font-size: 24px; color: var(--text-primary); }
+    .cards-stat strong { display: block; font-size: 24px; color: var(--red-glow); }
     .cards-stat span { color: var(--text-secondary); font-size: 12px; }
-    .cards-showcase { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .cards-showcase img { width: 100%; aspect-ratio: 5 / 7; object-fit: contain; border-radius: 8px; background: var(--bg-secondary); }
+    .cards-showcase { display: grid; gap: 12px; margin-bottom: 18px; }
+    .cards-showcase.cards-up { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .cards-showcase.cards-side { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .cards-frame { border: 2px solid var(--border-color); border-radius: 8px; background: #050505; box-sizing: border-box; }
+    .cards-frame.r-rare { border-color: #4a90e2; }
+    .cards-frame.r-legendary { border-color: #f5c542; }
+    .cards-frame.r-sticker { border-color: transparent; background: transparent; }
+    .cards-frame img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+    .cards-frame.r-sticker img { object-fit: contain; }
+    .cards-up .cards-frame { aspect-ratio: 5 / 7; }
+    .cards-side .cards-frame { aspect-ratio: 7 / 5; }
     .cards-link { display: inline-block; color: var(--red-glow); font-weight: 700; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
     .cards-link:hover { color: #fff; }
 
     @media (max-width: 600px) {
       .profile-details { margin-top: -14px; }
       .profile-content { padding: 18px; }
-      .cards-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-      .cards-showcase { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .profile-decoration-content { padding: 4px 10px 10px; }
+      .stamps-gallery { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding-top: 0; }
+      .blinkies-gallery { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin-top: 4px; padding-top: 0; }
+      .blinkies-gallery img { width: calc((100% - 8px) / 3); max-width: none; max-height: none; height: auto; object-fit: contain; }
 
-      /* stamps and blinkies: even spacing */
-      .profile-decoration-content { padding: 14px; }
-      .stamps-gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center; justify-content: stretch; padding-top: 0; }
-      .stamps-gallery img, .stamps-gallery img[src*=".gif" i] { width: 100% !important; height: auto !important; max-width: none !important; max-height: none !important; aspect-ratio: 1; object-fit: contain !important; }
-      .blinkies-gallery { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin-top: 12px; padding-top: 0; }
-      .blinkies-gallery img { max-width: 100%; max-height: 50px; }
+      .profile-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .profile-stat { flex-direction: column; justify-content: center; text-align: center; padding: 12px 6px; }
+      .profile-stat strong { font-size: 20px; margin: 0 0 2px; }
+      .profile-stat span { text-align: center; font-size: 11px; line-height: 1.25; }
+
+      .cards-stats { gap: 8px; }
+      .cards-stat { padding: 12px 6px; }
+      .cards-stat strong { font-size: 20px; }
+      .cards-showcase { gap: 8px; }
+      .cards-showcase.cards-up { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .cards-showcase.cards-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
 </head>
@@ -1357,48 +1386,50 @@
             if (!cardsResponse.ok) return;
 
             let total = 0;
+            let stickers = 0;
             let opened = 0;
-            const different = new Set();
-            const legendary = new Set();
 
-            for (const [packId, cards] of Object.entries(cardsData.counts || {})) {
+            for (const cards of Object.values(cardsData.counts || {})) {
               for (const [cardId, count] of Object.entries(cards)) {
                 const n = Number(count) || 0;
 
                 if (cardId === "~opened") {
                   opened += n;
-                  continue;
+                } else if (/^stickers?\//i.test(cardId)) {
+                  stickers += n;
+                } else {
+                  total += n;
                 }
-
-                total += n;
-                const rel = cardId.split("||")[0];
-                different.add(packId + "|" + rel);
-                if (rel.startsWith("Legendary/")) legendary.add(packId + "|" + rel);
               }
             }
 
-            const thumbs = (cardsData.showcase || []).slice(0, 6).map(item => {
+            const main = cardsData.main || { mode: null, items: [] };
+            const mode = main.mode === "side" ? "side" : "up";
+
+            const thumbs = (main.items || []).slice(0, mode === "side" ? 4 : 6).map(item => {
               const rel = String(item.card || "").split("||")[0];
               const src = "/packs/" + [item.pack, ...rel.split("/")]
                 .map(encodeURIComponent).join("/");
 
-              return `<img src="${escapeHTML(src)}" alt="" loading="lazy">`;
+              const kind = rel.split("/")[0].toLowerCase().replace(/s$/, "");
+              const rarity = ["rare", "legendary", "sticker"].includes(kind) ? kind : "common";
+
+              return `<div class="cards-frame r-${rarity}"><img src="${escapeHTML(src)}" alt="" loading="lazy"></div>`;
             }).join("");
 
             cardsBody.innerHTML = `
               <div class="cards-stats">
                 <div class="cards-stat"><strong>${total}</strong><span>Cards</span></div>
-                <div class="cards-stat"><strong>${different.size}</strong><span>Different</span></div>
-                <div class="cards-stat"><strong>${legendary.size}</strong><span>Legendary</span></div>
+                <div class="cards-stat"><strong>${stickers}</strong><span>Stickers</span></div>
                 <div class="cards-stat"><strong>${opened}</strong><span>Packs opened</span></div>
               </div>
 
               ${thumbs
-                ? `<div class="cards-showcase">${thumbs}</div>`
-                : `<p class="showcase-empty">No card showcase yet.</p>`}
+                ? `<div class="cards-showcase cards-${mode}">${thumbs}</div>`
+                : ""}
 
               <a class="cards-link" href="packs/profile.html?u=${encodeURIComponent(profile.username)}">
-                View card collection &rarr;
+                Card Profile &rarr;
               </a>
             `;
 
