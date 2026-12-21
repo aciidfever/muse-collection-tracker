@@ -349,7 +349,7 @@
     .admin-heading h1 { color: var(--text-primary); }
     .admin-heading p { color: var(--text-secondary); }
     .admin-section { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary); }
-    .admin-section h2 { color: var(--text-primary); }
+    .admin-section h2 { color: var(--text-primary); margin-bottom: 14px; }
     .admin-section h3 { color: var(--text-primary); }
     .admin-section p { color: var(--text-secondary); }
     .admin-field label { color: var(--text-primary); }
@@ -607,7 +607,6 @@ window.addEventListener("load", async () => {
 
       <section class="admin-section" id="admin-merchandise-section">
         <h2>Merchandise Manager</h2>
-        <p>Search for merchandise, view its details and photos, and edit its information.</p>
 
         <div class="admin-field">
           <label for="merch-search">Search Merchandise</label>
@@ -650,7 +649,6 @@ window.addEventListener("load", async () => {
       
       <section class="admin-section" id="merch-submissions-section">
         <h2>Community Merchandise Submissions</h2>
-        <p>Review merchandise suggestions submitted by community members.</p>
 
         <div id="merch-submissions-message" class="admin-message">
           Loading submissions...
@@ -661,7 +659,6 @@ window.addEventListener("load", async () => {
 
       <section class="admin-section" id="admin-tags-section">
         <h2>Member Tags</h2>
-        <p>Assign or remove tags on member profiles.</p>
 
         <div class="admin-field">
           <label for="tag-member-search">Member Username</label>
@@ -713,7 +710,6 @@ window.addEventListener("load", async () => {
 
       <section class="admin-section" id="delete-profiles-section">
         <h2>Delete Profiles</h2>
-        <p style="color:var(--text-secondary)">Remove a member's profile and free up their username. Their collection and card data is kept, and their sign-in account is not deleted.</p>
 
         <div class="admin-field">
           <label for="delete-lookup">Look up a member</label>
@@ -749,10 +745,6 @@ window.addEventListener("load", async () => {
 
             <section class="admin-section" id="storage-audit-section">
         <h2>R2 Storage Audit</h2>
-        <p>
-          Check which avatars and banners are currently used
-          and identify files that are no longer referenced.
-        </p>
 
         <button
           type="button"
