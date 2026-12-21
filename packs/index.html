@@ -654,7 +654,8 @@ function showModal(p) {
   $("mRates").innerHTML = ratesHTML(p);
   current = p;
   const total = totalCards(p);
-  $("mArt").style.backgroundImage = p.cover ? `url('${fileUrl(p, p.cover)}')` : "";
+  const mCov = p.cover || (p.backs && p.backs[0]);
+  $("mArt").style.backgroundImage = mCov ? `url('${fileUrl(p, mCov)}')` : "";
   $("mTitle").textContent = p.title;
   if (p.virtual) { $("mCount").textContent = "3 lyric cards from any album. Each one counts for its own album."; $("mGrid").innerHTML = ""; }
   else {
@@ -676,8 +677,9 @@ function renderPicker() {
   if (!packs.length) { grid.innerHTML = '<p class="pack-msg">No packs yet. Check back soon.</p>'; return; }
   grid.innerHTML = packs.map((p, i) => {
     const count = p.soon ? 0 : (p.virtual ? 1 : totalCards(p));
-    const art = p.cover
-      ? `<div class="pack-art" style="background-image:url('${esc(fileUrl(p, p.cover))}')"></div>`
+    const cov = p.cover || (p.backs && p.backs[0]);
+    const art = cov
+      ? `<div class="pack-art" style="background-image:url('${esc(fileUrl(p, cov))}')"></div>`
       : `<div class="pack-art"><img src="/images/muse-archive-icon.png" alt=""></div>`;
     return `
       <button class="pack-tile" type="button" data-i="${i}" ${count ? "" : "disabled"}>
