@@ -1,3 +1,4 @@
+import { adminFlag } from "./admin-view.js";
 
 export async function onRequestGet({ request, env }) {
   try {
@@ -18,7 +19,9 @@ export async function onRequestGet({ request, env }) {
       WHERE username = ? COLLATE NOCASE
     `).bind(username).first();
 
-    if (!profile || Number(profile.is_public) !== 1) {
+    const isAdmin = await adminFlag(request);
+
+    if (!profile || (Number(profile.is_public) !== 1 && !isAdmin)) {
       return Response.json(
         { error: "This profile is private or does not exist." },
         { status: 404 }

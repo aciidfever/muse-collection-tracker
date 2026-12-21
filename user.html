@@ -933,7 +933,8 @@
         }
 
         const profileResponse = await fetch(
-          `/api/profile?username=${encodeURIComponent(username)}`
+          `/api/profile?username=${encodeURIComponent(username)}`,
+          { headers: token ? { Authorization: `Bearer ${token}` } : {} }
         );
 
         const data = await profileResponse.json();
@@ -994,7 +995,8 @@
         // LOAD ADMIN-ASSIGNED PROFILE TAGS
 
         const tagsResponse = await fetch(
-          `/api/profile-tags?username=${encodeURIComponent(username)}`
+          `/api/profile-tags?username=${encodeURIComponent(username)}`,
+          { headers: token ? { Authorization: `Bearer ${token}` } : {} }
         );
 
         const tagsData = await tagsResponse.json();
@@ -1047,7 +1049,8 @@
         // LOAD SHOWCASE
 
         const showcaseResponse = await fetch(
-          `/api/profile-showcase?username=${encodeURIComponent(username)}`
+          `/api/profile-showcase?username=${encodeURIComponent(username)}`,
+          { headers: token ? { Authorization: `Bearer ${token}` } : {} }
         );
 
         const showcaseData = await showcaseResponse.json();
@@ -1062,7 +1065,8 @@
 
         // LOAD PROFILE DECORATIONS
         const decorationsResponse = await fetch(
-          `/api/profile-decorations?username=${encodeURIComponent(username)}`
+          `/api/profile-decorations?username=${encodeURIComponent(username)}`,
+          { headers: token ? { Authorization: `Bearer ${token}` } : {} }
         );
 
         const decorationsData = await decorationsResponse.json();
@@ -1138,7 +1142,7 @@
 
                   <div class="showcase-card-info">
                     <strong>${escapeHTML(item.title || "Untitled item")}</strong>
-                    <span>${escapeHTML(item.subtitle || "")}</span>
+                    ${item.item_type === "merchandise" ? "" : `<span>${escapeHTML(item.subtitle || "")}</span>`}
                   </div>
                 </a>
               `;

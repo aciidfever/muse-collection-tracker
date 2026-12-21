@@ -1,3 +1,4 @@
+import { adminFlag } from "./admin-view.js";
 
 const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
 const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
@@ -150,16 +151,18 @@ export async function onRequestGet({ request, env }) {
 
     // EVERY PUBLIC MEMBER (MEMBERS TAB)
     if (url.searchParams.get("list") === "all") {
+      const adminSeesAll = await adminFlag(request);
+
       const [people, allTags] = await Promise.all([
         env.DB.prepare(`
           SELECT user_id, username, display_name, avatar_url, bio
           FROM user_profiles
-          WHERE is_public = 1
+          WHERE (is_public = 1 OR ? = 1)
           AND username IS NOT NULL
           AND username != ''
           ORDER BY LOWER(username) ASC
           LIMIT 1000
-        `).all(),
+        `).bind(adminSeesAll).all(),
 
         env.DB.prepare(`
           SELECT user_id, tag_name, tag_color, sort_order
@@ -272,8 +275,8 @@ export async function onRequestGet({ request, env }) {
       SELECT user_id
       FROM user_profiles
       WHERE username = ?
-      AND is_public = 1
-    `).bind(username).first();
+      AND (is_public = 1 OR ? = 1)
+    `).bind(username, await adminFlag(request)).first();
 
     if (!member) {
       return Response.json(
@@ -319,8 +322,8 @@ export async function onRequestPost({ request, env }) {
       SELECT user_id
       FROM user_profiles
       WHERE username = ?
-      AND is_public = 1
-    `).bind(username.trim()).first();
+      AND (is_public = 1 OR ? = 1)
+    `).bind(username.trim(), await adminFlag(request)).first();
 
     if (!member) {
       return Response.json(

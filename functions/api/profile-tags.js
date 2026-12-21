@@ -1,3 +1,4 @@
+import { adminFlag } from "./admin-view.js";
 
 export async function onRequestGet({ request, env }) {
   try {
@@ -12,12 +13,14 @@ export async function onRequestGet({ request, env }) {
     }
 
     // Only return tags for public profiles.
+    const isAdmin = await adminFlag(request);
+
     const profile = await env.DB.prepare(`
       SELECT user_id
       FROM user_profiles
       WHERE username = ?
-        AND is_public = 1
-    `).bind(username).first();
+        AND (is_public = 1 OR ? = 1)
+    `).bind(username, isAdmin).first();
 
     if (!profile) {
       return Response.json(

@@ -244,63 +244,15 @@
       padding: 15px 0;
     }
 
-    /* DASHBOARD BANNER EDITOR */
-    #dashboard-banner-crop {
-      width: 100%;
-      max-width: 650px;
-      aspect-ratio: 280 / 78;
-      overflow: hidden;
-      position: relative;
-      border-radius: 10px;
-      background: var(--bg-secondary);
-      border: 1px solid var(--border-color);
-      cursor: grab;
-      touch-action: none;
-      margin-bottom: 15px;
-    }
-
-    #dashboard-banner-crop:active {
-      cursor: grabbing;
-    }
-
-    #dashboard-banner-crop-image {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      max-width: none;
-      max-height: none;
-      object-fit: cover;
-      user-select: none;
-      pointer-events: none;
-      transform-origin: center;
-    }
-
-    #dashboard-banner-current {
-      margin: 15px 0;
-      color: var(--text-secondary);
-      font-size: 13px;
-    }
-
-    #dashboard-banner-current img {
-      display: block;
-      width: 100%;
-      max-width: 300px;
-      max-height: 130px;
-      object-fit: cover;
-      border-radius: 8px;
-      margin-top: 10px;
-    }
-
-    #dashboard-banner-message {
-      margin-top: 15px;
-      font-size: 14px;
-    }
-
-    #dashboard-banner-editor[hidden],
-    #dashboard-banner-remove[hidden] {
-      display: none;
-    }
+    /* DASHBOARD BANNER (tap to change) */
+    .tap-dash { display: block; position: relative; width: 100%; max-width: 560px; aspect-ratio: 7 / 2; padding: 0; border: 1px dashed var(--border-color); border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--bg-secondary) center / cover no-repeat; color: var(--text-secondary); font: inherit; }
+    .tap-dash .tap-hint { opacity: 1; background: rgba(0,0,0,.35); }
+    .tap-dash.empty .tap-hint { background: none; color: var(--text-secondary); }
+    @media (hover: hover) { .tap-dash:not(.empty) .tap-hint { opacity: 0; } .tap-dash:hover .tap-hint { opacity: 1; } }
+    #dashboard-banner-message { margin-top: 12px; font-size: 14px; color: var(--text-secondary); }
+    #dashboard-banner-message:empty { display: none; }
+    #dashboard-banner-remove { margin-top: 12px; }
+    #dashboard-banner-remove[hidden] { display: none; }
 
     /* PROFILE DECORATIONS */
     .decoration-card {
@@ -454,17 +406,16 @@
     .showcase-category[hidden] { display: none; }
 
     /* SOCIAL LINKS */
-    .social-dropdown-all { margin: 8px 0 14px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary); }
-    .social-dropdown-all > summary { cursor: pointer; padding: 14px 16px; font: 700 17px "Playfair Display", serif; color: var(--text-primary); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    .social-dropdown-all { margin: 8px 0 18px; }
+    .social-dropdown-all > summary { cursor: pointer; margin: 0 0 12px; font: 700 .8rem "DM Sans", sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--text-secondary); list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .social-dropdown-all > summary::-webkit-details-marker { display: none; }
-    .social-dropdown-all > summary::after { content: "▾"; color: var(--red-glow); transition: transform .2s; }
-    .social-dropdown-all[open] > summary::after { transform: rotate(180deg); }
-    .social-dropdown-all .social-grid { padding: 4px 16px 16px; }
+    .social-dropdown-all > summary::after { content: "▾"; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: #1b1b1b; border: 1px solid var(--border-color); font-size: 1.5rem; line-height: 1; color: #fff; letter-spacing: 0; transition: transform .2s; }
+    .social-dropdown-all:not([open]) > summary::after { transform: rotate(-90deg); }
     .social-dropdown-all .social-input { background: var(--bg-card); }
     .social-title { font-family: "Playfair Display", serif; color: var(--text-primary); font-size: 20px; margin: 8px 0 14px; }
     .social-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 100%; gap: 16px 18px; margin-bottom: 8px; }
     .social-field { min-width: 0; }
-    .social-field label { display: block; font-weight: 600; color: var(--red-glow); font-size: 14px; margin-bottom: 6px; }
+    .social-field label { display: block; font-weight: 600; color: var(--text-primary); font-size: 14px; margin-bottom: 6px; }
     .social-input { display: flex; align-items: stretch; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; }
     .social-input:focus-within { border-color: var(--red-primary); }
     .social-prefix, .social-suffix { display: flex; align-items: center; padding: 0 10px; color: var(--text-secondary); font-size: 13px; background: rgba(255,255,255,.04); white-space: nowrap; }
@@ -474,7 +425,7 @@
     @media (max-width: 600px) { .social-grid { grid-template-columns: 1fr; } }
 
     /* PAGE HEADING (same as Members) */
-    .page-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 25px; }
+    .page-heading { display: flex; justify-content: flex-end; align-items: flex-start; gap: 20px; margin-bottom: 25px; }
     .page-heading h1 { font-family: "Playfair Display", serif; color: var(--text-primary); font-size: 34px; margin: 0 0 6px; }
     .page-heading p { color: var(--text-secondary); margin: 0; }
     .back-link {
@@ -488,7 +439,7 @@
       transition: background .2s;
     }
     .back-link:hover { background: var(--red-primary); }
-    @media (max-width: 600px) { .page-heading { flex-direction: column; } }
+    @media (max-width: 600px) { .page-heading { margin-bottom: 14px; } }
 
     .profile-form, .showcase-section { background: var(--bg-card); }
     .profile-editor h1, .showcase-section h2 { color: var(--text-primary); }
@@ -499,10 +450,14 @@
 
     /* TAP-TO-CHANGE PHOTOS */
     .profile-banner-preview { height: auto !important; aspect-ratio: 4 / 1; background-color: var(--bg-secondary); }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; align-items: start; }
+    .field-row .profile-field { min-width: 0; }
+    @media (max-width: 600px) { .field-row { grid-template-columns: 1fr; } }
+    #image-message:empty { display: none; }
     .tap-banner, .tap-avatar { position: relative; display: block; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: inherit; }
     .tap-banner { width: 100%; margin-bottom: -45px; border-radius: 10px; overflow: hidden; }
     .tap-banner .profile-banner-preview { margin-bottom: 0; }
-    .tap-avatar { width: 110px; height: 110px; margin: 0 0 25px 25px; border-radius: 50%; z-index: 2; }
+    .tap-avatar { width: 110px; height: 110px; margin: 0 0 10px 25px; border-radius: 50%; z-index: 2; }
     .tap-avatar .profile-avatar-preview { margin: 0; width: 110px; height: 110px; display: block; }
     .tap-hint {
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
@@ -511,7 +466,7 @@
     }
     .tap-banner:hover .tap-hint, .tap-avatar:hover .tap-hint, .tap-banner:focus-visible .tap-hint, .tap-avatar:focus-visible .tap-hint { opacity: 1; }
     @media (hover: none) { .tap-hint { opacity: 1; background: rgba(0,0,0,.35); font-size: 11px; } .tap-avatar .tap-hint { align-items: flex-end; padding-bottom: 14px; } }
-    #image-message { min-height: 20px; margin: 0 0 14px 25px; color: var(--text-secondary); font-size: 13px; }
+    #image-message { margin: 0 0 10px 25px; color: var(--text-secondary); font-size: 13px; }
 
     .crop-modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.8); padding: 16px; }
     .crop-modal[hidden] { display: none; }
@@ -557,10 +512,6 @@
 <main class="profile-editor">
 
   <div class="page-heading">
-    <div>
-      <h1>Edit Your Profile</h1>
-      <p>Customise your Muse Archive profile.</p>
-    </div>
     <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
   </div>
 
@@ -586,6 +537,7 @@
     <input id="avatar-upload" type="file" accept="image/gif,image/png,image/jpeg,image/webp" hidden>
     <input id="banner-upload" type="file" accept="image/gif,image/png,image/jpeg,image/webp" hidden>
 
+    <div class="field-row">
     <div class="profile-field">
       <label for="username">Username</label>
       <input id="username" name="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="YourUsername">
@@ -595,6 +547,7 @@
     <div class="profile-field">
       <label for="display-name">Display Name</label>
       <input id="display-name" name="display_name" maxlength="50" placeholder="Your display name">
+    </div>
     </div>
 
     <input id="avatar-url" name="avatar_url" type="hidden">
@@ -644,24 +597,29 @@
 </details>
 
     <div class="profile-field">
-      <label for="bio">Biography</label>
+      <label for="bio">Bio</label>
       <textarea id="bio" name="bio" maxlength="300" placeholder="Tell everyone a little about yourself..."></textarea>
       <div class="profile-help">Maximum 300 characters.</div>
     </div>
 
     <div class="profile-field">
-      <label for="favourite-album">Favourite Muse Album</label>
+      <label for="favourite-album">Fav Album</label>
       <select id="favourite-album" name="favourite_album">
         <option value="">Select an album</option>
         <option>Showbiz</option>
         <option>Origin of Symmetry</option>
+        <option>Hullabaloo</option>
         <option>Absolution</option>
         <option>Black Holes and Revelations</option>
+        <option>HAARP</option>
         <option>The Resistance</option>
         <option>The 2nd Law</option>
+        <option>Live at Rome</option>
         <option>Drones</option>
         <option>Simulation Theory</option>
+        <option>OOS XX Anniversary RemiXX</option>
         <option>Will of the People</option>
+        <option>Absolution XX Anniversary</option>
         <option>The Wow! Signal</option>
       </select>
     </div>
@@ -683,39 +641,10 @@
   <section class="showcase-section" id="dashboard-banner-section">
     <h2>Dashboard Banner</h2>
 
-    <p class="showcase-intro">
-      Upload an image to personalise the right side of your dashboard.
-      Drag the image to choose which part appears and adjust the zoom
-      before saving.
-    </p>
-
-    <div class="profile-field">
-      <label for="dashboard-banner-upload">Upload Dashboard Banner</label>
-      <input id="dashboard-banner-upload" type="file" accept="image/gif,image/png,image/jpeg,image/webp">
-      <div class="profile-help">GIF, PNG, JPG or WebP. Maximum file size: 2 MB.</div>
-    </div>
-
-    <div id="dashboard-banner-editor" hidden>
-      <div class="profile-field">
-        <label>Adjust your banner</label>
-        <div id="dashboard-banner-crop">
-          <img id="dashboard-banner-crop-image" alt="Dashboard banner crop preview" draggable="false">
-        </div>
-      </div>
-
-      <div class="profile-field">
-        <label for="dashboard-banner-zoom">Zoom</label>
-        <input id="dashboard-banner-zoom" type="range" min="1" max="3" step="0.05" value="1">
-      </div>
-
-      <p class="profile-help">Drag the image inside the preview to adjust its position.</p>
-    </div>
-
-    <div id="dashboard-banner-current"></div>
-
-    <button type="button" class="profile-save-button" id="dashboard-banner-save" disabled>
-      Upload Dashboard Banner
+    <button type="button" class="tap-dash empty" id="tap-dash" aria-label="Change dashboard banner">
+      <span class="tap-hint" id="tap-dash-hint">Tap to add a dashboard banner</span>
     </button>
+    <input id="dash-upload" type="file" accept="image/gif,image/png,image/jpeg,image/webp" hidden>
 
     <button type="button" class="showcase-remove-button" id="dashboard-banner-remove" hidden>
       Remove Dashboard Banner
@@ -726,14 +655,6 @@
 
   <!-- STAMPS AND BLINKIES MANAGER -->
   <section class="showcase-section" id="decorations-section">
-    <h2>Your Stamps & Blinkies</h2>
-
-    <p class="showcase-intro">
-      Choose as many stamps and animated blinkies as you'd like
-      to decorate your profile. Your selections will appear underneath
-      your About section.
-    </p>
-
     <div id="decorations-message"></div>
 
     <div class="member-tabs" id="decoration-tabs">
@@ -752,12 +673,7 @@
 
   <!-- SHOWCASE MANAGER -->
   <section class="showcase-section">
-    <h2>Your Profile Showcase</h2>
-
-    <p class="showcase-intro">
-      Choose items from your collection to display on your public profile.
-      Your showcase can contain up to 8 items.
-    </p>
+    <h2>Showcase</h2>
 
     <div class="showcase-count" id="showcase-count">0 / 8 items selected</div>
     <div id="showcase-message"></div>
@@ -1131,11 +1047,13 @@ window.addEventListener("load", async () => {
 
   const avatarUploadInput = document.getElementById("avatar-upload");
   const bannerUploadInput = document.getElementById("banner-upload");
+  const dashUploadInput = document.getElementById("dash-upload");
+  document.getElementById("tap-dash").addEventListener("click", () => dashUploadInput.click());
 
   document.getElementById("tap-avatar").addEventListener("click", () => avatarUploadInput.click());
   document.getElementById("tap-banner").addEventListener("click", () => bannerUploadInput.click());
 
-  const crop = { isBanner: false, file: null, url: "", w: 0, h: 0, sw: 0, sh: 0, base: 1, zoom: 1, ox: 0, oy: 0 };
+  const crop = { kind: "avatar", file: null, url: "", w: 0, h: 0, sw: 0, sh: 0, base: 1, zoom: 1, ox: 0, oy: 0 };
 
   function layoutCrop() {
     const scale = crop.base * crop.zoom;
@@ -1153,14 +1071,15 @@ window.addEventListener("load", async () => {
     cropImg.style.top = (crop.sh / 2 + crop.oy - dh / 2) + "px";
   }
 
-  function openCropper(file, isBanner) {
-    crop.isBanner = isBanner;
+  function openCropper(file, kind) {
+    const isBanner = kind !== "avatar";
+    crop.kind = kind;
     crop.file = file;
 
     if (crop.url) URL.revokeObjectURL(crop.url);
     crop.url = URL.createObjectURL(file);
 
-    cropTitle.textContent = isBanner ? "Adjust your banner" : "Adjust your profile picture";
+    cropTitle.textContent = kind === "dash" ? "Adjust your dashboard banner" : isBanner ? "Adjust your banner" : "Adjust your profile picture";
     cropStage.classList.toggle("round", !isBanner);
 
     cropImg.onload = () => {
@@ -1169,7 +1088,7 @@ window.addEventListener("load", async () => {
 
       const boxWidth = Math.min(520, window.innerWidth - 88);
       crop.sw = isBanner ? boxWidth : Math.min(300, boxWidth);
-      crop.sh = isBanner ? Math.round(boxWidth / 4) : crop.sw;
+      crop.sh = kind === "dash" ? Math.round(boxWidth / 3.5) : isBanner ? Math.round(boxWidth / 4) : crop.sw;
 
       cropStage.style.width = crop.sw + "px";
       cropStage.style.height = crop.sh + "px";
@@ -1191,6 +1110,7 @@ window.addEventListener("load", async () => {
     cropImg.removeAttribute("src");
     avatarUploadInput.value = "";
     bannerUploadInput.value = "";
+    dashUploadInput.value = "";
   }
 
   cropZoom.addEventListener("input", () => {
@@ -1234,7 +1154,7 @@ window.addEventListener("load", async () => {
     if (event.target === cropModal) closeCropper();
   });
 
-  function chooseImage(input, isBanner) {
+  function chooseImage(input, kind) {
     input.addEventListener("change", async () => {
       const file = input.files[0];
       if (!file) return;
@@ -1255,18 +1175,21 @@ window.addEventListener("load", async () => {
           return;
         }
 
-        await uploadPhoto(file, isBanner);
+        if (kind === "dash") await uploadDashBanner(file);
+        else await uploadPhoto(file, kind === "banner");
         input.value = "";
         return;
       }
 
       imageMessage.textContent = "";
-      openCropper(file, isBanner);
+      dashboardBannerMessage.textContent = "";
+      openCropper(file, kind);
     });
   }
 
-  chooseImage(avatarUploadInput, false);
-  chooseImage(bannerUploadInput, true);
+  chooseImage(avatarUploadInput, "avatar");
+  chooseImage(bannerUploadInput, "banner");
+  chooseImage(dashUploadInput, "dash");
 
   async function uploadPhoto(file, isBanner) {
     imageMessage.textContent = "Uploading...";
@@ -1310,8 +1233,8 @@ window.addEventListener("load", async () => {
   }
 
   cropApply.addEventListener("click", async () => {
-    const outW = crop.isBanner ? 1600 : 512;
-    const outH = crop.isBanner ? 400 : 512;
+    const outW = crop.kind === "dash" ? 1400 : crop.kind === "banner" ? 1600 : 512;
+    const outH = crop.kind === "avatar" ? 512 : 400;
 
     const scale = crop.base * crop.zoom;
     const dw = crop.w * scale;
@@ -1337,7 +1260,7 @@ window.addEventListener("load", async () => {
     cropApply.textContent = "Uploading...";
 
     try {
-      const keepPng = !crop.isBanner && crop.file.type === "image/png";
+      const keepPng = crop.kind === "avatar" && crop.file.type === "image/png";
       let blob = null;
 
       for (const quality of [0.92, 0.8, 0.65, 0.5]) {
@@ -1353,16 +1276,18 @@ window.addEventListener("load", async () => {
         throw new Error("That photo is still too large. Try a smaller one.");
       }
 
-      const name = (crop.isBanner ? "banner" : "avatar") + (keepPng ? ".png" : ".jpg");
+      const name = (crop.kind === "avatar" ? "avatar" : crop.kind) + (keepPng ? ".png" : ".jpg");
       const file = new File([blob], name, { type: blob.type });
 
-      const isBanner = crop.isBanner;
+      const kind = crop.kind;
       closeCropper();
-      await uploadPhoto(file, isBanner);
+
+      if (kind === "dash") await uploadDashBanner(file);
+      else await uploadPhoto(file, kind === "banner");
 
     } catch (error) {
       console.error(error);
-      imageMessage.textContent = error.message;
+      (crop.kind === "dash" ? dashboardBannerMessage : imageMessage).textContent = error.message;
       closeCropper();
     } finally {
       cropApply.disabled = false;
@@ -1489,8 +1414,6 @@ document.getElementById("instagram").value =
     dashboardBannerZoom =
       Number(profile.dashboard_banner_zoom ?? 1);
 
-    dashboardBannerZoomInput.value = dashboardBannerZoom;
-
     showCurrentDashboardBanner();
   }
 
@@ -1532,33 +1455,11 @@ document.getElementById("instagram").value =
     }
   });
 
-  // DASHBOARD BANNER EDITOR
-  const dashboardBannerUpload =
-    document.getElementById("dashboard-banner-upload");
-
-  const dashboardBannerEditor =
-    document.getElementById("dashboard-banner-editor");
-
-  const dashboardBannerCrop =
-    document.getElementById("dashboard-banner-crop");
-
-  const dashboardBannerCropImage =
-    document.getElementById("dashboard-banner-crop-image");
-
-  const dashboardBannerZoomInput =
-    document.getElementById("dashboard-banner-zoom");
-
-  const dashboardBannerSave =
-    document.getElementById("dashboard-banner-save");
-
-  const dashboardBannerRemove =
-    document.getElementById("dashboard-banner-remove");
-
-  const dashboardBannerCurrent =
-    document.getElementById("dashboard-banner-current");
-
-  const dashboardBannerMessage =
-    document.getElementById("dashboard-banner-message");
+  // DASHBOARD BANNER (tap to change, same crop window as the photos above)
+  const dashboardBannerRemove = document.getElementById("dashboard-banner-remove");
+  const dashboardBannerMessage = document.getElementById("dashboard-banner-message");
+  const tapDash = document.getElementById("tap-dash");
+  const tapDashHint = document.getElementById("tap-dash-hint");
 
   function queueDashboardBannerDeletion(url) {
     if (!url) return;
@@ -1568,165 +1469,27 @@ document.getElementById("instagram").value =
     }
   }
 
-  function renderDashboardBannerCrop() {
-    dashboardBannerCropImage.style.objectPosition =
-      `${dashboardBannerPositionX}% ${dashboardBannerPositionY}%`;
-
-    dashboardBannerCropImage.style.transform =
-      `scale(${dashboardBannerZoom})`;
-  }
-
   function showCurrentDashboardBanner() {
     if (!dashboardBannerUrl) {
-      dashboardBannerCurrent.innerHTML =
-        "<p>No Dashboard Banner saved.</p>";
-
+      tapDash.style.backgroundImage = "";
+      tapDash.classList.add("empty");
+      tapDashHint.textContent = "Tap to add a dashboard banner";
       dashboardBannerRemove.hidden = true;
       return;
     }
 
-    dashboardBannerCurrent.innerHTML = `
-      <p>Current Dashboard Banner</p>
-      <img
-        src="${escapeHTML(safeImage(dashboardBannerUrl))}"
-        alt="Current dashboard banner"
-        class="dashboard-banner-current-image"
-      >
-    `;
-
+    tapDash.style.backgroundImage = `url("${safeImage(dashboardBannerUrl)}")`;
+    tapDash.classList.remove("empty");
+    tapDashHint.textContent = "Tap to change banner";
     dashboardBannerRemove.hidden = false;
   }
 
-  function setDashboardBannerPreview(url) {
-    dashboardBannerCropImage.src = url;
-    dashboardBannerEditor.hidden = false;
-    dashboardBannerSave.disabled = false;
-
-    renderDashboardBannerCrop();
-  }
-
-  dashboardBannerUpload.addEventListener("change", () => {
-    const file = dashboardBannerUpload.files[0];
-
-    if (!file) return;
-
-    const allowedTypes = [
-      "image/gif",
-      "image/png",
-      "image/jpeg",
-      "image/webp"
-    ];
-
-    if (!allowedTypes.includes(file.type)) {
-      dashboardBannerMessage.textContent =
-        "Please choose a GIF, PNG, JPG or WebP image.";
-
-      dashboardBannerUpload.value = "";
-      return;
-    }
-
-    if (file.size > 2 * 1024 * 1024) {
-      dashboardBannerMessage.textContent =
-        "The image must be smaller than 2 MB.";
-
-      dashboardBannerUpload.value = "";
-      return;
-    }
-
-    if (dashboardBannerObjectUrl) {
-      URL.revokeObjectURL(dashboardBannerObjectUrl);
-    }
-
-    dashboardBannerFile = file;
-    dashboardBannerObjectUrl = URL.createObjectURL(file);
-
-    dashboardBannerPositionX = 50;
-    dashboardBannerPositionY = 50;
-    dashboardBannerZoom = 1;
-
-    dashboardBannerZoomInput.value = 1;
-    dashboardBannerMessage.textContent = "";
-
-    setDashboardBannerPreview(dashboardBannerObjectUrl);
-  });
-
-  dashboardBannerZoomInput.addEventListener("input", () => {
-    dashboardBannerZoom = Number(dashboardBannerZoomInput.value);
-
-    renderDashboardBannerCrop();
-    dashboardBannerSave.disabled = false;
-  });
-
-  // DRAG TO POSITION BANNER
-  let bannerDragging = false;
-  let bannerDragStartX = 0;
-  let bannerDragStartY = 0;
-  let bannerStartPositionX = 50;
-  let bannerStartPositionY = 50;
-
-  dashboardBannerCrop.addEventListener("pointerdown", event => {
-    if (!dashboardBannerFile && !dashboardBannerUrl) return;
-
-    bannerDragging = true;
-
-    bannerDragStartX = event.clientX;
-    bannerDragStartY = event.clientY;
-
-    bannerStartPositionX = dashboardBannerPositionX;
-    bannerStartPositionY = dashboardBannerPositionY;
-
-    dashboardBannerCrop.setPointerCapture(event.pointerId);
-    dashboardBannerCrop.classList.add("dragging");
-  });
-
-  dashboardBannerCrop.addEventListener("pointermove", event => {
-    if (!bannerDragging) return;
-
-    const rect = dashboardBannerCrop.getBoundingClientRect();
-
-    const deltaX =
-      ((event.clientX - bannerDragStartX) / rect.width) * 100;
-
-    const deltaY =
-      ((event.clientY - bannerDragStartY) / rect.height) * 100;
-
-    dashboardBannerPositionX = Math.max(
-      0,
-      Math.min(100, bannerStartPositionX - deltaX)
-    );
-
-    dashboardBannerPositionY = Math.max(
-      0,
-      Math.min(100, bannerStartPositionY - deltaY)
-    );
-
-    renderDashboardBannerCrop();
-    dashboardBannerSave.disabled = false;
-  });
-
-  function stopBannerDragging() {
-    bannerDragging = false;
-    dashboardBannerCrop.classList.remove("dragging");
-  }
-
-  dashboardBannerCrop.addEventListener("pointerup", stopBannerDragging);
-  dashboardBannerCrop.addEventListener("pointercancel", stopBannerDragging);
-  dashboardBannerCrop.addEventListener("lostpointercapture", stopBannerDragging);
-
-  // UPLOAD DASHBOARD BANNER
-  dashboardBannerSave.addEventListener("click", async () => {
-    if (!dashboardBannerFile) {
-      dashboardBannerMessage.textContent = "Please choose an image first.";
-      return;
-    }
-
-    dashboardBannerSave.disabled = true;
-    dashboardBannerSave.textContent = "Uploading...";
-    dashboardBannerMessage.textContent = "";
+  async function uploadDashBanner(file) {
+    dashboardBannerMessage.textContent = "Uploading...";
 
     try {
       const formData = new FormData();
-      formData.append("file", dashboardBannerFile);
+      formData.append("file", file);
 
       const data = await apiRequest("/api/dashboard-banner", {
         method: "POST",
@@ -1747,54 +1510,33 @@ document.getElementById("instagram").value =
       }
 
       dashboardBannerUrl = uploadedUrl;
-      dashboardBannerFile = null;
-      dashboardBannerUpload.value = "";
-
-      if (dashboardBannerObjectUrl) {
-        URL.revokeObjectURL(dashboardBannerObjectUrl);
-        dashboardBannerObjectUrl = null;
-      }
+      dashboardBannerPositionX = 50;
+      dashboardBannerPositionY = 50;
+      dashboardBannerZoom = 1;
 
       showCurrentDashboardBanner();
+      dashboardBannerMessage.textContent =
+        "Banner uploaded. Press “Save All Profile Changes” to keep it.";
 
     } catch (error) {
       console.error("Dashboard banner upload error:", error);
       dashboardBannerMessage.textContent = error.message;
-
-    } finally {
-      dashboardBannerSave.disabled = false;
-      dashboardBannerSave.textContent = "Upload Dashboard Banner";
     }
-  });
+  }
 
-  // REMOVE DASHBOARD BANNER
   dashboardBannerRemove.addEventListener("click", () => {
-    if (!dashboardBannerUrl && !dashboardBannerFile) return;
+    if (!dashboardBannerUrl) return;
 
     queueDashboardBannerDeletion(dashboardBannerUrl);
 
     dashboardBannerUrl = "";
-
     dashboardBannerPositionX = 50;
     dashboardBannerPositionY = 50;
     dashboardBannerZoom = 1;
 
-    dashboardBannerFile = null;
-    dashboardBannerUpload.value = "";
-    dashboardBannerZoomInput.value = 1;
-
-    dashboardBannerEditor.hidden = true;
-    dashboardBannerSave.disabled = true;
-
-    dashboardBannerCropImage.removeAttribute("src");
-
-    if (dashboardBannerObjectUrl) {
-      URL.revokeObjectURL(dashboardBannerObjectUrl);
-      dashboardBannerObjectUrl = null;
-    }
-
     showCurrentDashboardBanner();
-    dashboardBannerMessage.textContent = "";
+    dashboardBannerMessage.textContent =
+      "Banner removed. Press “Save All Profile Changes” to keep this.";
   });
 
   // SHOWCASE DATA
@@ -1865,7 +1607,7 @@ document.getElementById("instagram").value =
 
       const subtitle = type === "music"
         ? item.edition_name || item.format || ""
-        : item.description || "";
+        : "";
 
       const image = type === "music"
         ? item.release_image || item.image_path || item.cover_image || ""
@@ -1880,7 +1622,7 @@ document.getElementById("instagram").value =
           >
 
           <h4>${escapeHTML(title)}</h4>
-          <p>${escapeHTML(subtitle)}</p>
+          ${subtitle ? `<p>${escapeHTML(subtitle)}</p>` : ""}
 
           ${
             selected

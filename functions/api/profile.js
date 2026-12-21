@@ -1,3 +1,4 @@
+import { adminFlag } from "./admin-view.js";
 
 const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
 const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
@@ -217,6 +218,8 @@ export async function onRequestGet({ request, env }) {
     let profile;
 
     if (username) {
+      const isAdmin = await adminFlag(request);
+
       profile = await env.DB.prepare(`
         SELECT
           username,
@@ -234,8 +237,8 @@ export async function onRequestGet({ request, env }) {
           created_at
         FROM user_profiles
         WHERE username = ?
-        AND is_public = 1
-      `).bind(username).first();
+        AND (is_public = 1 OR ? = 1)
+      `).bind(username, isAdmin).first();
 
       if (!profile) {
         return Response.json(
@@ -248,8 +251,8 @@ export async function onRequestGet({ request, env }) {
         SELECT user_id
         FROM user_profiles
         WHERE username = ?
-        AND is_public = 1
-      `).bind(username).first();
+        AND (is_public = 1 OR ? = 1)
+      `).bind(username, isAdmin).first();
 
       const stats = await getCollectionStats(env, owner.user_id);
 

@@ -1,3 +1,4 @@
+import { adminFlag } from "./admin-view.js";
 
 const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
 const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
@@ -92,12 +93,14 @@ export async function onRequestGet({ request, env }) {
     const username = url.searchParams.get("username");
 
     if (username) {
+      const isAdmin = await adminFlag(request);
+
       const profile = await env.DB.prepare(`
         SELECT user_id
         FROM user_profiles
         WHERE username = ?
-        AND is_public = 1
-      `).bind(username).first();
+        AND (is_public = 1 OR ? = 1)
+      `).bind(username, isAdmin).first();
 
       if (!profile) {
         return Response.json(

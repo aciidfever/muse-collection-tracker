@@ -431,8 +431,19 @@
       let collectionData;
 
       try {
+        let viewerToken = null;
+
+        try {
+          viewerToken = window.Clerk?.session
+            ? await window.Clerk.session.getToken()
+            : null;
+        } catch {
+          viewerToken = null;
+        }
+
         const response = await fetch(
-          `/api/public-collection?username=${encodeURIComponent(username)}`
+          `/api/public-collection?username=${encodeURIComponent(username)}`,
+          { headers: viewerToken ? { Authorization: `Bearer ${viewerToken}` } : {} }
         );
 
         collectionData = await response.json();

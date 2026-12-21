@@ -1,3 +1,4 @@
+import { adminFlag } from "./admin-view.js";
 
 const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
 const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
@@ -82,13 +83,15 @@ function errorResponse(error, message) {
   return Response.json({ error: message }, { status: 500 });
 }
 
-async function getPublicProfile(env, username) {
+async function getPublicProfile(env, username, request) {
+  const isAdmin = request ? await adminFlag(request) : 0;
+
   return env.DB.prepare(`
     SELECT user_id, username
     FROM user_profiles
     WHERE username = ?
-    AND is_public = 1
-  `).bind(username).first();
+    AND (is_public = 1 OR ? = 1)
+  `).bind(username, isAdmin).first();
 }
 
 // LOAD COMMENTS
@@ -105,7 +108,7 @@ export async function onRequestGet({ request, env }) {
       );
     }
 
-    const profile = await getPublicProfile(env, username);
+    const profile = await getPublicProfile(env, username, request);
 
     if (!profile) {
       return Response.json(
@@ -186,7 +189,7 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    const profile = await getPublicProfile(env, username);
+    const profile = await getPublicProfile(env, username, request);
 
     if (!profile) {
       return Response.json(
