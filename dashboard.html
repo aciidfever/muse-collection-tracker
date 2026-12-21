@@ -90,6 +90,8 @@
       font-size: 34px;
     }
 
+    .welcome-back { font-family: "Playfair Display", serif; font-weight: 700; }
+
     .dashboard-heading p {
       color: #fff;
       font-size: 24px;
@@ -333,6 +335,7 @@
       font-size: 13px;
       text-decoration: none;
     }
+    .dash-submit { margin-bottom: 12px; border-style: solid; }
     .dash-admin b { color: var(--text-primary); }
     .dash-admin .dashboard-link { margin: 0; white-space: nowrap; }
     .dash-admin:hover { border-color: var(--red-primary); }
@@ -757,7 +760,7 @@
             ${dashboardBannerHTML}
 
             <div class="dashboard-heading">
-              <p>Welcome back, ${escapeHTML(username)}!</p>
+              <p><span class="welcome-back">Welcome back,</span> ${escapeHTML(username)}!</p>
               <div class="dash-chips">
                 <a href="members.html?type=following" class="dash-chip"><b>${Number(followCounts.following) || 0}</b> Following</a>
                 <a href="members.html?type=followers" class="dash-chip"><b>${Number(followCounts.followers) || 0}</b> Followers</a>
@@ -831,6 +834,13 @@
               </div>
             </section>
           </div>
+
+          <!-- SUBMIT MERCH -->
+
+          <a href="submit-merch.html" class="dash-admin dash-submit">
+            <span><b>Submit Merch</b> &middot; know a Muse item that's missing? Suggest it for the archive</span>
+            <span class="dashboard-link">SUBMIT &rarr;</span>
+          </a>
 
           <!-- ADMIN PANEL -->
 

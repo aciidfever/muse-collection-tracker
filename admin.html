@@ -299,6 +299,9 @@
     .approve-submission { background: #2c7a45; }
     .deny-submission { background: var(--red-primary); }
 
+    .cancel-button { background: transparent; border: 1px solid var(--border-color); color: var(--text-primary); margin-left: 10px; }
+    .admin-button.cancel-button:hover:not(:disabled) { background: var(--bg-secondary); border-color: var(--red-primary); }
+
     /* ADMIN TABS */
     .admin-tabs { column-span: all; display: flex; gap: 25px; border-bottom: 1px solid var(--border-color); margin-bottom: 14px; }
     .member-tab { background: none; border: none; border-bottom: 2px solid transparent; color: var(--text-secondary); font: 600 15px "DM Sans", sans-serif; padding: 10px 2px; cursor: pointer; margin-bottom: -1px; }
@@ -542,13 +545,21 @@ window.addEventListener("load", async () => {
             Save Merchandise
           </button>
 
+          <button
+            type="button"
+            class="admin-button cancel-button"
+            id="cancel-merch-button"
+          >
+            Cancel
+          </button>
+
           <div class="admin-message" id="merch-editor-message"></div>
         </div>
       </section>
 
       
       <section class="admin-section" id="merch-submissions-section" data-group="merch">
-        <h2>Community Merchandise Submissions</h2>
+        <h2>Merch Submissions</h2>
 
         <div id="merch-submissions-message" class="admin-message">
           Loading submissions...
@@ -810,6 +821,12 @@ async function apiRequest(url, options = {}) {
 
     let selectedMerchandise = null;
     let merchandiseSearchResults = [];
+
+    document.getElementById("cancel-merch-button").addEventListener("click", () => {
+      selectedMerchandise = null;
+      merchEditor.style.display = "none";
+      merchEditorMessage.textContent = "";
+    });
 
     async function merchandiseRequest(url, options = {}) {
       const currentToken = await clerk.session.getToken();
