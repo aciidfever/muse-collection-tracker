@@ -177,13 +177,13 @@
 
     .dashboard-heading h1 {
       font-family: "Playfair Display", serif;
-      color: #873b49;
+      color: var(--text-primary);
       margin: 0 0 8px;
       font-size: 34px;
     }
 
     .dashboard-heading p {
-      color: #777;
+      color: var(--text-secondary);
       margin: 0;
     }
 
@@ -193,7 +193,7 @@
       height: 78px;
       overflow: hidden;
       border-radius: 10px;
-      background: #f0ebe6;
+      background: var(--bg-secondary);
       position: relative;
     }
 
@@ -208,8 +208,8 @@
     }
 
     .dashboard-section {
-      background: white;
-      border: 1px solid #e8e1d9;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
       border-radius: 12px;
       padding: 24px;
       margin-bottom: 20px;
@@ -217,7 +217,7 @@
 
     .dashboard-section h2 {
       font-family: "Playfair Display", serif;
-      color: #873b49;
+      color: var(--text-primary);
       font-size: 22px;
       margin: 0 0 16px;
     }
@@ -226,22 +226,24 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
+      margin-bottom: 20px;
     }
 
     .dashboard-card {
       display: block;
-      background: #f7f5f1;
-      border: 1px solid #eee7df;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
       border-radius: 10px;
       padding: 22px;
-      color: #873b49;
+      color: var(--text-primary);
       text-decoration: none;
       transition: transform 0.2s ease, border-color 0.2s ease;
     }
 
     .dashboard-card:hover {
       transform: translateY(-3px);
-      border-color: #873b49;
+      border-color: var(--red-primary);
+      box-shadow: 0 8px 22px rgba(165, 29, 41, 0.25);
     }
 
     .dashboard-card h3 {
@@ -250,7 +252,7 @@
     }
 
     .dashboard-card p {
-      color: #777;
+      color: var(--text-secondary);
       font-size: 13px;
       line-height: 1.5;
       margin: 0;
@@ -261,7 +263,7 @@
       font-size: 30px;
       font-weight: 700;
       margin-bottom: 5px;
-      color: #873b49;
+      color: var(--red-glow);
     }
 
     .dashboard-link {
@@ -269,11 +271,11 @@
       margin-top: 15px;
       font-size: 12px;
       font-weight: 700;
-      color: #873b49;
+      color: var(--red-glow);
     }
 
     .dashboard-placeholder {
-      color: #888;
+      color: var(--text-secondary);
       font-size: 14px;
       line-height: 1.6;
     }
@@ -282,12 +284,12 @@
     .dashboard-error {
       text-align: center;
       padding: 70px 20px;
-      color: #777;
+      color: var(--text-secondary);
     }
 
     .dashboard-error h2 {
       font-family: "Playfair Display", serif;
-      color: #873b49;
+      color: var(--text-primary);
     }
 
     /* LOG OUT */
@@ -299,8 +301,8 @@
 
     .dashboard-logout button {
       background: transparent;
-      color: #873b49;
-      border: 1px solid #873b49;
+      color: var(--text-primary);
+      border: 1px solid var(--red-primary);
       border-radius: 25px;
       padding: 12px 32px;
       font-family: "DM Sans", sans-serif;
@@ -311,8 +313,8 @@
     }
 
     .dashboard-logout button:hover {
-      background: #873b49;
-      color: white;
+      background: var(--red-primary);
+      color: #fff;
     }
 
     /* RESPONSIVE */
@@ -605,25 +607,25 @@
           ? commentsData.comments.map(comment => `
               <div style="
                 padding: 14px 0;
-                border-bottom: 1px solid #eee7df;
+                border-bottom: 1px solid var(--border-color);
               ">
                 <strong>
                   <a
                     href="user.html?username=${encodeURIComponent(comment.username)}"
-                    style="color: #873b49; text-decoration: none;"
+                    style="color: var(--red-glow); text-decoration: none;"
                   >
                     ${escapeHTML(comment.display_name || comment.username)}
                   </a>
                 </strong>
 
-                <span style="color: #999; font-size: 12px;">
+                <span style="color: var(--text-secondary); font-size: 12px;">
                   · ${escapeHTML(
                     new Date(comment.created_at).toLocaleDateString()
                   )}
                 </span>
 
                 <p style="
-                  color: #555;
+                  color: var(--text-secondary);
                   font-size: 14px;
                   line-height: 1.6;
                   margin: 8px 0 0;
@@ -650,24 +652,24 @@
           ? updatesData.updates.map(update => `
               <div style="
                 padding: 16px 0;
-                border-bottom: 1px solid #eee7df;
+                border-bottom: 1px solid var(--border-color);
               ">
                 <h3 style="
-                  color: #873b49;
+                  color: var(--red-glow);
                   margin: 0 0 6px;
                   font-size: 18px;
                 ">
                   ${escapeHTML(update.title)}
                 </h3>
 
-                <span style="color: #999; font-size: 12px;">
+                <span style="color: var(--text-secondary); font-size: 12px;">
                   ${escapeHTML(
                     new Date(update.created_at).toLocaleDateString()
                   )}
                 </span>
 
                 <p style="
-                  color: #555;
+                  color: var(--text-secondary);
                   font-size: 14px;
                   line-height: 1.7;
                   margin: 10px 0 0;
