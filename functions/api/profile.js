@@ -383,6 +383,35 @@ for (const field of SOCIAL_FIELDS) {
       );
     }
 
+    // Reserved usernames: only the admin can claim one, and only when changing to it.
+    try {
+      if (userId !== "user_3MzsFe86YaSXpB6clbILTEBWz7l") {
+        const current = await env.DB.prepare(`
+          SELECT username FROM user_profiles WHERE user_id = ?
+        `).bind(userId).first();
+
+        const unchanged =
+          current &&
+          String(current.username || "").toLowerCase() === username.toLowerCase();
+
+        if (!unchanged) {
+          const reserved = await env.DB.prepare(`
+            SELECT username FROM reserved_usernames WHERE username = ?
+          `).bind(username.toLowerCase()).first();
+
+          if (reserved) {
+            return Response.json(
+              { error: "That username is reserved. Please choose another." },
+              { status: 403 }
+            );
+          }
+        }
+      }
+    } catch (reservedError) {
+      // The reserved list isn't set up yet; don't block saving.
+      console.error("Reserved username check skipped:", reservedError.message);
+    }
+
     if (
       typeof displayName !== "string" ||
       displayName.length > 50 ||

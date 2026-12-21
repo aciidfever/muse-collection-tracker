@@ -622,6 +622,26 @@ window.addEventListener("load", async () => {
         </div>
       </section>
 
+      <section class="admin-section" id="reserved-usernames-section">
+        <h2>Reserved Usernames</h2>
+        <p style="color:#555">Reserved usernames can't be chosen by members. Remove a name to make it available again.</p>
+
+        <div class="admin-field">
+          <label for="reserved-name">Username to reserve</label>
+          <input id="reserved-name" type="text" maxlength="24" placeholder="e.g. muse">
+        </div>
+
+        <div class="admin-field">
+          <label for="reserved-note">Note (optional)</label>
+          <input id="reserved-note" type="text" maxlength="100" placeholder="e.g. Saving for the band">
+        </div>
+
+        <button class="admin-button" id="reserve-name-button">Reserve Username</button>
+
+        <div class="admin-message" id="reserved-message" style="color:#555"></div>
+        <div id="reserved-list" style="color:#333"></div>
+      </section>
+
             <section class="admin-section" id="storage-audit-section">
         <h2>R2 Storage Audit</h2>
         <p>
@@ -1391,6 +1411,98 @@ deleteStorageFilesButton.addEventListener("click", async () => {
     });
 
     memberSearch.addEventListener("change", loadAdminMemberTags);
+
+    // RESERVED USERNAMES
+    const reservedName = document.getElementById("reserved-name");
+    const reservedNote = document.getElementById("reserved-note");
+    const reservedMessage = document.getElementById("reserved-message");
+    const reservedList = document.getElementById("reserved-list");
+    const reserveButton = document.getElementById("reserve-name-button");
+
+    async function loadReservedNames() {
+      try {
+        const data = await adminTagsRequest("/api/admin-reserved-usernames");
+        const names = data.reserved || [];
+
+        reservedList.innerHTML = "";
+
+        if (!names.length) {
+          reservedList.textContent = "No usernames are reserved yet.";
+          return;
+        }
+
+        names.forEach(item => {
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--border-color, #ddd)";
+
+          const label = document.createElement("span");
+          label.textContent = item.username + (item.note ? " — " + item.note : "");
+
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "admin-button";
+          remove.textContent = "Unreserve";
+
+          remove.addEventListener("click", async () => {
+            remove.disabled = true;
+
+            try {
+              await adminTagsRequest("/api/admin-reserved-usernames", {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username: item.username })
+              });
+
+              reservedMessage.textContent = item.username + " is available again.";
+              await loadReservedNames();
+            } catch (error) {
+              remove.disabled = false;
+              reservedMessage.textContent = error.message;
+            }
+          });
+
+          row.append(label, remove);
+          reservedList.appendChild(row);
+        });
+      } catch (error) {
+        reservedList.textContent = "";
+        reservedMessage.textContent = error.message;
+      }
+    }
+
+    reserveButton.addEventListener("click", async () => {
+      const name = reservedName.value.trim();
+
+      if (!name) {
+        reservedMessage.textContent = "Enter a username first.";
+        return;
+      }
+
+      reserveButton.disabled = true;
+      reservedMessage.textContent = "Saving...";
+
+      try {
+        const data = await adminTagsRequest("/api/admin-reserved-usernames", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: name, note: reservedNote.value })
+        });
+
+        reservedMessage.textContent = data.already_in_use
+          ? name.toLowerCase() + " is reserved. A member already uses it and keeps it until they change it."
+          : name.toLowerCase() + " is reserved.";
+
+        reservedName.value = "";
+        reservedNote.value = "";
+        await loadReservedNames();
+      } catch (error) {
+        reservedMessage.textContent = error.message;
+      } finally {
+        reserveButton.disabled = false;
+      }
+    });
+
+    loadReservedNames();
 
     // COMMUNITY MERCHANDISE SUBMISSIONS
 
