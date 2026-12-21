@@ -167,7 +167,7 @@ async function giftsLeft(env, userId) {
     FROM card_gifts WHERE from_user = ? AND created_at > datetime('now', '-1 day')
   `).bind(userId).first();
   const used = row ? row.n : 0;
-  return { left: Math.max(0, GIFT_LIMIT - used), nextAt: used >= GIFT_LIMIT ? row.oldest : null };
+  return { left: Math.max(0, GIFT_LIMIT - used), nextAt: used >= 1 ? row.oldest : null };
 }
 
 async function doGift(env, userId, body) {

@@ -317,6 +317,126 @@
       color: #fff;
     }
 
+
+    /* NEW LAYOUT */
+
+    .dash-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .dash-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 6px 14px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      text-decoration: none;
+      transition: border-color .2s;
+    }
+    .dash-chip b { color: var(--red-glow); font-size: 15px; margin-right: 4px; }
+    .dash-chip:hover { border-color: var(--red-primary); }
+
+    .packs-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 470px;
+      align-items: center;
+      gap: 24px;
+      background: linear-gradient(135deg, #2a0b0f, #111 70%);
+      border: 1px solid #3a1218;
+      border-radius: 14px;
+      padding: 28px 30px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .ph-eyebrow { color: var(--red-glow); letter-spacing: .18em; font-size: 12px; font-weight: 700; }
+    .packs-hero h2 { font-family: "Playfair Display", serif; font-size: 30px; margin: 6px 0 8px; color: var(--text-primary); }
+    .packs-hero p { color: var(--text-secondary); line-height: 1.6; margin: 0 0 16px; max-width: 46ch; }
+    .ph-stats { display: flex; flex-wrap: wrap; gap: 8px 24px; color: var(--text-secondary); font-size: 13px; margin-bottom: 20px; }
+    .ph-stats b { color: var(--text-primary); font-size: 20px; margin-right: 4px; }
+    .ph-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
+    .dash-binder { position: relative; }
+    .dash-badge { position: absolute; top: -8px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #f5c542; color: #111; font: 800 12px "DM Sans", sans-serif; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+    .dash-badge[hidden] { display: none; }
+    .ph-gift { color: var(--text-secondary); font-size: 13px; line-height: 1.4; }
+    .ph-gift b { color: var(--text-primary); }
+    .dash-btn {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 12px 26px;
+      font: 700 14px "DM Sans", sans-serif;
+      text-decoration: none;
+      transition: background .2s, border-color .2s;
+    }
+    .dash-btn-red { background: var(--red-primary); color: #fff; border: 1px solid var(--red-primary); }
+    .dash-btn-red:hover { background: var(--red-glow); border-color: var(--red-glow); }
+    .dash-btn-ghost { background: transparent; color: var(--text-primary); border: 1px solid #5a2a31; }
+    .dash-btn-ghost:hover { border-color: var(--red-glow); }
+
+    .ph-art { position: relative; height: 210px; align-self: center; }
+    .ph-art span {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      width: 120px;
+      aspect-ratio: 5 / 7;
+      border-radius: 9px;
+      background-size: cover;
+      background-position: center;
+      border: 1px solid rgba(255,255,255,.18);
+      box-shadow: 0 10px 24px rgba(0,0,0,.6);
+      transform-origin: 50% 110%;
+    }
+    .ph-art span.f1 { left: 73%; transform: translateX(-50%) rotate(-14deg) translateX(-46px); }
+    .ph-art span.f2 { left: 73%; transform: translateX(-50%) rotate(0deg); z-index: 2; }
+    .ph-art span.f3 { left: 73%; transform: translateX(-50%) rotate(14deg) translateX(46px); }
+    .ph-art span.stk { border: 0; box-shadow: none; border-radius: 0; background-size: contain; background-repeat: no-repeat; filter: drop-shadow(0 6px 10px rgba(0,0,0,.6)); left: 8%; width: 88px; bottom: 34px; transform: translateX(-50%) rotate(-8deg); }
+    .ph-art span.lyr { left: 28%; width: 88px; aspect-ratio: 1 / 1; bottom: 22px; transform: translateX(-50%) rotate(6deg); z-index: 1; }
+
+    .dash-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .dash-tile {
+      display: block;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 22px;
+      color: var(--text-primary);
+      text-decoration: none;
+      transition: transform .2s, border-color .2s, box-shadow .2s;
+    }
+    .dash-tile:hover { transform: translateY(-3px); border-color: var(--red-primary); box-shadow: 0 8px 22px rgba(165,29,41,.25); }
+    .dash-tile svg { width: 26px; height: 26px; fill: none; stroke: var(--red-glow); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 12px; }
+    .dash-tile h3 { margin: 0 0 6px; font-size: 17px; }
+    .dash-tile p { margin: 0; color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
+    .dash-tile .dashboard-link { margin-top: 14px; }
+
+    .dash-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; margin-bottom: 20px; }
+    .dash-cols .dashboard-section { margin-bottom: 0; }
+
+    .dash-admin {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border-color);
+      border-radius: 10px;
+      padding: 14px 20px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      text-decoration: none;
+    }
+    .dash-admin b { color: var(--text-primary); }
+    .dash-admin .dashboard-link { margin: 0; white-space: nowrap; }
+    .dash-admin:hover { border-color: var(--red-primary); }
+
+    @media (max-width: 820px) {
+      .dash-tiles { grid-template-columns: 1fr; }
+      .dash-cols { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 650px) {
+      .packs-hero { grid-template-columns: 1fr; padding: 22px; }
+      .ph-art { display: none; }
+      .ph-gift { flex-basis: 100%; }
+    }
+
     /* RESPONSIVE */
 
     @media (max-width: 650px) {
@@ -689,109 +809,89 @@
             <div class="dashboard-heading">
               <h1>My Dashboard</h1>
               <p>Welcome back, ${escapeHTML(username)}!</p>
+              <div class="dash-chips">
+                <a href="members.html?type=following" class="dash-chip"><b>${Number(followCounts.following) || 0}</b> Following</a>
+                <a href="members.html?type=followers" class="dash-chip"><b>${Number(followCounts.followers) || 0}</b> Followers</a>
+              </div>
             </div>
 
           </div>
 
-          <!-- FOLLOWING AND FOLLOWERS -->
+          <!-- SHORTCUTS -->
 
-          <section class="dashboard-grid">
-
-            <a href="members.html?type=following" class="dashboard-card">
-              <h3>Following →</h3>
-              <span class="dashboard-count">${Number(followCounts.following) || 0}</span>
-              <p>Members you follow</p>
+          <section class="dash-tiles">
+            <a href="profile.html" class="dash-tile">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+              <h3>My Profile</h3>
+              <p>Edit your biography, decorations and showcase.</p>
+              <span class="dashboard-link">EDIT PROFILE &rarr;</span>
             </a>
-
-            <a href="members.html?type=followers" class="dashboard-card">
-              <h3>Followers →</h3>
-              <span class="dashboard-count">${Number(followCounts.followers) || 0}</span>
-              <p>Members following you</p>
+            <a href="wantlist.html" class="dash-tile">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.800-8 11-8 11z"/></svg>
+              <h3>My Wantlist</h3>
+              <p>Music and merchandise you want to add.</p>
+              <span class="dashboard-link">VIEW WANTLIST &rarr;</span>
             </a>
-
-          </section>
-
-          <!-- MY PROFILE -->
-
-          <section class="dashboard-section">
-            <h2>My Profile</h2>
-
-            <p class="dashboard-placeholder">
-              View and edit your member profile, biography,
-              decorations and showcase.
-            </p>
-
-            <a href="profile.html" class="dashboard-link">
-              EDIT MY PROFILE →
+            <a href="my-collection.html" class="dash-tile">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+              <h3>My Collection</h3>
+              <p>Music editions and merchandise you own.</p>
+              <span class="dashboard-link">VIEW COLLECTION &rarr;</span>
             </a>
           </section>
 
-          <!-- MY WANTLIST -->
+          <!-- CARD PACKS -->
 
-          <section class="dashboard-section">
-            <h2>My Wantlist</h2>
-
-            <p class="dashboard-placeholder">
-              Keep track of the Muse music and merchandise
-              you would like to add to your collection.
-            </p>
-
-            <a href="wantlist.html" class="dashboard-link">
-              VIEW MY WANTLIST →
-            </a>
+          <section class="packs-hero">
+            <div class="ph-text">
+              <span class="ph-eyebrow">CARD PACKS</span>
+              <h2>Open a pack</h2>
+              <p>Collect cards from every Muse album, trade with other members and fill your binder.</p>
+              <div class="ph-stats">
+                <span><b id="pk-cards">&ndash;</b> cards collected</span>
+                <span><b id="pk-packs">&ndash;</b> packs opened</span>
+              </div>
+              <div class="ph-btns">
+                <a href="packs/index.html" class="dash-btn dash-btn-red">Open packs</a>
+                <a href="packs/binder.html" class="dash-btn dash-btn-ghost dash-binder">My binder<span class="dash-badge" id="binder-badge" hidden></span></a>
+                <span class="ph-gift" id="ph-gift"></span>
+              </div>
+            </div>
+            <div class="ph-art" aria-hidden="true">
+              <span class="stk" style="background-image:url('packs/Showbiz/Stickers/Cave%20Girl%202%20Front.png')"></span>
+              <span class="lyr" style="background-image:url('packs/Origin%20of%20Muse/Lyrics/Pink%20Ego%20Box.jpg')"></span>
+              <span class="f1" style="background-image:url('packs/Simulation%20Theory/Backs/Card%20Back%20%233.jpg')"></span>
+              <span class="f2" style="background-image:url('packs/The%20Wow!%20Signal/Backs/Card%20Back%20%231.png')"></span>
+              <span class="f3" style="background-image:url('packs/Drones/Backs/Card%20Back%20%231.jpg')"></span>
+            </div>
           </section>
 
-          <!-- MY COLLECTION -->
+          <!-- COMMENTS AND SITE UPDATES -->
 
-          <section class="dashboard-section">
-            <h2>My Collection</h2>
+          <div class="dash-cols">
+            <section class="dashboard-section">
+              <h2>Recently Added Comments</h2>
+              <div id="dashboard-comments" class="dashboard-placeholder">
+                Loading recent comments...
+              </div>
+            </section>
 
-            <p class="dashboard-placeholder">
-              Browse the music editions and merchandise
-              you currently own.
-            </p>
-
-            <a href="my-collection.html" class="dashboard-link">
-              VIEW MY COLLECTION →
-            </a>
-          </section>
+            <section class="dashboard-section">
+              <h2>Site Updates</h2>
+              <div id="site-updates-container" class="dashboard-placeholder">
+                Loading site updates...
+              </div>
+            </section>
+          </div>
 
           <!-- ADMIN PANEL -->
 
           ${clerk.user.id === "user_3MzsFe86YaSXpB6clbILTEBWz7l" ? `
-            <section class="dashboard-section">
-              <h2>Admin Panel</h2>
-
-              <p class="dashboard-placeholder">
-                Manage site announcements and other
-                Muse Archive administration features.
-              </p>
-
-              <a href="admin.html" class="dashboard-link">
-                OPEN ADMIN PANEL →
-              </a>
-            </section>
+            <a href="admin.html" class="dash-admin">
+              <span><b>Admin Panel</b> &middot; manage site announcements and administration</span>
+              <span class="dashboard-link">OPEN &rarr;</span>
+            </a>
           ` : ""}
-
-          <!-- RECENTLY ADDED COMMENTS -->
-
-          <section class="dashboard-section">
-            <h2>Recently Added Comments</h2>
-
-            <div id="dashboard-comments" class="dashboard-placeholder">
-              Loading recent comments...
-            </div>
-          </section>
-
-          <!-- SITE UPDATES -->
-
-          <section class="dashboard-section">
-            <h2>Site Updates</h2>
-
-            <div id="site-updates-container" class="dashboard-placeholder">
-              Loading site updates...
-            </div>
-          </section>
 
           <!-- LOG OUT -->
 
@@ -801,6 +901,87 @@
             </button>
           </div>
         `;
+
+        /* BINDER NOTIFICATION AND GIFT COUNTDOWN (same rules as the card game) */
+
+        let giftInfo = null;
+
+        const parseUTC = value => new Date(String(value).replace(" ", "T") + "Z").getTime();
+
+        function formatLeft(ms) {
+          const minutes = Math.max(1, Math.ceil(ms / 60000));
+          const hours = Math.floor(minutes / 60);
+          return hours ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
+        }
+
+        function paintGift() {
+          const box = document.getElementById("ph-gift");
+          if (!box || !giftInfo) return;
+          const { left, limit, nextAt } = giftInfo;
+          const refreshAt = nextAt ? parseUTC(nextAt) + 864e5 : 0;
+          const remaining = refreshAt - Date.now();
+          if (nextAt && remaining <= 0) { loadTrading(); return; }
+          if (left >= limit || !nextAt) {
+            box.innerHTML = `<b>${left}</b> of ${limit} gifts ready`;
+          } else if (left === 0) {
+            box.innerHTML = `No gifts left &middot; next one in <b>${formatLeft(remaining)}</b>`;
+          } else {
+            box.innerHTML = `<b>${left}</b> of ${limit} gifts ready &middot; next in <b>${formatLeft(remaining)}</b>`;
+          }
+        }
+
+        async function loadTrading() {
+          try {
+            const freshToken = await clerk.session.getToken();
+            const response = await fetch("/api/card-trading", { headers: { Authorization: `Bearer ${freshToken}` } });
+            const data = await response.json();
+            if (!data || !data.success) return;
+
+            let giftSeen = "";
+            let tradesSeen = [];
+            try {
+              giftSeen = localStorage.getItem("pmGiftSeen") || "";
+              tradesSeen = JSON.parse(localStorage.getItem("pmTradesSeen") || "[]");
+            } catch (error) {}
+
+            const waiting =
+              (data.incoming || []).length +
+              (data.received || []).filter(gift => String(gift.at) > giftSeen).length +
+              (data.resolved || []).filter(trade => !tradesSeen.includes(trade.id)).length;
+
+            const badge = document.getElementById("binder-badge");
+            if (badge) {
+              badge.hidden = !waiting;
+              badge.textContent = waiting;
+            }
+
+            giftInfo = { left: data.giftsLeft, limit: data.giftLimit || 5, nextAt: data.nextGiftAt };
+            paintGift();
+          } catch (error) {}
+        }
+
+        loadTrading();
+        setInterval(loadTrading, 60000);
+        setInterval(paintGift, 30000);
+
+        /* CARD PACK TOTALS (best effort, stays blank if it fails) */
+
+        fetch("/api/card-packs", { headers: { Authorization: `Bearer ${token}` } })
+          .then(r => r.json())
+          .then(d => {
+            let cards = 0, opened = 0;
+            Object.values(d.counts || {}).forEach(pack => {
+              Object.entries(pack).forEach(([id, n]) => {
+                if (id === "~opened") opened += Number(n) || 0;
+                else if (Number(n) > 0) cards += 1;
+              });
+            });
+            const c = document.getElementById("pk-cards");
+            const p = document.getElementById("pk-packs");
+            if (c) c.textContent = cards.toLocaleString();
+            if (p) p.textContent = opened.toLocaleString();
+          })
+          .catch(() => {});
 
         const commentsContainer =
           document.getElementById("dashboard-comments");
