@@ -1041,7 +1041,9 @@
       "id": "The 2nd Law",
       "title": "The 2nd Law",
       "cover": null,
-      "backs": [],
+      "backs": [
+        "Backs/Card Back #1.png"
+      ],
       "cards": {
         "common": [],
         "rare": [],
@@ -1646,7 +1648,9 @@
       "id": "Matt Bellamy",
       "title": "Matt Bellamy",
       "cover": null,
-      "backs": [],
+      "backs": [
+        "Backs/Card Back #1.png"
+      ],
       "cards": {
         "common": [],
         "rare": [],
@@ -1670,7 +1674,9 @@
       "id": "Belldom",
       "title": "Belldom",
       "cover": null,
-      "backs": [],
+      "backs": [
+        "Backs/Card Back #1.png"
+      ],
       "cards": {
         "common": [],
         "rare": [],
