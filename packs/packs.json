@@ -6,7 +6,8 @@
       "cover": "Backs/Card Back #1.jpg",
       "backs": [
         "Backs/Card Back #1.jpg",
-        "Backs/Card Back #2.jpg"
+        "Backs/Card Back #2.jpg",
+        "Backs/Card Back #3.jpg"
       ],
       "cards": {
         "common": [
@@ -66,6 +67,23 @@
           "Legendary/gif04.gif",
           "Legendary/gif05.gif",
           "Legendary/gif06.gif"
+        ],
+        "lyrics": [
+          "Lyrics/Pink Ego Box.jpg",
+          "Lyrics/Muscle Museum No2.jpg",
+          "Lyrics/Rain.jpg",
+          "Lyrics/Crazy Days.jpg",
+          "Lyrics/Connect the Kettle Lead.jpg",
+          "Lyrics/Boredom.jpg",
+          "Lyrics/Falling With The Crowd.jpg",
+          "Lyrics/Agitated.jpg",
+          "Lyrics/Coma.jpg",
+          "Lyrics/Balloonatic.jpg",
+          "Lyrics/Sober.jpg",
+          "Lyrics/Jimmy Kane.jpg",
+          "Lyrics/Ashamed.jpg",
+          "Lyrics/Earthquake.jpg",
+          "Lyrics/Good News.jpg"
         ]
       },
       "names": {
@@ -120,7 +138,22 @@
         "Legendary/gif03.gif": "Baby Matt bow",
         "Legendary/gif04.gif": "Baby Matt playing piano",
         "Legendary/gif05.gif": "Dom doing lines off models' tits",
-        "Legendary/gif06.gif": "Did you have to say it?!"
+        "Legendary/gif06.gif": "Did you have to say it?!",
+        "Lyrics/Pink Ego Box.jpg": "Pink Ego Box",
+        "Lyrics/Muscle Museum No2.jpg": "Muscle Museum #2",
+        "Lyrics/Rain.jpg": "Rain",
+        "Lyrics/Crazy Days.jpg": "Crazy Days",
+        "Lyrics/Connect the Kettle Lead.jpg": "Connect the Kettle Lead",
+        "Lyrics/Boredom.jpg": "Boredom",
+        "Lyrics/Falling With The Crowd.jpg": "Falling With The Crowd",
+        "Lyrics/Agitated.jpg": "Agitated",
+        "Lyrics/Coma.jpg": "Coma",
+        "Lyrics/Balloonatic.jpg": "Balloonatic",
+        "Lyrics/Sober.jpg": "Sober",
+        "Lyrics/Jimmy Kane.jpg": "Jimmy Kane",
+        "Lyrics/Ashamed.jpg": "Ashamed",
+        "Lyrics/Earthquake.jpg": "Earthquake",
+        "Lyrics/Good News.jpg": "Good News"
       }
     },
     {
