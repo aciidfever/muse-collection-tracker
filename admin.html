@@ -333,11 +333,14 @@
     .back-link { display: inline-block; color: var(--text-primary) !important; text-decoration: none; border: 1px solid var(--red-primary); border-radius: 25px; padding: 10px 16px; font-size: 13px; white-space: nowrap; transition: background .2s; }
     .back-link:hover { background: var(--red-primary); }
     @media (min-width: 1000px) {
-      .admin-page { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+      .admin-page { display: block; column-count: 2; column-gap: 12px; }
+      .admin-page > .admin-section { break-inside: avoid; margin: 0 0 12px; display: inline-block; width: 100%; }
+      .admin-heading { column-span: all; margin-bottom: 12px; }
     }
     @media (min-width: 1700px) {
-      .admin-page { max-width: 1900px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .admin-page { max-width: 1900px; column-count: 3; }
     }
+    @media (max-width: 999px) { .admin-page > .admin-section { margin-bottom: 12px; } }
     @media (max-width: 600px) { .admin-page { padding: 0 16px; } }
     .admin-heading h1 { color: var(--text-primary); }
     .admin-heading p { color: var(--text-secondary); }
