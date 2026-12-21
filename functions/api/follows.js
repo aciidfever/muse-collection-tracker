@@ -148,6 +148,49 @@ export async function onRequestGet({ request, env }) {
       });
     }
 
+    // EVERY PUBLIC MEMBER (MEMBERS TAB)
+    if (url.searchParams.get("list") === "all") {
+      const [people, allTags] = await Promise.all([
+        env.DB.prepare(`
+          SELECT user_id, username, display_name, avatar_url, bio
+          FROM user_profiles
+          WHERE is_public = 1
+          AND username IS NOT NULL
+          AND username != ''
+          ORDER BY LOWER(username) ASC
+          LIMIT 1000
+        `).all(),
+
+        env.DB.prepare(`
+          SELECT user_id, tag_name, tag_color, sort_order
+          FROM user_profile_tags
+          ORDER BY sort_order ASC, id ASC
+        `).all()
+      ]);
+
+      const tagsByUser = {};
+
+      for (const tag of allTags.results || []) {
+        (tagsByUser[tag.user_id] ||= []).push({
+          tag_name: tag.tag_name,
+          tag_color: tag.tag_color,
+          sort_order: tag.sort_order
+        });
+      }
+
+      return Response.json({
+        success: true,
+        type: "all",
+        members: (people.results || []).map(member => ({
+          username: member.username,
+          display_name: member.display_name,
+          avatar_url: member.avatar_url,
+          bio: member.bio,
+          tags: tagsByUser[member.user_id] || []
+        }))
+      });
+    }
+
     // FOLLOWING AND FOLLOWER MEMBER LISTS
     const listType = url.searchParams.get("list");
 

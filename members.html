@@ -27,59 +27,22 @@
 ></script>
 
   <style>
-/* DESKTOP NAVIGATION */
-.site-header .navbar {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.site-header .navbar .logo {
-  position: absolute;
-  left: 25px;
-}
-
-.site-header .navbar .nav-links {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex: none;
-  margin: 0 auto;
-  gap: 28px;
-}
-
-.site-header .navbar .nav-account {
-  position: absolute;
-  right: 35px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.nav-profile-link {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #873b49;
+.nav-account button {
+  padding: 9px 16px;
+  border: 1px solid #873b49;
+  border-radius: 20px;
+  background: transparent;
   color: #873b49;
-  font-weight: 700;
-  text-decoration: none;
-  flex-shrink: 0;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
 }
+.nav-account .signup-button { background: #873b49; color: white; }
+.nav-account button:hover { background: #a51d29; border-color: #a51d29; color: white; }
 
-.nav-profile-link img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-    
-    /* MEMBERS PAGE */
-
+    /* MEMBERS PAGE (dark card-game palette) */
     .members-page {
       max-width: 1100px;
       margin: 45px auto;
@@ -96,50 +59,66 @@
 
     .members-heading h1 {
       font-family: "Playfair Display", serif;
-      color: #873b49;
-      font-size: 38px;
-      margin: 0 0 5px;
+      color: var(--text-primary);
+      font-size: 34px;
+      margin: 0 0 6px;
     }
 
-    .members-heading p {
-      color: #777;
-      margin: 0;
-    }
+    .members-heading p { color: var(--text-secondary); margin: 0; }
 
     .back-link {
-      color: #873b49;
+      color: var(--text-primary);
       text-decoration: none;
-      border: 1px solid #873b49;
+      border: 1px solid var(--red-primary);
       border-radius: 25px;
       padding: 10px 16px;
       font-size: 13px;
       white-space: nowrap;
+      transition: background .2s;
     }
+    .back-link:hover { background: var(--red-primary); }
 
     .member-tabs {
       display: flex;
       gap: 25px;
-      border-bottom: 1px solid #e8e1d9;
-      margin-bottom: 25px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 22px;
+      overflow-x: auto;
     }
 
     .member-tab {
       padding: 12px 10px;
-      color: #777;
+      color: var(--text-secondary);
       text-decoration: none;
       border-bottom: 2px solid transparent;
       font-weight: 600;
+      white-space: nowrap;
     }
+    .member-tab:hover { color: var(--text-primary); }
+    .member-tab.active { color: var(--red-glow); border-color: var(--red-glow); }
 
-    .member-tab.active {
-      color: #873b49;
-      border-color: #873b49;
+    .member-search {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
     }
+    .member-search input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 16px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 25px;
+      color: var(--text-primary);
+      font: 400 15px "DM Sans", sans-serif;
+    }
+    .member-search input:focus { outline: none; border-color: var(--red-primary); }
+    .member-count { color: var(--text-secondary); font-size: 13px; align-self: center; white-space: nowrap; }
 
     .members-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
+      gap: 12px;
     }
 
     .member-card {
@@ -148,17 +127,17 @@
       align-items: center;
       text-align: center;
       padding: 22px 18px;
-      background: white;
-      border: 1px solid #e8e1d9;
-      border-radius: 10px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
       text-decoration: none;
       color: inherit;
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
-
     .member-card:hover {
       transform: translateY(-3px);
-      border-color: #873b49;
+      border-color: var(--red-primary);
+      box-shadow: 0 0 18px rgba(233, 0, 41, .18);
     }
 
     .member-avatar {
@@ -166,7 +145,7 @@
       height: 100px;
       border-radius: 50%;
       object-fit: cover;
-      background: #eee7df;
+      background: var(--bg-card);
       margin-bottom: 13px;
     }
 
@@ -174,7 +153,7 @@
       width: 100px;
       height: 100px;
       border-radius: 50%;
-      background: #873b49;
+      background: var(--red-primary);
       color: white;
       display: flex;
       align-items: center;
@@ -185,172 +164,60 @@
     }
 
     .member-card h3 {
-      color: #873b49;
+      color: var(--red-glow);
       font-size: 16px;
       margin: 0 0 4px;
       overflow-wrap: anywhere;
     }
 
-    .member-display-name {
-      color: #777;
-      font-size: 13px;
-      margin-bottom: 12px;
-    }
+    .member-display-name { color: var(--text-secondary); font-size: 13px; margin-bottom: 12px; }
 
-    .member-tags {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
+    .member-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 12px; }
 
     .member-tag {
       border-radius: 20px;
       padding: 4px 10px;
       font-size: 11px;
-      color: #873b49;
-      background: #f1e2df;
+      color: #f0c4cc;
+      background: rgba(135, 59, 73, .35);
     }
-
-    .member-tag.red {
-      background: #f5dada;
-      color: #a51d29;
-    }
-
-    .member-tag.pink {
-      background: #f5e0eb;
-      color: #a33d70;
-    }
-
-    .member-tag.purple {
-      background: #e9e0f3;
-      color: #69458b;
-    }
-
-    .member-tag.blue {
-      background: #dfeaf4;
-      color: #35658b;
-    }
-
-    .member-tag.green {
-      background: #e0eee3;
-      color: #39704b;
-    }
-
-    .member-tag.orange {
-      background: #f7e8d8;
-      color: #a45b24;
-    }
-
-    .member-tag.gold {
-      background: #f4edcf;
-      color: #856b19;
-    }
-
-    .member-tag.grey {
-      background: #e9e9e9;
-      color: #666;
-    }
+    .member-tag.red { background: rgba(233,0,41,.22); color: #ff8aa0; }
+    .member-tag.pink { background: rgba(214,80,150,.22); color: #f5a3cf; }
+    .member-tag.purple { background: rgba(130,90,200,.25); color: #c8aef0; }
+    .member-tag.blue { background: rgba(70,130,200,.25); color: #9cc6f0; }
+    .member-tag.green { background: rgba(60,160,100,.25); color: #8fdcab; }
+    .member-tag.orange { background: rgba(230,130,50,.25); color: #f5c08e; }
+    .member-tag.gold { background: rgba(220,180,50,.22); color: #f2d878; }
+    .member-tag.grey { background: rgba(255,255,255,.1); color: #bbb; }
 
     .member-bio {
-      color: #666;
+      color: var(--text-secondary);
       font-size: 13px;
       line-height: 1.6;
       margin: 0 0 15px;
       overflow-wrap: anywhere;
     }
 
-    .view-profile {
-      color: #873b49;
-      font-size: 12px;
-      font-weight: 700;
-      margin-top: auto;
-    }
+    .view-profile { color: var(--red-glow); font-size: 12px; font-weight: 700; margin-top: auto; }
 
     .members-message {
-      color: #888;
+      grid-column: 1 / -1;
+      color: var(--text-secondary);
       text-align: center;
       padding: 60px 20px;
-      background: white;
-      border: 1px solid #e8e1d9;
-      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
     }
+    .members-message a { color: var(--red-glow); }
 
-    /* RESPONSIVE */
-
-    @media (max-width: 800px) {
-  .site-header .navbar {
-    flex-wrap: wrap;
-    gap: 15px;
-  }
-
-  .site-header .navbar .logo,
-  .site-header .navbar .nav-account {
-    position: static;
-  }
-
-  .site-header .navbar .nav-links {
-    flex-wrap: wrap;
-    gap: 15px;
-  }
-}
-
-    @media (max-width: 600px) {
-
-  .site-header .navbar {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-  }
-
-  /* Logo on its own row */
-  .site-header .navbar .logo {
-    position: static;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-  }
-
-  /* Navigation links */
-  .site-header .navbar .nav-links {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    width: auto;
-    margin: 0;
-  }
-
-  /* Remove account wrapper from mobile layout */
-  .site-header .navbar .nav-account {
-    position: static;
-    display: contents;
-  }
-
-  /* Profile icon beside navigation links */
-  .site-header .navbar .nav-profile-link {
-    width: 38px;
-    height: 38px;
-    flex-shrink: 0;
-  }
-}
-
+    @media (max-width: 1000px) { .members-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 760px) { .members-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 500px) {
-
-      .members-heading {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .members-heading h1 {
-        font-size: 30px;
-      }
+      .members-heading { align-items: flex-start; flex-direction: column; }
+      .members-heading h1 { font-size: 30px; }
+      .members-grid { grid-template-columns: 1fr; }
+      .member-search { flex-wrap: wrap; }
     }
   </style>
 </head>
@@ -495,14 +362,13 @@ window.addEventListener("load", async () => {
     /* MEMBERS LIST */
 
     if (!clerk.user || !clerk.session) {
-      throw new Error("Please sign in to view your members.");
+      throw new Error("Please sign in to view members.");
     }
 
     const params = new URLSearchParams(window.location.search);
-
-    const requestedType = params.get("type");
-    const type = requestedType === "followers"
-      ? "followers"
+    const requested = params.get("type");
+    const type = ["followers", "all"].includes(requested)
+      ? requested
       : "following";
 
     const response = await fetch(
@@ -522,104 +388,92 @@ window.addEventListener("load", async () => {
 
     const members = data.members || [];
 
-    const cardsHTML = members.length
-      ? members.map(member => {
-          const displayName = member.display_name || member.username;
-          const initial = escapeHTML(
-            displayName.charAt(0).toUpperCase()
-          );
+    const allowedColors = [
+      "burgundy", "red", "pink", "purple",
+      "blue", "green", "orange", "gold", "grey"
+    ];
 
-          const avatarHTML = member.avatar_url
-            ? `<img
-                class="member-avatar"
-                src="${escapeHTML(member.avatar_url)}"
-                alt=""
-                loading="lazy"
-              >`
-            : `<div class="member-avatar-placeholder">${initial}</div>`;
+    function cardHTML(member) {
+      const displayName = member.display_name || member.username;
+      const initial = escapeHTML(displayName.charAt(0).toUpperCase());
 
-          const allowedColors = [
-            "burgundy", "red", "pink", "purple",
-            "blue", "green", "orange", "gold", "grey"
-          ];
+      const avatarHTML = member.avatar_url
+        ? `<img class="member-avatar" src="${escapeHTML(member.avatar_url)}" alt="" loading="lazy">`
+        : `<div class="member-avatar-placeholder">${initial}</div>`;
 
-          const tagsHTML = (member.tags || []).map(tag => {
-            const color = allowedColors.includes(tag.tag_color)
-              ? tag.tag_color
-              : "burgundy";
+      const tagsHTML = (member.tags || []).map(tag => {
+        const color = allowedColors.includes(tag.tag_color) ? tag.tag_color : "burgundy";
+        return `<span class="member-tag ${color}">${escapeHTML(tag.tag_name)}</span>`;
+      }).join("");
 
-            return `
-              <span class="member-tag ${color}">
-                ${escapeHTML(tag.tag_name)}
-              </span>
-            `;
-          }).join("");
+      return `
+        <a class="member-card" href="user.html?username=${encodeURIComponent(member.username)}">
+          ${avatarHTML}
+          <h3>${escapeHTML(member.username)}</h3>
+          <div class="member-display-name">${escapeHTML(displayName)}</div>
+          <div class="member-tags">${tagsHTML}</div>
+          <p class="member-bio">${escapeHTML(member.bio || "No biography added yet.")}</p>
+          <span class="view-profile">VIEW PROFILE →</span>
+        </a>
+      `;
+    }
 
-          return `
-            <a
-              class="member-card"
-              href="user.html?username=${encodeURIComponent(member.username)}"
-            >
-              ${avatarHTML}
-
-              <h3>${escapeHTML(member.username)}</h3>
-
-              <div class="member-display-name">
-                ${escapeHTML(displayName)}
-              </div>
-
-              <div class="member-tags">
-                ${tagsHTML}
-              </div>
-
-              <p class="member-bio">
-                ${escapeHTML(member.bio || "No biography added yet.")}
-              </p>
-
-              <span class="view-profile">VIEW PROFILE →</span>
-            </a>
-          `;
-        }).join("")
-      : `<div class="members-message">
-           No ${type} members to show yet.
-         </div>`;
+    const subtitle = {
+      all: "Everyone on Muse Archive",
+      following: "Members you follow",
+      followers: "Members following you"
+    }[type];
 
     container.innerHTML = `
       <div class="members-heading">
         <div>
           <h1>Members</h1>
-          <p>
-            ${type === "following"
-              ? "Members you follow"
-              : "Members following you"}
-          </p>
+          <p>${subtitle}</p>
         </div>
-
-        <a href="dashboard.html" class="back-link">
-          ← Back to Dashboard
-        </a>
+        <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
       </div>
 
       <div class="member-tabs">
-        <a
-          href="members.html?type=following"
-          class="member-tab ${type === "following" ? "active" : ""}"
-        >
-          Following
-        </a>
-
-        <a
-          href="members.html?type=followers"
-          class="member-tab ${type === "followers" ? "active" : ""}"
-        >
-          Followers
-        </a>
+        <a href="members.html?type=following" class="member-tab ${type === "following" ? "active" : ""}">Following</a>
+        <a href="members.html?type=followers" class="member-tab ${type === "followers" ? "active" : ""}">Followers</a>
+        <a href="members.html?type=all" class="member-tab ${type === "all" ? "active" : ""}">Members</a>
       </div>
 
-      <div class="members-grid">
-        ${cardsHTML}
+      <div class="member-search">
+        <input type="search" id="member-search" placeholder="Search members by name or bio" autocomplete="off">
+        <span class="member-count" id="member-count"></span>
       </div>
+
+      <div class="members-grid" id="members-grid"></div>
     `;
+
+    const grid = document.getElementById("members-grid");
+    const search = document.getElementById("member-search");
+    const count = document.getElementById("member-count");
+
+    function render() {
+      const term = search.value.trim().toLowerCase();
+
+      const shown = members.filter(member => !term || [
+        member.username,
+        member.display_name,
+        member.bio,
+        ...(member.tags || []).map(tag => tag.tag_name)
+      ].some(value => String(value || "").toLowerCase().includes(term)));
+
+      count.textContent = `${shown.length} member${shown.length === 1 ? "" : "s"}`;
+
+      grid.innerHTML = shown.length
+        ? shown.map(cardHTML).join("")
+        : `<div class="members-message">${
+            term
+              ? "No members match your search."
+              : (type === "all" ? "No members to show yet." : `No ${type} members to show yet.`)
+          }</div>`;
+    }
+
+    search.addEventListener("input", render);
+    render();
 
   } catch (error) {
     container.innerHTML = `
