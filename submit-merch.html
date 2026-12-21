@@ -27,330 +27,43 @@
   ></script>
 
   <style>
-    /* NAVIGATION */
-
-    .site-header .navbar {
-      position: relative;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 0;
-    }
-
-    .site-header .navbar .logo {
-      position: absolute;
-      left: 25px;
-      display: flex;
-      align-items: center;
-    }
-
-    .site-header .navbar .nav-links {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex: none;
-      margin: 0 auto;
-      gap: 28px;
-    }
-
-    .site-header .navbar .nav-account {
-      position: absolute;
-      right: 35px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .nav-account button {
-      padding: 9px 16px;
-      border: 1px solid #873b49;
-      border-radius: 20px;
-      background: transparent;
-      color: #873b49;
-      font-family: "DM Sans", sans-serif;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .nav-account .signup-button {
-      background: #873b49;
-      color: white;
-    }
-
-    .nav-account button:hover {
-      background: #a51d29;
-      border-color: #a51d29;
-      color: white;
-    }
-
-    .nav-profile-link {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 2px solid #873b49;
-      color: #873b49;
-      font-weight: 700;
-      text-decoration: none;
-      flex-shrink: 0;
-    }
-
-    .nav-profile-link img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    @media (max-width: 800px) {
-      .site-header .navbar {
-        flex-wrap: wrap;
-        gap: 15px;
-      }
-
-      .site-header .navbar .logo {
-        position: static;
-      }
-
-      .site-header .navbar .nav-links {
-        flex-wrap: wrap;
-        justify-content: center;
-      }
-
-      .site-header .navbar .nav-account {
-        position: static;
-      }
-    }
-
+    /* SUBMISSION PAGE (dark, matches dashboard) */
+    .page-top { max-width: 1000px; margin: 30px auto 0; padding: 0 20px; }
+    .back-link { display: inline-block; color: var(--text-primary); text-decoration: none; border: 1px solid var(--red-primary); border-radius: 25px; padding: 10px 16px; font-size: 13px; white-space: nowrap; transition: background .2s; }
+    .back-link:hover { background: var(--red-primary); }
+    .submission-page { max-width: 1000px; margin: 20px auto 45px; padding: 0 20px; }
+    .submission-form-wrapper { width: 100%; }
+    .submission-form-wrapper > h1 { font-family: "Playfair Display", serif; color: var(--text-primary); font-size: 34px; margin: 0 0 8px; }
+    .submission-form-wrapper > p { color: var(--text-secondary); line-height: 1.6; margin: 0 0 22px; }
+    #merch-submission-form { display: flex; flex-direction: column; gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 9px; min-width: 0; padding: 18px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-group label { color: var(--text-primary); font-size: 14px; font-weight: 700; }
+    .optional-label { font-size: 11px; font-weight: 400; color: var(--text-secondary); margin-left: 6px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; box-sizing: border-box; padding: 12px 13px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font-family: "DM Sans", sans-serif; font-size: 14px; }
+    .form-group textarea { min-height: 110px; resize: vertical; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--red-primary); }
+    .form-group input[type="file"] { background: var(--bg-secondary); color: var(--text-secondary); }
+    .field-help { color: var(--text-secondary); font-size: 12px; line-height: 1.5; margin: 0; }
+    .submit-button { display: inline-block; width: fit-content; border: none; border-radius: 25px; padding: 13px 28px; background: var(--red-primary); color: #fff; font-family: "DM Sans", sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; text-align: center; }
+    .submit-button:hover { background: var(--red-glow); }
+    .submit-button:disabled { opacity: .6; cursor: not-allowed; }
+    .submission-message { padding: 14px; border-radius: 8px; font-size: 14px; display: none; }
+    .submission-message.success { display: block; background: rgba(94,194,122,.12); color: #5ec27a; border: 1px solid #2c6b3f; }
+    .submission-message.error { display: block; background: rgba(165,29,41,.15); color: var(--red-glow); border: 1px solid var(--red-primary); }
+    .submission-success, .submission-form-wrapper:has(#sign-in-button) { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 28px; color: var(--text-primary); }
+    .submission-success p, .submission-form-wrapper:has(#sign-in-button) p { color: var(--text-secondary); }
+    .submission-loading { color: var(--text-secondary); }
+    .nav-account button { padding: 9px 16px; border: 1px solid #873b49; border-radius: 20px; background: transparent; color: #fff; font-family: "DM Sans", sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .nav-account .signup-button { background: #873b49; color: #fff; }
+    .nav-account button:hover { background: #a51d29; border-color: #a51d29; }
     @media (max-width: 600px) {
-      .site-header .navbar {
-        flex-direction: column;
-        gap: 15px;
-      }
-
-      .site-header .navbar .logo {
-        position: static;
-      }
-
-      .site-header .navbar .nav-links {
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 15px;
-      }
-
-      .site-header .navbar .nav-account {
-        justify-content: center;
-      }
-    }
-
-
-/* SUBMISSION PAGE */
-
-.submission-page {
-  max-width: 1000px;
-  margin: 45px auto;
-  padding: 0 20px;
-}
-
-.submission-form-wrapper {
-  width: 100%;
-}
-
-.submission-form-wrapper > h1 {
-  font-family: "Playfair Display", serif;
-  color: #873b49;
-  font-size: 34px;
-  margin: 0 0 10px;
-}
-
-.submission-form-wrapper > p {
-  color: #777;
-  line-height: 1.7;
-  margin: 0 0 28px;
-}
-
-#merch-submission-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  min-width: 0;
-  padding: 18px;
-  background: #fff;
-  border: 1px solid #e8e1d9;
-  border-radius: 12px;
-}
-
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.form-group label {
-  color: #873b49;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.optional-label {
-  font-size: 11px;
-  font-weight: 400;
-  color: #999;
-  margin-left: 6px;
-}
-
-.form-group input,
-.form-group select,
-.form-group textarea {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 12px 13px;
-  border: 1px solid #e1d9d1;
-  border-radius: 8px;
-  background: #fff;
-  color: #333;
-  font-family: "DM Sans", sans-serif;
-  font-size: 14px;
-}
-
-.form-group textarea {
-  min-height: 110px;
-  resize: vertical;
-}
-
-.form-group input:focus,
-.form-group select:focus,
-.form-group textarea:focus {
-  outline: none;
-  border-color: #873b49;
-}
-
-.form-group input[type="file"] {
-  background: #f7f5f1;
-}
-
-.field-help {
-  color: #999;
-  font-size: 12px;
-  line-height: 1.5;
-  margin: 0;
-}
-
-.submit-button {
-  display: inline-block;
-  width: fit-content;
-  border: none;
-  border-radius: 25px;
-  padding: 13px 28px;
-  background: #873b49;
-  color: white;
-  font-family: "DM Sans", sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: none;
-  text-align: center;
-}
-
-.submit-button:hover {
-  background: #a51d29;
-}
-
-.submit-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.submission-message {
-  padding: 14px;
-  border-radius: 8px;
-  font-size: 14px;
-  display: none;
-}
-
-.submission-message.success {
-  display: block;
-  background: #edf5ed;
-  color: #356b3b;
-}
-
-.submission-message.error {
-  display: block;
-  background: #f9eeee;
-  color: #a51d29;
-}
-
-.submission-success,
-.submission-form-wrapper:has(#sign-in-button) {
-  background: white;
-  border: 1px solid #e8e1d9;
-  border-radius: 12px;
-  padding: 28px;
-}
-
-@media (max-width: 600px) {
-  .submission-page {
-    margin: 30px auto;
-    padding: 0 14px;
-  }
-
-  .submission-form-wrapper > h1 {
-    font-size: 28px;
-  }
-
-  #merch-submission-form {
-    gap: 12px;
-  }
-
-  .form-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .form-group {
-    padding: 13px;
-  }
-
-  .form-group input,
-  .form-group select,
-  .form-group textarea {
-    padding: 10px;
-    font-size: 13px;
-  }
-}
-
-    @media (max-width: 600px) {
-      .submission-page {
-        margin: 30px auto;
-      }
-
-      .submission-heading h1 {
-        font-size: 28px;
-      }
-
-      .submission-card {
-        padding: 20px;
-      }
-
-      .submission-form {
-        grid-template-columns: 1fr;
-      }
-
-      .form-field.full-width,
-      .submission-actions,
-      .submission-status {
-        grid-column: 1;
-      }
+      .page-top { margin-top: 20px; padding: 0 14px; }
+      .submission-page { padding: 0 14px; }
+      .submission-form-wrapper > h1 { font-size: 28px; }
+      .form-group { padding: 13px; }
+      .form-grid { grid-template-columns: 1fr; gap: 12px; }
+      .form-group input, .form-group select, .form-group textarea { padding: 10px; font-size: 13px; }
     }
   </style>
 </head>
@@ -378,6 +91,8 @@
 
     </nav>
   </header>
+
+  <div class="page-top"><a href="dashboard.html" class="back-link">← Dashboard</a></div>
 
   <main class="submission-page" id="submission-container">
     <div class="submission-loading">
