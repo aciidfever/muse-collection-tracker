@@ -325,6 +325,30 @@
   border-radius: 8px;
   background: #f7f5f1;
 }
+
+    /* DARK THEME (matches dashboard) */
+    .admin-page { max-width: 1060px; }
+    .admin-heading h1 { color: var(--text-primary); }
+    .admin-heading p { color: var(--text-secondary); }
+    .admin-section { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary); }
+    .admin-section h2 { color: var(--text-primary); }
+    .admin-section h3 { color: var(--text-primary); }
+    .admin-section p { color: var(--text-secondary); }
+    .admin-field label { color: var(--text-primary); }
+    .admin-field input, .admin-field textarea, #merch-editor select, .admin-section select, .admin-section input[type="text"], .admin-section input[type="search"], .admin-section input:not([type]) {
+      background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color);
+    }
+    .admin-field input:focus, .admin-field textarea:focus, #merch-editor select:focus, .admin-section select:focus { outline: none; border-color: var(--red-primary); }
+    .admin-button { background: var(--red-primary); }
+    .admin-button:hover:not(:disabled) { background: var(--red-glow); }
+    .admin-update { border-bottom: 1px solid var(--border-color); }
+    .admin-update h3 { color: var(--text-primary); }
+    .admin-update p { color: var(--text-secondary); }
+    .merch-search-thumbnail, .submission-image-preview { background: var(--bg-secondary); border-color: var(--border-color); }
+    #merch-editor hr { border-top-color: var(--border-color); }
+    .admin-page a { color: var(--red-glow); }
+    .admin-section table { color: var(--text-primary); }
+    .admin-section th, .admin-section td { border-color: var(--border-color); }
   </style>
 </head>
 
@@ -624,7 +648,7 @@ window.addEventListener("load", async () => {
 
       <section class="admin-section" id="delete-profiles-section">
         <h2>Delete Profiles</h2>
-        <p style="color:#555">Remove a member's profile and free up their username. Their collection and card data is kept, and their sign-in account is not deleted.</p>
+        <p style="color:var(--text-secondary)">Remove a member's profile and free up their username. Their collection and card data is kept, and their sign-in account is not deleted.</p>
 
         <div class="admin-field">
           <label for="delete-lookup">Look up a member</label>
@@ -634,13 +658,13 @@ window.addEventListener("load", async () => {
         <button class="admin-button" id="delete-lookup-button">Look Up</button>
         <button class="admin-button" id="unused-profiles-button">Find Unused Profiles</button>
 
-        <div class="admin-message" id="delete-profiles-message" style="color:#555"></div>
-        <div id="delete-profiles-result" style="color:#333"></div>
+        <div class="admin-message" id="delete-profiles-message" style="color:var(--text-secondary)"></div>
+        <div id="delete-profiles-result" style="color:var(--text-primary)"></div>
       </section>
 
       <section class="admin-section" id="reserved-usernames-section">
         <h2>Reserved Usernames</h2>
-        <p style="color:#555">Reserved usernames can't be chosen by members. Remove a name to make it available again.</p>
+        <p style="color:var(--text-secondary)">Reserved usernames can't be chosen by members. Remove a name to make it available again.</p>
 
         <div class="admin-field">
           <label for="reserved-name">Username to reserve</label>
@@ -654,8 +678,8 @@ window.addEventListener("load", async () => {
 
         <button class="admin-button" id="reserve-name-button">Reserve Username</button>
 
-        <div class="admin-message" id="reserved-message" style="color:#555"></div>
-        <div id="reserved-list" style="color:#333"></div>
+        <div class="admin-message" id="reserved-message" style="color:var(--text-secondary)"></div>
+        <div id="reserved-list" style="color:var(--text-primary)"></div>
       </section>
 
             <section class="admin-section" id="storage-audit-section">
@@ -1454,7 +1478,7 @@ deleteStorageFilesButton.addEventListener("click", async () => {
       controls.style.cssText = "display:flex;align-items:center;gap:12px;flex-wrap:wrap";
 
       const reserveLabel = document.createElement("label");
-      reserveLabel.style.cssText = "display:flex;align-items:center;gap:6px;font-size:13px;color:#555";
+      reserveLabel.style.cssText = "display:flex;align-items:center;gap:6px;font-size:13px;color:#A5A5AE";
 
       const reserveBox = document.createElement("input");
       reserveBox.type = "checkbox";
