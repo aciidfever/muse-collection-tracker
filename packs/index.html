@@ -384,12 +384,12 @@
 const CARDS_PER_PACK = 5;
 
 // Chance of each rarity (they don't have to add up to 100)
-// Every normal pack has exactly 1 Rare. A pack has a 1 in 12 chance of also holding 1 Legendary (never 2).
-const LEGENDARY_CHANCE = 1 / 12;
-// 1 in 20 packs swaps one Common for a Sticker Card (only for packs that have a Stickers folder)
-const STICKER_CHANCE = 1 / 20;
-// 1 in 3 packs also gets a Lyrics Card (only for packs that have a Lyrics folder)
-const LYRICS_CHANCE = 1 / 3;
+// Every normal pack has exactly 1 Rare. A pack has an 8% chance of also holding 1 Legendary (never 2).
+const LEGENDARY_CHANCE = 0.08;
+// 8% of packs swap one Common for a Sticker Card (only for packs that have a Stickers folder)
+const STICKER_CHANCE = 0.08;
+// 25% of packs also get a Lyrics Card (only for packs that have a Lyrics folder)
+const LYRICS_CHANCE = 0.25;
 const RARITY_WEIGHTS = { common: 70, rare: 25, legendary: 5 };
 
 // Secret bonus packs: a tiny chance that a pack is ALL legendary, with a message at the top.
