@@ -712,9 +712,9 @@
         }
 
         const updatesHTML = updatesData.updates.length
-          ? updatesData.updates.map(update => `
+          ? '<div style="max-height:320px;overflow-y:auto;padding-right:6px">' + updatesData.updates.map(update => `
               <div style="
-                padding: 16px 0;
+                padding: 12px 0;
                 border-bottom: 1px solid var(--border-color);
               ">
                 <h3 style="
@@ -737,9 +737,14 @@
                   line-height: 1.7;
                   margin: 10px 0 0;
                   white-space: pre-wrap;
-                ">${escapeHTML(update.content)}</p>
+                  display: -webkit-box;
+                  -webkit-line-clamp: 2;
+                  -webkit-box-orient: vertical;
+                  overflow: hidden;
+                  cursor: pointer;
+                " onclick="const open=this.dataset.open==='1';this.dataset.open=open?'0':'1';this.style.display=open?'-webkit-box':'block'">${escapeHTML(update.content)}</p>
               </div>
-            `).join("")
+            `).join("") + '</div>'
           : "<p>There are no site updates yet.</p>";
 
         /* DISPLAY DASHBOARD */

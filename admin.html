@@ -360,6 +360,52 @@
     .admin-page a { color: var(--red-glow); }
     .admin-section table { color: var(--text-primary); }
     .admin-section th, .admin-section td { border-color: var(--border-color); }
+
+    /* ANNOUNCEMENTS / RESERVED: SCROLL BOXES */
+    .scroll-box { max-height: 300px; overflow-y: auto; padding-right: 6px; }
+    .scroll-box::-webkit-scrollbar { width: 8px; }
+    .scroll-box::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+    .admin-update { padding: 12px 0; }
+    .admin-update h3 { margin: 0 0 2px; font-size: 16px; }
+    .admin-update small { color: var(--text-secondary); }
+    .admin-update p.clamp { margin: 6px 0 10px; font-size: 14px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+    .admin-update p.clamp.open { display: block; }
+    .delete-button { font-size: 12px; padding: 6px 12px; }
+    .reserved-dropdown > summary { cursor: pointer; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-secondary); font-weight: 700; color: var(--text-primary); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    .reserved-dropdown > summary::-webkit-details-marker { display: none; }
+    .reserved-dropdown > summary::after { content: "▾"; color: var(--red-glow); transition: transform .2s; }
+    .reserved-dropdown:not([open]) > summary::after { transform: rotate(-90deg); }
+    .reserved-dropdown .scroll-box { margin-top: 8px; max-height: 260px; }
+
+    /* MEMBER TAGS */
+    .admin-row { display: grid; grid-template-columns: 1fr 200px; gap: 16px; align-items: start; }
+    .admin-row .admin-field { min-width: 0; }
+    @media (max-width: 600px) { .admin-row { grid-template-columns: 1fr; } }
+    #admin-tags-section select { width: 100%; padding: 12px; border-radius: 7px; font: inherit; }
+    #admin-tags-message { color: var(--text-secondary); }
+    #member-tags-list { margin-top: 14px; color: var(--text-secondary); font-size: 14px; }
+    .admin-tag-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; margin-bottom: 8px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; }
+    .tag-pill { padding: 4px 12px; border-radius: 999px; background: rgba(165,29,41,.25); border: 1px solid var(--red-primary); color: var(--text-primary); font-weight: 600; font-size: 13px; }
+
+    /* MERCHANDISE SUBMISSIONS */
+    #merch-submissions-list { display: grid; gap: 16px; margin-top: 14px; max-height: 720px; overflow-y: auto; padding-right: 6px; }
+    .admin-card { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; padding: 18px; color: var(--text-primary); }
+    .sub-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .sub-head h3 { margin: 0; font-size: 18px; color: var(--text-primary); }
+    .status-pill { padding: 3px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; text-transform: capitalize; background: #2a2a2a; color: var(--text-secondary); border: 1px solid var(--border-color); }
+    .status-pending { color: #e0b44c; border-color: #6b5520; background: rgba(224,180,76,.12); }
+    .status-approved { color: #5ec27a; border-color: #2c6b3f; background: rgba(94,194,122,.12); }
+    .status-denied { color: var(--red-glow); border-color: var(--red-primary); background: rgba(165,29,41,.15); }
+    .sub-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 16px; font-size: 14px; }
+    .sub-meta span, .sub-text span { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 2px; }
+    .sub-text { margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-primary) !important; }
+    .admin-card .submission-images { margin-top: 14px; }
+    .submission-review { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-color); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .submission-review label { width: 100%; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); }
+    .submission-admin-note { width: 100%; min-height: 70px; box-sizing: border-box; padding: 10px; border-radius: 7px; background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color); font: inherit; }
+    .approve-submission, .deny-submission { border: none; border-radius: 7px; padding: 10px 20px; font-weight: 700; cursor: pointer; color: #fff; }
+    .approve-submission { background: #2c7a45; }
+    .deny-submission { background: var(--red-primary); }
   </style>
 </head>
 
@@ -549,7 +595,7 @@ window.addEventListener("load", async () => {
 
       <section class="admin-section">
         <h2>Published Announcements</h2>
-        <div id="admin-updates-list">Loading announcements...</div>
+        <div id="admin-updates-list" class="scroll-box">Loading announcements...</div>
       </section>
 
       <section class="admin-section" id="admin-merchandise-section">
@@ -619,6 +665,7 @@ window.addEventListener("load", async () => {
           >
         </div>
 
+        <div class="admin-row">
         <div class="admin-field">
           <label for="tag-name">Tag Name</label>
           <input
@@ -642,6 +689,8 @@ window.addEventListener("load", async () => {
             <option value="gold">Gold</option>
             <option value="grey">Grey</option>
           </select>
+        </div>
+
         </div>
 
         <button class="admin-button" id="assign-tag-button">
@@ -775,13 +824,13 @@ async function apiRequest(url, options = {}) {
                 ${escapeHTML(new Date(update.created_at).toLocaleDateString())}
               </small>
 
-              <p>${escapeHTML(update.content)}</p>
+              <p class="clamp" title="Click to expand">${escapeHTML(update.content)}</p>
 
               <button
                 class="delete-button"
                 data-update-id="${Number(update.id)}"
               >
-                Delete Announcement
+                Delete
               </button>
             </div>
           `).join("")
@@ -823,6 +872,9 @@ async function apiRequest(url, options = {}) {
     });
 
     list.addEventListener("click", async event => {
+      const clamped = event.target.closest("p.clamp");
+      if (clamped) clamped.classList.toggle("open");
+
       const button = event.target.closest("[data-update-id]");
 
       if (!button) return;
@@ -1373,7 +1425,7 @@ deleteStorageFilesButton.addEventListener("click", async () => {
 
         memberTagsList.innerHTML = data.tags.map(tag => `
           <div class="admin-tag-row">
-            <span>${escapeHTML(tag.tag_name)}</span>
+            <span class="tag-pill">${escapeHTML(tag.tag_name)}</span>
 
             <button
               type="button"
@@ -1620,6 +1672,15 @@ deleteStorageFilesButton.addEventListener("click", async () => {
           return;
         }
 
+        const dropdown = document.createElement("details");
+        dropdown.className = "reserved-dropdown";
+        const summary = document.createElement("summary");
+        summary.textContent = `Reserved usernames (${names.length})`;
+        const box = document.createElement("div");
+        box.className = "scroll-box";
+        dropdown.append(summary, box);
+        reservedList.appendChild(dropdown);
+
         names.forEach(item => {
           const row = document.createElement("div");
           row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--border-color, #ddd)";
@@ -1651,7 +1712,7 @@ deleteStorageFilesButton.addEventListener("click", async () => {
           });
 
           row.append(label, remove);
-          reservedList.appendChild(row);
+          box.appendChild(row);
         });
       } catch (error) {
         reservedList.textContent = "";
@@ -1715,26 +1776,29 @@ async function loadMerchSubmissions() {
 
     list.innerHTML = submissions.map(submission => `
       <div class="admin-card">
-        <h3>${escapeHTML(submission.name)}</h3>
-        <p><strong>Category:</strong> ${escapeHTML(submission.category)} — ${escapeHTML(submission.subcategory)}</p>
-        <p><strong>Authenticity:</strong> ${escapeHTML(submission.authenticity)}</p>
-        <p><strong>Status:</strong> ${escapeHTML(submission.status)}</p>
-        ${submission.description ? `<p><strong>Description:</strong> ${escapeHTML(submission.description)}</p>` : ""}
-        ${submission.release_year ? `<p><strong>Release year:</strong> ${escapeHTML(String(submission.release_year))}</p>` : ""}
-        ${submission.tour_or_album ? `<p><strong>Tour or album:</strong> ${escapeHTML(submission.tour_or_album)}</p>` : ""}
-        ${submission.manufacturer ? `<p><strong>Manufacturer:</strong> ${escapeHTML(submission.manufacturer)}</p>` : ""}
-        ${submission.exclusive_to ? `<p><strong>Exclusive to:</strong> ${escapeHTML(submission.exclusive_to)}</p>` : ""}
-        ${submission.limited_quantity ? `<p><strong>Limited quantity:</strong> ${escapeHTML(submission.limited_quantity)}</p>` : ""}
-        ${submission.notes ? `<p><strong>Notes:</strong> ${escapeHTML(submission.notes)}</p>` : ""}
-        <p><strong>Submitted:</strong> ${escapeHTML(submission.submitted_at || "")}</p>
-
-        ${submission.admin_note ? `<p><strong>Admin note:</strong> ${escapeHTML(submission.admin_note)}</p>` : ""}
+        <div class="sub-head">
+          <h3>${escapeHTML(submission.name)}</h3>
+          <span class="status-pill status-${escapeHTML(submission.status)}">${escapeHTML(submission.status)}</span>
+        </div>
+        <div class="sub-meta">
+          <div><span>Category</span>${escapeHTML(submission.category)} — ${escapeHTML(submission.subcategory)}</div>
+          <div><span>Authenticity</span>${escapeHTML(submission.authenticity)}</div>
+          ${submission.release_year ? `<div><span>Release year</span>${escapeHTML(String(submission.release_year))}</div>` : ""}
+          ${submission.tour_or_album ? `<div><span>Tour or album</span>${escapeHTML(submission.tour_or_album)}</div>` : ""}
+          ${submission.manufacturer ? `<div><span>Manufacturer</span>${escapeHTML(submission.manufacturer)}</div>` : ""}
+          ${submission.exclusive_to ? `<div><span>Exclusive to</span>${escapeHTML(submission.exclusive_to)}</div>` : ""}
+          ${submission.limited_quantity ? `<div><span>Limited quantity</span>${escapeHTML(submission.limited_quantity)}</div>` : ""}
+          <div><span>Submitted</span>${escapeHTML(submission.submitted_at || "")}</div>
+        </div>
+        ${submission.description ? `<p class="sub-text"><span>Description</span>${escapeHTML(submission.description)}</p>` : ""}
+        ${submission.notes ? `<p class="sub-text"><span>Notes</span>${escapeHTML(submission.notes)}</p>` : ""}
+        ${submission.admin_note ? `<p class="sub-text"><span>Admin note</span>${escapeHTML(submission.admin_note)}</p>` : ""}
 
         ${submission.images?.length ? `
           <div class="submission-images">
             ${submission.images.map((image, index) => `
               <div class="submission-image">
-                <p>Image ${index + 1}</p>
+                
                   <img
                     class="submission-image-preview"
                     data-key="${escapeHTML(image.image_path)}"
@@ -1743,7 +1807,7 @@ async function loadMerchSubmissions() {
                 </div>
               `).join("")}
           </div>
-        ` : "<p>No images uploaded.</p>"}
+        ` : ""}
 
         ${submission.status === "pending" ? `
           <div class="submission-review">
