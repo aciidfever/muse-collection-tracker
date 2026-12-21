@@ -251,7 +251,7 @@
     .collection-item { padding: 14px; }
     @media (max-width: 1000px) { .collection-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
     @media (max-width: 700px) { .collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
-    @media (max-width: 600px) { .collection-grid { grid-template-columns: 1fr !important; } }
+    @media (max-width: 600px) { .collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; } .collection-item { padding: 10px; } .collection-item h3 { font-size: 15px; } .collection-image { height: 140px; } .collection-actions button { font-size: 12px; padding: 9px 6px; } }
   </style>
 </head>
 
@@ -286,7 +286,7 @@
     <div class="page-heading">
       <div>
         <h1>My Collection</h1>
-        <p>Everything you've added to your Muse collection, all in one place.</p>
+        <p>Everything you've added to your Muse collection.</p>
       </div>
       <div class="page-actions">
         <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
@@ -679,40 +679,6 @@
 
         addDetail(details, "Format", item.format);
         addDetail(details, "Edition", item.edition_name);
-        addDetail(details, "Region", item.region);
-        addDetail(details, "Catalogue number", item.catalog_number);
-        addDetail(details, "Quantity", item.quantity);
-
-        const isNumbered =
-          /numbered/i.test(item.edition_name || "") ||
-          /numbered/i.test(item.edition_description || "");
-
-        if (isNumbered) {
-          const numberedDetails = document.createElement("div");
-          numberedDetails.className = "collection-numbered-details";
-
-          addDetail(
-            numberedDetails,
-            "Your copy number",
-            item.copy_number !== null &&
-            item.copy_number !== undefined
-              ? Number(item.copy_number).toLocaleString("en-US")
-              : null
-          );
-
-          addDetail(
-            numberedDetails,
-            "Total produced",
-            item.limited_quantity !== null &&
-            item.limited_quantity !== undefined
-              ? Number(item.limited_quantity).toLocaleString("en-US")
-              : null
-          );
-
-          if (numberedDetails.children.length > 0) {
-            details.appendChild(numberedDetails);
-          }
-        }
 
         const link = document.createElement("a");
 
@@ -787,23 +753,6 @@
 
         addDetail(details, "Category", item.category);
         addDetail(details, "Type", item.subcategory);
-        addDetail(details, "Authenticity", item.authenticity);
-        addDetail(details, "Release year", item.release_year);
-        addDetail(details, "Album or tour", item.tour_or_album);
-        addDetail(details, "Manufacturer", item.manufacturer);
-        addDetail(details, "Exclusive to", item.exclusive_to);
-        addDetail(details, "Quantity owned", item.quantity);
-
-        if (
-          item.limited_quantity !== null &&
-          item.limited_quantity !== undefined
-        ) {
-          addDetail(
-            details,
-            "Limited to",
-            `${Number(item.limited_quantity).toLocaleString("en-US")} copies`
-          );
-        }
 
         const link = document.createElement("a");
 

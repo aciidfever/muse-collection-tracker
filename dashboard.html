@@ -340,6 +340,12 @@
       .dash-cols { grid-template-columns: 1fr; }
     }
     @media (max-width: 650px) {
+      .dash-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .dash-tile { padding: 14px 8px; text-align: center; }
+      .dash-tile svg { margin: 0 auto; }
+      .dash-tile h3 { font-size: 14px; margin: 6px 0 0; line-height: 1.25; }
+      .dash-tile h3 span { display: block; }
+      .dash-tile p, .dash-tile .dashboard-link { display: none; }
       .packs-hero { grid-template-columns: 1fr; padding: 22px; }
       .ph-art { display: none; }
       .ph-gift { flex-basis: 100%; }
@@ -759,19 +765,19 @@
           <section class="dash-tiles">
             <a href="profile.html" class="dash-tile">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
-              <h3>My Profile</h3>
+              <h3><span>Edit</span> <span>Profile</span></h3>
               <p>Edit your biography, decorations and showcase.</p>
               <span class="dashboard-link">EDIT PROFILE &rarr;</span>
             </a>
             <a href="wantlist.html" class="dash-tile">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.800-8 11-8 11z"/></svg>
-              <h3>My Wantlist</h3>
+              <h3><span>My</span> <span>Wantlist</span></h3>
               <p>Music and merchandise you want to add.</p>
               <span class="dashboard-link">VIEW WANTLIST &rarr;</span>
             </a>
             <a href="my-collection.html" class="dash-tile">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
-              <h3>My Collection</h3>
+              <h3><span>My</span> <span>Collection</span></h3>
               <p>Music editions and merchandise you own.</p>
               <span class="dashboard-link">VIEW COLLECTION &rarr;</span>
             </a>

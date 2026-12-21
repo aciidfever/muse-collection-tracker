@@ -216,7 +216,10 @@
     @media (max-width: 500px) {
       .members-heading { align-items: flex-start; flex-direction: column; }
       .members-heading h1 { font-size: 30px; }
-      .members-grid { grid-template-columns: 1fr; }
+      .members-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .member-card { padding: 14px 10px; }
+      .member-avatar, .member-avatar-placeholder { width: 72px; height: 72px; font-size: 24px; margin-bottom: 10px; }
+      .member-bio { display: none; }
       .member-search { flex-wrap: wrap; }
     }
   </style>
