@@ -26,126 +26,6 @@
 ></script>
 
   <style>
-/* NAVIGATION */
-
-.site-header .navbar {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 0;
-}
-
-.site-header .navbar .logo {
-  position: absolute;
-  left: 25px;
-  display: flex;
-  align-items: center;
-}
-
-.site-header .navbar .nav-links {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex: none;
-  margin: 0 auto;
-  gap: 28px;
-}
-
-.site-header .navbar .nav-account {
-  position: absolute;
-  right: 35px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.nav-account button {
-  padding: 9px 16px;
-  border: 1px solid #873b49;
-  border-radius: 20px;
-  background: transparent;
-  color: #873b49;
-  font-family: "DM Sans", sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.nav-account .signup-button {
-  background: #873b49;
-  color: white;
-}
-
-.nav-account button:hover {
-  background: #a51d29;
-  border-color: #a51d29;
-  color: white;
-}
-
-.nav-profile-link {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #873b49;
-  color: #873b49;
-  font-weight: 700;
-  text-decoration: none;
-  flex-shrink: 0;
-}
-
-.nav-profile-link img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-    
-@media (max-width: 800px) {
-  .site-header .navbar {
-    flex-wrap: wrap;
-    gap: 15px;
-  }
-
-  .site-header .navbar .logo {
-    position: static;
-  }
-
-  .site-header .navbar .nav-links {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .site-header .navbar .nav-account {
-    position: static;
-  }
-}
-
-@media (max-width: 600px) {
-  .site-header .navbar {
-    flex-direction: column;
-    gap: 15px;
-  }
-
-  .site-header .navbar .logo {
-    position: static;
-  }
-
-  .site-header .navbar .nav-links {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 15px;
-  }
-
-  .site-header .navbar .nav-account {
-    justify-content: center;
-  }
-}
-    
     /* ADMIN PAGE */
 
     .admin-page {
@@ -413,6 +293,14 @@
     .approve-submission, .deny-submission { border: none; border-radius: 7px; padding: 10px 20px; font-weight: 700; cursor: pointer; color: #fff; }
     .approve-submission { background: #2c7a45; }
     .deny-submission { background: var(--red-primary); }
+
+    /* ADMIN TABS */
+    .admin-tabs { column-span: all; display: flex; gap: 25px; border-bottom: 1px solid var(--border-color); margin-bottom: 14px; }
+    .member-tab { background: none; border: none; border-bottom: 2px solid transparent; color: var(--text-secondary); font: 600 15px "DM Sans", sans-serif; padding: 10px 2px; cursor: pointer; margin-bottom: -1px; }
+    .member-tab:hover { color: var(--text-primary); }
+    .member-tab.active { color: var(--red-glow); border-bottom-color: var(--red-glow); }
+    .admin-page[data-tab="general"] [data-group="merch"],
+    .admin-page[data-tab="merch"] .admin-section:not([data-group="merch"]) { display: none !important; }
   </style>
 </head>
 
@@ -566,9 +454,16 @@ window.addEventListener("load", async () => {
 
     const token = await clerk.session.getToken();
 
+    container.dataset.tab = "general";
+
     container.innerHTML = `
       <div class="admin-heading">
         <a href="dashboard.html" class="back-link">← <span class="back-long">Back to </span>Dashboard</a>
+      </div>
+
+      <div class="member-tabs admin-tabs" id="admin-tabs">
+        <button type="button" class="member-tab active" data-tab="general">General</button>
+        <button type="button" class="member-tab" data-tab="merch">Merchandise</button>
       </div>
 
       <section class="admin-section">
@@ -605,7 +500,7 @@ window.addEventListener("load", async () => {
         <div id="admin-updates-list" class="scroll-box">Loading announcements...</div>
       </section>
 
-      <section class="admin-section" id="admin-merchandise-section">
+      <section class="admin-section" id="admin-merchandise-section" data-group="merch">
         <h2>Merchandise Manager</h2>
 
         <div class="admin-field">
@@ -647,7 +542,7 @@ window.addEventListener("load", async () => {
       </section>
 
       
-      <section class="admin-section" id="merch-submissions-section">
+      <section class="admin-section" id="merch-submissions-section" data-group="merch">
         <h2>Community Merchandise Submissions</h2>
 
         <div id="merch-submissions-message" class="admin-message">
@@ -1900,6 +1795,16 @@ document.getElementById("merch-submissions-list").addEventListener("click", asyn
 });
     
     // INITIAL PAGE LOAD
+
+container.addEventListener("click", event => {
+  const tab = event.target.closest("#admin-tabs [data-tab]");
+  if (!tab) return;
+
+  container.dataset.tab = tab.dataset.tab;
+  container.querySelectorAll("#admin-tabs .member-tab").forEach(button => {
+    button.classList.toggle("active", button === tab);
+  });
+});
 
 await loadUpdates();
 await loadMerchSubmissions();
