@@ -128,7 +128,12 @@
 
     #merch-search-results {
       margin-top: 16px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 6px;
     }
+    #merch-search-results::-webkit-scrollbar { width: 8px; }
+    #merch-search-results::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
 
     #merch-search-results .admin-update,
     #merch-editor-images .admin-update {
@@ -501,7 +506,7 @@ window.addEventListener("load", async () => {
       </section>
 
       <section class="admin-section" id="admin-merchandise-section" data-group="merch">
-        <h2>Merchandise Manager</h2>
+        <h2>Merch Manager</h2>
 
         <div class="admin-field">
           <label for="merch-search">Search Merchandise</label>
