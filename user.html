@@ -838,10 +838,10 @@
     .profile-stat strong { color: var(--red-glow); }
 
     /* STAMPS AND BLINKIES (desktop) */
-    .profile-decoration-content { padding: 2px 16px 10px; }
-    .stamps-gallery { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 3px; justify-content: stretch; align-items: center; padding-top: 0; }
-    .stamps-gallery img, .stamps-gallery img[src*=".gif" i] { width: 100% !important; height: auto !important; max-width: none !important; max-height: none !important; aspect-ratio: 1; object-fit: contain !important; }
-    .blinkies-gallery { justify-content: center; gap: 4px; margin-top: 2px; }
+    .profile-decoration-content { padding: 14px 16px; }
+    .stamps-gallery { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 3px; justify-content: stretch; align-items: start; padding-top: 0; }
+    .stamps-gallery img, .stamps-gallery img[src*=".gif" i] { width: 100% !important; height: auto !important; max-width: none !important; max-height: none !important; object-fit: contain !important; display: block; }
+    .blinkies-gallery { justify-content: center; gap: 4px; margin-top: -4px; }
 
     /* CARDS SECTION */
     .cards-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
@@ -867,6 +867,8 @@
       .profile-content { padding: 18px; }
       .profile-decoration-content { padding: 4px 10px 10px; }
       .stamps-gallery { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding-top: 0; }
+      .stamps-gallery img, .stamps-gallery img[src*=".gif" i] { aspect-ratio: 1; }
+      .blinkies-gallery { margin-top: 4px; }
       .blinkies-gallery { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin-top: 4px; padding-top: 0; }
       .blinkies-gallery img { width: calc((100% - 8px) / 3); max-width: none; max-height: none; height: auto; object-fit: contain; }
 
