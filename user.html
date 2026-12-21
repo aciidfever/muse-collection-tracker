@@ -27,7 +27,7 @@
   <style>
     .public-profile {
       max-width: 1050px;
-      margin: 45px auto;
+      margin: 15px auto 45px;
       padding: 0 20px;
     }
 
@@ -83,10 +83,11 @@
 }
       
     .profile-cover {
-      height: 270px;
+      height: 300px;
       background: #873b49;
       background-size: cover;
-      background-position: center top;
+      background-repeat: no-repeat;
+      background-position: center;
       border-radius: 12px;
       overflow: hidden;
     }
@@ -116,6 +117,8 @@
       background: white;
       object-fit: cover;
     }
+
+    @media (min-width: 601px) { .profile-heading h1 { position: relative; top: 10px; } }
 
     .profile-heading h1 {
       font-family: "Playfair Display", serif;
@@ -597,8 +600,11 @@
 
       .profile-cover {
         height: 180px;
-        background-position: center -30px;
+        background-position: center;
       }
+
+      .profile-avatar { position: relative; top: -12px; }
+      .profile-details .profile-username { position: relative; top: -4px; }
 
     .site-header .navbar {
       display: flex;
