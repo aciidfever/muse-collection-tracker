@@ -341,7 +341,11 @@
       .admin-page { max-width: 1900px; column-count: 3; }
     }
     @media (max-width: 999px) { .admin-page > .admin-section { margin-bottom: 12px; } }
-    @media (max-width: 600px) { .admin-page { padding: 0 16px; } }
+    @media (max-width: 600px) {
+      .admin-page { padding: 0 16px; }
+      .back-long { display: none; }
+      .admin-heading { margin-bottom: 14px; }
+    }
     .admin-heading h1 { color: var(--text-primary); }
     .admin-heading p { color: var(--text-secondary); }
     .admin-section { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary); }
@@ -564,7 +568,7 @@ window.addEventListener("load", async () => {
 
     container.innerHTML = `
       <div class="admin-heading">
-        <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+        <a href="dashboard.html" class="back-link">← <span class="back-long">Back to </span>Dashboard</a>
       </div>
 
       <section class="admin-section">
