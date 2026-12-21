@@ -407,49 +407,12 @@
     }
 
     @media (max-width: 800px) {
-      .site-header .navbar {
-        flex-wrap: wrap;
-        gap: 15px;
-      }
-
-      .site-header .navbar .logo {
-        position: static;
-      }
-
-      .site-header .navbar .nav-links {
-        flex-wrap: wrap;
-        justify-content: center;
-      }
-
-      .nav-account {
-        position: static;
-      }
-
       .showcase-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
 
     @media (max-width: 600px) {
-      .site-header .navbar {
-        flex-direction: column;
-        gap: 15px;
-      }
-
-      .site-header .navbar .logo {
-        position: static;
-      }
-
-      .site-header .navbar .nav-links {
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 15px;
-      }
-
-      .nav-account {
-        justify-content: center;
-      }
-
       .profile-form,
       .showcase-section {
         padding: 18px;
@@ -482,6 +445,34 @@
       }
     }
   
+
+    /* TABS (same as Members) */
+    .member-tabs { display: flex; gap: 25px; border-bottom: 1px solid var(--border-color); margin-bottom: 20px; overflow-x: auto; }
+    .member-tab { padding: 12px 10px; color: var(--text-secondary); background: none; border: 0; border-bottom: 2px solid transparent; font: 600 16px "DM Sans", sans-serif; cursor: pointer; white-space: nowrap; }
+    .member-tab:hover { color: var(--text-primary); }
+    .member-tab.active { color: var(--red-glow); border-color: var(--red-glow); }
+    .showcase-category[hidden] { display: none; }
+
+    /* SOCIAL LINKS */
+    .social-dropdown-all { margin: 8px 0 14px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary); }
+    .social-dropdown-all > summary { cursor: pointer; padding: 14px 16px; font: 700 17px "Playfair Display", serif; color: var(--text-primary); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    .social-dropdown-all > summary::-webkit-details-marker { display: none; }
+    .social-dropdown-all > summary::after { content: "▾"; color: var(--red-glow); transition: transform .2s; }
+    .social-dropdown-all[open] > summary::after { transform: rotate(180deg); }
+    .social-dropdown-all .social-grid { padding: 4px 16px 16px; }
+    .social-dropdown-all .social-input { background: var(--bg-card); }
+    .social-title { font-family: "Playfair Display", serif; color: var(--text-primary); font-size: 20px; margin: 8px 0 14px; }
+    .social-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 100%; gap: 16px 18px; margin-bottom: 8px; }
+    .social-field { min-width: 0; }
+    .social-field label { display: block; font-weight: 600; color: var(--red-glow); font-size: 14px; margin-bottom: 6px; }
+    .social-input { display: flex; align-items: stretch; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; }
+    .social-input:focus-within { border-color: var(--red-primary); }
+    .social-prefix, .social-suffix { display: flex; align-items: center; padding: 0 10px; color: var(--text-secondary); font-size: 13px; background: rgba(255,255,255,.04); white-space: nowrap; }
+    .social-prefix { border-right: 1px solid var(--border-color); }
+    .social-suffix { border-left: 1px solid var(--border-color); }
+    .social-grid .social-input input { flex: 1; min-width: 0; width: auto; border: 0 !important; border-radius: 0; background: transparent; padding: 11px 12px; color: var(--text-primary); outline: none; }
+    @media (max-width: 600px) { .social-grid { grid-template-columns: 1fr; } }
+
     /* PAGE HEADING (same as Members) */
     .page-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 25px; }
     .page-heading h1 { font-family: "Playfair Display", serif; color: var(--text-primary); font-size: 34px; margin: 0 0 6px; }
@@ -610,59 +601,47 @@
 
 <input id="banner-url" name="banner_url" type="hidden">
 
-<div class="social-links">
-  <details class="social-dropdown">
-    <summary>Twitter / X</summary>
-    <div class="profile-field">
-      <input id="twitter" name="twitter" type="text"
-        placeholder="Your X username (without @)">
+<details class="social-dropdown-all" id="socials-dropdown">
+<summary>Socials</summary>
+<div class="social-grid">
+  <div class="social-field">
+    <label for="twitter">X / Twitter</label>
+    <div class="social-input">
+      <span class="social-prefix">x.com/</span><input id="twitter" name="twitter" type="text" autocomplete="off" autocapitalize="none" placeholder="Your X username (without @)">
     </div>
-  </details>
-
-  <details class="social-dropdown">
-    <summary>TikTok</summary>
-    <div class="profile-field">
-      <input id="tiktok" name="tiktok" type="text"
-        placeholder="Your TikTok username (without @)">
+  </div>
+  <div class="social-field">
+    <label for="tiktok">TikTok</label>
+    <div class="social-input">
+      <span class="social-prefix">tiktok.com/@</span><input id="tiktok" name="tiktok" type="text" autocomplete="off" autocapitalize="none" placeholder="Your TikTok username (without @)">
     </div>
-  </details>
-
-  <details class="social-dropdown">
-    <summary>Airbuds</summary>
-    <div class="profile-field">
-      <input id="airbuds" name="airbuds" type="text"
-        placeholder="Your Airbuds username">
+  </div>
+  <div class="social-field">
+    <label for="instagram">Instagram</label>
+    <div class="social-input">
+      <span class="social-prefix">instagram.com/</span><input id="instagram" name="instagram" type="text" autocomplete="off" autocapitalize="none" placeholder="Your Instagram username (without @)">
     </div>
-  </details>
-
-  <details class="social-dropdown">
-    <summary>Tumblr</summary>
-    <div class="profile-field">
-      <input id="tumblr" name="tumblr" type="text"
-        placeholder="Your Tumblr username">
+  </div>
+  <div class="social-field">
+    <label for="airbuds">Airbuds</label>
+    <div class="social-input">
+      <span class="social-prefix">airbuds.fm/</span><input id="airbuds" name="airbuds" type="text" autocomplete="off" autocapitalize="none" placeholder="Your Airbuds username">
     </div>
-  </details>
-
-  <details class="social-dropdown">
-    <summary>Archive of Our Own (AO3)</summary>
-    <div class="profile-field">
-      <input id="ao3" name="ao3" type="text"
-        placeholder="Your AO3 username">
+  </div>
+  <div class="social-field">
+    <label for="tumblr">Tumblr</label>
+    <div class="social-input">
+      <input id="tumblr" name="tumblr" type="text" autocomplete="off" autocapitalize="none" placeholder="Your Tumblr username"><span class="social-suffix">.tumblr.com</span>
     </div>
-  </details>
-
-  <details class="social-dropdown">
-    <summary>Instagram</summary>
-    <div class="profile-field">
-      <input id="instagram" name="instagram" type="text"
-        placeholder="Your Instagram username (without @)">
+  </div>
+  <div class="social-field">
+    <label for="ao3">Archive of Our Own</label>
+    <div class="social-input">
+      <span class="social-prefix">ao3/users/</span><input id="ao3" name="ao3" type="text" autocomplete="off" autocapitalize="none" placeholder="Your AO3 username">
     </div>
-  </details>
+  </div>
 </div>
-
-    <p class="profile-help">
-      All social links are optional. Leave any fields blank if you don't use that platform.
-    </p>
+</details>
 
     <div class="profile-field">
       <label for="bio">Biography</label>
@@ -757,13 +736,16 @@
 
     <div id="decorations-message"></div>
 
-    <div class="showcase-category">
-      <h3>Stamps</h3>
+    <div class="member-tabs" id="decoration-tabs">
+      <button type="button" class="member-tab active" data-tab="stamp">Stamps</button>
+      <button type="button" class="member-tab" data-tab="blinky">Blinkies</button>
+    </div>
+
+    <div class="showcase-category" id="stamp-panel">
       <div class="showcase-grid" id="stamp-options"></div>
     </div>
 
-    <div class="showcase-category">
-      <h3>Blinkies</h3>
+    <div class="showcase-category" id="blinky-panel" hidden>
       <div class="showcase-grid" id="blinky-options"></div>
     </div>
   </section>
@@ -780,13 +762,16 @@
     <div class="showcase-count" id="showcase-count">0 / 8 items selected</div>
     <div id="showcase-message"></div>
 
-    <div class="showcase-category">
-      <h3>Music Collection</h3>
+    <div class="member-tabs" id="showcase-tabs">
+      <button type="button" class="member-tab active" data-tab="music">Music</button>
+      <button type="button" class="member-tab" data-tab="merch">Merchandise</button>
+    </div>
+
+    <div class="showcase-category" id="music-panel">
       <div class="showcase-grid" id="music-showcase-options"></div>
     </div>
 
-    <div class="showcase-category">
-      <h3>Merchandise Collection</h3>
+    <div class="showcase-category" id="merch-panel" hidden>
       <div class="showcase-grid" id="merch-showcase-options"></div>
     </div>
   </section>
@@ -842,8 +827,19 @@ window.addEventListener("load", async () => {
   let dashboardBannerFile = null;
   let dashboardBannerObjectUrl = null;
 
-  const DECORATIONS_PER_PAGE = 8;
-  const SHOWCASE_ITEMS_PER_PAGE = 8;
+  // 6 per page on phones, 8 on bigger screens
+  const phoneQuery = window.matchMedia("(max-width: 600px)");
+  let DECORATIONS_PER_PAGE = phoneQuery.matches ? 6 : 8;
+  let SHOWCASE_ITEMS_PER_PAGE = phoneQuery.matches ? 6 : 8;
+
+  phoneQuery.addEventListener("change", () => {
+    DECORATIONS_PER_PAGE = phoneQuery.matches ? 6 : 8;
+    SHOWCASE_ITEMS_PER_PAGE = phoneQuery.matches ? 6 : 8;
+    stampPage = blinkyPage = musicPage = merchPage = 1;
+    renderDecorations();
+    renderMusicOptions();
+    renderMerchOptions();
+  });
   const MAX_SHOWCASE_ITEMS = 8;
 
   let stampPage = 1;
@@ -1825,10 +1821,12 @@ document.getElementById("instagram").value =
   function getShowcaseEntry(type, itemId) {
     return showcase.find(item => {
       if (type === "music") {
-        return Number(item.edition_id) === Number(itemId);
+        return item.item_type === "music" &&
+          String(item.item_id) === String(itemId);
       }
 
-      return Number(item.merchandise_id) === Number(itemId);
+      return item.item_type === "merchandise" &&
+        String(item.item_id) === String(itemId);
     });
   }
 
@@ -1870,7 +1868,7 @@ document.getElementById("instagram").value =
         : item.description || "";
 
       const image = type === "music"
-        ? item.image_path || item.cover_image || ""
+        ? item.release_image || item.image_path || item.cover_image || ""
         : item.images?.[0]?.image_path || item.image_path || "";
 
       return `
@@ -1892,7 +1890,7 @@ document.getElementById("instagram").value =
                   class="showcase-remove-button"
                   data-showcase-action="remove"
                   data-showcase-type="${type}"
-                  data-showcase-id="${escapeHTML(selected.id)}"
+                  data-showcase-id="${escapeHTML(selected.showcase_id)}"
                 >
                   Remove
                 </button>
@@ -1951,8 +1949,8 @@ document.getElementById("instagram").value =
     }
 
     const payload = type === "music"
-      ? { edition_id: Number(itemId) }
-      : { merchandise_id: Number(itemId) };
+      ? { edition_id: String(itemId) }
+      : { merchandise_id: String(itemId) };
 
     await apiRequest("/api/profile-showcase", {
       method: "POST",
@@ -2203,6 +2201,26 @@ document.getElementById("instagram").value =
 
   stampContainer.addEventListener("click", handleDecorationClick);
   blinkyContainer.addEventListener("click", handleDecorationClick);
+
+  // TABS (stamps / blinkies and music / merchandise)
+  function wireTabs(barId, panels) {
+    const bar = document.getElementById(barId);
+
+    bar.addEventListener("click", event => {
+      const tab = event.target.closest("[data-tab]");
+      if (!tab) return;
+
+      [...bar.children].forEach(item =>
+        item.classList.toggle("active", item === tab));
+
+      Object.entries(panels).forEach(([name, id]) => {
+        document.getElementById(id).hidden = name !== tab.dataset.tab;
+      });
+    });
+  }
+
+  wireTabs("decoration-tabs", { stamp: "stamp-panel", blinky: "blinky-panel" });
+  wireTabs("showcase-tabs", { music: "music-panel", merch: "merch-panel" });
 
   // INITIAL LOAD
   try {

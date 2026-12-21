@@ -622,6 +622,22 @@ window.addEventListener("load", async () => {
         </div>
       </section>
 
+      <section class="admin-section" id="delete-profiles-section">
+        <h2>Delete Profiles</h2>
+        <p style="color:#555">Remove a member's profile and free up their username. Their collection and card data is kept, and their sign-in account is not deleted.</p>
+
+        <div class="admin-field">
+          <label for="delete-lookup">Look up a member</label>
+          <input id="delete-lookup" type="text" placeholder="Enter an exact username...">
+        </div>
+
+        <button class="admin-button" id="delete-lookup-button">Look Up</button>
+        <button class="admin-button" id="unused-profiles-button">Find Unused Profiles</button>
+
+        <div class="admin-message" id="delete-profiles-message" style="color:#555"></div>
+        <div id="delete-profiles-result" style="color:#333"></div>
+      </section>
+
       <section class="admin-section" id="reserved-usernames-section">
         <h2>Reserved Usernames</h2>
         <p style="color:#555">Reserved usernames can't be chosen by members. Remove a name to make it available again.</p>
@@ -1411,6 +1427,146 @@ deleteStorageFilesButton.addEventListener("click", async () => {
     });
 
     memberSearch.addEventListener("change", loadAdminMemberTags);
+
+    // DELETE PROFILES
+    const deleteLookup = document.getElementById("delete-lookup");
+    const deleteLookupButton = document.getElementById("delete-lookup-button");
+    const unusedButton = document.getElementById("unused-profiles-button");
+    const deleteMessage = document.getElementById("delete-profiles-message");
+    const deleteResult = document.getElementById("delete-profiles-result");
+
+    function profileRow(profile, detailText) {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid #ddd";
+
+      const label = document.createElement("div");
+      label.style.minWidth = "0";
+      label.textContent = profile.username + (profile.display_name ? " (" + profile.display_name + ")" : "");
+
+      if (detailText) {
+        const detail = document.createElement("div");
+        detail.style.cssText = "font-size:13px;color:#666;margin-top:3px";
+        detail.textContent = detailText;
+        label.appendChild(detail);
+      }
+
+      const controls = document.createElement("div");
+      controls.style.cssText = "display:flex;align-items:center;gap:12px;flex-wrap:wrap";
+
+      const reserveLabel = document.createElement("label");
+      reserveLabel.style.cssText = "display:flex;align-items:center;gap:6px;font-size:13px;color:#555";
+
+      const reserveBox = document.createElement("input");
+      reserveBox.type = "checkbox";
+      reserveBox.style.width = "auto";
+
+      reserveLabel.append(reserveBox, document.createTextNode("Also reserve the username"));
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "admin-button";
+      button.textContent = "Delete Profile";
+
+      let armed = false;
+      let timer = null;
+
+      button.addEventListener("click", async () => {
+        if (!armed) {
+          armed = true;
+          button.textContent = "Click again to confirm";
+          timer = setTimeout(() => {
+            armed = false;
+            button.textContent = "Delete Profile";
+          }, 5000);
+          return;
+        }
+
+        clearTimeout(timer);
+        button.disabled = true;
+        button.textContent = "Deleting...";
+
+        try {
+          const data = await adminTagsRequest("/api/admin-profiles", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ user_id: profile.user_id, reserve: reserveBox.checked })
+          });
+
+          deleteMessage.textContent =
+            data.username + " was deleted" +
+            (data.reserved ? " and the username is reserved." : ". The username is free again.");
+
+          row.remove();
+
+          if (typeof loadReservedNames === "function") loadReservedNames();
+        } catch (error) {
+          button.disabled = false;
+          armed = false;
+          button.textContent = "Delete Profile";
+          deleteMessage.textContent = error.message;
+        }
+      });
+
+      controls.append(reserveLabel, button);
+      row.append(label, controls);
+
+      return row;
+    }
+
+    deleteLookupButton.addEventListener("click", async () => {
+      const name = deleteLookup.value.trim();
+
+      deleteResult.innerHTML = "";
+
+      if (!name) {
+        deleteMessage.textContent = "Enter a username first.";
+        return;
+      }
+
+      deleteMessage.textContent = "Looking up...";
+
+      try {
+        const data = await adminTagsRequest(
+          "/api/admin-profiles?username=" + encodeURIComponent(name)
+        );
+
+        const c = data.counts;
+
+        deleteMessage.textContent = "";
+        deleteResult.appendChild(profileRow(
+          data.member,
+          c.music + " music, " + c.merch + " merch, " + c.wants + " wantlist, " +
+          c.cards + " cards, " + c.followers + " followers" +
+          (data.member.is_public ? "" : " · private profile")
+        ));
+      } catch (error) {
+        deleteMessage.textContent = error.message;
+      }
+    });
+
+    unusedButton.addEventListener("click", async () => {
+      deleteResult.innerHTML = "";
+      deleteMessage.textContent = "Searching...";
+
+      try {
+        const data = await adminTagsRequest("/api/admin-profiles?unused=1");
+        const profiles = data.profiles || [];
+
+        deleteMessage.textContent = profiles.length
+          ? profiles.length + " unused profile" + (profiles.length === 1 ? "" : "s") +
+            " found (no collection, wantlist, cards, bio or pictures)."
+          : "No unused profiles found.";
+
+        profiles.forEach(profile => {
+          deleteResult.appendChild(profileRow(
+            profile,
+            profile.updated_at ? "Last saved " + profile.updated_at : ""
+          ));
+        });
+      } catch (error) {
+        deleteMessage.textContent = error.message;
+      }
+    });
 
     // RESERVED USERNAMES
     const reservedName = document.getElementById("reserved-name");
