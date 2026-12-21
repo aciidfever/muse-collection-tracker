@@ -535,6 +535,29 @@
           return;
         }
 
+        /* UNDER CONSTRUCTION: set to false to open the dashboard to everyone */
+        const CONSTRUCTION_MODE = true;
+        const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
+        const ALLOWED_USERNAMES = ["domhoward", "matthewbellamy", "chriswolstenholme"];
+
+        if (CONSTRUCTION_MODE) {
+          const myName = String(clerk.user.username || "").toLowerCase();
+          const allowed =
+            clerk.user.id === ADMIN_USER_ID ||
+            ALLOWED_USERNAMES.includes(myName);
+
+          if (!allowed) {
+            container.innerHTML = `
+              <div class="dashboard-error">
+                <h2>Under construction</h2>
+                <p>The member dashboard is being worked on and will be back soon. Check back later!</p>
+                <a href="index.html">Return to Muse Archive</a>
+              </div>
+            `;
+            return;
+          }
+        }
+
         const username = clerk.user.username || "Member";
         const token = await clerk.session.getToken();
 
