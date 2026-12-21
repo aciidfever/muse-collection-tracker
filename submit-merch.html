@@ -368,6 +368,67 @@ async function initialiseSubmissionPage() {
       }
     });
 
+    // NAVIGATION ACCOUNT (Log in / Create account buttons and avatar)
+    const accountArea = document.querySelector(".nav-account");
+    const loginButton = document.querySelector(".login-button");
+    const signupButton = document.querySelector(".signup-button");
+
+    loginButton?.addEventListener("click", event => {
+      event.preventDefault();
+      clerk.openSignIn();
+    });
+
+    signupButton?.addEventListener("click", event => {
+      event.preventDefault();
+      clerk.openSignUp();
+    });
+
+    if (clerk.isSignedIn && clerk.user && clerk.session) {
+      if (loginButton) loginButton.style.display = "none";
+      if (signupButton) signupButton.style.display = "none";
+
+      let navUsername = clerk.user.username || "";
+      let avatarURL = "";
+
+      try {
+        const navToken = await clerk.session.getToken();
+        const navResponse = await fetch("/api/profile", {
+          headers: { Authorization: `Bearer ${navToken}` }
+        });
+        const navResult = await navResponse.json();
+        const navProfile = navResult.profile || navResult;
+
+        if (navResponse.ok) {
+          navUsername = navProfile.username || navUsername;
+          avatarURL = navProfile.avatar_url || "";
+        }
+      } catch (navError) {
+        console.error("Could not load navigation profile:", navError);
+      }
+
+      const profileLink = document.createElement("a");
+      profileLink.id = "nav-profile-link";
+      profileLink.className = "nav-profile-link";
+      profileLink.href = navUsername
+        ? `user.html?username=${encodeURIComponent(navUsername)}`
+        : "profile.html";
+      profileLink.setAttribute("aria-label", "View your profile");
+
+      const initial = (navUsername || "M").charAt(0).toUpperCase();
+
+      if (avatarURL && /^https?:\/\//i.test(avatarURL)) {
+        const image = document.createElement("img");
+        image.src = avatarURL;
+        image.alt = "Profile picture";
+        image.onerror = () => { profileLink.textContent = initial; };
+        profileLink.appendChild(image);
+      } else {
+        profileLink.textContent = initial;
+      }
+
+      accountArea?.appendChild(profileLink);
+    }
+
     if (!clerk.user || !clerk.session) {
       container.innerHTML = `
         <div class="submission-form-wrapper">
