@@ -62,8 +62,8 @@
 }
 
 .nav-profile-link {
-  width: 42px;
-  height: 42px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
   overflow: hidden;
   display: flex;
@@ -262,7 +262,7 @@
 
     .profile-stats {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 18px;
       margin-top: 0;
       width: 100%;
@@ -865,14 +865,13 @@
     @media (max-width: 600px) {
       .profile-details { margin-top: -14px; }
       .profile-content { padding: 18px; }
-      .profile-decoration-content { padding: 4px 10px 10px; }
-      .stamps-gallery { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding-top: 0; }
+      .profile-decoration-content { padding: 6px 10px 6px; }
+      .stamps-gallery { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding-top: 0; }
       .stamps-gallery img, .stamps-gallery img[src*=".gif" i] { aspect-ratio: 1; }
-      .blinkies-gallery { margin-top: 4px; }
       .blinkies-gallery { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin-top: 4px; padding-top: 0; }
       .blinkies-gallery img { width: calc((100% - 8px) / 3); max-width: none; max-height: none; height: auto; object-fit: contain; }
 
-      .profile-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .profile-stat { flex-direction: column; justify-content: center; text-align: center; padding: 12px 6px; }
       .profile-stat strong { font-size: 20px; margin: 0 0 2px; }
       .profile-stat span { text-align: center; font-size: 11px; line-height: 1.25; }
@@ -1343,10 +1342,6 @@
                 <span>Merchandise Items →</span>
               </a>
 
-              <div class="profile-stat">
-                <strong>${Number(stats.different_releases) || 0}</strong>
-                <span>Different Releases</span>
-              </div>
 
             </div>
           </section>

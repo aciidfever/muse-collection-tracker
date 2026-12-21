@@ -1791,7 +1791,8 @@ document.getElementById("instagram").value =
       return;
     }
 
-    const totalPages = Math.ceil(decorations.length / DECORATIONS_PER_PAGE);
+    const perPage = phoneQuery.matches ? DECORATIONS_PER_PAGE : (type === "stamp" ? 12 : 10);
+    const totalPages = Math.ceil(decorations.length / perPage);
 
     const currentPage = Math.min(Math.max(1, page), totalPages);
 
@@ -1801,11 +1802,11 @@ document.getElementById("instagram").value =
       blinkyPage = currentPage;
     }
 
-    const start = (currentPage - 1) * DECORATIONS_PER_PAGE;
+    const start = (currentPage - 1) * perPage;
 
     const pageItems = decorations.slice(
       start,
-      start + DECORATIONS_PER_PAGE
+      start + perPage
     );
 
     container.innerHTML = pageItems.map(item => {
