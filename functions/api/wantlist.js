@@ -113,6 +113,10 @@ export async function onRequestGet({ request, env }) {
         e.label,
         r.id AS release_id,
         r.title AS release_title,
+        CASE
+          WHEN r.id = 'will-of-the-people' THEN 'images/wotp.jpg'
+          ELSE 'images/' || r.id || '.jpg'
+        END AS release_image,
         'edition' AS item_type
       FROM user_wantlist w
       JOIN editions e ON e.id = w.edition_id
