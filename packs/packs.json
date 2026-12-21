@@ -41,7 +41,10 @@
           "Common/IMG_5134.jpg",
           "Common/IMG_5367.jpg",
           "Common/IMG_5814.jpg",
-          "Common/IMG_6946.jpg"
+          "Common/IMG_6946.jpg",
+          "Common/Showbiz 32.jpg",
+          "Common/Showbiz 33.jpg",
+          "Common/Showbiz 34.jpg"
         ],
         "rare": [
           "Rare/3.jpg",
@@ -74,7 +77,9 @@
           "Legendary/gif11_3c5f6d18.gif",
           "Legendary/gif12_d3c6ae13.gif",
           "Legendary/gif13_68fb1d7e.gif",
-          "Legendary/gif14_752d789c.gif"
+          "Legendary/gif14_752d789c.gif",
+          "Legendary/gif15.gif",
+          "Legendary/gif16.gif"
         ],
         "sticker": [
           "Stickers/Logo Front.png",
@@ -303,7 +308,14 @@
           "Rare/Rare #4.png"
         ],
         "legendary": [
-          "Legendary/Legendary #1.gif"
+          "Legendary/Legendary #1.gif",
+          "Legendary/Legendary #2.gif",
+          "Legendary/Legendary #3.gif",
+          "Legendary/Legendary #4.gif",
+          "Legendary/Legendary #5.gif",
+          "Legendary/Legendary #6.gif",
+          "Legendary/Legendary #7.gif",
+          "Legendary/Legendary #8.gif"
         ],
         "sticker": [],
         "lyrics": [
@@ -797,7 +809,8 @@
           "Legendary/BHR GIF 10.gif",
           "Legendary/BHR GIF 11.gif",
           "Legendary/BHR GIF 12.gif",
-          "Legendary/BHR GIF 13.gif"
+          "Legendary/BHR GIF 13.gif",
+          "Legendary/BHR GIF 14.gif"
         ],
         "sticker": [
           "Stickers/BHAR Cover Front.png",
@@ -1032,7 +1045,18 @@
           "Rare/TR B91.jpg",
           "Rare/TR B95.jpg"
         ],
-        "legendary": []
+        "legendary": [
+          "Legendary/Card GIF 1.gif",
+          "Legendary/Card GIF 2.gif",
+          "Legendary/Card GIF 3.gif",
+          "Legendary/Card GIF 4.gif",
+          "Legendary/Card GIF 5.gif",
+          "Legendary/Card GIF 6.gif",
+          "Legendary/Card GIF 7.gif",
+          "Legendary/Card GIF 8.gif",
+          "Legendary/Card GIF 9.gif",
+          "Legendary/Card GIF 10.gif"
+        ]
       },
       "names": {},
       "soon": true
@@ -1047,7 +1071,13 @@
       "cards": {
         "common": [],
         "rare": [],
-        "legendary": []
+        "legendary": [
+          "Legendary/Card GIF 1.gif",
+          "Legendary/Card GIF 2.gif",
+          "Legendary/Card GIF 3.gif",
+          "Legendary/Card GIF 4.gif",
+          "Legendary/Card GIF 5.gif"
+        ]
       },
       "names": {}
     },
@@ -1078,7 +1108,9 @@
           "Common/Drones 18.jpg",
           "Common/Drones 22.jpg",
           "Common/Drones 23.jpg",
-          "Common/Drones 24.jpg"
+          "Common/Drones 24.jpg",
+          "Common/Drones 25.jpg",
+          "Common/Drones 26.jpg"
         ],
         "rare": [
           "Rare/Drones B11.jpg",
@@ -1088,7 +1120,20 @@
           "Rare/Drones B20.jpg",
           "Rare/Drones B21.jpg"
         ],
-        "legendary": []
+        "legendary": [
+          "Legendary/Card GIF 1.gif",
+          "Legendary/Card GIF 2.gif",
+          "Legendary/Card GIF 3.gif",
+          "Legendary/Card GIF 4.gif",
+          "Legendary/Card GIF 5.gif",
+          "Legendary/Card GIF 6.gif",
+          "Legendary/Card GIF 7.gif",
+          "Legendary/Card GIF 8.gif",
+          "Legendary/Card GIF 9.gif",
+          "Legendary/Card GIF 10.gif",
+          "Legendary/Card GIF 11.gif",
+          "Legendary/Card GIF 12.gif"
+        ]
       },
       "names": {},
       "soon": true
@@ -1181,7 +1226,8 @@
           "Legendary/gif04_Untitled_design_3.gif",
           "Legendary/gif05_Untitled_design_2.gif",
           "Legendary/gif06_Untitled_design_1.gif",
-          "Legendary/gif07_Untitled_design.gif"
+          "Legendary/gif07_Untitled_design.gif",
+          "Legendary/gif08.gif"
         ],
         "sticker": [
           "Stickers/Biohazard Front.png",
@@ -1286,11 +1332,41 @@
       "id": "The One",
       "title": "The One",
       "cover": null,
-      "backs": [],
+      "backs": [
+        "Backs/Card Back #1.png"
+      ],
       "cards": {
-        "common": [],
-        "rare": [],
-        "legendary": []
+        "common": [
+          "Common/ST New 1.jpg",
+          "Common/ST New 2.jpg",
+          "Common/ST New 3.jpg",
+          "Common/ST New 4.jpg",
+          "Common/ST New 5.jpg",
+          "Common/ST New 6.jpg",
+          "Common/ST New 7.jpg",
+          "Common/ST New 8.jpg",
+          "Common/ST New 9.jpg",
+          "Common/ST New 10.jpg",
+          "Common/ST New 11.jpg",
+          "Common/ST New 12.jpg",
+          "Common/ST New 13.jpg",
+          "Common/ST New 14.jpg",
+          "Common/ST New 15.jpg"
+        ],
+        "rare": [
+          "Rare/ST New 1.jpg",
+          "Rare/ST New 2.jpg",
+          "Rare/ST New 3.jpg",
+          "Rare/ST New 4.jpg",
+          "Rare/ST New 5.jpg",
+          "Rare/ST New 6.jpg",
+          "Rare/ST New 7.jpg"
+        ],
+        "legendary": [
+          "Legendary/Card GIF 1.gif",
+          "Legendary/Card GIF 2.gif",
+          "Legendary/Card GIF 3.gif"
+        ]
       },
       "names": {}
     },
@@ -1325,7 +1401,9 @@
           "Common/WOTP 24.jpg",
           "Common/WOTP 25.jpg",
           "Common/WOTP 27.jpg",
-          "Common/WOTP 28.jpg"
+          "Common/WOTP 28.jpg",
+          "Common/WOTP 29.jpg",
+          "Common/WOTP 30.jpg"
         ],
         "rare": [
           "Rare/WOTP B3.jpg",
@@ -1336,7 +1414,16 @@
           "Rare/WOTP B20.jpg",
           "Rare/WOTP B26.jpg"
         ],
-        "legendary": []
+        "legendary": [
+          "Legendary/Card GIF 1.gif",
+          "Legendary/Card GIF 2.gif",
+          "Legendary/Card GIF 3.gif",
+          "Legendary/Card GIF 4.gif",
+          "Legendary/Card GIF 5.gif",
+          "Legendary/Card GIF 6.gif",
+          "Legendary/Card GIF 7.gif",
+          "Legendary/Card GIF 8.gif"
+        ]
       },
       "names": {},
       "soon": true
@@ -1396,7 +1483,13 @@
           "Legendary/Card_GIF_4.gif",
           "Legendary/Card_GIF_5.gif",
           "Legendary/Card_GIF_6.gif",
-          "Legendary/Card_GIF_7.gif"
+          "Legendary/Card_GIF_7.gif",
+          "Legendary/Card_GIF_8.gif",
+          "Legendary/Card_GIF_9.gif",
+          "Legendary/Card_GIF_10.gif",
+          "Legendary/Card_GIF_11.gif",
+          "Legendary/Card_GIF_12.gif",
+          "Legendary/Card_GIF_13.gif"
         ],
         "sticker": [
           "Stickers/Logo Sticker Front.png",
@@ -1526,7 +1619,8 @@
           "Common/Dom B35-1.jpg",
           "Common/Dom B35.jpg",
           "Common/Dom B36.jpg",
-          "Common/Dom B37-1.jpg"
+          "Common/Dom B37-1.jpg",
+          "Common/Dom B38.jpg"
         ],
         "rare": [
           "Rare/Dom 10.jpg",
@@ -1558,7 +1652,10 @@
           "Legendary/Dom GIF 8.gif",
           "Legendary/Dom GIF 9.gif",
           "Legendary/Dom GIF 10.gif",
-          "Legendary/Dom GIF 11.gif"
+          "Legendary/Dom GIF 11.gif",
+          "Legendary/Dom GIF 12.gif",
+          "Legendary/Dom GIF 13.gif",
+          "Legendary/Dom GIF 14.gif"
         ],
         "sticker": []
       },
@@ -1652,9 +1749,49 @@
         "Backs/Card Back #1.png"
       ],
       "cards": {
-        "common": [],
-        "rare": [],
-        "legendary": []
+        "common": [
+          "Common/Matt 1.jpg",
+          "Common/Matt 2.jpg",
+          "Common/Matt 3.jpg",
+          "Common/Matt 4.jpg",
+          "Common/Matt 5.jpg",
+          "Common/Matt 6.jpg",
+          "Common/Matt 7.jpg",
+          "Common/Matt 8.jpg",
+          "Common/Matt 9.jpg",
+          "Common/Matt 10.jpg",
+          "Common/Matt 11.jpg",
+          "Common/Matt 12.jpg",
+          "Common/Matt 13.jpg",
+          "Common/Matt 14.jpg",
+          "Common/Matt 15.jpg",
+          "Common/Matt 16.jpg",
+          "Common/Matt 17.jpg",
+          "Common/Matt 18.jpg",
+          "Common/Matt 19.jpg",
+          "Common/Matt 20.jpg",
+          "Common/Matt 21.jpg",
+          "Common/Matt 22.jpg",
+          "Common/Matt 23.jpg",
+          "Common/Matt 24.jpg"
+        ],
+        "rare": [
+          "Rare/Matt R1.jpg",
+          "Rare/Matt R2.jpg",
+          "Rare/Matt R3.jpg",
+          "Rare/Matt R4.jpg",
+          "Rare/Matt R5.jpg",
+          "Rare/Matt R6.jpg",
+          "Rare/Matt R7.jpg",
+          "Rare/Matt R8.jpg",
+          "Rare/Matt R9.jpg",
+          "Rare/Matt R10.jpg",
+          "Rare/Matt R11.jpg",
+          "Rare/Matt R12.jpg"
+        ],
+        "legendary": [
+          "Legendary/Card GIF 1.gif"
+        ]
       },
       "names": {}
     },
@@ -1662,9 +1799,13 @@
       "id": "Chris Wolstenholme",
       "title": "Chris Wolstenholme",
       "cover": null,
-      "backs": [],
+      "backs": [
+        "Backs/Card Back #1.png"
+      ],
       "cards": {
-        "common": [],
+        "common": [
+          "Common/Chris 1.jpg"
+        ],
         "rare": [],
         "legendary": []
       },
@@ -1678,9 +1819,46 @@
         "Backs/Card Back #1.png"
       ],
       "cards": {
-        "common": [],
-        "rare": [],
-        "legendary": []
+        "common": [
+          "Common/Belldom 1.jpg",
+          "Common/Belldom 2.jpg",
+          "Common/Belldom 3.jpg",
+          "Common/Belldom 4.jpg",
+          "Common/Belldom 5.jpg",
+          "Common/Belldom 6.jpg",
+          "Common/Belldom 7.jpg",
+          "Common/Belldom 8.jpg",
+          "Common/Belldom 9.jpg",
+          "Common/Belldom 10.jpg",
+          "Common/Belldom 11.jpg",
+          "Common/Belldom 12.jpg",
+          "Common/Belldom 13.jpg",
+          "Common/Belldom 14.jpg",
+          "Common/Belldom 15.jpg",
+          "Common/Belldom 16.jpg",
+          "Common/Belldom 17.jpg",
+          "Common/Belldom 18.jpg",
+          "Common/Belldom 19.jpg",
+          "Common/Belldom 20.jpg",
+          "Common/Belldom 21.jpg",
+          "Common/Belldom 22.jpg",
+          "Common/Belldom 23.jpg",
+          "Common/Belldom 24.jpg"
+        ],
+        "rare": [
+          "Rare/Belldom R1.jpg",
+          "Rare/Belldom R2.jpg",
+          "Rare/Belldom R3.jpg",
+          "Rare/Belldom R4.jpg",
+          "Rare/Belldom R5.jpg",
+          "Rare/Belldom R6.jpg",
+          "Rare/Belldom R7.jpg",
+          "Rare/Belldom R8.jpg"
+        ],
+        "legendary": [
+          "Legendary/Card GIF 1.gif",
+          "Legendary/Card GIF 2.gif"
+        ]
       },
       "names": {}
     },
