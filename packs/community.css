@@ -21,7 +21,7 @@
 .cm-tab:last-child { margin-right: auto; }
 .cm-tab { flex: 0 0 auto; background: #151515; color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 999px; padding: 10px 18px; font: 700 .9rem "DM Sans", sans-serif; cursor: pointer; white-space: nowrap; }
 .cm-tab.active { background: var(--red-primary); border-color: var(--red-primary); color: #fff; }
-.cm-pane[hidden] { display: none; }
+.cm-pane[hidden], .cm-controls[hidden] { display: none; }
 
 /* controls */
 .cm-controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 20px; }

@@ -253,7 +253,7 @@ function setMode(m, reset = true) {
   if ($("mPack").value) drawPick();
 }
 $("mMode").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (b) setMode(b.dataset.m); });
-const count = () => { $("mCount").textContent = `${pick.sel.size} / ${pick.max} picked`; };
+const count = () => { $("mCount").textContent = pick.max > 100 ? `${pick.sel.size} picked` : `${pick.sel.size} / ${pick.max} picked`; };
 $("mPack").addEventListener("change", drawPick);
 const closeModal = () => { $("modal").hidden = true; document.body.style.overflow = ""; };
 $("mx").addEventListener("click", closeModal); $("mCancel").addEventListener("click", closeModal);
@@ -269,8 +269,8 @@ $("mSave").addEventListener("click", async () => {
 });
 const editShowcase = () => openPicker("showcase", "Your showcase", "Pick up to 6 of your cards to show at the top of your profile.", 6);
 const editList = kind => kind === "want"
-  ? openPicker("want", "Your wishlist", "Tap the cards you're hunting for.", 60)
-  : openPicker("trade", "Your trade list", "These are cards you have spare copies of. Tap the ones you'd trade.", 60);
+  ? openPicker("want", "Your wishlist", "Tap the cards you're hunting for.", 1000)
+  : openPicker("trade", "Your trade list", "These are cards you have spare copies of. Tap the ones you'd trade.", 1000);
 
 /* ---------- load ---------- */
 async function load() {

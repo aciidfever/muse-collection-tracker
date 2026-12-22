@@ -73,7 +73,7 @@ class HttpError extends Error {
 }
 
 const MAX_SHOWCASE = 6;
-const MAX_LIST = 60;
+const MAX_LIST = 1000;
 const PAGE = 48;
 
 const clean = (v, max = 300) => {
