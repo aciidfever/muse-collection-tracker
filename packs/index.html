@@ -205,7 +205,7 @@
 
     /* ---------- summary ---------- */
     .summary { width: 100%; max-width: 900px; text-align: center; }
-    .summary h2 { font-family: "Playfair Display", serif; font-size: 1.6rem; margin-bottom: 18px; }
+    .summary h2 { font: 600 .9rem "DM Sans", sans-serif; letter-spacing: .08em; color: var(--text-secondary); line-height: 1.3; margin: 0 0 10px; }
     @media (min-width: 900px) { .summary { max-width: 1040px; } }
     .summary-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; margin-bottom: 28px; }
     .mini {
@@ -374,7 +374,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=40"></script>
+<script src="/packs/packs-common.js?v=41"></script>
 <script>
 /* =====================================================
    SETTINGS
@@ -606,6 +606,7 @@ function showPicker() {
 async function showSummary() {
   stageEl.hidden = true;
   summaryEl.hidden = false;
+  window.scrollTo({ top: 0 });
   $("summaryTitle").textContent = `Your ${current.title} pull`;
   for (const c of pack) if (c.wide === undefined) c.wide = await isWide(c.image);
   for (const c of pack) if (c.sq === undefined) c.sq = await isSquare(c.image);

@@ -129,6 +129,32 @@ function validCards(packs) {
   return map;
 }
 
+/* ---------- wishlist: which versions of a card a person is still missing ---------- */
+const backsOf = (p, rel) => {
+  const r = rarityOf(rel);
+  return (r === "sticker" || r === "lyrics") ? [(p.stickerBacks && p.stickerBacks[rel]) || null] : (p.backs && p.backs.length ? p.backs : [null]);
+};
+// returns the version keys (card, or card||back) not owned yet, or null when the album is unknown
+function missingVersions(packs, packCounts, packId, rel) {
+  const p = packs && packs.find(x => x.id === packId);
+  if (!p) return null;
+  const mine = packCounts || {};
+  const out = [];
+  backsOf(p, rel).forEach((b, i) => {
+    const key = b ? rel + "||" + b : rel;
+    let n = mine[key] || 0;
+    if (i === 0 && b) n += mine[rel] || 0;   // cards collected before backs were tracked
+    if (n <= 0) out.push(key);
+  });
+  return out;
+}
+// a card whose versions are all owned comes off the wishlist by itself
+async function dropCompleted(env, userId, done) {
+  for (const d of done) {
+    try { await env.DB.prepare("DELETE FROM card_profile_items WHERE user_id = ? AND kind = 'want' AND pack_id = ? AND card_id = ?").bind(userId, d.pack, d.card).run(); } catch (e) { /* try again next time */ }
+  }
+}
+
 async function directory(env, url) {
   const packs = await loadManifest(env, url);
   if (!packs) return directorySql(env, url);
@@ -253,13 +279,39 @@ async function board(env, url, viewerId) {
     LIMIT ?
   `).bind(...binds).all()).results || [];
   // a trade-list card only counts while they still have a spare
-  const items = rows.filter(r => kind === "want" || r.held > 1);
+  let items = rows.filter(r => kind === "want" || r.held > 1);
+  const missing = new Map();   // row -> versions the wisher still needs
+  if (kind === "want" && items.length) {
+    const packs = await loadManifest(env, url);
+    if (packs) {
+      const ids = [...new Set(items.map(r => r.user_id))];
+      const have = new Map();
+      for (let n = 0; n < ids.length; n += 50) {
+        const part = ids.slice(n, n + 50);
+        const got = (await env.DB.prepare(`SELECT user_id, pack_id, card_id, count FROM user_pack_cards WHERE count > 0 AND user_id IN (${part.map(() => "?").join(",")})`).bind(...part).all()).results || [];
+        for (const g of got) {
+          if (!have.has(g.user_id)) have.set(g.user_id, {});
+          const byPack = have.get(g.user_id);
+          (byPack[g.pack_id] = byPack[g.pack_id] || {})[g.card_id] = g.count;
+        }
+      }
+      const done = new Map();
+      items = items.filter(r => {
+        const m = missingVersions(packs, (have.get(r.user_id) || {})[r.pack_id], r.pack_id, r.card_id);
+        if (m && !m.length) { (done.get(r.user_id) || done.set(r.user_id, []).get(r.user_id)).push({ pack: r.pack_id, card: r.card_id }); return false; }
+        if (m) missing.set(r, m);
+        return true;
+      });
+      for (const [uid, list] of done) await dropCompleted(env, uid, list);
+    }
+  }
   return json({
     kind,
     items: items.map(r => ({
       pack: r.pack_id, card: r.card_id, at: r.created_at,
       username: r.username, name: r.display_name || r.username, avatar: r.avatar_url,
-      mine: !!viewerId && r.user_id === viewerId
+      mine: !!viewerId && r.user_id === viewerId,
+      ...(missing.has(r) ? { missing: missing.get(r) } : {})
     }))
   });
 }
@@ -316,6 +368,20 @@ async function profile(env, url, viewerId) {
     gifts = (await env.DB.prepare(`SELECT COUNT(*) AS n FROM card_gifts WHERE from_user = ?`).bind(user.user_id).first())?.n || 0;
   } catch (e) { /* tables from an earlier step may not exist */ }
 
+  // wishlist: show only the versions still missing, and clear cards that are now complete
+  let wants = pick("want");
+  const packsList = wants.length ? await loadManifest(env, url) : null;
+  if (packsList) {
+    const done = [];
+    wants = wants.filter(w => {
+      const m = missingVersions(packsList, counts[w.pack], w.pack, w.card);
+      if (m && !m.length) { done.push(w); return false; }
+      if (m) w.missing = m;
+      return true;
+    });
+    if (done.length) await dropCompleted(env, user.user_id, done);
+  }
+
   return json({
     user: {
       username: user.username, name: user.display_name || user.username, avatar: user.avatar_url,
@@ -328,7 +394,7 @@ async function profile(env, url, viewerId) {
       const side = pick("main_side").filter(i => owns(i.pack, i.card) > 0).slice(0, 4);
       return side.length && !up.length ? { mode: "side", items: side } : { mode: up.length ? "up" : null, items: up };
     })(),
-    want: pick("want"),
+    want: wants,
     trade: pick("trade").filter(i => owns(i.pack, i.card) > 1),
     stats: { trades, gifts },
     activity: activity.map(a => ({ type: a.type, pack: a.pack_id, card: a.card_id, at: a.created_at, detail: safeJson(a.detail) }))

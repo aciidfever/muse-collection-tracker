@@ -51,15 +51,15 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=40"></script>
-<script src="/packs/community-common.js?v=9"></script>
+<script src="/packs/packs-common.js?v=41"></script>
+<script src="/packs/community-common.js?v=10"></script>
 <script src="/packs/trading.js?v=17"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = CM.esc;
 let data = null, st = null, binderPack = 0, tab = "binder";
 
-function tileWithFlag(packId, key, kind) {
+function tileWithFlag(packId, key, kind, miss) {
   const p = CM.packById(packId); if (!p) return "";
   const rel = CM.split(key).rel;
   let flag = "";
@@ -68,7 +68,7 @@ function tileWithFlag(packId, key, kind) {
     if (kind === "want" && PM.hasExtra(p, rel)) flag = `<span class="cm-flag">You have an extra!</span>`;
     if (kind === "trade" && mine === 0) flag = `<span class="cm-flag">You need this!</span>`;
   }
-  const wanter = data.user.isMe ? {} : kind === "want" ? { wanter: { u: data.user.username, n: data.user.name } } : kind === "trade" ? { trader: { u: data.user.username, n: data.user.name, key } } : {};
+  const wanter = data.user.isMe ? {} : kind === "want" ? { wanter: { u: data.user.username, n: data.user.name, m: miss || null } } : kind === "trade" ? { trader: { u: data.user.username, n: data.user.name, key } } : {};
   return `<div class="cm-bitem">${CM.cardTile(packId, key, wanter)}<small>${esc(PM.cardName(rel, p))}</small><small>${esc(p.title)}</small>${flag}</div>`;
 }
 
@@ -171,7 +171,7 @@ function drawTab() {
     const empty = tab === "want"
       ? (me ? "Add cards you're hunting for so other collectors can find you." : "Nothing on their wishlist.")
       : (me ? "List the spare cards you'd trade. You need 2 or more copies of a card to list it." : "No spares listed.");
-    el.innerHTML = edit + (list.length ? `<div class="cm-board">${list.map(i => tileWithFlag(i.pack, i.card, tab)).join("")}</div>` : `<div class="pf-empty">${empty}</div>`);
+    el.innerHTML = edit + (list.length ? `<div class="cm-board">${list.map(i => tileWithFlag(i.pack, i.card, tab, i.missing)).join("")}</div>` : `<div class="pf-empty">${empty}</div>`);
     CM.wire(el);
     if (me) $("editList").addEventListener("click", () => editList(tab));
   } else {

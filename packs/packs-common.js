@@ -404,9 +404,17 @@ const PM = (() => {
 
   let vp = null, vrel = null, vi = 0, vtoken = 0;
 
+  // when looking at someone's wishlist, only the versions they still need can be stepped through
+  const allowedVersions = () => {
+    const all = versionsOf(vp, vrel).map((b, i) => i);
+    if (!vwanter || !vwanter.m || !vwanter.m.length) return all;
+    const ok = all.filter(i => vwanter.m.includes(keyOf(vrel, versionsOf(vp, vrel)[i])));
+    return ok.length ? ok : all;
+  };
   function stepVersion(d) {
-    const n = versionsOf(vp, vrel).length;
-    vi = (vi + d + n) % n;
+    const ok = allowedVersions();
+    const at = Math.max(0, ok.indexOf(vi));
+    vi = ok[(at + d + ok.length) % ok.length];
     showVersion();
   }
 
@@ -416,7 +424,8 @@ const PM = (() => {
     const card = viewer.querySelector("#cvCard");
     viewer.querySelector(".cv-backart").style.backgroundImage = back ? `url('${fileUrl(p, back)}')` : "";
     const total = versionsOf(p, rel).length;
-    viewer.querySelector("#cvNav").style.visibility = total > 1 && !vtrader ? "visible" : "hidden";
+    const okCount = allowedVersions().length;
+    viewer.querySelector("#cvNav").style.visibility = okCount > 1 && !vtrader ? "visible" : "hidden";
     viewer.querySelector("#cvVer").textContent = total > 1 ? `Version ${vi + 1} of ${total}` : "";
     const n = versionCount(p, rel, vi);
     viewer.querySelector(".cv-you").textContent = n ? (n > 1 ? `You own ${n} of this version` : "You own this version") : "You don't own this version yet";
@@ -540,7 +549,7 @@ const PM = (() => {
   function navFrom(btn, resolve) {
     const els = [...btn.parentElement.querySelectorAll(".coll[data-rel]")];
     const items = [], at = [];
-    els.forEach(b => { const q = resolve(b.dataset.pack); if (q) { if (b === btn) at.push(items.length); items.push({ p: q, rel: b.dataset.rel, wanter: b.dataset.wu ? { u: b.dataset.wu, n: b.dataset.wn || b.dataset.wu } : null, trader: b.dataset.tu ? { u: b.dataset.tu, n: b.dataset.tn || b.dataset.tu, key: b.dataset.tk || "" } : null }); } });
+    els.forEach(b => { const q = resolve(b.dataset.pack); if (q) { if (b === btn) at.push(items.length); items.push({ p: q, rel: b.dataset.rel, wanter: b.dataset.wu ? { u: b.dataset.wu, n: b.dataset.wn || b.dataset.wu, m: (() => { try { return b.dataset.wm ? JSON.parse(b.dataset.wm) : null; } catch (e) { return null; } })() } : null, trader: b.dataset.tu ? { u: b.dataset.tu, n: b.dataset.tn || b.dataset.tu, key: b.dataset.tk || "" } : null }); } });
     return { items, i: at.length ? at[0] : 0 };
   }
   let vnav = null;
@@ -568,6 +577,7 @@ const PM = (() => {
     });
     vp = p; vrel = rel; vi = 0;
     if (vtrader && vtrader.key.includes("||")) { const at = versionsOf(p, rel).indexOf(vtrader.key.split("||")[1]); if (at >= 0) vi = at; }
+    if (vwanter && vwanter.m && vwanter.m.length) vi = allowedVersions()[0];
     card.className = "cv-card r-" + rarityOf(rel) + (wide ? " wide" : "") + (sq ? " sq" : "");
     viewer.querySelector(".cv-front").style.backgroundImage = `url('${src}')`;
     viewer.querySelector(".cv-name").textContent = cardName(rel, p);
