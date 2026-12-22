@@ -74,3 +74,26 @@ img.frame-fire.frame-sm { box-shadow: 0 0 5px rgba(255, 106, 0, .8); animation: 
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
+
+/* Pride flag frames */
+img.frame-pride, img.frame-trans, img.frame-bi, img.frame-pan, img.frame-lesbian, img.frame-nonbinary, img.frame-ace {
+  border: 0 !important;
+  padding: 5px !important;
+  box-sizing: border-box;
+  box-shadow: none;
+}
+img.frame-pride { background: linear-gradient(180deg, #e40303 0.00% 16.67%, #ff8c00 16.67% 33.33%, #ffed00 33.33% 50.00%, #008026 50.00% 66.67%, #004dff 66.67% 83.33%, #750787 83.33% 100.00%) !important; }
+img.frame-trans { background: linear-gradient(180deg, #5bcefa 0.00% 20.00%, #f5a9b8 20.00% 40.00%, #ffffff 40.00% 60.00%, #f5a9b8 60.00% 80.00%, #5bcefa 80.00% 100.00%) !important; }
+img.frame-bi { background: linear-gradient(180deg, #d60270 0.00% 20.00%, #d60270 20.00% 40.00%, #9b4f96 40.00% 60.00%, #0038a8 60.00% 80.00%, #0038a8 80.00% 100.00%) !important; }
+img.frame-pan { background: linear-gradient(180deg, #ff218c 0.00% 33.33%, #ffd800 33.33% 66.67%, #21b1ff 66.67% 100.00%) !important; }
+img.frame-lesbian { background: linear-gradient(180deg, #d52d00 0.00% 14.29%, #ef7627 14.29% 28.57%, #ff9a56 28.57% 42.86%, #ffffff 42.86% 57.14%, #d162a4 57.14% 71.43%, #b55690 71.43% 85.71%, #a30262 85.71% 100.00%) !important; }
+img.frame-nonbinary { background: linear-gradient(180deg, #fcf434 0.00% 25.00%, #ffffff 25.00% 50.00%, #9c59d1 50.00% 75.00%, #2c2c2c 75.00% 100.00%) !important; }
+img.frame-ace { background: linear-gradient(180deg, #000000 0.00% 25.00%, #a3a3a3 25.00% 50.00%, #ffffff 50.00% 75.00%, #800080 75.00% 100.00%) !important; }
+
+img.frame-pride.frame-sm, img.frame-trans.frame-sm, img.frame-bi.frame-sm, img.frame-pan.frame-sm, img.frame-lesbian.frame-sm, img.frame-nonbinary.frame-sm, img.frame-ace.frame-sm { box-sizing: content-box !important; padding: 2px !important; margin: -2px !important; box-shadow: none; }
+
+/* More pride frames */
+img.frame-gay, img.frame-aro { border: 0 !important; padding: 5px !important; box-sizing: border-box; box-shadow: none; }
+img.frame-gay { background: linear-gradient(180deg, #078d70 0.00% 14.29%, #26ceaa 14.29% 28.57%, #98e8c1 28.57% 42.86%, #ffffff 42.86% 57.14%, #7bade2 57.14% 71.43%, #5049cc 71.43% 85.71%, #3d1a78 85.71% 100.00%) !important; }
+img.frame-aro { background: linear-gradient(180deg, #3da542 0.00% 20.00%, #a7d379 20.00% 40.00%, #ffffff 40.00% 60.00%, #a9a9a9 60.00% 80.00%, #000000 80.00% 100.00%) !important; }
+img.frame-gay.frame-sm, img.frame-aro.frame-sm { box-sizing: content-box !important; padding: 2px !important; margin: -2px !important; box-shadow: none; }

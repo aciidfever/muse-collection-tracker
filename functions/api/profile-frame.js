@@ -77,7 +77,8 @@ async function getUserId(request) {
 const FRAMES = new Set([
   "gold", "silver", "rainbow", "candy", "ice",
   "red", "orange", "yellow", "green", "blue", "purple",
-  "pink", "white", "black", "fire"
+  "pink", "white", "black", "fire",
+  "pride", "trans", "bi", "pan", "lesbian", "nonbinary", "ace", "gay", "aro"
 ]);
 
 async function ensureTable(env) {

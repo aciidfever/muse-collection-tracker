@@ -273,6 +273,9 @@
       margin-bottom: 10px;
     }
 
+    .decoration-card-blinky { padding: 12px; }
+    .decoration-card-blinky img { height: auto; max-height: 60px; margin-bottom: 8px; }
+
     .decoration-card h4 {
       color: var(--text-primary);
       font-size: 13px;
@@ -1405,7 +1408,10 @@ window.addEventListener("load", async () => {
     ["candy", "Candy cane"], ["ice", "Ice"], ["fire", "Fire"],
     ["red", "Red glow"], ["orange", "Orange glow"], ["yellow", "Yellow glow"],
     ["green", "Green glow"], ["blue", "Blue glow"], ["purple", "Purple glow"],
-    ["pink", "Pink glow"], ["white", "White glow"], ["black", "Black glow"]
+    ["pink", "Pink glow"], ["white", "White glow"], ["black", "Black glow"],
+    ["pride", "Pride"], ["trans", "Trans"], ["bi", "Bi"], ["pan", "Pan"],
+    ["lesbian", "Lesbian"], ["nonbinary", "Non-binary"], ["ace", "Ace"],
+    ["gay", "Gay"], ["aro", "Aro"]
   ];
   let savedFrame = "";
   let chosenFrame = "";
@@ -1927,7 +1933,7 @@ document.getElementById("instagram").value =
       const name = item.name || item.title || type;
 
       return `
-        <div class="decoration-card ${selected ? "decoration-selected" : ""}">
+        <div class="decoration-card ${type === "blinky" ? "decoration-card-blinky" : ""} ${selected ? "decoration-selected" : ""}">
           <img
             src="${escapeHTML(safeImage(image))}"
             alt="${escapeHTML(name)}"
@@ -2073,7 +2079,7 @@ document.getElementById("instagram").value =
 
   window.addEventListener("message", event => {
     if (event.origin === location.origin && event.data && event.data.museCardsHeight) {
-      document.getElementById("cards-frame").style.height = (event.data.museCardsHeight + 10) + "px";
+      document.getElementById("cards-frame").style.height = (event.data.museCardsHeight + 4) + "px";
     }
   });
 

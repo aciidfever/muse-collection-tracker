@@ -21,8 +21,9 @@
     #mx, #mCancel, #mTitle, #mSub { display: none; }
     .cm-pickgrid .coll { width: min(84px, 22vw); }
     .cm-controls, .cm-foot { justify-content: flex-start; gap: 12px; }
+    .cm-pickgrid .coll.wide { width: min(124px, 30vw); }
     .sel-title { margin: 22px 0 10px; font-size: 14px; color: #a5a5ae; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-    .sel-strip { display: flex; flex-wrap: wrap; gap: 14px; min-height: 40px; }
+    .sel-strip { display: flex; flex-wrap: wrap; gap: 14px; }
     .sel-strip .sel-empty { color: #a5a5ae; font-size: 13px; }
     .sel-wrap { position: relative; }
     .sel-wrap .coll { width: 92px; cursor: default; }
@@ -96,7 +97,7 @@ function drawPick() {
   const { kind, items, sel } = pick, pid = $("mPack").value;
   $("mGrid").innerHTML = items.filter(i => i.pack === pid).map(i => {
     const p = CM.packById(i.pack);
-    return `<button type="button" class="coll r-${esc(PM.rarityOf(i.rel))}${sel.has(selKey(kind, i)) ? " picked" : ""}" data-k="${esc(selKey(kind, i))}" title="${esc(PM.cardName(i.rel, p))}${i.ver ? " (version " + i.ver + ")" : ""}"><img loading="lazy" alt="" src="${esc(PM.fileUrl(p, i.rel))}">${i.back ? `<span class="coll-back"><img alt="" src="${esc(PM.fileUrl(p, i.back))}"></span>` : ""}</button>`;
+    return `<button type="button" class="coll r-${esc(PM.rarityOf(i.rel))}${sel.has(selKey(kind, i)) ? " picked" : ""}" data-k="${esc(selKey(kind, i))}" title="${esc(PM.cardName(i.rel, p))}${i.ver ? " (version " + i.ver + ")" : ""}"><img alt="" src="${esc(PM.fileUrl(p, i.rel))}">${i.back ? `<span class="coll-back"><img alt="" src="${esc(PM.fileUrl(p, i.back))}"></span>` : ""}</button>`;
   }).join("");
   $("mGrid").querySelectorAll(".coll").forEach(btn => {
     const img = btn.querySelector("img");
@@ -125,6 +126,7 @@ function renderSel() {
   const entries = [...pick.sel.entries()];
   if (!entries.length) { strip.innerHTML = '<span class="sel-empty">No cards picked yet.</span>'; sendHeight(); return; }
   strip.innerHTML = entries.map(([k, i]) => `<div class="sel-wrap">${CM.cardTile(i.pack, i.rel)}<button type="button" class="sel-x" data-k="${esc(k)}" aria-label="Remove card">&times;</button></div>`).join("");
+  if (pick.kind === "main_side") strip.querySelectorAll(".coll").forEach(b => b.classList.add("wide"));
   strip.querySelectorAll(".coll img").forEach(img => {
     const mark = () => { if (img.naturalWidth > img.naturalHeight * 1.05) img.closest(".coll").classList.add("wide"); sendHeight(); };
     if (img.complete) mark(); else img.addEventListener("load", mark);
@@ -136,7 +138,7 @@ $("selStrip").addEventListener("click", e => {
   pick.sel.delete(x.dataset.k); $("mErr").textContent = "";
   if ($("mPack").value) drawPick(); else count();
 });
-function sendHeight() { try { parent.postMessage({ museCardsHeight: $("modal").offsetHeight + 20 }, "*"); } catch (e) {} }
+function sendHeight() { try { parent.postMessage({ museCardsHeight: $("modal").offsetHeight + 2 }, "*"); } catch (e) {} }
 new ResizeObserver(sendHeight).observe(document.body);
 $("mPack").addEventListener("change", drawPick);
 
