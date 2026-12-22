@@ -46,3 +46,9 @@ img.frame-fire {
 /* Smaller frames on small avatars, and thinner previews in the frame picker */
 img[class*="frame-"].frame-sm { padding: 2px !important; }
 .frame-option img[class*="frame-"] { padding: 3px !important; }
+
+/* Keep framed avatars round and free of the old container ring */
+img[class*="frame-"] { border-radius: 50% !important; object-fit: cover; }
+.cm-avatar:has(img[class*="frame-"]) { overflow: visible; border-color: transparent !important; background: transparent !important; }
+.cm-avatar img[class*="frame-"] { width: 100%; height: 100%; }
+.nav-profile-link:has(img[class*="frame-"]) { overflow: visible; border-color: transparent !important; background: transparent !important; }
