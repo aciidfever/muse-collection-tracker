@@ -103,6 +103,8 @@
       img.insertAdjacentElement("afterend", o);
     }
     o.dataset.frame = frame;
+    // Anchor the ring to the avatar's own parent so it scrolls and clips with it.
+    if (getComputedStyle(img.parentNode).position === "static") img.parentNode.style.position = "relative";
     o.style.backgroundImage = 'url("' + OVERLAYS[frame] + '")';
     // Measure against wherever the overlay really lands, so transformed or scrolled parents are handled.
     o.style.left = "0px";
