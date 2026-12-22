@@ -273,6 +273,7 @@
       margin-bottom: 10px;
     }
 
+    .decoration-card-stamp img { height: auto; max-height: 84px; margin-bottom: 8px; }
     .decoration-card-blinky { padding: 12px; }
     .decoration-card-blinky img { height: auto; max-height: 60px; margin-bottom: 8px; }
 
@@ -478,6 +479,8 @@
     .frame-option { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 6px; border: 2px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary); color: var(--text-primary); font: 600 12px "DM Sans", sans-serif; cursor: pointer; }
     .frame-option.selected { border-color: var(--red-glow); }
     .frame-option img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: var(--bg-card); border: 3px solid var(--border-color); }
+    #frame-cancel, #frame-save { background: var(--red-primary); color: #fff; border-color: var(--red-primary); }
+    #frame-cancel:hover, #frame-save:hover { background: var(--red-glow); border-color: var(--red-glow); }
     #frame-message { min-height: 18px; margin: 0 0 12px; color: var(--text-secondary); font-size: 13px; }
     #image-message { margin: 0 0 10px 25px; color: var(--text-secondary); font-size: 13px; }
 
@@ -1933,7 +1936,7 @@ document.getElementById("instagram").value =
       const name = item.name || item.title || type;
 
       return `
-        <div class="decoration-card ${type === "blinky" ? "decoration-card-blinky" : ""} ${selected ? "decoration-selected" : ""}">
+        <div class="decoration-card decoration-card-${type} ${selected ? "decoration-selected" : ""}">
           <img
             src="${escapeHTML(safeImage(image))}"
             alt="${escapeHTML(name)}"

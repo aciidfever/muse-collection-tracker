@@ -149,7 +149,9 @@
       margin-bottom: 13px;
     }
 
-    .member-avatar[class*="frame-"] { margin-bottom: 20px; margin-top: 4px; }
+    .member-card .member-avatar[class*="frame-"] { margin: 6px 0 18px !important; }
+
+    .member-card .member-display-name { max-width: 100%; white-space: nowrap; overflow: hidden; }
 
     .member-avatar-placeholder {
       width: 100px;
@@ -166,10 +168,12 @@
     }
 
     .member-card h3 {
-      color: var(--red-glow);
+      color: #fff;
       font-size: 16px;
       margin: 0 0 4px;
-      overflow-wrap: anywhere;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
     }
 
     .member-display-name { color: #fff; font-size: 13px; margin-bottom: 12px; }
@@ -456,6 +460,21 @@ window.addEventListener("load", async () => {
     const search = document.getElementById("member-search");
     const count = document.getElementById("member-count");
 
+    // Shrink only the names that are too long to fit inside their card.
+    function fitNames() {
+      document.querySelectorAll(".member-card h3, .member-card .member-display-name").forEach(el => {
+        el.style.fontSize = "";
+        let size = parseFloat(getComputedStyle(el).fontSize);
+
+        while (el.scrollWidth > el.clientWidth && size > 9) {
+          size -= 0.5;
+          el.style.fontSize = size + "px";
+        }
+      });
+    }
+
+    window.addEventListener("resize", fitNames);
+
     function render() {
       const term = search.value.trim().toLowerCase();
 
@@ -475,10 +494,13 @@ window.addEventListener("load", async () => {
               ? "No members match your search."
               : (type === "all" ? "No members to show yet." : `No ${type} members to show yet.`)
           }</div>`;
+
+      fitNames();
     }
 
     search.addEventListener("input", render);
     render();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);
 
   } catch (error) {
     container.innerHTML = `
