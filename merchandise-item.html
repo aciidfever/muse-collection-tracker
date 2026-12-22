@@ -710,7 +710,7 @@
               const username = escapeHTML(member.username);
               const displayName = escapeHTML(member.display_name || member.username);
               const avatar = member.avatar_url
-                ? `<img src="${escapeHTML(member.avatar_url)}" alt="">`
+                ? `<img data-frame-user="${username}" src="${escapeHTML(member.avatar_url)}" alt="">`
                 : `<span class="merch-community-avatar">${escapeHTML(
                     (member.display_name || member.username).charAt(0).toUpperCase()
                   )}</span>`;

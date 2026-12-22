@@ -182,3 +182,6 @@ const CM = (() => {
 
   return { esc, loadPacks, packById, realPacks, api, split, timeAgo, avatar, statsFor, badgesFor, progressFor, icon, cardTile, wire, cardLabel, packLabel, errorHTML, copies, ownedVersion };
 })();
+
+/* shows member avatar frames */
+if (!window.__museFrames && !document.querySelector('script[src$="frames.js"]')) { const fs = document.createElement("script"); fs.src = "/frames.js"; document.head.appendChild(fs); }

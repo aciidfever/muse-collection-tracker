@@ -104,9 +104,6 @@ function render() {
     <div class="pf-h">Showcase ${me ? `<button type="button" class="pack-button ghost small" id="editShow">Edit</button>` : ""}</div>
     <div id="showcase"></div>
 
-    ${me ? `<div class="pf-h">Main profile cards <button type="button" class="pack-button ghost small" id="editMain">Choose</button></div>
-    <div id="mainCards"></div>` : ""}
-
     <div class="pf-h pf-collapse" id="progH" role="button" tabindex="0" aria-expanded="true">Album progress <span class="pf-caret">&#9662;</span></div>
     <div class="pf-prog" id="progBody">${albums.map(a => {
       const p = a.total ? Math.round(a.owned / a.total * 100) : 0;
@@ -128,12 +125,6 @@ function render() {
     : `<div class="pf-empty">${me ? "Pick up to 6 favourite cards to show off here." : "No showcase cards yet."}</div>`;
   CM.wire($("showcase"));
   if (me) $("editShow").addEventListener("click", editShowcase);
-  if (me) {
-    const mc = (data.main && data.main.items || []).map(i => CM.cardTile(i.pack, i.card)).join("");
-    $("mainCards").innerHTML = mc ? `<div class="pf-showcase">${mc}</div>` : `<div class="pf-empty">Pick 6 standing or 4 sideways cards to show on your main profile.</div>`;
-    CM.wire($("mainCards"));
-    $("editMain").addEventListener("click", () => openPicker(data.main && data.main.mode === "side" ? "main_side" : "main_up", "Main profile cards", "These show in the Cards box on your main profile.", data.main && data.main.mode === "side" ? 4 : 6));
-  }
 
   const ph = $("progH"), pb = $("progBody");
   const togg = () => { const c = pb.classList.toggle("closed"); ph.setAttribute("aria-expanded", String(!c)); };

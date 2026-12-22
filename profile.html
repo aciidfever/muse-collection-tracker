@@ -675,6 +675,7 @@
     <div class="member-tabs" id="decoration-tabs">
       <button type="button" class="member-tab active" data-tab="stamp">Stamps</button>
       <button type="button" class="member-tab" data-tab="blinky">Blinkies</button>
+      <button type="button" class="member-tab" data-tab="cards">Cards</button>
     </div>
 
     <div class="showcase-category" id="stamp-panel">
@@ -683,6 +684,11 @@
 
     <div class="showcase-category" id="blinky-panel" hidden>
       <div class="showcase-grid" id="blinky-options"></div>
+    </div>
+
+    <div class="showcase-category" id="cards-panel" hidden>
+      <p class="profile-help" style="margin:0 0 10px">Pick the cards shown on your main profile: 6 standing cards or 4 sideways cards.</p>
+      <iframe id="cards-frame" title="Pick your main profile cards" style="width:100%;height:640px;border:0;background:transparent"></iframe>
     </div>
   </section>
 
@@ -2063,7 +2069,16 @@ document.getElementById("instagram").value =
     });
   }
 
-  wireTabs("decoration-tabs", { stamp: "stamp-panel", blinky: "blinky-panel" });
+  wireTabs("decoration-tabs", { stamp: "stamp-panel", blinky: "blinky-panel", cards: "cards-panel" });
+
+  document.getElementById("decoration-tabs").addEventListener("click", event => {
+    const tab = event.target.closest("[data-tab]");
+    const cardsFrame = document.getElementById("cards-frame");
+
+    if (tab && tab.dataset.tab === "cards" && !cardsFrame.getAttribute("src")) {
+      cardsFrame.src = "/packs/main-cards.html";
+    }
+  });
   wireTabs("showcase-tabs", { music: "music-panel", merch: "merch-panel" });
 
   // INITIAL LOAD

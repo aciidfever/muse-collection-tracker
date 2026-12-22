@@ -692,3 +692,6 @@ const PM = (() => {
 
   return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, versionCount, versionOwned, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard, addOpened, openedCount, paintHearts, isWished, toggleWish, loadWish, scrollTabTo, updateTabDot, navFrom };
 })();
+
+/* shows member avatar frames */
+if (!window.__museFrames && !document.querySelector('script[src$="frames.js"]')) { const fs = document.createElement("script"); fs.src = "/frames.js"; document.head.appendChild(fs); }

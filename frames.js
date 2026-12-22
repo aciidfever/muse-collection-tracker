@@ -1,5 +1,15 @@
 // Shows each member's chosen avatar frame wherever their avatar appears.
 (function () {
+  if (window.__museFrames) return;
+  window.__museFrames = true;
+
+  if (!document.querySelector('link[href$="frames.css"]')) {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = "/frames.css";
+    document.head.appendChild(css);
+  }
+
   const known = {};
   const waiting = new Map();
   let timer = null;

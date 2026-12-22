@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Main Profile Cards | Muse Archive</title>
+
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/packs/community.css?v=7">
+  <script defer crossorigin="anonymous" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
+  <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
+
+  <style>
+    body { background: transparent; margin: 0; }
+    .cm-modal { position: static; background: none; padding: 0; display: block; overflow: visible; }
+    .cm-modal[hidden] { display: block; }
+    .cm-panel { background: none; border: 0; box-shadow: none; padding: 0; margin: 0; max-width: none; width: 100%; }
+    #mx, #mCancel, #mTitle, #mSub { display: none; }
+    .cm-pickgrid .coll { width: min(84px, 22vw); }
+    .cm-controls, .cm-foot { justify-content: flex-start; gap: 12px; }
+    #done { color: #7ee08a; font-size: 13px; margin-left: 10px; }
+  </style>
+</head>
+<body>
+<div class="cm-modal" id="modal">
+  <div class="cm-panel">
+    <button type="button" id="mx"></button>
+    <h2 id="mTitle"></h2>
+    <p class="sub" id="mSub"></p>
+    <div class="cm-controls" id="mMode" style="margin-bottom:12px"><button type="button" class="pack-button small" data-m="up">6 standing cards</button> <button type="button" class="pack-button ghost small" data-m="side">4 sideways cards</button></div>
+    <div class="cm-controls" style="margin-bottom:12px"><select class="cm-select" id="mPack" aria-label="Album"></select></div>
+    <div class="cm-pickgrid" id="mGrid"><p class="cm-msg">Loading...</p></div>
+    <div class="cm-err" id="mErr"></div>
+    <div class="cm-foot"><span id="mCount"></span><div><button type="button" class="pack-button small" id="mSave">Save</button><span id="done"></span></div></div>
+  </div>
+</div>
+<button type="button" id="mCancel" hidden></button>
+
+<script src="/packs/packs-common.js?v=38"></script>
+<script src="/packs/community-common.js?v=7"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = CM.esc;
+let data = null;
+/* ---------- editing (your own profile) ---------- */
+let pick = null;
+function candidates(kind) {
+  const out = [];
+  for (const p of CM.realPacks()) {
+    const pc = data.counts[p.id] || {};
+    for (const rel of PM.allCards(p)) {
+      const vs = PM.versionsOf(p, rel);
+      if (kind === "want") { out.push({ pack: p.id, id: rel, rel }); continue; }
+      vs.forEach((b, i) => {
+        const key = PM.keyOf(rel, b);
+        const n = CM.ownedVersion(pc, rel, b, i);
+        if (kind === "showcase" || kind.startsWith("main_")) { if (n > 0 && !out.some(o => o.pack === p.id && o.rel === rel)) out.push({ pack: p.id, id: (pc[key] ? key : (i === 0 && pc[rel] ? rel : key)), rel }); }
+        else if (n > 1) out.push({ pack: p.id, id: (pc[key] ? key : rel), rel, ver: vs.length > 1 ? i + 1 : 0, back: vs.length > 1 ? b : null });
+      });
+    }
+  }
+  return out;
+}
+
+function openPicker(kind, title, sub, max) {
+  const items = candidates(kind);
+  const isShow = kind === "showcase" || kind.startsWith("main_");
+  const current = kind === "showcase" ? data.showcase : isShow ? (data.main && data.main.mode === (kind === "main_side" ? "side" : "up") ? data.main.items : []) : data[kind];
+  const sel = new Map();
+  current.forEach(c => { const m = items.find(i => i.pack === c.pack && (isShow ? i.rel === CM.split(c.card).rel : i.id === c.card)); if (m) sel.set(m.pack + "|" + (isShow ? m.rel : m.id), m); });
+  pick = { kind, items, sel, max };
+  const isMain = kind.startsWith("main_");
+  $("mMode").hidden = !isMain;
+  if (isMain) setMode(kind === "main_side" ? "side" : "up", false);
+  $("mTitle").textContent = title; $("mSub").textContent = sub; $("mErr").textContent = "";
+  const packs = CM.realPacks().filter(p => items.some(i => i.pack === p.id));
+  if (!packs.length) { $("mPack").innerHTML = ""; $("mGrid").innerHTML = `<div class="pf-empty">${kind === "trade" ? "You don't have any spare copies yet. Open some packs!" : "You don't have any cards yet. Open some packs!"}</div>`; }
+  else { $("mPack").innerHTML = packs.map(p => `<option value="${esc(p.id)}">${esc(p.title)}</option>`).join(""); drawPick(); }
+  $("mSave").disabled = false; $("modal").hidden = false; document.body.style.overflow = "hidden";
+}
+const selKey = (kind, i) => i.pack + "|" + ((kind === "showcase" || kind.startsWith("main_")) ? i.rel : i.id);
+function drawPick() {
+  const { kind, items, sel } = pick, pid = $("mPack").value;
+  $("mGrid").innerHTML = items.filter(i => i.pack === pid).map(i => {
+    const p = CM.packById(i.pack);
+    return `<button type="button" class="coll r-${esc(PM.rarityOf(i.rel))}${sel.has(selKey(kind, i)) ? " picked" : ""}" data-k="${esc(selKey(kind, i))}" title="${esc(PM.cardName(i.rel, p))}${i.ver ? " (version " + i.ver + ")" : ""}"><img loading="lazy" alt="" src="${esc(PM.fileUrl(p, i.rel))}">${i.back ? `<span class="coll-back"><img alt="" src="${esc(PM.fileUrl(p, i.back))}"></span>` : ""}</button>`;
+  }).join("");
+  $("mGrid").querySelectorAll(".coll").forEach(btn => {
+    const img = btn.querySelector("img");
+    const check = () => { if (img.naturalWidth > img.naturalHeight * 1.05) btn.classList.add("wide"); else if (Math.abs(img.naturalWidth - img.naturalHeight) <= img.naturalHeight * 0.05) btn.classList.add("sq"); if (kind.startsWith("main_")) btn.style.display = (kind === "main_side") === btn.classList.contains("wide") ? "" : "none"; };
+    if (img.complete) check(); else img.addEventListener("load", check);
+    btn.addEventListener("click", () => {
+      const k = btn.dataset.k, item = pick.items.find(i => selKey(kind, i) === k);
+      if (sel.has(k)) sel.delete(k);
+      else { if (sel.size >= pick.max) { $("mErr").textContent = `You can pick up to ${pick.max}.`; return; } sel.set(k, item); }
+      $("mErr").textContent = ""; btn.classList.toggle("picked", sel.has(k)); count();
+    });
+  });
+  count();
+}
+function setMode(m, reset = true) {
+  pick.kind = m === "side" ? "main_side" : "main_up"; pick.max = m === "side" ? 4 : 6;
+  if (reset) pick.sel.clear();
+  document.querySelectorAll("#mMode button").forEach(b => b.classList.toggle("ghost", b.dataset.m !== m));
+  $("mErr").textContent = "";
+  if ($("mPack").value) drawPick();
+}
+$("mMode").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (b) setMode(b.dataset.m); });
+const count = () => { $("mCount").textContent = `${pick.sel.size} / ${pick.max} picked`; };
+$("mPack").addEventListener("change", drawPick);
+
+async function load() {
+  await PM.ready();
+  if (!PM.isSignedIn()) { $("mGrid").innerHTML = '<p class="cm-msg">Log in to pick your cards.</p>'; return; }
+  data = await CM.api("?action=profile");
+  openPicker(data.main && data.main.mode === "side" ? "main_side" : "main_up", "", "", data.main && data.main.mode === "side" ? 4 : 6);
+  $("modal").hidden = false; document.body.style.overflow = "";
+}
+$("mSave").addEventListener("click", async () => {
+  $("mSave").disabled = true; $("mErr").textContent = "";
+  try {
+    if (pick.kind.startsWith("main_")) await CM.api("", { action: "list", kind: pick.kind === "main_up" ? "main_side" : "main_up", items: [] });
+    await CM.api("", { action: "list", kind: pick.kind, items: [...pick.sel.values()].map(i => ({ pack: i.pack, card: i.id })) });
+    $("done").textContent = "Saved"; setTimeout(() => { $("done").textContent = ""; }, 2500);
+  } catch (e) { $("mErr").textContent = e.message; }
+  $("mSave").disabled = false;
+});
+CM.loadPacks().then(load).catch(e => { $("mGrid").innerHTML = CM.errorHTML(e); });
+</script>
+</body>
+</html>
