@@ -80,7 +80,7 @@ function render() {
   $("root").innerHTML = `
     ${me && !u.isPublic ? `<div class="pf-notice" style="margin:0 auto 18px">Only you can see this page right now. To let other collectors find you, make your profile public in <a href="/profile.html">your account settings</a>.</div>` : ""}
     <div class="pf-head">
-      ${CM.avatar(u.avatar, u.name, "big")}
+      ${CM.avatar(u.avatar, u.name, "big", u.username)}
       <h1>${esc(u.name)}</h1>
       <div class="pf-user">@${esc(u.username)}${me ? " (you)" : ""}</div>
       ${u.bio ? `<p class="pf-bio">${esc(u.bio)}</p>` : ""}
@@ -292,5 +292,6 @@ async function load() {
 }
 CM.loadPacks().then(load).catch(e => { $("root").innerHTML = CM.errorHTML(e); });
 </script>
+<script src="/frames.js" defer></script>
 </body>
 </html>

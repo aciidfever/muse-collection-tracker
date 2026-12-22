@@ -100,7 +100,7 @@ async function loadPeople(more) {
     const d = await CM.api(`?action=directory&q=${encodeURIComponent($("q").value.trim())}&sort=${$("sort").value}&page=${page}`);
     const html = d.collectors.map(c => `
       <a class="cm-person" href="/packs/profile.html?u=${encodeURIComponent(c.username)}">
-        ${CM.avatar(c.avatar, c.name)}
+        ${CM.avatar(c.avatar, c.name, "", c.username)}
         <div class="cm-pbody"><b>${esc(c.name)}</b><small>@${esc(c.username)}</small>
           <div class="cm-pstats"><span><b>${c.total}</b> cards</span><span><b>${c.opened}</b> packs</span><span><b>${c.legendary}</b> legendary</span></div>
         </div>
@@ -197,5 +197,6 @@ CM.loadPacks().then(() => {
   openTab(["people", "feed", "board", "badges"].includes(h) ? h : "people");
 }).catch(() => { $("people").innerHTML = '<p class="cm-msg">Couldn\'t load. Try refreshing.</p>'; });
 </script>
+<script src="/frames.js" defer></script>
 </body>
 </html>

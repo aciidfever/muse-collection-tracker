@@ -43,9 +43,9 @@ const CM = (() => {
     return new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
   }
 
-  function avatar(url, name, cls) {
+  function avatar(url, name, cls, username) {
     const initial = esc(((name || "M").trim().charAt(0) || "M").toUpperCase());
-    if (url && /^https?:\/\//i.test(url)) return `<span class="cm-avatar ${cls || ""}"><img src="${esc(url)}" alt="" onerror="this.parentNode.textContent='${initial}'"></span>`;
+    if (url && /^https?:\/\//i.test(url)) return `<span class="cm-avatar ${cls || ""}"><img ${username ? `data-frame-user="${esc(username)}" ` : ""}src="${esc(url)}" alt="" onerror="this.parentNode.textContent='${initial}'"></span>`;
     return `<span class="cm-avatar ${cls || ""}">${initial}</span>`;
   }
 

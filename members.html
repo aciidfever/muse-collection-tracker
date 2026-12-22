@@ -401,7 +401,7 @@ window.addEventListener("load", async () => {
       const initial = escapeHTML(displayName.charAt(0).toUpperCase());
 
       const avatarHTML = member.avatar_url
-        ? `<img class="member-avatar" src="${escapeHTML(member.avatar_url)}" alt="" loading="lazy">`
+        ? `<img class="member-avatar" data-frame-user="${escapeHTML(member.username)}" src="${escapeHTML(member.avatar_url)}" alt="" loading="lazy">`
         : `<div class="member-avatar-placeholder">${initial}</div>`;
 
       const tagsHTML = (member.tags || []).map(tag => {
@@ -489,5 +489,6 @@ window.addEventListener("load", async () => {
 });
 </script>
 
+<script src="/frames.js" defer></script>
 </body>
 </html>

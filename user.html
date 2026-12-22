@@ -865,11 +865,10 @@
     @media (max-width: 600px) {
       .profile-details { margin-top: -14px; }
       .profile-content { padding: 18px; }
-      .profile-decoration-content { padding: 6px 10px 6px; }
-      .stamps-gallery { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding-top: 0; }
-      .stamps-gallery img, .stamps-gallery img[src*=".gif" i] { aspect-ratio: 1; }
-      .blinkies-gallery { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin-top: 4px; padding-top: 0; }
-      .blinkies-gallery img { width: calc((100% - 8px) / 3); max-width: none; max-height: none; height: auto; object-fit: contain; }
+      .profile-decoration-content { padding: 10px 2px; }
+      .stamps-gallery { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px 3px; padding-top: 0; align-items: start; }
+      .blinkies-gallery { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 3px; margin-top: 1px; padding-top: 0; }
+      .blinkies-gallery img { width: calc((100% - 6px) / 3); max-width: none; max-height: none; height: auto; object-fit: contain; }
 
       .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .profile-stat { flex-direction: column; justify-content: center; text-align: center; padding: 12px 6px; }
@@ -1367,6 +1366,24 @@
           </section>
         `;
 
+        // AVATAR FRAME
+
+        (async () => {
+          try {
+            const frameResponse = await fetch(
+              `/api/profile-frame?username=${encodeURIComponent(profile.username)}`,
+              { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+            );
+            const frameData = await frameResponse.json();
+            const frameId = String(frameData.frame || "").replace(/[^a-z]/g, "");
+            const frameAvatar = document.querySelector(".profile-avatar");
+
+            if (frameId && frameAvatar) frameAvatar.classList.add("frame-" + frameId);
+          } catch (frameError) {
+            console.error("Could not load frame:", frameError);
+          }
+        })();
+
         // CARDS SECTION (card game collection)
 
         (async () => {
@@ -1690,6 +1707,7 @@
                 <article class="comment-card">
                   <img
                     class="comment-avatar"
+                    data-frame-user="${escapeHTML(comment.username || "")}"
                     src="${escapeHTML(avatar)}"
                     alt=""
                   >
@@ -1805,5 +1823,6 @@
     }
   </script>
 
+<script src="/frames.js" defer></script>
 </body>
 </html>

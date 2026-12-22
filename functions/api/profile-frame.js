@@ -94,7 +94,31 @@ export async function onRequestGet({ request, env }) {
     await ensureTable(env);
     const url = new URL(request.url);
     const username = url.searchParams.get("username");
+    const usernames = url.searchParams.get("usernames");
     let userId;
+
+    if (usernames) {
+      const names = [...new Set(usernames.split(",").map(n => n.trim()).filter(Boolean))].slice(0, 60);
+      const isAdmin = await adminFlag(request);
+      const frames = {};
+
+      if (names.length) {
+        const marks = names.map(() => "?").join(",");
+        const rows = await env.DB.prepare(`
+          SELECT p.username AS username, f.frame AS frame
+          FROM user_profiles p
+          JOIN user_profile_frames f ON f.user_id = p.user_id
+          WHERE p.username IN (${marks})
+            AND (p.is_public = 1 OR ? = 1)
+        `).bind(...names, isAdmin).all();
+
+        for (const row of rows.results || []) {
+          if (FRAMES.has(row.frame)) frames[row.username] = row.frame;
+        }
+      }
+
+      return Response.json({ frames });
+    }
 
     if (username) {
       const isAdmin = await adminFlag(request);
