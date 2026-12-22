@@ -200,7 +200,7 @@
 
     .showcase-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 18px;
     }
 
@@ -468,6 +468,14 @@
     }
     .tap-banner:hover .tap-hint, .tap-avatar:hover .tap-hint, .tap-banner:focus-visible .tap-hint, .tap-avatar:focus-visible .tap-hint { opacity: 1; }
     @media (hover: none) { .tap-hint { opacity: 1; background: rgba(0,0,0,.35); font-size: 11px; } .tap-avatar .tap-hint { align-items: flex-end; padding-bottom: 14px; } }
+    .avatar-row { display: flex; align-items: flex-end; gap: 14px; position: relative; z-index: 2; }
+    .frame-open-button { margin: 0 0 22px; padding: 9px 18px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-secondary); color: var(--text-primary); font: 600 13px "DM Sans", sans-serif; cursor: pointer; }
+    .frame-open-button:hover { border-color: var(--red-primary); }
+    .frame-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .frame-option { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 6px; border: 2px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary); color: var(--text-primary); font: 600 12px "DM Sans", sans-serif; cursor: pointer; }
+    .frame-option.selected { border-color: var(--red-glow); }
+    .frame-option img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: var(--bg-card); border: 3px solid var(--border-color); }
+    #frame-message { min-height: 18px; margin: 0 0 12px; color: var(--text-secondary); font-size: 13px; }
     #image-message { margin: 0 0 10px 25px; color: var(--text-secondary); font-size: 13px; }
 
     .crop-modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.8); padding: 16px; }
@@ -524,6 +532,7 @@
       <span class="tap-hint">Tap to change banner</span>
     </button>
 
+    <div class="avatar-row">
     <button type="button" class="tap-avatar" id="tap-avatar" aria-label="Change profile picture">
       <img
         class="profile-avatar-preview"
@@ -533,6 +542,8 @@
       >
       <span class="tap-hint">Change</span>
     </button>
+    <button type="button" class="frame-open-button" id="frame-open">Edit Frame</button>
+    </div>
 
     <div id="image-message" role="status"></div>
 
@@ -698,6 +709,18 @@
 
 </main>
 
+<div class="crop-modal" id="frame-modal" hidden>
+  <div class="crop-box" role="dialog" aria-modal="true" aria-labelledby="frame-title">
+    <h3 id="frame-title">Edit Frame</h3>
+    <div class="frame-grid" id="frame-grid"></div>
+    <div id="frame-message" role="status"></div>
+    <div class="crop-buttons">
+      <button type="button" id="frame-cancel">Cancel</button>
+      <button type="button" id="frame-save">Save frame</button>
+    </div>
+  </div>
+</div>
+
 <div class="crop-modal" id="crop-modal" hidden>
   <div class="crop-box" role="dialog" aria-modal="true" aria-labelledby="crop-title">
     <h3 id="crop-title">Adjust your photo</h3>
@@ -747,14 +770,14 @@ window.addEventListener("load", async () => {
   let dashboardBannerFile = null;
   let dashboardBannerObjectUrl = null;
 
-  // 6 per page on phones, 8 on bigger screens
+  // 6 per page on phones, 10 (2 rows of 5) on bigger screens
   const phoneQuery = window.matchMedia("(max-width: 600px)");
-  let DECORATIONS_PER_PAGE = phoneQuery.matches ? 6 : 8;
-  let SHOWCASE_ITEMS_PER_PAGE = phoneQuery.matches ? 6 : 8;
+  let DECORATIONS_PER_PAGE = phoneQuery.matches ? 6 : 10;
+  let SHOWCASE_ITEMS_PER_PAGE = phoneQuery.matches ? 6 : 10;
 
   phoneQuery.addEventListener("change", () => {
-    DECORATIONS_PER_PAGE = phoneQuery.matches ? 6 : 8;
-    SHOWCASE_ITEMS_PER_PAGE = phoneQuery.matches ? 6 : 8;
+    DECORATIONS_PER_PAGE = phoneQuery.matches ? 6 : 10;
+    SHOWCASE_ITEMS_PER_PAGE = phoneQuery.matches ? 6 : 10;
     stampPage = blinkyPage = musicPage = merchPage = 1;
     renderDecorations();
     renderMusicOptions();
@@ -1370,6 +1393,80 @@ window.addEventListener("load", async () => {
 }
   
   // LOAD PROFILE
+  // AVATAR FRAMES
+  const FRAME_OPTIONS = [
+    ["", "None"], ["gold", "Gold"], ["silver", "Silver"], ["rainbow", "Rainbow"],
+    ["candy", "Candy cane"], ["ice", "Ice"], ["fire", "Fire"],
+    ["red", "Red glow"], ["orange", "Orange glow"], ["yellow", "Yellow glow"],
+    ["green", "Green glow"], ["blue", "Blue glow"], ["purple", "Purple glow"],
+    ["pink", "Pink glow"], ["white", "White glow"], ["black", "Black glow"]
+  ];
+  let savedFrame = "";
+  let chosenFrame = "";
+
+  function paintAvatarFrame(frame) {
+    const avatar = document.getElementById("avatar-preview");
+    FRAME_OPTIONS.forEach(([id]) => id && avatar.classList.remove("frame-" + id));
+    if (frame) avatar.classList.add("frame-" + frame);
+  }
+
+  function drawFrameGrid() {
+    const src = document.getElementById("avatar-preview").src;
+    document.getElementById("frame-grid").innerHTML = FRAME_OPTIONS.map(([id, label]) => `
+      <button type="button" class="frame-option${id === chosenFrame ? " selected" : ""}" data-frame="${id}">
+        <img class="${id ? "frame-" + id : ""}" src="${src}" alt="">
+        <span>${label}</span>
+      </button>
+    `).join("");
+  }
+
+  async function loadFrame() {
+    try {
+      const data = await apiRequest("/api/profile-frame");
+      savedFrame = data.frame || "";
+      paintAvatarFrame(savedFrame);
+    } catch (error) {
+      console.error("Could not load frame:", error);
+    }
+  }
+
+  document.getElementById("frame-open").addEventListener("click", () => {
+    chosenFrame = savedFrame;
+    document.getElementById("frame-message").textContent = "";
+    drawFrameGrid();
+    document.getElementById("frame-modal").hidden = false;
+  });
+
+  document.getElementById("frame-grid").addEventListener("click", event => {
+    const option = event.target.closest("[data-frame]");
+    if (!option) return;
+    chosenFrame = option.dataset.frame;
+    drawFrameGrid();
+  });
+
+  document.getElementById("frame-cancel").addEventListener("click", () => {
+    document.getElementById("frame-modal").hidden = true;
+  });
+
+  document.getElementById("frame-save").addEventListener("click", async () => {
+    const message = document.getElementById("frame-message");
+    message.textContent = "Saving...";
+
+    try {
+      await apiRequest("/api/profile-frame", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ frame: chosenFrame })
+      });
+
+      savedFrame = chosenFrame;
+      paintAvatarFrame(savedFrame);
+      document.getElementById("frame-modal").hidden = true;
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  });
+
   async function loadProfile() {
     const data = await apiRequest("/api/profile");
     const profile = data.profile || data;
@@ -1791,7 +1888,7 @@ document.getElementById("instagram").value =
       return;
     }
 
-    const perPage = phoneQuery.matches ? DECORATIONS_PER_PAGE : (type === "stamp" ? 12 : 10);
+    const perPage = DECORATIONS_PER_PAGE;
     const totalPages = Math.ceil(decorations.length / perPage);
 
     const currentPage = Math.min(Math.max(1, page), totalPages);
@@ -1972,6 +2069,7 @@ document.getElementById("instagram").value =
   // INITIAL LOAD
   try {
     await loadProfile();
+    loadFrame();
     await loadShowcaseData();
     await loadDecorations();
 
