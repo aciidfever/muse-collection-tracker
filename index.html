@@ -99,8 +99,8 @@ body.under-construction .home-construction {
 .muser-card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 10px; background: linear-gradient(160deg, #181818, #0c0c0c); border: 1px solid var(--border-color); border-radius: 14px; text-decoration: none; color: var(--text-primary); text-align: center; transition: transform .25s, border-color .25s; min-width: 0; }
 .muser-card:hover { transform: translateY(-4px); border-color: var(--red-glow); }
 .muser-card img, .muser-initial { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: var(--bg-secondary); border: 2px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--text-secondary); }
-.muser-card img[class*="frame-"] { border: 0; padding: 2px; margin: -2px; box-sizing: content-box; }
-@media (min-width: 701px) { .muser-card img[class*="frame-"] { padding: 1px; margin: -1px; } }
+.muser-card img[class*="frame-"] { border: 0 !important; padding: 2px !important; margin: -2px !important; box-sizing: content-box !important; width: 64px; height: 64px; box-shadow: none; }
+@media (min-width: 701px) { .muser-card img[class*="frame-"] { padding: 1px !important; margin: -1px !important; } }
 .muser-name { font-size: 13px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .merch-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .merch-card { display: block; text-decoration: none; color: var(--text-primary); background: linear-gradient(160deg, #181818, #0c0c0c); border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden; transition: transform .25s, border-color .25s; min-width: 0; }
@@ -119,6 +119,7 @@ body.under-construction .home-construction {
   .musers-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .muser-card { padding: 12px 4px; gap: 8px; }
   .muser-card img, .muser-initial { width: 48px; height: 48px; }
+  .muser-card img[class*="frame-"] { width: 48px; height: 48px; }
   .muser-name { font-size: 11px; }
   .merch-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .merch-row > :nth-child(n+7) { display: none; }
