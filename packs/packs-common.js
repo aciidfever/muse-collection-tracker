@@ -749,4 +749,4 @@ const PM = (() => {
 })();
 
 /* shows member avatar frames */
-if (!window.__museFrames && !document.querySelector('script[src$="frames.js"]')) { const fs = document.createElement("script"); fs.src = "/frames.js"; document.head.appendChild(fs); }
+if (!window.__museFrames && !document.querySelector('script[src*="frames.js"]')) { const fs = document.createElement("script"); fs.src = "/frames.js?v=2"; document.head.appendChild(fs); }

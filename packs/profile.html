@@ -51,8 +51,8 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=42"></script>
-<script src="/packs/community-common.js?v=10"></script>
+<script src="/packs/packs-common.js?v=43"></script>
+<script src="/packs/community-common.js?v=11"></script>
 <script src="/packs/trading.js?v=17"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -285,6 +285,6 @@ async function load() {
 }
 CM.loadPacks().then(() => { if (window.PMTrade) PMTrade.setPacks(CM.realPacks()); return load(); }).catch(e => { $("root").innerHTML = CM.errorHTML(e); });
 </script>
-<script src="/frames.js" defer></script>
+<script src="/frames.js?v=2" defer></script>
 </body>
 </html>

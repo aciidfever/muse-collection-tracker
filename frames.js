@@ -12,7 +12,7 @@
 
   const known = {};
   const waiting = new Map();
-  let timer = null;
+  let timer = null, retryTimer = null;
 
   function usernameFor(img) {
     if (img.dataset.frameUser) return img.dataset.frameUser;
@@ -42,24 +42,28 @@
 
   async function flush() {
     timer = null;
-    const names = [...waiting.keys()].filter(n => !(n in known));
+    // work only on the names waiting right now; anything added while we fetch gets its own pass
+    const batch = new Map(waiting);
+    batch.forEach((imgs, name) => waiting.delete(name));
+    const names = [...batch.keys()].filter(n => !(n in known));
 
-    if (names.length) {
+    for (let i = 0; i < names.length; i += 50) {
+      const part = names.slice(i, i + 50);
       try {
-        const response = await fetch(
-          "/api/profile-frame?usernames=" + encodeURIComponent(names.join(","))
-        );
+        const response = await fetch("/api/profile-frame?usernames=" + encodeURIComponent(part.join(",")));
         const data = await response.json();
-        names.forEach(n => { known[n] = (data.frames && data.frames[n]) || ""; });
+        part.forEach(n => { known[n] = (data.frames && data.frames[n]) || ""; });
       } catch (error) {
-        names.forEach(n => { known[n] = ""; });
+        // don't remember a failed lookup: let the next scan try again
+        part.forEach(n => { (batch.get(n) || []).forEach(img => { delete img.dataset.frameSeen; }); });
+        if (!retryTimer) retryTimer = setTimeout(() => { retryTimer = null; scan(); }, 3000);
       }
     }
 
-    waiting.forEach((imgs, name) => {
+    batch.forEach((imgs, name) => {
       if (known[name]) imgs.forEach(img => paint(img, known[name]));
     });
-    waiting.clear();
+    if (waiting.size && !timer) timer = setTimeout(flush, 60);
   }
 
   function scan() {

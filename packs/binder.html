@@ -318,7 +318,7 @@
   <p class="pack-msg" id="bMsg">Loading your binder...</p>
 </main>
 
-<script src="/packs/packs-common.js?v=42"></script>
+<script src="/packs/packs-common.js?v=43"></script>
 <script src="/packs/trading.js?v=17"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -371,6 +371,6 @@ fetch("/packs/packs.json", { cache: "no-cache" })
   })
   .catch(() => { $("bMsg").hidden = false; $("bMsg").textContent = "Couldn't load your binder. Try refreshing."; });
 </script>
-<script src="/frames.js" defer></script>
+<script src="/frames.js?v=2" defer></script>
 </body>
 </html>

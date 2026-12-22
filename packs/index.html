@@ -205,9 +205,9 @@
 
     /* ---------- summary ---------- */
     .summary { width: 100%; max-width: 900px; text-align: center; }
-    .summary h2 { font-family: "Playfair Display", serif; font-size: 1.6rem; line-height: 1.2; margin: 0 0 18px; }
+    .summary h2 { font-family: "Playfair Display", serif; font-size: 1.6rem; height: 18px; line-height: 18px; margin: 0 0 10px; white-space: nowrap; }
     @media (min-width: 900px) { .summary { max-width: 1040px; } }
-    .summary-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; margin-bottom: 28px; }
+    .summary-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; align-content: center; gap: 14px; min-height: 420px; margin-bottom: 28px; }
     .mini {
       width: min(150px, 28vw);
       aspect-ratio: 5 / 7;
@@ -374,7 +374,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=42"></script>
+<script src="/packs/packs-common.js?v=43"></script>
 <script>
 /* =====================================================
    SETTINGS
@@ -611,8 +611,12 @@ function showPicker() {
 }
 
 async function showSummary() {
+  // line the title up with the "1 / 5" counter it replaces
+  const counterTop = $("counter").getBoundingClientRect().top + window.scrollY;
   stageEl.hidden = true;
   summaryEl.hidden = false;
+  summaryEl.style.marginTop = "0px";
+  summaryEl.style.marginTop = Math.round(counterTop - (summaryEl.getBoundingClientRect().top + window.scrollY)) + "px";
   window.scrollTo({ top: 0 });
   $("summaryTitle").textContent = `Your ${current.title} pull`;
   for (const c of pack) if (c.wide === undefined) c.wide = await isWide(c.image);
@@ -709,6 +713,6 @@ fetch(MANIFEST_URL, { cache: "no-cache" })
   .catch(() => { $("packGrid").innerHTML = '<p class="pack-msg">Couldn\'t load the packs. Try refreshing.</p>'; });
 </script>
 
-<script src="/frames.js" defer></script>
+<script src="/frames.js?v=2" defer></script>
 </body>
 </html>

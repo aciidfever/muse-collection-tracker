@@ -148,6 +148,23 @@ function missingVersions(packs, packCounts, packId, rel) {
   });
   return out;
 }
+// how many copies someone holds of the exact version on their trade list (key is card, or card||back)
+function versionHeld(packs, packCounts, packId, key) {
+  const mine = packCounts || {};
+  const [rel, back] = String(key).split("||");
+  if (!back) { let n = 0; for (const [k, v] of Object.entries(mine)) if (k === rel || k.startsWith(rel + "||")) n += v; return n; }
+  let n = mine[key] || 0;
+  const p = packs && packs.find(x => x.id === packId);
+  if (p && backsOf(p, rel)[0] === back) n += mine[rel] || 0;   // cards collected before backs were tracked
+  return n;
+}
+// a card they no longer have an extra of comes off the trade list by itself
+async function dropTrade(env, userId, list) {
+  for (const d of list) {
+    try { await env.DB.prepare("DELETE FROM card_profile_items WHERE user_id = ? AND kind = 'trade' AND pack_id = ? AND card_id = ?").bind(userId, d.pack, d.card).run(); } catch (e) { /* try again next time */ }
+  }
+}
+
 // a card whose versions are all owned comes off the wishlist by itself
 async function dropCompleted(env, userId, done) {
   for (const d of done) {
@@ -281,7 +298,7 @@ async function board(env, url, viewerId) {
   // a trade-list card only counts while they still have a spare
   let items = rows.filter(r => kind === "want" || r.held > 1);
   const missing = new Map();   // row -> versions the wisher still needs
-  if (kind === "want" && items.length) {
+  if (items.length) {
     const packs = await loadManifest(env, url);
     if (packs) {
       const ids = [...new Set(items.map(r => r.user_id))];
@@ -295,14 +312,20 @@ async function board(env, url, viewerId) {
           (byPack[g.pack_id] = byPack[g.pack_id] || {})[g.card_id] = g.count;
         }
       }
-      const done = new Map();
+      const done = new Map(), spent = new Map();
       items = items.filter(r => {
+        if (kind === "trade") {
+          if (versionHeld(packs, (have.get(r.user_id) || {})[r.pack_id], r.pack_id, r.card_id) > 1) return true;
+          (spent.get(r.user_id) || spent.set(r.user_id, []).get(r.user_id)).push({ pack: r.pack_id, card: r.card_id });
+          return false;
+        }
         const m = missingVersions(packs, (have.get(r.user_id) || {})[r.pack_id], r.pack_id, r.card_id);
         if (m && !m.length) { (done.get(r.user_id) || done.set(r.user_id, []).get(r.user_id)).push({ pack: r.pack_id, card: r.card_id }); return false; }
         if (m) missing.set(r, m);
         return true;
       });
       for (const [uid, list] of done) await dropCompleted(env, uid, list);
+      for (const [uid, list] of spent) await dropTrade(env, uid, list);
     }
   }
   return json({
@@ -368,6 +391,18 @@ async function profile(env, url, viewerId) {
     gifts = (await env.DB.prepare(`SELECT COUNT(*) AS n FROM card_gifts WHERE from_user = ?`).bind(user.user_id).first())?.n || 0;
   } catch (e) { /* tables from an earlier step may not exist */ }
 
+  // trade list: only the exact version they set, and only while they still have an extra
+  let trades_ = pick("trade");
+  if (trades_.length) {
+    const pl = await loadManifest(env, url);
+    const spentItems = [];
+    trades_ = trades_.filter(t => {
+      if (versionHeld(pl, counts[t.pack], t.pack, t.card) > 1) return true;
+      spentItems.push(t); return false;
+    });
+    if (spentItems.length) await dropTrade(env, user.user_id, spentItems);
+  }
+
   // wishlist: show only the versions still missing, and clear cards that are now complete
   let wants = pick("want");
   const packsList = wants.length ? await loadManifest(env, url) : null;
@@ -395,7 +430,7 @@ async function profile(env, url, viewerId) {
       return side.length && !up.length ? { mode: "side", items: side } : { mode: up.length ? "up" : null, items: up };
     })(),
     want: wants,
-    trade: pick("trade").filter(i => owns(i.pack, i.card) > 1),
+    trade: trades_,
     stats: { trades, gifts },
     activity: activity.map(a => ({ type: a.type, pack: a.pack_id, card: a.card_id, at: a.created_at, detail: safeJson(a.detail) }))
   });
