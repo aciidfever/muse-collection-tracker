@@ -337,6 +337,7 @@
     }
     .dash-submit-tile { display: flex; align-items: center; gap: 18px; padding: 26px 28px; margin-bottom: 12px; }
     .dash-submit-tile svg { width: 34px; height: 34px; margin: 0; flex-shrink: 0; stroke-width: 1.8; }
+    .shirt-icon { display: block; width: 34px; height: 34px; flex-shrink: 0; background: var(--red-glow); -webkit-mask: url('/images/shirt-icon.png') center / contain no-repeat; mask: url('/images/shirt-icon.png') center / contain no-repeat; }
     .dash-submit-tile .dash-submit-text { flex: 1; min-width: 0; }
     .dash-submit-tile h3 { font-size: 19px; }
     .dash-submit-tile .dashboard-link { margin: 0; white-space: nowrap; }
@@ -346,6 +347,7 @@
 
     @media (min-width: 651px) {
       .dash-submit-tile svg { width: 32px; height: 32px; }
+      .shirt-icon { width: 32px; height: 32px; }
     }
     @media (max-width: 820px) {
       .dash-tiles { grid-template-columns: 1fr; }
@@ -849,7 +851,7 @@
           <!-- SUBMIT MERCH -->
 
           <a href="submit-merch.html" class="dash-tile dash-submit-tile">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4 3 6.5l1.8 3.8 2.7-1.2V19h9V9.1l2.7 1.2L21 6.5 15.5 4c-.4 1.2-1.9 2-3.5 2S8.9 5.2 8.5 4z"/></svg>
+            <span class="shirt-icon" aria-hidden="true"></span>
             <div class="dash-submit-text">
               <h3>Submit Merch</h3>
               <p>Know a Muse item that's missing? Suggest it for the archive.</p>

@@ -41,7 +41,7 @@ export async function onRequestGet({ env }) {
     `).all();
 
     const photoResult = await env.DB.prepare(`
-      SELECT id, image_url, caption
+      SELECT id, image_url, caption, collection_id
       FROM gallery_photos
       ORDER BY id
     `).all();

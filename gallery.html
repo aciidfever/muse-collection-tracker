@@ -890,6 +890,25 @@
           unassignedSection.hidden = true;
         }
 
+        // Deep link from the home page: gallery.html?collection=ID opens that album.
+        const wantedId = Number(new URLSearchParams(location.search).get("collection"));
+
+        if (wantedId) {
+          const chain = [];
+          let node = allCollections.find(c => Number(c.id) === wantedId);
+
+          while (node && chain.length < 10) {
+            chain.unshift(node);
+            node = allCollections.find(c =>
+              node.parent_id !== null &&
+              node.parent_id !== undefined &&
+              Number(c.id) === Number(node.parent_id)
+            );
+          }
+
+          chain.forEach(openCollection);
+        }
+
       } catch (error) {
         console.error("Could not load gallery:", error);
 

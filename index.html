@@ -67,6 +67,8 @@ body.under-construction .home-construction {
   display: flex; align-items: center; justify-content: center;
   background: rgba(255, 255, 255, .05); border-radius: 16px;
 }
+.categories-section .category-icon svg { width: 30px; height: 30px; fill: none; stroke: var(--red-glow); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.categories-section .shirt-icon { display: block; width: 30px; height: 30px; background: var(--red-glow); -webkit-mask: url('/images/shirt-icon.png') center / contain no-repeat; mask: url('/images/shirt-icon.png') center / contain no-repeat; }
 .categories-section .category-card h3 { font-size: 20px; margin: 0 0 6px; color: var(--text-primary); font-family: "Playfair Display", serif; }
 .categories-section .category-card p { font-size: 12px; margin: 0; max-width: 28ch; }
 .categories-section .category-arrow {
@@ -81,7 +83,9 @@ body.under-construction .home-construction {
   .categories-section .category-arrow { right: 12px; top: 14px; width: 28px; height: 28px; }
   .categories-section .category-number { letter-spacing: 1.5px; padding: 5px 9px; }
   .categories-section .category-card h3 { font-size: 17px; }
-  .categories-section .category-icon { width: 52px; height: 52px; font-size: 28px; }
+  .categories-section .category-icon { width: 52px; height: 52px; }
+  .categories-section .category-icon svg { width: 26px; height: 26px; }
+  .categories-section .shirt-icon { width: 26px; height: 26px; }
 }
 
 /* HOME FEEDS */
@@ -281,7 +285,7 @@ footer .footer-credit a:hover { text-decoration: underline; }
 
         <a href="studio-albums.html" class="category-card">
           <span class="category-number">TRACK 01</span>
-          <span class="category-icon">💿</span>
+          <span class="category-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3a9 9 0 0 1 9 9"/></svg></span>
           <h3>Studio Albums</h3>
           <p>Explore the studio discography.</p>
           <span class="category-arrow">↗</span>
@@ -289,7 +293,7 @@ footer .footer-credit a:hover { text-decoration: underline; }
 
         <a href="singles-eps.html" class="category-card">
           <span class="category-number">TRACK 02</span>
-          <span class="category-icon">📀</span>
+          <span class="category-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></span>
           <h3>Singles & EPs</h3>
           <p>Singles, EPs and their editions.</p>
           <span class="category-arrow">↗</span>
@@ -297,7 +301,7 @@ footer .footer-credit a:hover { text-decoration: underline; }
 
         <a href="#account" class="category-card">
           <span class="category-number">TRACK 03</span>
-          <span class="category-icon">🎬</span>
+          <span class="category-icon"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 7l3-4h4l-3 4M11 7l3-4h4l-3 4"/><path d="M10.5 11.5v5l4-2.5z"/></svg></span>
           <h3>DVDs</h3>
           <p>Films, concerts and documentaries.</p>
           <span class="category-arrow">↗</span>
@@ -305,7 +309,7 @@ footer .footer-credit a:hover { text-decoration: underline; }
 
         <a href="merchandise.html" class="category-card">
           <span class="category-number">TRACK 04</span>
-          <span class="category-icon">👕</span>
+          <span class="category-icon"><span class="shirt-icon" aria-hidden="true"></span></span>
           <h3>Merch</h3>
           <p>Clothing, posters and memorabilia.</p>
           <span class="category-arrow">↗</span>
@@ -313,7 +317,7 @@ footer .footer-credit a:hover { text-decoration: underline; }
 
         <a href="gallery.html" class="category-card">
           <span class="category-number">TRACK 05</span>
-          <span class="category-icon">🖼️</span>
+          <span class="category-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M3 17l5-4 4 3 3-2 6 4"/></svg></span>
           <h3>The Gallery</h3>
           <p>Photos and artwork from the archive.</p>
           <span class="category-arrow">↗</span>
@@ -321,7 +325,7 @@ footer .footer-credit a:hover { text-decoration: underline; }
 
         <a href="packs/index.html" class="category-card">
           <span class="category-number">TRACK 06</span>
-          <span class="category-icon">🃏</span>
+          <span class="category-icon"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="11" height="15" rx="2" transform="rotate(-10 9 13)"/><rect x="9" y="3" width="11" height="15" rx="2" transform="rotate(8 14 10)"/></svg></span>
           <h3>Collect Cards</h3>
           <p>Open packs and build your card collection.</p>
           <span class="category-arrow">↗</span>
@@ -329,7 +333,7 @@ footer .footer-credit a:hover { text-decoration: underline; }
 
         <a href="library.html" class="category-card">
           <span class="category-number">TRACK 07</span>
-          <span class="category-icon">📚</span>
+          <span class="category-icon"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/></svg></span>
           <h3>Library</h3>
           <p>Books, magazines and printed material.</p>
           <span class="category-arrow">↗</span>
@@ -606,7 +610,7 @@ footer .footer-credit a:hover { text-decoration: underline; }
         ).join(""), "Nothing here yet.");
 
         fill("daily-row", (data.photos || []).map(p =>
-          '<a href="gallery.html"><img src="' + esc(p.image_url) + '" alt="' + esc(p.caption || "Gallery photo") + '" loading="lazy"></a>'
+          '<a href="gallery.html' + (p.collection_id ? '?collection=' + encodeURIComponent(p.collection_id) : '') + '"><img src="' + esc(p.image_url) + '" alt="' + esc(p.caption || "Gallery photo") + '" loading="lazy"></a>'
         ).join(""), "No gallery photos yet.");
       })
       .catch(() => {
