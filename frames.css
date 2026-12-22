@@ -101,7 +101,8 @@ img.frame-aro { background: linear-gradient(180deg, #3da542 0.00% 20.00%, #a7d37
 img.frame-gay.frame-sm, img.frame-aro.frame-sm { box-sizing: content-box !important; padding: 2px !important; margin: -2px !important; box-shadow: none; }
 
 /* Picture frames: the ring is drawn on top of the photo; the photo ends at the middle of the ring (padding is set by frames.js) */
-img.frame-soundwave {
+img.frame-soundwave,
+img.frame-signalblack {
   border: 0 !important;
   box-sizing: content-box !important;
   box-shadow: none !important;

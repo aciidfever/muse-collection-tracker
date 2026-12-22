@@ -84,8 +84,8 @@
   }
 
   // Picture frames sit outside the photo, so the ring size depends on the avatar size.
-  const PICTURE_FRAMES = { soundwave: 0.11 };
-  const OVERLAYS = { soundwave: "/images/frames/soundwave.png" };
+  const PICTURE_FRAMES = { soundwave: 0.11, signalblack: 0.11 };
+  const OVERLAYS = { soundwave: "/images/frames/soundwave.png", signalblack: "/images/frames/signalblack.png" };
 
   function removeOverlayIfStale(img, frame) {
     const o = img.nextElementSibling;
