@@ -775,5 +775,4 @@ img.frame-fire {
 }
 
 /* Smaller frames on small avatars, and thinner previews in the frame picker */
-img[class*="frame-"].frame-sm { padding: 2px !important; }
 .frame-option img[class*="frame-"] { padding: 3px !important; }

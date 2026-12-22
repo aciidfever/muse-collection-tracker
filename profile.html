@@ -688,7 +688,7 @@
 
     <div class="showcase-category" id="cards-panel" hidden>
       <p class="profile-help" style="margin:0 0 10px">Pick the cards shown on your main profile: 6 standing cards or 4 sideways cards.</p>
-      <iframe id="cards-frame" title="Pick your main profile cards" style="width:100%;height:640px;border:0;background:transparent"></iframe>
+      <iframe id="cards-frame" title="Pick your main profile cards" style="width:100%;height:560px;border:0;background:transparent"></iframe>
     </div>
   </section>
 
@@ -2070,6 +2070,12 @@ document.getElementById("instagram").value =
   }
 
   wireTabs("decoration-tabs", { stamp: "stamp-panel", blinky: "blinky-panel", cards: "cards-panel" });
+
+  window.addEventListener("message", event => {
+    if (event.origin === location.origin && event.data && event.data.museCardsHeight) {
+      document.getElementById("cards-frame").style.height = (event.data.museCardsHeight + 10) + "px";
+    }
+  });
 
   document.getElementById("decoration-tabs").addEventListener("click", event => {
     const tab = event.target.closest("[data-tab]");

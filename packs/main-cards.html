@@ -21,6 +21,14 @@
     #mx, #mCancel, #mTitle, #mSub { display: none; }
     .cm-pickgrid .coll { width: min(84px, 22vw); }
     .cm-controls, .cm-foot { justify-content: flex-start; gap: 12px; }
+    .sel-title { margin: 22px 0 10px; font-size: 14px; color: #a5a5ae; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .sel-strip { display: flex; flex-wrap: wrap; gap: 14px; min-height: 40px; }
+    .sel-strip .sel-empty { color: #a5a5ae; font-size: 13px; }
+    .sel-wrap { position: relative; }
+    .sel-wrap .coll { width: 92px; cursor: default; }
+    .sel-wrap .coll.wide { width: 130px; }
+    .sel-x { position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #111; background: #e33b48; color: #fff; font: 700 14px/1 sans-serif; cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; z-index: 2; }
+    .sel-x:hover { background: #fff; color: #a51d29; }
     #done { color: #7ee08a; font-size: 13px; margin-left: 10px; }
   </style>
 </head>
@@ -35,6 +43,8 @@
     <div class="cm-pickgrid" id="mGrid"><p class="cm-msg">Loading...</p></div>
     <div class="cm-err" id="mErr"></div>
     <div class="cm-foot"><span id="mCount"></span><div><button type="button" class="pack-button small" id="mSave">Save</button><span id="done"></span></div></div>
+    <h3 class="sel-title">Your picks</h3>
+    <div class="sel-strip" id="selStrip"></div>
   </div>
 </div>
 <button type="button" id="mCancel" hidden></button>
@@ -109,7 +119,25 @@ function setMode(m, reset = true) {
   if ($("mPack").value) drawPick();
 }
 $("mMode").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (b) setMode(b.dataset.m); });
-const count = () => { $("mCount").textContent = `${pick.sel.size} / ${pick.max} picked`; };
+const count = () => { $("mCount").textContent = `${pick.sel.size} / ${pick.max} picked`; renderSel(); };
+function renderSel() {
+  const strip = $("selStrip");
+  const entries = [...pick.sel.entries()];
+  if (!entries.length) { strip.innerHTML = '<span class="sel-empty">No cards picked yet.</span>'; sendHeight(); return; }
+  strip.innerHTML = entries.map(([k, i]) => `<div class="sel-wrap">${CM.cardTile(i.pack, i.rel)}<button type="button" class="sel-x" data-k="${esc(k)}" aria-label="Remove card">&times;</button></div>`).join("");
+  strip.querySelectorAll(".coll img").forEach(img => {
+    const mark = () => { if (img.naturalWidth > img.naturalHeight * 1.05) img.closest(".coll").classList.add("wide"); sendHeight(); };
+    if (img.complete) mark(); else img.addEventListener("load", mark);
+  });
+  sendHeight();
+}
+$("selStrip").addEventListener("click", e => {
+  const x = e.target.closest(".sel-x"); if (!x) return;
+  pick.sel.delete(x.dataset.k); $("mErr").textContent = "";
+  if ($("mPack").value) drawPick(); else count();
+});
+function sendHeight() { try { parent.postMessage({ museCardsHeight: $("modal").offsetHeight + 20 }, "*"); } catch (e) {} }
+new ResizeObserver(sendHeight).observe(document.body);
 $("mPack").addEventListener("change", drawPick);
 
 async function load() {
