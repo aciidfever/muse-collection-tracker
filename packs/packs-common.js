@@ -420,13 +420,36 @@ const PM = (() => {
     viewer.querySelector(".cv-you").textContent = n ? (n > 1 ? `You own ${n} of this version` : "You own this version") : "You don't own this version yet";
     const actions = viewer.querySelector(".cv-actions");
     actions.innerHTML = "";
-    if (signedIn && window.PMTrade && n > 1) {
+    if (vwanter && signedIn && vwanter.u !== myUsername) {
+      // opened from someone's "Looking For" list: offer to gift them this card from your own collection
+      const g = document.createElement("button");
+      g.type = "button"; g.className = "cv-act";
+      if (window.PMTrade && n > 1) {
+        g.textContent = "Gift to " + vwanter.n;
+        g.addEventListener("click", () => PMTrade.gift(p, rel, back, vwanter.u));
+      } else {
+        g.textContent = "No extra copy of this version to gift";
+        g.disabled = true;
+      }
+      actions.appendChild(g);
+      if (total > 1) {
+        const hint = document.createElement("div");
+        hint.className = "cv-none";
+        hint.textContent = vwanter.n + " is looking for this card. Use the arrows to check each version you own.";
+        actions.appendChild(hint);
+      } else if (!(n > 1)) {
+        const hint = document.createElement("div");
+        hint.className = "cv-none";
+        hint.textContent = vwanter.n + " is looking for this card. You'll need 2 or more copies to gift one.";
+        actions.appendChild(hint);
+      }
+    } else if (signedIn && window.PMTrade && n > 1) {
       const g = document.createElement("button");
       g.type = "button"; g.className = "cv-act"; g.textContent = "Gift a copy";
       g.addEventListener("click", () => PMTrade.gift(p, rel, back));
       actions.appendChild(g);
     }
-    if (signedIn) {
+    if (signedIn && !vwanter) {
       const w = document.createElement("button");
       w.type = "button"; w.className = "cv-act cv-wish";
       const label = () => { w.classList.toggle("on", isWished(p, rel)); w.innerHTML = isWished(p, rel) ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> On your wishlist' : '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> Add to wishlist'; };
@@ -501,7 +524,7 @@ const PM = (() => {
   function navFrom(btn, resolve) {
     const els = [...btn.parentElement.querySelectorAll(".coll[data-rel]")];
     const items = [], at = [];
-    els.forEach(b => { const q = resolve(b.dataset.pack); if (q) { if (b === btn) at.push(items.length); items.push({ p: q, rel: b.dataset.rel }); } });
+    els.forEach(b => { const q = resolve(b.dataset.pack); if (q) { if (b === btn) at.push(items.length); items.push({ p: q, rel: b.dataset.rel, wanter: b.dataset.wu ? { u: b.dataset.wu, n: b.dataset.wn || b.dataset.wu } : null }); } });
     return { items, i: at.length ? at[0] : 0 };
   }
   let vnav = null;
@@ -511,7 +534,9 @@ const PM = (() => {
     if (n < 0 || n >= vnav.items.length) return;
     viewCard(vnav.items[n].p, vnav.items[n].rel, { items: vnav.items, i: n });
   }
+  let vwanter = null;
   async function viewCard(p, rel, nav) {
+    vwanter = nav && nav.items && nav.items[nav.i] ? nav.items[nav.i].wanter || null : null;
     vnav = nav && nav.items && nav.items.length > 1 ? nav : null;
     if (!viewer) buildViewer();
     const card = viewer.querySelector("#cvCard");

@@ -353,10 +353,14 @@ export async function onRequestGet({ request, env }) {
 
 /* ---------- writing (signed in) ---------- */
 
-async function ownsCard(env, userId, pack, card, atLeast) {
-  const rows = (await env.DB.prepare(`
-    SELECT card_id, count FROM user_pack_cards WHERE user_id = ? AND pack_id = ? AND count > 0 AND card_id != '~opened'
-  `).bind(userId, pack).all()).results || [];
+async function ownsCard(env, userId, pack, card, atLeast, cache) {
+  let rows = cache && cache.get(pack);
+  if (!rows) {
+    rows = (await env.DB.prepare(`
+      SELECT card_id, count FROM user_pack_cards WHERE user_id = ? AND pack_id = ? AND count > 0 AND card_id != '~opened'
+    `).bind(userId, pack).all()).results || [];
+    if (cache) cache.set(pack, rows);
+  }
   const n = rows.filter(r => r.card_id === card || r.card_id.startsWith(card + "||")).reduce((s, r) => s + r.count, 0);
   return n >= atLeast;
 }
@@ -365,21 +369,24 @@ async function ownsCard(env, userId, pack, card, atLeast) {
 async function saveList(env, userId, kind, rawItems) {
   if (!["showcase", "want", "trade", "main_up", "main_side"].includes(kind)) throw new HttpError("Unknown list.");
   const max = kind === "main_side" ? 4 : (kind === "showcase" || kind === "main_up") ? MAX_SHOWCASE : MAX_LIST;
-  const seen = new Set(), items = [];
+  const seen = new Set(), items = [], owned = new Map();
   for (const it of (Array.isArray(rawItems) ? rawItems : []).slice(0, max * 2)) {
     const pack = clean(it && it.pack, 200), card = clean(it && it.card);
     const key = pack + "\u0000" + card;
     if (seen.has(key)) continue;
     seen.add(key);
-    if ((kind === "showcase" || kind.startsWith("main_")) && !(await ownsCard(env, userId, pack, card, 1))) throw new HttpError("You can only show cards you own.");
-    if (kind === "trade" && !(await ownsCard(env, userId, pack, card, 2))) throw new HttpError("Only cards you have a spare copy of can go on your trade list.");
+    if ((kind === "showcase" || kind.startsWith("main_")) && !(await ownsCard(env, userId, pack, card, 1, owned))) throw new HttpError("You can only show cards you own.");
+    if (kind === "trade" && !(await ownsCard(env, userId, pack, card, 2, owned))) throw new HttpError("Only cards you have a spare copy of can go on your trade list.");
     items.push({ pack, card });
     if (items.length >= max) break;
   }
+  // cards that were already on the list keep the date they were added, so the newest additions stay on top
+  const before = (await env.DB.prepare(`SELECT pack_id, card_id, created_at FROM card_profile_items WHERE user_id = ? AND kind = ?`).bind(userId, kind).all()).results || [];
+  const addedAt = new Map(before.map(r => [r.pack_id + "\u0000" + r.card_id, r.created_at]));
   const statements = [env.DB.prepare(`DELETE FROM card_profile_items WHERE user_id = ? AND kind = ?`).bind(userId, kind)];
   items.forEach((it, i) => statements.push(env.DB.prepare(`
-    INSERT INTO card_profile_items (user_id, kind, pack_id, card_id, position) VALUES (?, ?, ?, ?, ?)
-  `).bind(userId, kind, it.pack, it.card, i)));
+    INSERT INTO card_profile_items (user_id, kind, pack_id, card_id, position, created_at) VALUES (?, ?, ?, ?, ?, COALESCE(?, CURRENT_TIMESTAMP))
+  `).bind(userId, kind, it.pack, it.card, i, addedAt.get(it.pack + "\u0000" + it.card) || null)));
   await env.DB.batch(statements);
   return { saved: items.length };
 }

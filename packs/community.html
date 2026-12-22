@@ -69,7 +69,7 @@
 
     <section class="cm-pane" id="pane-board" hidden>
       <div class="cm-controls">
-        <div class="cm-seg" id="kind"><button type="button" class="active" data-k="trade">Spares to trade</button><button type="button" data-k="want">Looking for</button></div>
+        <div class="cm-seg" id="kind"><button type="button" class="active" data-k="trade">For Trade</button><button type="button" data-k="want">Looking For</button></div>
         <select class="cm-select" id="boardPack" aria-label="Album"><option value="">All albums</option></select>
       </div>
       <div class="cm-board" id="board"></div>
@@ -77,8 +77,9 @@
   </div>
 </main>
 
-<script src="/packs/packs-common.js?v=38"></script>
-<script src="/packs/community-common.js?v=7"></script>
+<script src="/packs/packs-common.js?v=39"></script>
+<script src="/packs/community-common.js?v=8"></script>
+<script src="/packs/trading.js?v=16"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = CM.esc;
@@ -143,17 +144,17 @@ async function loadBoard() {
   try {
     const d = await CM.api(`?action=board&kind=${kind}&pack=${encodeURIComponent($("boardPack").value)}`);
     await PM.ready();
-    if (!d.items.length) { $("board").innerHTML = `<p class="cm-msg">${kind === "trade" ? "Nobody has listed spares yet." : "Nobody has a wishlist yet."} Add yours from your profile!</p>`; return; }
+    if (!d.items.length) { $("board").innerHTML = `<p class="cm-msg">${kind === "trade" ? "Nobody has listed anything for trade yet." : "Nobody has a wishlist yet."} Add yours from your profile!</p>`; return; }
     $("board").innerHTML = d.items.map(it => {
       const p = CM.packById(it.pack); if (!p) return "";
       const rel = CM.split(it.card).rel;
       let flag = "";
       if (PM.isSignedIn() && !it.mine) {
         const mine = PM.countOf(p, rel);
-        if (kind === "want" && mine > 1) flag = `<span class="cm-flag">You have a spare!</span>`;
+        if (kind === "want" && mine > 1) flag = `<span class="cm-flag">You have an extra!</span>`;
         if (kind === "trade" && mine === 0) flag = `<span class="cm-flag">You need this!</span>`;
       }
-      return `<div class="cm-bitem">${CM.cardTile(it.pack, it.card)}<a href="/packs/profile.html?u=${encodeURIComponent(it.username)}">${esc(it.name)}</a><small>${esc(PM.cardName(rel, p))}</small>${flag}</div>`;
+      return `<div class="cm-bitem">${CM.cardTile(it.pack, it.card, kind === "want" && !it.mine ? { wanter: { u: it.username, n: it.name } } : {})}<a href="/packs/profile.html?u=${encodeURIComponent(it.username)}">${esc(it.name)}</a><small>${esc(PM.cardName(rel, p))}</small>${flag}</div>`;
     }).join("");
     CM.wire($("board"));
   } catch (e) { $("board").innerHTML = CM.errorHTML(e); }
@@ -192,6 +193,7 @@ $("kind").addEventListener("click", e => { const b = e.target.closest("button");
 $("boardPack").addEventListener("change", loadBoard);
 
 CM.loadPacks().then(() => {
+  if (window.PMTrade) PMTrade.setPacks(CM.realPacks());
   $("boardPack").innerHTML = '<option value="">All albums</option>' + CM.realPacks().map(p => `<option value="${esc(p.id)}">${esc(p.title)}</option>`).join("");
   const h = (location.hash || "").slice(1);
   openTab(["people", "feed", "board", "badges"].includes(h) ? h : "people");

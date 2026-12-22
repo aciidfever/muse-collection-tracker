@@ -51,8 +51,9 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=38"></script>
-<script src="/packs/community-common.js?v=7"></script>
+<script src="/packs/packs-common.js?v=39"></script>
+<script src="/packs/community-common.js?v=8"></script>
+<script src="/packs/trading.js?v=16"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = CM.esc;
@@ -64,10 +65,11 @@ function tileWithFlag(packId, key, kind) {
   let flag = "";
   if (PM.isSignedIn() && !data.user.isMe) {
     const mine = PM.countOf(p, rel);
-    if (kind === "want" && mine > 1) flag = `<span class="cm-flag">You have a spare!</span>`;
+    if (kind === "want" && mine > 1) flag = `<span class="cm-flag">You have an extra!</span>`;
     if (kind === "trade" && mine === 0) flag = `<span class="cm-flag">You need this!</span>`;
   }
-  return `<div class="cm-bitem">${CM.cardTile(packId, key)}<small>${esc(PM.cardName(rel, p))}</small><small>${esc(p.title)}</small>${flag}</div>`;
+  const wanter = kind === "want" && !data.user.isMe ? { wanter: { u: data.user.username, n: data.user.name } } : {};
+  return `<div class="cm-bitem">${CM.cardTile(packId, key, wanter)}<small>${esc(PM.cardName(rel, p))}</small><small>${esc(p.title)}</small>${flag}</div>`;
 }
 
 function render() {
@@ -281,7 +283,7 @@ async function load() {
   st = CM.statsFor(data.counts, data.stats);
   render();
 }
-CM.loadPacks().then(load).catch(e => { $("root").innerHTML = CM.errorHTML(e); });
+CM.loadPacks().then(() => { if (window.PMTrade) PMTrade.setPacks(CM.realPacks()); return load(); }).catch(e => { $("root").innerHTML = CM.errorHTML(e); });
 </script>
 <script src="/frames.js" defer></script>
 </body>

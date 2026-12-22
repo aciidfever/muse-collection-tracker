@@ -202,7 +202,7 @@ const PMTrade = (() => {
     if (sub && body().querySelector(".tp-pick")) sub.textContent = `Showing spare cards from ${p.title}. Tap one to gift it.`;
   }
 
-  async function giftForm(packId, key, note, fromViewer) {
+  async function giftForm(packId, key, note, fromViewer, toUser) {
     show(`<p class="tm-sub">Loading...</p>`);
     let left = null, limit = 5, nextAt = null;
     try { const s = await api("GET"); left = s.giftsLeft; limit = s.giftLimit; nextAt = s.nextGiftAt; } catch (e) {}
@@ -214,7 +214,7 @@ const PMTrade = (() => {
         ? `You've used all ${limit} gifts for today. Your next one opens ${esc(fmtAfter(nextAt))}.`
         : `Gifts left today: <b>${left}</b> of ${limit}`}</p>
       ${note || ""}
-      <label class="tm-field">Member's username<input type="text" id="gUser" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username"></label>
+      <label class="tm-field">Member's username<input type="text" id="gUser" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username" value="${esc(toUser || "")}"></label>
       <div class="tm-actions"><button type="button" class="tm-btn" data-send ${none ? "disabled" : ""}>Send gift</button><button type="button" class="tm-btn ghost" data-back>Back</button></div>`);
     el.querySelector("[data-back]").addEventListener("click", () => fromViewer ? close() : giftPick());
     const send = el.querySelector("[data-send]"), input = el.querySelector("#gUser");
@@ -232,7 +232,7 @@ const PMTrade = (() => {
         e2.querySelector("[data-more]")?.addEventListener("click", giftPick);
         e2.querySelector("[data-done]").addEventListener("click", close);
       } catch (err) {
-        giftForm(packId, key, msgBox(err.message, "bad"), fromViewer);
+        giftForm(packId, key, msgBox(err.message, "bad"), fromViewer, toUser);
       }
     };
     send.addEventListener("click", go);
@@ -240,9 +240,9 @@ const PMTrade = (() => {
   }
 
   // from the card viewer
-  function gift(packObj, rel, back) {
+  function gift(packObj, rel, back, toUser) {
     open("");
-    giftForm(packObj.id, keyOf(rel, back), "", true);
+    giftForm(packObj.id, keyOf(rel, back), "", true, toUser);
   }
 
   /* ---------- offer a trade ---------- */
@@ -576,7 +576,9 @@ const PMTrade = (() => {
   `;
   document.head.appendChild(css);
 
-  return { mount, gift, propose, refreshBadge };
+  // lets pages without the Binder bar (Community, Profile) use the gift and trade pop-ups from the card viewer
+  function setPacks(list) { packs = list || []; }
+  return { mount, gift, propose, refreshBadge, setPacks };
 })();
 
 window.PMTrade = PMTrade;
