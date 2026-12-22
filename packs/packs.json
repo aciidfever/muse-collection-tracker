@@ -1211,10 +1211,14 @@
           "Legendary/Card GIF 7.gif",
           "Legendary/Card GIF 8.gif",
           "Legendary/Card GIF 9.gif",
-          "Legendary/Card GIF 10.gif"
+          "Legendary/Card GIF 10.gif",
+          "Legendary/Card GIF 11.gif",
+          "Legendary/Card GIF 12.gif"
         ]
       },
-      "names": {}
+      "names": {
+        "Legendary/Card GIF 12.gif": "Matt (Mogging)"
+      }
     },
     {
       "id": "The 2nd Law",
@@ -1519,10 +1523,13 @@
         "legendary": [
           "Legendary/Card GIF 1.gif",
           "Legendary/Card GIF 2.gif",
-          "Legendary/Card GIF 3.gif"
+          "Legendary/Card GIF 3.gif",
+          "Legendary/Card GIF 4.gif"
         ]
       },
-      "names": {}
+      "names": {
+        "Legendary/Card GIF 4.gif": "Matt (Caress)"
+      }
     },
     {
       "id": "Will of the People",
@@ -1576,7 +1583,8 @@
           "Legendary/Card GIF 5.gif",
           "Legendary/Card GIF 6.gif",
           "Legendary/Card GIF 7.gif",
-          "Legendary/Card GIF 8.gif"
+          "Legendary/Card GIF 8.gif",
+          "Legendary/Card GIF 9.gif"
         ]
       },
       "names": {}
@@ -1631,14 +1639,10 @@
         ],
         "legendary": [
           "Legendary/Card_GIF_1.gif",
-          "Legendary/Card_GIF_2.gif",
-          "Legendary/Card_GIF_3.gif",
           "Legendary/Card_GIF_4.gif",
           "Legendary/Card_GIF_5.gif",
           "Legendary/Card_GIF_6.gif",
           "Legendary/Card_GIF_7.gif",
-          "Legendary/Card_GIF_8.gif",
-          "Legendary/Card_GIF_9.gif",
           "Legendary/Card_GIF_10.gif",
           "Legendary/Card_GIF_11.gif",
           "Legendary/Card_GIF_12.gif",
@@ -1693,8 +1697,6 @@
         "Rare/#32.png": "Chris Wolstenholme",
         "Rare/#33.png": "Dom Howard (Yell)",
         "Legendary/Card_GIF_1.gif": "Matt (Dom Serenade Dance)",
-        "Legendary/Card_GIF_2.gif": "Matt (Mogging)",
-        "Legendary/Card_GIF_3.gif": "Matt (Caress)",
         "Legendary/Card_GIF_4.gif": "The Signal & Matt",
         "Legendary/Card_GIF_5.gif": "The Signal",
         "Legendary/Card_GIF_6.gif": "Dom Howard (Drumming)",
