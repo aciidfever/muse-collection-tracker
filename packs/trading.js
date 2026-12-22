@@ -131,7 +131,7 @@ const PMTrade = (() => {
         const mine = dups.filter(d => d.packId === p.id);
         if (!mine.length) continue;
         html += `<div class="tm-packname">${esc(p.title)}</div><div class="tp-grid">` +
-          mine.map(d => `<button type="button" class="tp-pick" data-pack="${esc(d.packId)}" data-key="${esc(d.key)}" aria-label="${esc(cardLabel(d.packId, d.key))}">${thumb(d.packId, d.key, { badge: "x" + d.count })}</button>`).join("") +
+          mine.map(d => `<button type="button" class="tp-pick" data-pack="${esc(d.packId)}" data-key="${esc(d.key)}" aria-label="${esc(cardLabel(d.packId, d.key))}">${thumb(d.packId, d.key, d.count ? { badge: "x" + d.count } : {})}</button>`).join("") +
           `</div>`;
       }
     }
@@ -288,9 +288,18 @@ const PMTrade = (() => {
         .querySelector("[data-done]").addEventListener("click", close);
       return;
     }
-    let at = Math.max(0, albums.findIndex(a => a.p.id === wantPack));
-    const el = show(`<h2 class="tm-title">Trade with ${esc(name)}</h2>${want}
-      <p class="tm-sub">Pick a spare ${esc(rarity)} card to give them. Only cards ${esc(name)} doesn't have yet are shown.</p>
+    albumPickScreen({
+      title: `Trade with ${esc(name)}`, want, sub: `Pick a spare ${esc(rarity)} card to give them. Only cards ${esc(name)} doesn't have yet are shown.`,
+      albums, startPack: wantPack, onPick: (pk, key) => proposeConfirm(pk, key, wantPack, wantKey, username, displayName)
+    });
+  }
+
+  // a tabbed, swipeable grid of cards grouped by album; calls onPick(packId, key) when one is tapped
+  function albumPickScreen(o) {
+    const { albums, title, want, sub, startPack, onPick } = o;
+    let at = Math.max(0, albums.findIndex(a => a.p.id === startPack));
+    const el = show(`<h2 class="tm-title">${title}</h2>${want}
+      <p class="tm-sub">${sub}</p>
       <div class="tm-tabsrow">
         <button type="button" class="tm-arrow" data-d="-1" aria-label="Previous album">&#9664;</button>
         <div class="tm-tabs">${albums.map((x, n) => `<button type="button" class="tm-tab" data-i="${n}">${esc(x.p.title)}</button>`).join("")}</div>
@@ -308,12 +317,12 @@ const PMTrade = (() => {
       });
       arrows[0].disabled = at === 0;
       arrows[1].disabled = at === albums.length - 1;
-      grid.innerHTML = a.list.map(d => `<button type="button" class="tp-pick" data-pack="${esc(d.packId)}" data-key="${esc(d.key)}" aria-label="${esc(cardLabel(d.packId, d.key))}">${thumb(d.packId, d.key, { badge: "x" + d.count })}</button>`).join("");
+      grid.innerHTML = a.list.map(d => `<button type="button" class="tp-pick" data-pack="${esc(d.packId)}" data-key="${esc(d.key)}" aria-label="${esc(cardLabel(d.packId, d.key))}">${thumb(d.packId, d.key, d.count ? { badge: "x" + d.count } : {})}</button>`).join("");
       grid.classList.remove("tm-fade"); void grid.offsetWidth; grid.classList.add("tm-fade");
     };
     tabs.forEach(b => b.addEventListener("click", () => { at = +b.dataset.i; draw(); }));
     arrows.forEach(b => b.addEventListener("click", () => { const n = at + +b.dataset.d; if (n >= 0 && n < albums.length) { at = n; draw(); } }));
-    grid.addEventListener("click", e => { const b = e.target.closest(".tp-pick"); if (b) proposeConfirm(b.dataset.pack, b.dataset.key, wantPack, wantKey, username, displayName); });
+    grid.addEventListener("click", e => { const b = e.target.closest(".tp-pick"); if (b) onPick(b.dataset.pack, b.dataset.key); });
     el.querySelector("[data-back]").addEventListener("click", close);
     let sx = null;
     grid.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
@@ -325,7 +334,60 @@ const PMTrade = (() => {
     draw(true);
   }
 
-  function proposeConfirm(givePack, giveKey, wantPack, wantKey, username, displayName, note) {
+
+  /* ---------- trade with someone who is looking for a card you have ---------- */
+  // what they hold, by version (old saves without a back count as the first back)
+  function theirKeys(owned, id) {
+    const p = packById(id), set = new Set();
+    for (const k of owned[id] || []) {
+      const { rel, back } = split(k);
+      set.add(!back && p && p.backs && p.backs.length && PM.rarityOf(rel) !== "sticker" && PM.rarityOf(rel) !== "lyrics" ? keyOf(rel, p.backs[0]) : k);
+    }
+    return set;
+  }
+
+  async function offerForWanted(packObj, rel, username, displayName) {
+    const name = displayName || username;
+    open("");
+    show(`<p class="tm-sub">Loading...</p>`);
+    const fail = text => show(`<h2 class="tm-title">Trade with ${esc(name)}</h2><p class="tm-sub">${text}</p><div class="tm-actions"><button type="button" class="tm-btn ghost" data-done>Close</button></div>`).querySelector("[data-done]").addEventListener("click", close);
+    let d;
+    try { d = await api("GET", null, "?has=" + encodeURIComponent(username)); }
+    catch (err) { fail(esc(err.message)); return; }
+    const owned = d.owned || {}, spares = d.spares || {};
+    // the version of that card you can spare that they don't have yet
+    const their = theirKeys(owned, packObj.id);
+    let giveKey = null;
+    PM.versionsOf(packObj, rel).forEach((back, i) => {
+      const k = keyOf(rel, back);
+      if (!giveKey && PM.versionCount(packObj, rel, i) > 1 && !their.has(k)) giveKey = k;
+    });
+    if (!giveKey) { fail(`You don't have an extra copy of ${esc(cardLabel(packObj.id, rel))} in a version ${esc(name)} is missing.`); return; }
+    const rarity = PM.rarityOf(rel);
+    const albums = [];
+    for (const p of packs) {
+      const list = [];
+      for (const k of theirKeys(spares, p.id)) {
+        const { rel: r2, back } = split(k);
+        if (PM.rarityOf(r2) !== rarity) continue;
+        const idx = PM.versionsOf(p, r2).indexOf(back);
+        if (PM.versionCount(p, r2, idx < 0 ? 0 : idx) > 0) continue;   // you already own that one
+        list.push({ packId: p.id, key: k });
+      }
+      if (list.length) albums.push({ p, list });
+    }
+    const give = `<div class="tp-want">You give: ${thumb(packObj.id, giveKey)}${labelBlock(packObj.id, giveKey)}</div>`;
+    if (!albums.length) { fail(`${esc(name)} doesn't have a spare ${esc(rarity)} card that you're missing, so there's nothing to ask for in return yet.`); return; }
+    const again = () => offerForWanted(packObj, rel, username, displayName);
+    albumPickScreen({
+      title: `Trade with ${esc(name)}`, want: give,
+      sub: `Pick a spare ${esc(rarity)} card from ${esc(name)} to get in return. Only cards you don't have yet are shown.`,
+      albums, startPack: packObj.id,
+      onPick: (pk, key) => proposeConfirm(packObj.id, giveKey, pk, key, username, displayName, "", again)
+    });
+  }
+
+  function proposeConfirm(givePack, giveKey, wantPack, wantKey, username, displayName, note, backFn) {
     const el = show(`<h2 class="tm-title">Offer this trade?</h2>
       <div class="tr-cards">
         <div><div class="tr-lab">You give</div>${thumb(givePack, giveKey, { big: true })}${labelBlock(givePack, giveKey)}</div>
@@ -335,7 +397,7 @@ const PMTrade = (() => {
       <p class="tm-sub">${esc(displayName || username)} will see your offer in their Trades list. Nothing moves unless they accept.</p>
       ${note || ""}
       <div class="tm-actions"><button type="button" class="tm-btn" data-go>Send offer</button><button type="button" class="tm-btn ghost" data-back>Back</button></div>`);
-    el.querySelector("[data-back]").addEventListener("click", () => proposePick(wantPack, wantKey, username, displayName));
+    el.querySelector("[data-back]").addEventListener("click", () => backFn ? backFn() : proposePick(wantPack, wantKey, username, displayName));
     const go = el.querySelector("[data-go]");
     go.addEventListener("click", async () => {
       go.disabled = true; go.textContent = "Sending...";
@@ -346,7 +408,7 @@ const PMTrade = (() => {
           <div class="tm-actions"><button type="button" class="tm-btn ghost" data-done>Done</button></div>`);
         e2.querySelector("[data-done]").addEventListener("click", close);
       } catch (err) {
-        proposeConfirm(givePack, giveKey, wantPack, wantKey, username, displayName, msgBox(err.message, "bad"));
+        proposeConfirm(givePack, giveKey, wantPack, wantKey, username, displayName, msgBox(err.message, "bad"), backFn);
       }
     });
   }
@@ -578,7 +640,7 @@ const PMTrade = (() => {
 
   // lets pages without the Binder bar (Community, Profile) use the gift and trade pop-ups from the card viewer
   function setPacks(list) { packs = list || []; }
-  return { mount, gift, propose, refreshBadge, setPacks };
+  return { mount, gift, propose, offerForWanted, refreshBadge, setPacks };
 })();
 
 window.PMTrade = PMTrade;

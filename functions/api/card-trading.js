@@ -399,11 +399,14 @@ export async function onRequestGet({ request, env }) {
     if (has) {
       const member = await findMember(env, has);
       const rows = (await env.DB.prepare(`
-        SELECT pack_id, card_id FROM user_pack_cards WHERE user_id = ? AND count > 0 AND card_id != '~opened'
+        SELECT pack_id, card_id, count FROM user_pack_cards WHERE user_id = ? AND count > 0 AND card_id != '~opened'
       `).bind(member.user_id).all()).results || [];
-      const owned = {};
-      for (const r of rows) (owned[r.pack_id] = owned[r.pack_id] || []).push(r.card_id);
-      return Response.json({ success: true, owned });
+      const owned = {}, spares = {};
+      for (const r of rows) {
+        (owned[r.pack_id] = owned[r.pack_id] || []).push(r.card_id);
+        if (r.count > 1) (spares[r.pack_id] = spares[r.pack_id] || []).push(r.card_id);
+      }
+      return Response.json({ success: true, owned, spares });
     }
 
     const gifts = await giftsLeft(env, userId);

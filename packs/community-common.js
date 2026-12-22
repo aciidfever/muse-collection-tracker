@@ -158,7 +158,7 @@ const CM = (() => {
     const p = packById(packId); if (!p) return "";
     const { rel } = split(key);
     const r = PM.rarityOf(rel);
-    return `<button type="button" class="coll r-${esc(r)}${opts.cls ? " " + opts.cls : ""}" data-pack="${esc(packId)}" data-rel="${esc(rel)}" title="${esc(PM.cardName(rel, p))}" aria-label="${esc(PM.cardName(rel, p))}"${opts.wanter ? ` data-wu="${esc(opts.wanter.u)}" data-wn="${esc(opts.wanter.n)}"` : ""}>
+    return `<button type="button" class="coll r-${esc(r)}${opts.cls ? " " + opts.cls : ""}" data-pack="${esc(packId)}" data-rel="${esc(rel)}" title="${esc(PM.cardName(rel, p))}" aria-label="${esc(PM.cardName(rel, p))}"${opts.wanter ? ` data-wu="${esc(opts.wanter.u)}" data-wn="${esc(opts.wanter.n)}"` : ""}${opts.trader ? ` data-tu="${esc(opts.trader.u)}" data-tn="${esc(opts.trader.n)}" data-tk="${esc(opts.trader.key)}"` : ""}>
       <img loading="lazy" alt="" src="${esc(PM.fileUrl(p, rel))}">${opts.badge ? `<span class="coll-badge">${esc(opts.badge)}</span>` : ""}</button>`;
   }
   // make wide / square pictures keep their shape, and clicking open the viewer

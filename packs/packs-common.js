@@ -320,6 +320,8 @@ const PM = (() => {
     if (i === 0 && back) n += mine[rel] || 0;   // cards collected before backs were tracked
     return n;
   }
+  // true when you hold 2 or more of any single version of the card
+  const hasExtra = (p, rel) => versionsOf(p, rel).some((b, i) => versionCount(p, rel, i) > 1);
   const countOf = (p, rel) => versionsOf(p, rel).reduce((n, b, i) => n + versionCount(p, rel, i), 0);
   const ownedCount = p => allCards(p).filter(rel => countOf(p, rel) > 0).length;
   // master set = every card in every version (back)
@@ -414,7 +416,7 @@ const PM = (() => {
     const card = viewer.querySelector("#cvCard");
     viewer.querySelector(".cv-backart").style.backgroundImage = back ? `url('${fileUrl(p, back)}')` : "";
     const total = versionsOf(p, rel).length;
-    viewer.querySelector("#cvNav").style.visibility = total > 1 ? "visible" : "hidden";
+    viewer.querySelector("#cvNav").style.visibility = total > 1 && !vtrader ? "visible" : "hidden";
     viewer.querySelector("#cvVer").textContent = total > 1 ? `Version ${vi + 1} of ${total}` : "";
     const n = versionCount(p, rel, vi);
     viewer.querySelector(".cv-you").textContent = n ? (n > 1 ? `You own ${n} of this version` : "You own this version") : "You don't own this version yet";
@@ -428,10 +430,17 @@ const PM = (() => {
         g.textContent = "Gift to " + vwanter.n;
         g.addEventListener("click", () => PMTrade.gift(p, rel, back, vwanter.u));
       } else {
-        g.textContent = "No extra copy of this version to gift";
+        g.textContent = "No extra to gift";
         g.disabled = true;
       }
       actions.appendChild(g);
+      if (window.PMTrade) {
+        const t = document.createElement("button");
+        t.type = "button"; t.className = "cv-act";
+        t.textContent = "Trade with " + vwanter.n;
+        t.addEventListener("click", () => PMTrade.offerForWanted(p, rel, vwanter.u, vwanter.n));
+        actions.appendChild(t);
+      }
       if (total > 1) {
         const hint = document.createElement("div");
         hint.className = "cv-none";
@@ -449,7 +458,14 @@ const PM = (() => {
       g.addEventListener("click", () => PMTrade.gift(p, rel, back));
       actions.appendChild(g);
     }
-    if (signedIn && !vwanter) {
+    if (vtrader && signedIn && vtrader.u !== myUsername && window.PMTrade) {
+      const o = document.createElement("button");
+      o.type = "button"; o.className = "cv-act";
+      o.textContent = "Offer Trade";
+      o.addEventListener("click", () => PMTrade.propose(p, rel, back, vtrader.u, vtrader.n));
+      actions.appendChild(o);
+    }
+    if (signedIn && !vwanter && !vtrader) {
       const w = document.createElement("button");
       w.type = "button"; w.className = "cv-act cv-wish";
       const label = () => { w.classList.toggle("on", isWished(p, rel)); w.innerHTML = isWished(p, rel) ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> On your wishlist' : '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> Add to wishlist'; };
@@ -524,7 +540,7 @@ const PM = (() => {
   function navFrom(btn, resolve) {
     const els = [...btn.parentElement.querySelectorAll(".coll[data-rel]")];
     const items = [], at = [];
-    els.forEach(b => { const q = resolve(b.dataset.pack); if (q) { if (b === btn) at.push(items.length); items.push({ p: q, rel: b.dataset.rel, wanter: b.dataset.wu ? { u: b.dataset.wu, n: b.dataset.wn || b.dataset.wu } : null }); } });
+    els.forEach(b => { const q = resolve(b.dataset.pack); if (q) { if (b === btn) at.push(items.length); items.push({ p: q, rel: b.dataset.rel, wanter: b.dataset.wu ? { u: b.dataset.wu, n: b.dataset.wn || b.dataset.wu } : null, trader: b.dataset.tu ? { u: b.dataset.tu, n: b.dataset.tn || b.dataset.tu, key: b.dataset.tk || "" } : null }); } });
     return { items, i: at.length ? at[0] : 0 };
   }
   let vnav = null;
@@ -534,9 +550,11 @@ const PM = (() => {
     if (n < 0 || n >= vnav.items.length) return;
     viewCard(vnav.items[n].p, vnav.items[n].rel, { items: vnav.items, i: n });
   }
-  let vwanter = null;
+  let vwanter = null, vtrader = null;
   async function viewCard(p, rel, nav) {
-    vwanter = nav && nav.items && nav.items[nav.i] ? nav.items[nav.i].wanter || null : null;
+    const cur = nav && nav.items && nav.items[nav.i] ? nav.items[nav.i] : null;
+    vwanter = cur ? cur.wanter || null : null;
+    vtrader = cur ? cur.trader || null : null;
     vnav = nav && nav.items && nav.items.length > 1 ? nav : null;
     if (!viewer) buildViewer();
     const card = viewer.querySelector("#cvCard");
@@ -549,6 +567,7 @@ const PM = (() => {
       im.src = src;
     });
     vp = p; vrel = rel; vi = 0;
+    if (vtrader && vtrader.key.includes("||")) { const at = versionsOf(p, rel).indexOf(vtrader.key.split("||")[1]); if (at >= 0) vi = at; }
     card.className = "cv-card r-" + rarityOf(rel) + (wide ? " wide" : "") + (sq ? " sq" : "");
     viewer.querySelector(".cv-front").style.backgroundImage = `url('${src}')`;
     viewer.querySelector(".cv-name").textContent = cardName(rel, p);
@@ -715,7 +734,7 @@ const PM = (() => {
 
   const versionOwned = (p, rel, back) => { const i = versionsOf(p, rel).indexOf(back || null); return i >= 0 && versionCount(p, rel, i) > 0; };
 
-  return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, versionCount, versionOwned, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard, addOpened, openedCount, paintHearts, isWished, toggleWish, loadWish, scrollTabTo, updateTabDot, navFrom };
+  return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, versionCount, versionOwned, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard, hasExtra, addOpened, openedCount, paintHearts, isWished, toggleWish, loadWish, scrollTabTo, updateTabDot, navFrom };
 })();
 
 /* shows member avatar frames */

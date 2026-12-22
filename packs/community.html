@@ -77,9 +77,9 @@
   </div>
 </main>
 
-<script src="/packs/packs-common.js?v=39"></script>
-<script src="/packs/community-common.js?v=8"></script>
-<script src="/packs/trading.js?v=16"></script>
+<script src="/packs/packs-common.js?v=40"></script>
+<script src="/packs/community-common.js?v=9"></script>
+<script src="/packs/trading.js?v=17"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = CM.esc;
@@ -151,10 +151,10 @@ async function loadBoard() {
       let flag = "";
       if (PM.isSignedIn() && !it.mine) {
         const mine = PM.countOf(p, rel);
-        if (kind === "want" && mine > 1) flag = `<span class="cm-flag">You have an extra!</span>`;
+        if (kind === "want" && PM.hasExtra(p, rel)) flag = `<span class="cm-flag">You have an extra!</span>`;
         if (kind === "trade" && mine === 0) flag = `<span class="cm-flag">You need this!</span>`;
       }
-      return `<div class="cm-bitem">${CM.cardTile(it.pack, it.card, kind === "want" && !it.mine ? { wanter: { u: it.username, n: it.name } } : {})}<a href="/packs/profile.html?u=${encodeURIComponent(it.username)}">${esc(it.name)}</a><small>${esc(PM.cardName(rel, p))}</small>${flag}</div>`;
+      return `<div class="cm-bitem">${CM.cardTile(it.pack, it.card, !it.mine ? (kind === "want" ? { wanter: { u: it.username, n: it.name } } : { trader: { u: it.username, n: it.name, key: it.card } }) : {})}<a href="/packs/profile.html?u=${encodeURIComponent(it.username)}">${esc(it.name)}</a><small>${esc(PM.cardName(rel, p))}</small>${flag}</div>`;
     }).join("");
     CM.wire($("board"));
   } catch (e) { $("board").innerHTML = CM.errorHTML(e); }
