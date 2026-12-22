@@ -104,10 +104,15 @@
     }
     o.dataset.frame = frame;
     o.style.backgroundImage = 'url("' + OVERLAYS[frame] + '")';
-    o.style.left = img.offsetLeft + "px";
-    o.style.top = img.offsetTop + "px";
+    // Measure against wherever the overlay really lands, so transformed or scrolled parents are handled.
+    o.style.left = "0px";
+    o.style.top = "0px";
     o.style.width = img.offsetWidth + "px";
     o.style.height = img.offsetHeight + "px";
+    const a = img.getBoundingClientRect();
+    const b = o.getBoundingClientRect();
+    o.style.left = Math.round(a.left - b.left) + "px";
+    o.style.top = Math.round(a.top - b.top) + "px";
   }
 
   function fitPictureFrame(img) {
