@@ -84,11 +84,36 @@
   }
 
   // Picture frames sit outside the photo, so the ring size depends on the avatar size.
-  const PICTURE_FRAMES = { soundwave: 0.2 };
+  const PICTURE_FRAMES = { soundwave: 0.11 };
+  const OVERLAYS = { soundwave: "/images/frames/soundwave.png" };
+
+  function removeOverlayIfStale(img, frame) {
+    const o = img.nextElementSibling;
+    if (o && o.classList.contains("frame-overlay") && o.dataset.frame !== frame) o.remove();
+  }
+
+  // The ring is drawn on top of the photo by a small sibling element.
+  function placeOverlay(img, frame) {
+    if (!OVERLAYS[frame] || !img.parentNode) return;
+    let o = img.nextElementSibling;
+    if (!o || !o.classList.contains("frame-overlay")) {
+      o = document.createElement("span");
+      o.className = "frame-overlay";
+      o.setAttribute("aria-hidden", "true");
+      img.insertAdjacentElement("afterend", o);
+    }
+    o.dataset.frame = frame;
+    o.style.backgroundImage = 'url("' + OVERLAYS[frame] + '")';
+    o.style.left = img.offsetLeft + "px";
+    o.style.top = img.offsetTop + "px";
+    o.style.width = img.offsetWidth + "px";
+    o.style.height = img.offsetHeight + "px";
+  }
 
   function fitPictureFrame(img) {
     const match = /\bframe-(\w+)\b/.exec(img.className);
     const ratio = match && PICTURE_FRAMES[match[1]];
+    removeOverlayIfStale(img, match && match[1]);
     if (!ratio) {
       if (img.dataset.pictureFit) {
         img.style.removeProperty("padding");
@@ -108,6 +133,7 @@
     img.style.setProperty("padding", pad + "px", "important");
     img.style.setProperty("margin", "-" + pad + "px", "important");
     img.dataset.pictureFit = "1";
+    placeOverlay(img, match[1]);
 
     if (!img.dataset.pictureLoad) {
       img.dataset.pictureLoad = "1";

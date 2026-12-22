@@ -100,11 +100,21 @@ img.frame-gay { background: linear-gradient(180deg, #078d70 0.00% 14.29%, #26cea
 img.frame-aro { background: linear-gradient(180deg, #3da542 0.00% 20.00%, #a7d379 20.00% 40.00%, #ffffff 40.00% 60.00%, #a9a9a9 60.00% 80.00%, #000000 80.00% 100.00%) !important; }
 img.frame-gay.frame-sm, img.frame-aro.frame-sm { box-sizing: content-box !important; padding: 2px !important; margin: -2px !important; box-shadow: none; }
 
-/* Picture frames: the ring grows outward, the photo keeps its size (padding is set by frames.js) */
+/* Picture frames: the ring is drawn on top of the photo; the photo ends at the middle of the ring (padding is set by frames.js) */
 img.frame-soundwave {
   border: 0 !important;
   box-sizing: content-box !important;
   box-shadow: none !important;
-  background: url("/images/frames/soundwave.png") center / 100% 100% no-repeat !important;
+  background: none !important;
   animation: none !important;
+  border-radius: 0 !important;
+  clip-path: circle(41% at 50% 50%);
+}
+.frame-overlay {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
 }
