@@ -83,10 +83,60 @@
       });
   }
 
-  new MutationObserver(scan).observe(document.documentElement, {
+  // Picture frames sit outside the photo, so the ring size depends on the avatar size.
+  const PICTURE_FRAMES = { soundwave: 0.2 };
+
+  function fitPictureFrame(img) {
+    const match = /\bframe-(\w+)\b/.exec(img.className);
+    const ratio = match && PICTURE_FRAMES[match[1]];
+    if (!ratio) {
+      if (img.dataset.pictureFit) {
+        img.style.removeProperty("padding");
+        img.style.removeProperty("margin");
+        delete img.dataset.pictureFit;
+      }
+      return;
+    }
+
+    img.style.removeProperty("padding");
+    img.style.removeProperty("margin");
+
+    const size = img.getBoundingClientRect().width;
+    if (!size) return;
+
+    const pad = Math.round(size * ratio);
+    img.style.setProperty("padding", pad + "px", "important");
+    img.style.setProperty("margin", "-" + pad + "px", "important");
+    img.dataset.pictureFit = "1";
+
+    if (!img.dataset.pictureLoad) {
+      img.dataset.pictureLoad = "1";
+      img.addEventListener("load", () => fitPictureFrame(img));
+    }
+  }
+
+  function fitAll() {
+    document
+      .querySelectorAll('img[class*="frame-"], img[data-picture-fit]')
+      .forEach(fitPictureFrame);
+  }
+
+  let fitTimer = null;
+  function queueFit() {
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(fitAll, 30);
+  }
+
+  new MutationObserver(() => { scan(); queueFit(); }).observe(document.documentElement, {
     childList: true,
-    subtree: true
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["class"]
   });
 
+  window.addEventListener("resize", queueFit);
+  window.addEventListener("load", queueFit);
+
   scan();
+  queueFit();
 })();
