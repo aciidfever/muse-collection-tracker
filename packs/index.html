@@ -296,7 +296,7 @@
     .rate b { color: #fff; font-size: 1.05rem; }
     .rate.r-rare .rate-name { color: #6aa9ee; } .rate.r-legendary .rate-name { color: #f5c542; } .rate.r-sticker .rate-name { color: #b57bff; } .rate.r-lyrics .rate-name { color: #4cc3ff; }
     .rates:empty { display: none; }
-    @media (max-width: 600px) { .rates { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .rates { display: flex; flex-wrap: wrap; justify-content: center; } .rates > .rate { flex: 0 0 calc((100% - 16px) / 3); min-width: 0; } }
     .rates-side { display: none; }
     @media (min-width: 1000px) { .stage { position: relative; } .rates-side:not(:empty) { display: flex; flex-direction: column; gap: 8px; position: absolute; left: max(24px, calc(50% - 560px)); top: 30px; width: 120px; } .rates-side .rate { align-items: flex-start; padding: 9px 12px; } }
     .modal-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }

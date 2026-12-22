@@ -245,7 +245,7 @@ async function board(env, url, viewerId) {
     SELECT i.pack_id, i.card_id, i.created_at, up.user_id, up.username, up.display_name, up.avatar_url,
       (SELECT COALESCE(SUM(c.count), 0) FROM user_pack_cards c
          WHERE c.user_id = i.user_id AND c.pack_id = i.pack_id
-           AND (c.card_id = i.card_id OR c.card_id LIKE i.card_id || '||%')) AS held
+           AND (c.card_id = i.card_id OR substr(c.card_id, 1, length(i.card_id) + 2) = i.card_id || '||')) AS held
     FROM card_profile_items i
     JOIN user_profiles up ON up.user_id = i.user_id
     WHERE ${where}
