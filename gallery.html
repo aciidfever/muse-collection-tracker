@@ -436,9 +436,16 @@
       }
     }
   </style>
+  <style>
+    /* UNDER CONSTRUCTION: set GALLERY_CONSTRUCTION_MODE to false in the script at the bottom of this page to reopen the gallery */
+    .gallery-construction { display: none; }
+    body.under-construction main.gallery-page { display: none; }
+    body.under-construction .gallery-construction { display: block; text-align: center; padding: 70px 20px; color: var(--text-secondary); }
+    .gallery-construction h2 { font-family: "Playfair Display", serif; color: var(--text-primary); }
+  </style>
 </head>
 
-<body>
+<body class="under-construction">
 
   <!-- NAVIGATION -->
 <header class="site-header">
@@ -464,6 +471,11 @@
 </header>
   
   <!-- GALLERY -->
+  <section class="gallery-construction">
+    <h2>Under construction</h2>
+    <p>The gallery is being worked on and will be back soon. Check back later!</p>
+  </section>
+
   <main class="gallery-page">
 
     <section class="gallery-intro">
@@ -1064,6 +1076,34 @@
     });
   </script>
 
+<script>
+  /* Lets the site owner and allowed members see the real gallery while it is under construction. */
+  (function () {
+    const GALLERY_CONSTRUCTION_MODE = true;
+    const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
+    const ALLOWED_USERNAMES = ["domhoward", "matthewbellamy", "chriswolstenholme"];
+
+    if (!GALLERY_CONSTRUCTION_MODE) {
+      document.body.classList.remove("under-construction");
+      return;
+    }
+
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries++;
+      const c = window.Clerk;
+      if (c && c.loaded && c.user) {
+        clearInterval(timer);
+        const name = String(c.user.username || "").toLowerCase();
+        if (c.user.id === ADMIN_USER_ID || ALLOWED_USERNAMES.includes(name)) {
+          document.body.classList.remove("under-construction");
+        }
+      } else if (tries > 40) {
+        clearInterval(timer);
+      }
+    }, 500);
+  })();
+</script>
 <script src="/frames.js" defer></script>
 </body>
 </html>
