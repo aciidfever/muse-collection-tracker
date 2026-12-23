@@ -52,8 +52,8 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=55"></script>
-<script src="/packs/community-common.js?v=12"></script>
+<script src="/packs/packs-common.js?v=56"></script>
+<script src="/packs/community-common.js?v=13"></script>
 <script src="/packs/trading.js?v=17"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -156,7 +156,7 @@ function drawTab() {
       $("bc").innerHTML = `<b>${a.owned}</b> / ${a.total} collected &middot; <b>${a.mOwned}</b> / ${a.mTotal} master set`;
       $("bg").innerHTML = PM.allCards(p).map(rel => {
         const n = CM.copies(pc, rel, p);
-        return CM.cardTile(p.id, rel, { cls: n ? "" : "missing", badge: n > 1 ? "x" + n : "" });
+        return CM.cardTile(p.id, rel, { cls: n ? "" : "missing", badge: n > 1 ? "x" + n : "", framed: !!pc[PM.keyOf(rel, PM.FRAME)] });
       }).join("");
       CM.wire($("bg"));
       $("bg").classList.remove("pf-fade"); void $("bg").offsetWidth; $("bg").classList.add("pf-fade");

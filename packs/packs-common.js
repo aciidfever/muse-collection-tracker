@@ -318,6 +318,8 @@ const PM = (() => {
   // a sticker card has just one version: its own back. Every other card has one version per pack back.
   const baseVersionsOf = (p, rel) => (rarityOf(rel) === "sticker" || rarityOf(rel) === "lyrics") ? [(p.stickerBacks && p.stickerBacks[rel]) || null] : versions(p);
   const framable = rel => rarityOf(rel) === "rare" || rarityOf(rel) === "legendary";
+  let startFramed = null;   // the next card opened should start on its framed version (tapped from someone's binder)
+  const preferFramed = (p, rel) => { startFramed = p.id + "|" + rel; };
   const forcedFrame = new Set();   // framed versions we were asked to show (opened from someone else's list)
   // can a copy of this version be given away? Normally you keep one; a framed card can go even if it's your only one
   const PM_canSpare = (back, n) => n > (back === FRAME ? 0 : 1);
@@ -597,8 +599,11 @@ const PM = (() => {
       im.src = src;
     });
     vp = p; vrel = rel; vi = 0;
+    forcedFrame.clear();
+    if (startFramed === p.id + "|" + rel) { forcedFrame.add(startFramed); }
     // if you own the framed version, it is the one shown first
-    if (hasFramed(p, rel) && !vtrader && !vwanter) vi = versionsOf(p, rel).length - 1;
+    if ((hasFramed(p, rel) || startFramed === p.id + "|" + rel) && !vtrader && !vwanter) vi = versionsOf(p, rel).length - 1;
+    startFramed = null;
     if (vtrader && vtrader.key.endsWith("||" + FRAME)) forcedFrame.add(p.id + "|" + rel);
     if (vtrader && vtrader.key.includes("||")) { const at = versionsOf(p, rel).indexOf(vtrader.key.split("||")[1]); if (at >= 0) vi = at; }
     if (vwanter && vwanter.m && vwanter.m.length) vi = allowedVersions()[0];
@@ -641,7 +646,7 @@ const PM = (() => {
     .coll.framed .coll-badge, .coll.framed .coll-heart, .coll.framed .coll-back { z-index: 3; }
     .coll.framed.picked::after { z-index: 4; }
     /* sideways cards get the sideways frame, turned to lie flat on the card */
-    .coll.framed.wide::before { z-index: 1; content: ""; position: absolute; inset: auto; width: 71.4286%; height: 140%; left: 14.2857%; top: -20%; transform: rotate(90deg); border-radius: 6px; pointer-events: none; background: url(/images/card-frames/candy-sideways.gif) center / 100% 100% no-repeat; }
+    .coll.framed.wide::before { z-index: 1; content: ""; position: absolute; inset: auto; width: calc(71.4286% - 1.1429px); height: calc(140% + 1.6px); left: calc(14.2857% + .5714px); top: calc(-20% - .8px); transform: rotate(90deg); border-radius: 6px; pointer-events: none; background: url(/images/card-frames/candy-sideways.gif) center / 100% 100% no-repeat; }
     .coll.framed:not(.wide):not(.sq)::before { z-index: 1; content: ""; position: absolute; inset: 0; border-radius: 6px; pointer-events: none; background: url(/images/card-frames/candy.gif) center / 100% 100% no-repeat; }
     .coll.sq { aspect-ratio: 1 / 1; }
     .coll img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 6px; }
@@ -684,7 +689,7 @@ const PM = (() => {
       background: url(/images/card-frames/candy.gif) center / 100% 100% no-repeat;
     }
     .cv-card.framed.wide .cv-front::after {
-      inset: auto; width: 71.4286%; height: 140%; left: 14.2857%; top: -20%; transform: rotate(90deg);
+      inset: auto; width: calc(71.4286% - 1.1429px); height: calc(140% + 1.6px); left: calc(14.2857% + .5714px); top: calc(-20% - .8px); transform: rotate(90deg);
       background-image: url(/images/card-frames/candy-sideways.gif);
     }
 
@@ -783,7 +788,7 @@ const PM = (() => {
 
   const versionOwned = (p, rel, back) => { const i = versionsOf(p, rel).indexOf(back || null); return i >= 0 && versionCount(p, rel, i) > 0; };
 
-  return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, baseVersionsOf, hasFramed, FRAME, FRAME_NAME, frameChance, canSpare, versionCount, versionOwned, wishedRels, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard, hasExtra, addOpened, openedCount, paintHearts, isWished, toggleWish, loadWish, scrollTabTo, updateTabDot, navFrom };
+  return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, baseVersionsOf, hasFramed, FRAME, FRAME_NAME, preferFramed, frameChance, canSpare, versionCount, versionOwned, wishedRels, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard, hasExtra, addOpened, openedCount, paintHearts, isWished, toggleWish, loadWish, scrollTabTo, updateTabDot, navFrom };
 })();
 
 /* shows member avatar frames */

@@ -161,7 +161,7 @@ const CM = (() => {
     const p = packById(packId); if (!p) return "";
     const { rel } = split(key);
     const r = PM.rarityOf(rel);
-    return `<button type="button" class="coll r-${esc(r)}${String(key).endsWith("||" + PM.FRAME) ? " framed" : ""}${opts.cls ? " " + opts.cls : ""}" data-pack="${esc(packId)}" data-rel="${esc(rel)}" title="${esc(PM.cardName(rel, p))}" aria-label="${esc(PM.cardName(rel, p))}"${opts.wanter ? ` data-wu="${esc(opts.wanter.u)}" data-wn="${esc(opts.wanter.n)}"${opts.wanter.m ? ` data-wm="${esc(JSON.stringify(opts.wanter.m))}"` : ""}` : ""}${opts.trader ? ` data-tu="${esc(opts.trader.u)}" data-tn="${esc(opts.trader.n)}" data-tk="${esc(opts.trader.key)}"` : ""}>
+    return `<button type="button" class="coll r-${esc(r)}${String(key).endsWith("||" + PM.FRAME) || opts.framed ? " framed" : ""}${opts.cls ? " " + opts.cls : ""}" ${String(key).endsWith("||" + PM.FRAME) || opts.framed ? 'data-framed="1" ' : ""}data-pack="${esc(packId)}" data-rel="${esc(rel)}" title="${esc(PM.cardName(rel, p))}" aria-label="${esc(PM.cardName(rel, p))}"${opts.wanter ? ` data-wu="${esc(opts.wanter.u)}" data-wn="${esc(opts.wanter.n)}"${opts.wanter.m ? ` data-wm="${esc(JSON.stringify(opts.wanter.m))}"` : ""}` : ""}${opts.trader ? ` data-tu="${esc(opts.trader.u)}" data-tn="${esc(opts.trader.n)}" data-tk="${esc(opts.trader.key)}"` : ""}>
       <img loading="lazy" alt="" src="${esc(PM.fileUrl(p, rel))}">${opts.badge ? `<span class="coll-badge">${esc(opts.badge)}</span>` : ""}</button>`;
   }
   // make wide / square pictures keep their shape, and clicking open the viewer
@@ -171,7 +171,7 @@ const CM = (() => {
       const img = btn.querySelector("img");
       const check = () => { if (img.naturalWidth > img.naturalHeight * 1.05) btn.classList.add("wide"); else if (Math.abs(img.naturalWidth - img.naturalHeight) <= img.naturalHeight * 0.05) btn.classList.add("sq"); };
       if (img.complete) check(); else img.addEventListener("load", check);
-      btn.addEventListener("click", () => { const p = packById(btn.dataset.pack); if (p) PM.viewCard(p, btn.dataset.rel, PM.navFrom(btn, packById)); });
+      btn.addEventListener("click", () => { const p = packById(btn.dataset.pack); if (p && btn.dataset.framed) PM.preferFramed(p, btn.dataset.rel); if (p) PM.viewCard(p, btn.dataset.rel, PM.navFrom(btn, packById)); });
     });
     PM.paintHearts(root);
   }
