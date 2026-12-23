@@ -615,7 +615,7 @@
       <div class="gallery-section-heading">
         <p class="eyebrow">MORE PHOTOGRAPHS</p>
         <h2>Other photos</h2>
-        <p>Photographs that aren't part of a mini collection.</p>
+        <p>Photographs that aren't part of an album.</p>
       </div>
 
       <div class="gallery-grid" id="unassignedGrid">
@@ -731,6 +731,24 @@
       });
     }
 
+    // the year a collection belongs to: its own title if that is a year, otherwise its parent's, and so on
+    function yearOf(collection) {
+      let node = collection, guard = 0;
+
+      while (node && guard++ < 10) {
+        const found = String(node.title || "").match(/\b(19|20)\d{2}\b/);
+        if (found) return found[0];
+
+        node = allCollections.find(c =>
+          node.parent_id !== null &&
+          node.parent_id !== undefined &&
+          Number(c.id) === Number(node.parent_id)
+        );
+      }
+
+      return "";
+    }
+
     function createCollectionCard(collection, index = 0) {
       const card = document.createElement("button");
       card.className = "collection-card";
@@ -752,7 +770,7 @@
 
       const tag = document.createElement("span");
       tag.className = "collection-tag";
-      tag.textContent = (currentCollection ? "ALBUM " : "COLLECTION ") + String(index + 1).padStart(2, "0");
+      tag.textContent = yearOf(collection) || "PHOTOS";
 
       const arrow = document.createElement("span");
       arrow.className = "collection-arrow";
@@ -774,7 +792,7 @@
 
       if (children.length) {
         count.textContent = children.length +
-          (children.length === 1 ? " MINI ALBUM" : " MINI ALBUMS");
+          (children.length === 1 ? " ALBUM" : " ALBUMS");
       } else {
         count.textContent = photoCount +
           (photoCount === 1 ? " PHOTO" : " PHOTOS");
@@ -797,7 +815,7 @@
       if (!collections.length) {
         showMessage(
           collectionGrid,
-          "No mini albums have been added to this collection yet."
+          "No albums have been added to this collection yet."
         );
         return;
       }
@@ -824,7 +842,7 @@
       collectionEyebrow.textContent =
         collectionHistory.length === 1
           ? "PHOTO COLLECTION"
-          : "MINI ALBUMS";
+          : "ALBUMS";
 
       renderCollections(collection.id);
 
