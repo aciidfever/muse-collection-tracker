@@ -62,12 +62,15 @@ const MusePush = (() => {
   // Home page: when a signed-in person hasn't turned notifications on yet, show a small banner at the bottom
   async function promptBanner() {
     try { if (localStorage.getItem("mpDismissed") > Date.now() - 3 * 86400000) return; } catch (e) {}
-    for (let i = 0; i < 40 && !(window.Clerk && Clerk.session); i++) await new Promise(r => setTimeout(r, 300));
-    if (!(window.Clerk && Clerk.session)) return;
-    if (supported) {
+    // phone or tablet in a normal browser tab: explain that notifications need the Home Screen app
+    const needInstall = (isIOS || /android/i.test(ua)) && !standalone;
+    if (!needInstall) {
+      for (let i = 0; i < 40 && !(window.Clerk && Clerk.session); i++) await new Promise(r => setTimeout(r, 300));
+      if (!(window.Clerk && Clerk.session)) return;
+      if (!supported) return;
       if (Notification.permission === "denied") return;
       try { const sub = await currentSub(); if (sub) { const d = await api("GET", null, "?endpoint=" + encodeURIComponent(sub.endpoint)); if (d.subscribed) return; } } catch (e) {}
-    } else if (!(isIOS && !standalone)) return;
+    }
     if (!document.getElementById("mpPopStyle")) {
       const st = document.createElement("style"); st.id = "mpPopStyle";
       st.textContent = "#mpPop{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}"
@@ -88,6 +91,14 @@ const MusePush = (() => {
     bar.querySelector("#mpBannerClose").onclick = close;
     const slot = bar.querySelector("#mpBannerSlot");
     const done = () => { if (slot.querySelector("#mpOff")) { bar.querySelector("h2").textContent = "Notifications are on"; bar.querySelector("#mpBannerClose").textContent = "Close"; setTimeout(() => bar.remove(), 2500); } };
+    if (needInstall) {
+      bar.querySelector("h2").textContent = "Get notifications";
+      slot.innerHTML = '<div class="mp-box"><p>Notifications only work if you add Muse Archive to your Home Screen as an app.</p><p style="text-align:left;margin:0 0 6px">' + (isIOS
+        ? '1. Tap the <b style="display:inline;color:#fff">Share</b> button in Safari.<br>2. Tap <b style="display:inline;color:#fff">Add to Home Screen</b>.<br>3. Open Muse Archive from your Home Screen and sign in.'
+        : '1. Tap the <b style="display:inline;color:#fff">menu</b> button (three dots) in your browser.<br>2. Tap <b style="display:inline;color:#fff">Add to Home screen</b> or <b style="display:inline;color:#fff">Install app</b>.<br>3. Open Muse Archive from your Home Screen and sign in.') + '</p></div>';
+      bar.querySelector("#mpBannerClose").textContent = "Got it";
+      return;
+    }
     await mount(slot);
     done();
     new MutationObserver(done).observe(slot, { childList: true });
