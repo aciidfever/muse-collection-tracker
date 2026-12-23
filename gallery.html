@@ -743,15 +743,53 @@
       return "";
     }
 
+    // every photo inside a collection, including the ones in the albums within it
+    function photosWithin(collection) {
+      const ids = new Set([Number(collection.id)]);
+      const queue = [collection.id];
+
+      while (queue.length) {
+        getChildCollections(queue.shift()).forEach(child => {
+          if (ids.has(Number(child.id))) return;
+          ids.add(Number(child.id));
+          queue.push(child.id);
+        });
+      }
+
+      return allPhotos.filter(photo =>
+        photo.image_url &&
+        photo.collection_id !== null &&
+        photo.collection_id !== undefined &&
+        ids.has(Number(photo.collection_id))
+      );
+    }
+
+    // a random cover for each box: new on every page load, but it stays the same while you click around
+    const randomCovers = new Map();
+
+    function coverFor(collection) {
+      const id = Number(collection.id);
+
+      if (!randomCovers.has(id)) {
+        const photos = photosWithin(collection);
+        const pick = photos[Math.floor(Math.random() * photos.length)];
+        randomCovers.set(id, pick ? pick.image_url : collection.cover_image || "");
+      }
+
+      return randomCovers.get(id);
+    }
+
     function createCollectionCard(collection, index = 0) {
       const card = document.createElement("button");
       card.className = "collection-card";
       card.type = "button";
 
-      if (collection.cover_image) {
+      const cover = coverFor(collection);
+
+      if (cover) {
         const image = document.createElement("img");
         image.className = "collection-cover";
-        image.src = collection.cover_image;
+        image.src = cover;
         image.alt = collection.title;
         image.loading = "lazy";
         card.appendChild(image);
