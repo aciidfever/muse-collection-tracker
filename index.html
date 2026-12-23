@@ -135,7 +135,9 @@ body.under-construction .home-construction {
 .what-section p { color: var(--text-secondary); line-height: 1.9; font-size: 16px; margin: 0; }
 .what-section p + p { margin-top: 14px; }
 .what-section p strong { color: var(--text-primary); }
-.what-section:not(.what-second):has(+ .what-second) { padding-bottom: 50px; }
+.what-section.what-second { display: none; }
+@media (max-width: 700px) { .what-section.what-second { display: block; } }
+@media (max-width: 700px) { .what-section:not(.what-second):has(+ .what-second) { padding-bottom: 50px; } }
 footer .footer-credit a { color: var(--red-glow); text-decoration: none; font-weight: 600; }
 footer .footer-credit a:hover { text-decoration: underline; }
 
@@ -391,13 +393,13 @@ footer .footer-credit a:hover { text-decoration: underline; }
     <!-- ADD TO HOME SCREEN -->
 
     <section class="what-section what-second" id="home-screen">
-      <h2>Add it to your home screen</h2>
+      <h2>Add Muse Archive to your apps</h2>
       <p>
-        You can keep Muse Archive on your phone like an app. It opens full screen, with no browser bars.
+        You can keep the site as an app on your phone! It will open in full screen, with no search bars getting in the way.
       </p>
       <p>
-        <strong>iPhone / iPad (Safari):</strong> tap the Share button, scroll down and tap
-        "Add to Home Screen", then tap "Add".
+        <strong>iPhone / iPad (Safari):</strong> tap the three dots, share button, scroll down and tap
+        "Add to Home Screen", make sure "Open as Web App" is turned on, then tap "Add"!
       </p>
       <p>
         <strong>Android (Chrome):</strong> tap the three dots menu, then tap
