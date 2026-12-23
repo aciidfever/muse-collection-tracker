@@ -1932,13 +1932,39 @@
           "Stickers/The Signal Front.png",
           "Stickers/The Wow Signal Logo Front.png",
           "Stickers/The Wow Signal Record Front.png"
+        ],
+        "lyrics": [
+          "Lyrics/Unravelling Ghost Town Version.jpg",
+          "Lyrics/Wow Signal - Cryogen.jpg",
+          "Lyrics/Wow Signal - Shimmering Scars.jpg",
+          "Lyrics/Wow Signal - Nightshift Superstar.jpg",
+          "Lyrics/Wow Signal - The Dark Forest.jpg",
+          "Lyrics/Wow Signal - Be With You.jpg",
+          "Lyrics/Wow Signal - Hexagons.jpg",
+          "Lyrics/Wow Signal - The Sickness In You and I.jpg",
+          "Lyrics/Wow Signal - Unravelling.jpg",
+          "Lyrics/Wow Signal - Space Debris.jpg",
+          "Lyrics/Wow Signal - Hush.jpg",
+          "Lyrics/Unravelling Single - Unravelling.jpg"
         ]
       },
       "stickerBacks": {
         "Stickers/Logo Sticker Front.png": "Stickers/Logo Sticker Back.png",
         "Stickers/The Signal Front.png": "Stickers/The Signal Back.png",
         "Stickers/The Wow Signal Logo Front.png": "Stickers/The Wow Signal Logo Back.png",
-        "Stickers/The Wow Signal Record Front.png": "Stickers/The Wow Signal Record Back.png"
+        "Stickers/The Wow Signal Record Front.png": "Stickers/The Wow Signal Record Back.png",
+        "Lyrics/Unravelling Ghost Town Version.jpg": "Lyrics/Unravelling Ghost Town Version Back.jpg",
+        "Lyrics/Wow Signal - Cryogen.jpg": "Lyrics/Wow Signal Back.jpg",
+        "Lyrics/Wow Signal - Shimmering Scars.jpg": "Lyrics/Wow Signal Back.jpg",
+        "Lyrics/Wow Signal - Nightshift Superstar.jpg": "Lyrics/Wow Signal Back.jpg",
+        "Lyrics/Wow Signal - The Dark Forest.jpg": "Lyrics/Wow Signal Back.jpg",
+        "Lyrics/Wow Signal - Be With You.jpg": "Lyrics/Wow Signal Back.jpg",
+        "Lyrics/Wow Signal - Hexagons.jpg": "Lyrics/Wow Signal Back.jpg",
+        "Lyrics/Wow Signal - The Sickness In You and I.jpg": "Lyrics/Wow Signal Back.jpg",
+        "Lyrics/Wow Signal - Unravelling.jpg": "Lyrics/Wow Signal Back.jpg",
+        "Lyrics/Wow Signal - Space Debris.jpg": "Lyrics/Wow Signal Back.jpg",
+        "Lyrics/Wow Signal - Hush.jpg": "Lyrics/Wow Signal Back.jpg",
+        "Lyrics/Unravelling Single - Unravelling.jpg": "Lyrics/Unravelling Single Back.jpg"
       },
       "names": {
         "Common/#4.png": "Muse I",
@@ -1987,7 +2013,19 @@
         "Stickers/Logo Sticker Front.png": "Logo",
         "Stickers/The Signal Front.png": "The Signal",
         "Stickers/The Wow Signal Logo Front.png": "Signal Logo",
-        "Stickers/The Wow Signal Record Front.png": "Vinyl"
+        "Stickers/The Wow Signal Record Front.png": "Vinyl",
+        "Lyrics/Unravelling Ghost Town Version.jpg": "Unravelling (Ghost Town Version)",
+        "Lyrics/Wow Signal - Cryogen.jpg": "Cryogen",
+        "Lyrics/Wow Signal - Shimmering Scars.jpg": "Shimmering Scars",
+        "Lyrics/Wow Signal - Nightshift Superstar.jpg": "Nightshift Superstar",
+        "Lyrics/Wow Signal - The Dark Forest.jpg": "The Dark Forest",
+        "Lyrics/Wow Signal - Be With You.jpg": "Be With You",
+        "Lyrics/Wow Signal - Hexagons.jpg": "Hexagons",
+        "Lyrics/Wow Signal - The Sickness In You and I.jpg": "The Sickness In You & I",
+        "Lyrics/Wow Signal - Unravelling.jpg": "Unravelling",
+        "Lyrics/Wow Signal - Space Debris.jpg": "Space Debris",
+        "Lyrics/Wow Signal - Hush.jpg": "Hush",
+        "Lyrics/Unravelling Single - Unravelling.jpg": "Unravelling (Single)"
       }
     },
     {
