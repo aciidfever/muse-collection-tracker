@@ -134,6 +134,8 @@ body.under-construction .home-construction {
 }
 .what-section p { color: var(--text-secondary); line-height: 1.9; font-size: 16px; margin: 0; }
 .what-section p + p { margin-top: 14px; }
+.what-section p strong { color: var(--text-primary); }
+.what-section:not(.what-second):has(+ .what-second) { padding-bottom: 50px; }
 footer .footer-credit a { color: var(--red-glow); text-decoration: none; font-weight: 600; }
 footer .footer-credit a:hover { text-decoration: underline; }
 
@@ -384,6 +386,23 @@ footer .footer-credit a:hover { text-decoration: underline; }
         and playing silly fan-made games along with much more.
       </p>
       <p>Stick around to see what else is to come!</p>
+    </section>
+
+    <!-- ADD TO HOME SCREEN -->
+
+    <section class="what-section what-second" id="home-screen">
+      <h2>Add it to your home screen</h2>
+      <p>
+        You can keep Muse Archive on your phone like an app. It opens full screen, with no browser bars.
+      </p>
+      <p>
+        <strong>iPhone / iPad (Safari):</strong> tap the Share button, scroll down and tap
+        "Add to Home Screen", then tap "Add".
+      </p>
+      <p>
+        <strong>Android (Chrome):</strong> tap the three dots menu, then tap
+        "Add to Home screen" (or "Install app"), then tap "Add".
+      </p>
     </section>
 
 
