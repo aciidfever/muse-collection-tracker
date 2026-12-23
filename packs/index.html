@@ -224,6 +224,13 @@
       font-size: .7rem; font-weight: 700;
       background: linear-gradient(transparent, rgba(0,0,0,.9));
     }
+    html.cf-on .mini.r-rare:not(.wide):not(.sq)::after,
+    html.cf-on .mini.r-legendary:not(.wide):not(.sq)::after,
+    html.cf-on .card-rot:not(.sq) .card-wrap.r-rare .face.front:not(.sw)::after,
+    html.cf-on .card-rot:not(.sq) .card-wrap.r-legendary .face.front:not(.sw)::after {
+      content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+      background: url(/images/card-frames/candy.gif) center / 100% 100% no-repeat; /* admin-only frame test */
+    }
     .mini.wide { aspect-ratio: 7 / 5; }
     .mini.sq { aspect-ratio: 1 / 1; }
     .mini.r-rare { box-shadow: 0 0 12px rgba(74,144,226,.5); }
@@ -374,7 +381,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=43"></script>
+<script src="/packs/packs-common.js?v=44"></script>
 <script>
 /* =====================================================
    SETTINGS

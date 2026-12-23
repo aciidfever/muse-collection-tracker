@@ -650,6 +650,13 @@ const PM = (() => {
     .cv-card.r-sticker .cv-face { border: 0; background-color: transparent; box-shadow: none; filter: drop-shadow(0 0 2px rgba(255,255,255,.55)) drop-shadow(0 8px 14px rgba(0,0,0,.7)); }
     .cv-card.r-legendary .cv-face { border-color: #f5c542; box-shadow: 0 0 22px rgba(245,197,66,.35); }
     .cv-back { transform: rotateY(180deg); background: #1a0b0d; border: 0; }
+    /* CARD FRAME TEST (admin only): rare and legendary portrait cards get the candy frame on top of the card; the card's rounded corners clip it */
+    html.cf-on .cv-card.r-rare:not(.wide):not(.sq) .cv-front::after,
+    html.cf-on .cv-card.r-legendary:not(.wide):not(.sq) .cv-front::after {
+      content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+      background: url(/images/card-frames/candy.gif) center / 100% 100% no-repeat;
+    }
+
     .cv-backart { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; transform: translate(-50%, -50%); background: center / cover no-repeat; }
     .cv-card.wide .cv-backart { width: 71.4286%; height: 140%; transform: translate(-50%, -50%) rotate(90deg); }
     .cv-side { position: fixed; top: 50%; transform: translateY(-50%); z-index: 2; width: 46px; height: 64px; border: 1px solid var(--border-color); background: rgba(20,20,20,.85); color: #fff; font-size: 1.3rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
@@ -704,6 +711,22 @@ const PM = (() => {
 
   /* ---------- "under construction": only the admin sees the packs pages ---------- */
   const CONSTRUCTION_MODE = false;          // set to false to open the packs to everyone
+  // CARD FRAME TEST: only the admin sees the frame for now. Set CARD_FRAME_TEST to false to switch it off.
+  (function () {
+    const CARD_FRAME_TEST = true;
+    const ADMIN = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
+    if (!CARD_FRAME_TEST) return;
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries++;
+      const c = window.Clerk;
+      if (c && c.loaded && c.user) {
+        clearInterval(timer);
+        if (c.user.id === ADMIN) document.documentElement.classList.add("cf-on");
+      } else if (tries > 40) clearInterval(timer);
+    }, 500);
+  })();
+
   const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
   // members (by username) who can get past the construction screen too. Add names between the quotes, e.g. ["someuser", "another"]
   const ALLOWED_USERNAMES = ["domhoward", "matthewbellamy", "chriswolstenholme"];
