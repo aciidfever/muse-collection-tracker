@@ -86,6 +86,9 @@ const rarityOf = cardId => {
   return r === "stickers" ? "sticker" : r;
 };
 const keyOf = (rel, back) => back ? rel + "||" + back : rel;
+// a framed copy is its own extra version. It never counts as a spare for trade-ins, and even a single copy can be traded.
+const isFramed = cardId => String(cardId).endsWith("||frame:candy");
+const keepOf = cardId => isFramed(cardId) ? 0 : 1;
 // every owned "version" of a card: one per pack back (stickers have only their own back)
 function versionsOf(pack, rel) {
   if (rarityOf(rel) === "sticker" || rarityOf(rel) === "lyrics") return [(pack.stickerBacks && pack.stickerBacks[rel]) || null];
@@ -110,8 +113,8 @@ async function takeDuplicate(env, userId, pack, card, n = 1) {
   const res = await env.DB.prepare(`
     UPDATE user_pack_cards
     SET count = count - ?, updated_at = CURRENT_TIMESTAMP
-    WHERE user_id = ? AND pack_id = ? AND card_id = ? AND count >= ? + 1
-  `).bind(n, userId, pack, card, n).run();
+    WHERE user_id = ? AND pack_id = ? AND card_id = ? AND count >= ? + ?
+  `).bind(n, userId, pack, card, n, keepOf(card)).run();
   return (res.meta?.changes || 0) > 0;
 }
 
@@ -246,7 +249,7 @@ async function doTradeIn(env, userId, body, manifest) {
   }
 
   const spare = rows
-    .filter(r => rarityOf(r.card_id) === rarity && r.count > 1)
+    .filter(r => rarityOf(r.card_id) === rarity && r.count > 1 && !isFramed(r.card_id))
     .sort((a, b) => b.count - a.count);
   const spareTotal = spare.reduce((n, r) => n + r.count - 1, 0);
   if (spareTotal < cost) {
@@ -283,10 +286,10 @@ async function doPropose(env, userId, body, manifest) {
   const givePack = cleanId(body.givePack, 200), giveCard_ = cleanId(body.giveCard);
   const wantPack = cleanId(body.wantPack, 200), wantCard = cleanId(body.wantCard);
 
-  if ((await getCount(env, userId, givePack, giveCard_)) < 2) {
+  if ((await getCount(env, userId, givePack, giveCard_)) < 1 + keepOf(giveCard_)) {
     throw new HttpError("You can only offer extra copies. You always keep one of each card.");
   }
-  if ((await getCount(env, member.user_id, wantPack, wantCard)) < 2) {
+  if ((await getCount(env, member.user_id, wantPack, wantCard)) < 1 + keepOf(wantCard)) {
     throw new HttpError(`${member.display_name || member.username} doesn't have a spare copy of that card to trade.`);
   }
 
@@ -404,7 +407,7 @@ export async function onRequestGet({ request, env }) {
       const owned = {}, spares = {};
       for (const r of rows) {
         (owned[r.pack_id] = owned[r.pack_id] || []).push(r.card_id);
-        if (r.count > 1) (spares[r.pack_id] = spares[r.pack_id] || []).push(r.card_id);
+        if (r.count > keepOf(r.card_id)) (spares[r.pack_id] = spares[r.pack_id] || []).push(r.card_id);
       }
       return Response.json({ success: true, owned, spares });
     }

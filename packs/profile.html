@@ -51,8 +51,8 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=44"></script>
-<script src="/packs/community-common.js?v=11"></script>
+<script src="/packs/packs-common.js?v=46"></script>
+<script src="/packs/community-common.js?v=12"></script>
 <script src="/packs/trading.js?v=17"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -179,13 +179,16 @@ function drawTab() {
     el.innerHTML = a.length ? `<div class="cm-feed">${a.map(it => {
       const card = esc(CM.cardLabel(it.pack, it.card)), pk = esc(CM.packLabel(it.pack));
       let text;
-      if (it.type === "legendary") text = `Pulled a <span class="cm-tag-leg">Legendary</span>: ${card} <small>${pk}</small>`;
+      if (it.type === "master") text = `Completed the <span class="cm-tag-leg">master set</span> of <b>${pk}</b>`;
+      else if (it.type === "set") text = `Completed the <span class="cm-tag-leg">set</span> of <b>${pk}</b>`;
+      else if (it.type === "framed") text = `Pulled a <span class="cm-tag-leg">framed card</span>: ${card} <small>${pk}</small>`;
+      else if (it.type === "legendary") text = `Pulled a <span class="cm-tag-leg">Legendary</span>: ${card} <small>${pk}</small>`;
       else if (it.type === "sticker") text = `Pulled a <span class="cm-tag-stk">sticker</span>: ${card} <small>${pk}</small>`;
       else {
         const gave = it.detail && it.detail.gave ? esc(CM.cardLabel(it.detail.gave.pack, it.detail.gave.card)) : "a card";
         text = `Traded ${gave} for ${card}${it.detail && it.detail.with ? " with " + esc(it.detail.with) : ""} <small>${pk}</small>`;
       }
-      return `<div class="cm-event">${CM.cardTile(it.pack, it.card)}<div class="cm-etext">${text}<small>${esc(CM.timeAgo(it.at))}</small></div></div>`;
+      return `<div class="cm-event">${it.card ? CM.cardTile(it.pack, it.card) : ""}<div class="cm-etext">${text}<small>${esc(CM.timeAgo(it.at))}</small></div></div>`;
     }).join("")}</div>` : `<div class="pf-empty">No recent activity.</div>`;
     CM.wire(el);
   }
@@ -204,7 +207,7 @@ function candidates(kind) {
         const key = PM.keyOf(rel, b);
         const n = CM.ownedVersion(pc, rel, b, i);
         if (kind === "showcase" || kind.startsWith("main_")) { if (n > 0 && !out.some(o => o.pack === p.id && o.rel === rel)) out.push({ pack: p.id, id: (pc[key] ? key : (i === 0 && pc[rel] ? rel : key)), rel }); }
-        else if (n > 1) out.push({ pack: p.id, id: (pc[key] ? key : rel), rel, ver: vs.length > 1 ? i + 1 : 0, back: vs.length > 1 ? b : null });
+        else if (PM.canSpare(b, n)) out.push({ pack: p.id, id: (pc[key] ? key : rel), rel, ver: vs.length > 1 ? i + 1 : 0, back: vs.length > 1 ? b : null });
       });
     }
   }

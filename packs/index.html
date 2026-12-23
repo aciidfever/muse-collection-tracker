@@ -224,12 +224,10 @@
       font-size: .7rem; font-weight: 700;
       background: linear-gradient(transparent, rgba(0,0,0,.9));
     }
-    html.cf-on .mini.r-rare:not(.wide):not(.sq)::after,
-    html.cf-on .mini.r-legendary:not(.wide):not(.sq)::after,
-    html.cf-on .card-rot:not(.sq) .card-wrap.r-rare .face.front:not(.sw)::after,
-    html.cf-on .card-rot:not(.sq) .card-wrap.r-legendary .face.front:not(.sw)::after {
+    .mini.framed::after,
+    .card-wrap.framed .face.front::after {
       content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
-      background: url(/images/card-frames/candy.gif) center / 100% 100% no-repeat; /* admin-only frame test */
+      background: url(/images/card-frames/candy.gif) center / 100% 100% no-repeat;
     }
     .mini.wide { aspect-ratio: 7 / 5; }
     .mini.sq { aspect-ratio: 1 / 1; }
@@ -381,7 +379,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=44"></script>
+<script src="/packs/packs-common.js?v=46"></script>
 <script>
 /* =====================================================
    SETTINGS
@@ -462,7 +460,13 @@ function pickCard(p, forceRarity, skip, fixedRel) {
   const backRel = (rarity === "sticker" || rarity === "lyrics") ? ((p.stickerBacks && p.stickerBacks[rel]) || null)
     : (backs.length ? backs[Math.floor(Math.random() * backs.length)] : null);
   const back = backRel ? fileUrl(p, backRel) : null;
-  return { backRel, rel, name: (p.names && p.names[rel]) || cardName(rel), image: fileUrl(p, rel), rarity, back };
+  const c = { backRel, rel, name: (p.names && p.names[rel]) || cardName(rel), image: fileUrl(p, rel), rarity, back };
+  // a rare/legendary card has a small chance to come out framed (decided once we know it is a normal upright card)
+  if ((rarity === "rare" || rarity === "legendary") && PM.frameChance && Math.random() < PM.frameChance()) {
+    c.frameRoll = true;
+    c.frameBack = p.backs && p.backs[0] ? fileUrl(p, p.backs[0]) : null;
+  }
+  return c;
 }
 
 // Lyrics Pack: 3 lyric cards from any album; each one counts for its own album
@@ -526,7 +530,7 @@ function cardHTML(card, sideways) {
   return `
     <div class="card-holder"><div class="new-tag" id="newTag">NEW</div>
     <div class="card-rot${card.sq ? " sq" : ""}" id="rot" data-sideways="${sideways ? 1 : 0}">
-      <div class="card-wrap enter r-${esc(card.rarity)}" id="card" role="button" tabindex="0" aria-label="Card, tap to flip">
+      <div class="card-wrap enter r-${esc(card.rarity)}${card.framed ? " framed" : ""}" id="card" role="button" tabindex="0" aria-label="Card, tap to flip">
         <div class="card-inner">
           ${back}
           <div class="face front${sideways ? " sw" : ""}">${sideways ? `<div class="rotbox">${inner}</div>` : inner}
@@ -565,6 +569,11 @@ function showCard() {
   Promise.all([isWide(card.image), isSquare(card.image)]).then(([wide, sq]) => {
     if (myId !== renderId) return;
     card.wide = wide; card.sq = sq;
+    if (card.frameRoll && !wide && !sq && !card.framed) {
+      // this pull is the framed version of the card: its own extra version
+      card.framed = true; card.backRel = PM.FRAME; card.back = card.frameBack;
+      card.isNew = !PM.versionOwned(current, card.rel, PM.FRAME);
+    }
     slot.innerHTML = cardHTML(card, wide);
     busy = false;
     const el = $("card");
@@ -629,7 +638,7 @@ async function showSummary() {
   for (const c of pack) if (c.wide === undefined) c.wide = await isWide(c.image);
   for (const c of pack) if (c.sq === undefined) c.sq = await isSquare(c.image);
   $("summaryGrid").innerHTML = pack.map(c =>
-    `<div class="mini-wrap"><div class="new-tag${c.isNew ? " show" : ""}">NEW</div><div class="mini${c.wide ? " wide" : ""}${c.sq ? " sq" : ""} r-${esc(c.rarity)}" style="background-image:url('${esc(c.image)}')"></div></div>`
+    `<div class="mini-wrap"><div class="new-tag${c.isNew ? " show" : ""}">NEW</div><div class="mini${c.wide ? " wide" : ""}${c.sq ? " sq" : ""}${c.framed ? " framed" : ""} r-${esc(c.rarity)}" style="background-image:url('${esc(c.image)}')"></div></div>`
   ).join("");
 }
 

@@ -4,7 +4,9 @@ const PM = (() => {
   let clerk = null, signedIn = false, counts = {};
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const fileUrl = (p, rel) => "/packs/" + [p.id, ...rel.split("/")].map(encodeURIComponent).join("/");
+  // a framed copy of a rare/legendary card is its own extra version; its back picture is the pack's first back
+  const FRAME = "frame:candy";
+  const fileUrl = (p, rel) => { if (rel === FRAME) rel = (p.backs && p.backs[0]) || rel; return "/packs/" + [p.id, ...rel.split("/")].map(encodeURIComponent).join("/"); };
   const cardName = (rel, p) => (p && p.names && p.names[rel]) || rel.split("/").pop().replace(/\.[^.]+$/, "").replace(/ front$/i, "");
   const rarityOf = rel => { const r = rel.split("/")[0].toLowerCase(); return r === "stickers" ? "sticker" : r; };
   const allCards = p => ["common", "rare", "legendary", "sticker", "lyrics"].flatMap(r => (p.cards[r] || []));
@@ -313,7 +315,21 @@ const PM = (() => {
   const keyOf = (rel, back) => back ? rel + "||" + back : rel;
   const versions = p => (p.backs && p.backs.length ? p.backs : [null]);
   // a sticker card has just one version: its own back. Every other card has one version per pack back.
-  const versionsOf = (p, rel) => (rarityOf(rel) === "sticker" || rarityOf(rel) === "lyrics") ? [(p.stickerBacks && p.stickerBacks[rel]) || null] : versions(p);
+  const baseVersionsOf = (p, rel) => (rarityOf(rel) === "sticker" || rarityOf(rel) === "lyrics") ? [(p.stickerBacks && p.stickerBacks[rel]) || null] : versions(p);
+  const framable = rel => rarityOf(rel) === "rare" || rarityOf(rel) === "legendary";
+  const forcedFrame = new Set();   // framed versions we were asked to show (opened from someone else's list)
+  // can a copy of this version be given away? Normally you keep one; a framed card can go even if it's your only one
+  const PM_canSpare = (back, n) => n > (back === FRAME ? 0 : 1);
+  const canSpare = (back, n) => n > (back === FRAME ? 0 : 1);
+  // chance that a pulled rare/legendary card is framed. For now only the admin can pull them (testing); set FRAME_CHANCE_PUBLIC (0.05 = 5%) to open it up to everyone.
+  const FRAME_CHANCE_ADMIN = 0.25, FRAME_CHANCE_PUBLIC = 0, FRAME_ADMIN_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
+  const frameChance = () => (window.Clerk && window.Clerk.user && window.Clerk.user.id === FRAME_ADMIN_ID) ? FRAME_CHANCE_ADMIN : FRAME_CHANCE_PUBLIC;
+  const hasFramed = (p, rel) => framable(rel) && (((counts[p.id] || {})[keyOf(rel, FRAME)] || 0) > 0);
+  // the framed version only shows in the list once you have pulled it
+  const versionsOf = (p, rel) => {
+    const base = baseVersionsOf(p, rel);
+    return framable(rel) && (hasFramed(p, rel) || forcedFrame.has(p.id + "|" + rel)) ? [...base, FRAME] : base;
+  };
   function versionCount(p, rel, i) {
     const mine = counts[p.id] || {};
     const back = versionsOf(p, rel)[i];
@@ -326,8 +342,8 @@ const PM = (() => {
   const countOf = (p, rel) => versionsOf(p, rel).reduce((n, b, i) => n + versionCount(p, rel, i), 0);
   const ownedCount = p => allCards(p).filter(rel => countOf(p, rel) > 0).length;
   // master set = every card in every version (back)
-  const masterTotal = p => allCards(p).reduce((n, rel) => n + versionsOf(p, rel).length, 0);
-  const masterOwned = p => allCards(p).reduce((n, rel) => n + versionsOf(p, rel).filter((b, i) => versionCount(p, rel, i) > 0).length, 0);
+  const masterTotal = p => allCards(p).reduce((n, rel) => n + baseVersionsOf(p, rel).length, 0);
+  const masterOwned = p => allCards(p).reduce((n, rel) => n + baseVersionsOf(p, rel).filter((b, i) => versionCount(p, rel, i) > 0).length, 0);
 
   function renderAuthNote(el) {
     if (signedIn || !clerk) { el.innerHTML = ""; return; }
@@ -339,7 +355,7 @@ const PM = (() => {
   function renderGrid(el, p) {
     el.innerHTML = allCards(p).map(rel => {
       const n = countOf(p, rel);
-      return `<button type="button" class="coll r-${richRarity(rel)}${n ? "" : " missing"}" data-pack="${esc(p.id)}" data-rel="${esc(rel)}" aria-label="${esc(cardName(rel, p))}">
+      return `<button type="button" class="coll r-${richRarity(rel)}${n ? "" : " missing"}${hasFramed(p, rel) ? " framed" : ""}" data-pack="${esc(p.id)}" data-rel="${esc(rel)}" aria-label="${esc(cardName(rel, p))}">
         <img loading="lazy" alt="" src="${esc(fileUrl(p, rel))}">
         ${n > 1 ? `<span class="coll-badge">x${n}</span>` : ""}
       </button>`;
@@ -427,7 +443,8 @@ const PM = (() => {
     const total = versionsOf(p, rel).length;
     const okCount = allowedVersions().length;
     viewer.querySelector("#cvNav").style.visibility = okCount > 1 && !vtrader ? "visible" : "hidden";
-    viewer.querySelector("#cvVer").textContent = total > 1 ? `Version ${vi + 1} of ${total}` : "";
+    viewer.querySelector("#cvVer").textContent = back === FRAME ? "Framed version" : total > 1 ? `Version ${vi + 1} of ${total}` : "";
+    card.classList.toggle("framed", back === FRAME && !card.classList.contains("wide") && !card.classList.contains("sq"));
     const n = versionCount(p, rel, vi);
     viewer.querySelector(".cv-you").textContent = n ? (n > 1 ? `You own ${n} of this version` : "You own this version") : "You don't own this version yet";
     const actions = viewer.querySelector(".cv-actions");
@@ -436,7 +453,7 @@ const PM = (() => {
       // opened from someone's "Looking For" list: offer to gift them this card from your own collection
       const g = document.createElement("button");
       g.type = "button"; g.className = "cv-act";
-      if (window.PMTrade && n > 1) {
+      if (window.PMTrade && PM_canSpare(back, n)) {
         g.textContent = "Gift to " + vwanter.n;
         g.addEventListener("click", () => PMTrade.gift(p, rel, back, vwanter.u));
       } else {
@@ -456,13 +473,13 @@ const PM = (() => {
         hint.className = "cv-none";
         hint.textContent = vwanter.n + " is looking for this card. Use the arrows to check each version you own.";
         actions.appendChild(hint);
-      } else if (!(n > 1)) {
+      } else if (!PM_canSpare(back, n)) {
         const hint = document.createElement("div");
         hint.className = "cv-none";
         hint.textContent = vwanter.n + " is looking for this card. You'll need 2 or more copies to gift one.";
         actions.appendChild(hint);
       }
-    } else if (signedIn && window.PMTrade && n > 1) {
+    } else if (signedIn && window.PMTrade && PM_canSpare(back, n)) {
       const g = document.createElement("button");
       g.type = "button"; g.className = "cv-act"; g.textContent = "Gift a copy";
       g.addEventListener("click", () => PMTrade.gift(p, rel, back));
@@ -577,6 +594,9 @@ const PM = (() => {
       im.src = src;
     });
     vp = p; vrel = rel; vi = 0;
+    // if you own the framed version, it is the one shown first
+    if (hasFramed(p, rel) && !vtrader && !vwanter) vi = versionsOf(p, rel).length - 1;
+    if (vtrader && vtrader.key.endsWith("||" + FRAME)) forcedFrame.add(p.id + "|" + rel);
     if (vtrader && vtrader.key.includes("||")) { const at = versionsOf(p, rel).indexOf(vtrader.key.split("||")[1]); if (at >= 0) vi = at; }
     if (vwanter && vwanter.m && vwanter.m.length) vi = allowedVersions()[0];
     card.className = "cv-card r-" + rarityOf(rel) + (wide ? " wide" : "") + (sq ? " sq" : "");
@@ -615,6 +635,8 @@ const PM = (() => {
     @media (max-width: 600px) { .ptabs { position: fixed; left: 10px; right: 10px; bottom: 10px; width: auto; margin: 0; z-index: 900; border-radius: 20px; padding: 6px; background: rgba(14,18,16,.96); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); } body { padding-bottom: 100px; } .ptab { font-size: .7rem; padding: 10px 2px 13px; } .ptab svg { width: 22px; height: 22px; } }
     .coll { position: relative; width: min(100px, 27vw); aspect-ratio: 5 / 7; border-radius: 8px; border: 2px solid var(--border-color); overflow: visible; background: #050505; padding: 0; cursor: pointer; font: inherit; }
     .coll.wide { aspect-ratio: 7 / 5; }
+    .coll.framed .coll-badge, .coll.framed .coll-heart { z-index: 3; }
+    .coll.framed:not(.wide):not(.sq)::after { z-index: 1; content: ""; position: absolute; inset: 0; border-radius: 6px; pointer-events: none; background: url(/images/card-frames/candy.gif) center / 100% 100% no-repeat; }
     .coll.sq { aspect-ratio: 1 / 1; }
     .coll img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 6px; }
     .coll.r-rare { border-color: #4a90e2; }
@@ -650,9 +672,8 @@ const PM = (() => {
     .cv-card.r-sticker .cv-face { border: 0; background-color: transparent; box-shadow: none; filter: drop-shadow(0 0 2px rgba(255,255,255,.55)) drop-shadow(0 8px 14px rgba(0,0,0,.7)); }
     .cv-card.r-legendary .cv-face { border-color: #f5c542; box-shadow: 0 0 22px rgba(245,197,66,.35); }
     .cv-back { transform: rotateY(180deg); background: #1a0b0d; border: 0; }
-    /* CARD FRAME TEST (admin only): rare and legendary portrait cards get the candy frame on top of the card; the card's rounded corners clip it */
-    html.cf-on .cv-card.r-rare:not(.wide):not(.sq) .cv-front::after,
-    html.cf-on .cv-card.r-legendary:not(.wide):not(.sq) .cv-front::after {
+    /* framed version of a rare/legendary card: the frame sits on top, the card's rounded corners clip it */
+    .cv-card.framed .cv-front::after {
       content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
       background: url(/images/card-frames/candy.gif) center / 100% 100% no-repeat;
     }
@@ -711,22 +732,6 @@ const PM = (() => {
 
   /* ---------- "under construction": only the admin sees the packs pages ---------- */
   const CONSTRUCTION_MODE = false;          // set to false to open the packs to everyone
-  // CARD FRAME TEST: only the admin sees the frame for now. Set CARD_FRAME_TEST to false to switch it off.
-  (function () {
-    const CARD_FRAME_TEST = true;
-    const ADMIN = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
-    if (!CARD_FRAME_TEST) return;
-    let tries = 0;
-    const timer = setInterval(() => {
-      tries++;
-      const c = window.Clerk;
-      if (c && c.loaded && c.user) {
-        clearInterval(timer);
-        if (c.user.id === ADMIN) document.documentElement.classList.add("cf-on");
-      } else if (tries > 40) clearInterval(timer);
-    }, 500);
-  })();
-
   const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
   // members (by username) who can get past the construction screen too. Add names between the quotes, e.g. ["someuser", "another"]
   const ALLOWED_USERNAMES = ["domhoward", "matthewbellamy", "chriswolstenholme"];
@@ -768,7 +773,7 @@ const PM = (() => {
 
   const versionOwned = (p, rel, back) => { const i = versionsOf(p, rel).indexOf(back || null); return i >= 0 && versionCount(p, rel, i) > 0; };
 
-  return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, versionCount, versionOwned, wishedRels, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard, hasExtra, addOpened, openedCount, paintHearts, isWished, toggleWish, loadWish, scrollTabTo, updateTabDot, navFrom };
+  return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, baseVersionsOf, hasFramed, FRAME, frameChance, canSpare, versionCount, versionOwned, wishedRels, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard, hasExtra, addOpened, openedCount, paintHearts, isWished, toggleWish, loadWish, scrollTabTo, updateTabDot, navFrom };
 })();
 
 /* shows member avatar frames */

@@ -52,8 +52,8 @@
 </div>
 <button type="button" id="mCancel" hidden></button>
 
-<script src="/packs/packs-common.js?v=44"></script>
-<script src="/packs/community-common.js?v=11"></script>
+<script src="/packs/packs-common.js?v=46"></script>
+<script src="/packs/community-common.js?v=12"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = CM.esc;
@@ -71,7 +71,7 @@ function candidates(kind) {
         const key = PM.keyOf(rel, b);
         const n = CM.ownedVersion(pc, rel, b, i);
         if (kind === "showcase" || kind.startsWith("main_")) { if (n > 0 && !out.some(o => o.pack === p.id && o.rel === rel)) out.push({ pack: p.id, id: (pc[key] ? key : (i === 0 && pc[rel] ? rel : key)), rel }); }
-        else if (n > 1) out.push({ pack: p.id, id: (pc[key] ? key : rel), rel, ver: vs.length > 1 ? i + 1 : 0, back: vs.length > 1 ? b : null });
+        else if (PM.canSpare(b, n)) out.push({ pack: p.id, id: (pc[key] ? key : rel), rel, ver: vs.length > 1 ? i + 1 : 0, back: vs.length > 1 ? b : null });
       });
     }
   }

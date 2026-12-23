@@ -296,7 +296,7 @@ async function board(env, url, viewerId) {
     LIMIT ?
   `).bind(...binds).all()).results || [];
   // a trade-list card only counts while they still have a spare
-  let items = rows.filter(r => kind === "want" || r.held > 1);
+  let items = rows.filter(r => kind === "want" || r.held > (String(r.card_id).endsWith("||frame:candy") ? 0 : 1));
   const missing = new Map();   // row -> versions the wisher still needs
   if (items.length) {
     const packs = await loadManifest(env, url);
@@ -315,7 +315,7 @@ async function board(env, url, viewerId) {
       const done = new Map(), spent = new Map();
       items = items.filter(r => {
         if (kind === "trade") {
-          if (versionHeld(packs, (have.get(r.user_id) || {})[r.pack_id], r.pack_id, r.card_id) > 1) return true;
+          if (versionHeld(packs, (have.get(r.user_id) || {})[r.pack_id], r.pack_id, r.card_id) > (String(r.card_id).endsWith("||frame:candy") ? 0 : 1)) return true;
           (spent.get(r.user_id) || spent.set(r.user_id, []).get(r.user_id)).push({ pack: r.pack_id, card: r.card_id });
           return false;
         }
@@ -397,7 +397,7 @@ async function profile(env, url, viewerId) {
     const pl = await loadManifest(env, url);
     const spentItems = [];
     trades_ = trades_.filter(t => {
-      if (versionHeld(pl, counts[t.pack], t.pack, t.card) > 1) return true;
+      if (versionHeld(pl, counts[t.pack], t.pack, t.card) > (String(t.card).endsWith("||frame:candy") ? 0 : 1)) return true;
       spentItems.push(t); return false;
     });
     if (spentItems.length) await dropTrade(env, user.user_id, spentItems);
@@ -477,7 +477,7 @@ async function saveList(env, userId, kind, rawItems) {
     if (seen.has(key)) continue;
     seen.add(key);
     if ((kind === "showcase" || kind.startsWith("main_")) && !(await ownsCard(env, userId, pack, card, 1, owned))) throw new HttpError("You can only show cards you own.");
-    if (kind === "trade" && !(await ownsCard(env, userId, pack, card, 2, owned))) throw new HttpError("Only cards you have a spare copy of can go on your trade list.");
+    if (kind === "trade" && !(await ownsCard(env, userId, pack, card, card.endsWith("||frame:candy") ? 1 : 2, owned))) throw new HttpError("Only cards you have a spare copy of can go on your trade list.");
     items.push({ pack, card });
     if (items.length >= max) break;
   }

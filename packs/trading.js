@@ -39,16 +39,16 @@ const PMTrade = (() => {
       for (const rel of PM.allCards(p)) {
         PM.versionsOf(p, rel).forEach((back, i) => {
           const n = PM.versionCount(p, rel, i);
-          if (n > 1) out.push({ packId: p.id, key: keyOf(rel, back), count: n });
+          if (PM.canSpare(back, n)) out.push({ packId: p.id, key: keyOf(rel, back), count: n });
         });
       }
     }
     return out;
   }
   const spareCount = (p, rarity) => (p.cards[rarity] || []).reduce((total, rel) =>
-    total + PM.versionsOf(p, rel).reduce((n, back, i) => n + Math.max(0, PM.versionCount(p, rel, i) - 1), 0), 0);
+    total + PM.baseVersionsOf(p, rel).reduce((n, back, i) => n + Math.max(0, PM.versionCount(p, rel, i) - 1), 0), 0);
   const ownsEverything = (p, rarity) => (p.cards[rarity] || []).every(rel =>
-    PM.versionsOf(p, rel).every((back, i) => PM.versionCount(p, rel, i) > 0));
+    PM.baseVersionsOf(p, rel).every((back, i) => PM.versionCount(p, rel, i) > 0));
 
   /* ---------- the popup ---------- */
   function body() { return modal.querySelector(".tm-body"); }
@@ -360,7 +360,7 @@ const PMTrade = (() => {
     let giveKey = null;
     PM.versionsOf(packObj, rel).forEach((back, i) => {
       const k = keyOf(rel, back);
-      if (!giveKey && PM.versionCount(packObj, rel, i) > 1 && !their.has(k)) giveKey = k;
+      if (!giveKey && PM.canSpare(back, PM.versionCount(packObj, rel, i)) && !their.has(k)) giveKey = k;
     });
     if (!giveKey) { fail(`You don't have an extra copy of ${esc(cardLabel(packObj.id, rel))} in a version ${esc(name)} is missing.`); return; }
     const rarity = PM.rarityOf(rel);

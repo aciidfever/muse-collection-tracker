@@ -55,7 +55,9 @@ const CM = (() => {
     if (i === 0 && back) n += pc[rel] || 0;   // cards collected before backs were tracked
     return n;
   }
-  const copies = (pc, rel, p) => PM.versionsOf(p, rel).reduce((n, b, i) => n + ownedVersion(pc, rel, b, i), 0);
+  // framed copies count as copies, but are never part of the master set
+  const framedOf = (pc, rel) => (PM.rarityOf(rel) === "rare" || PM.rarityOf(rel) === "legendary") ? (pc[PM.keyOf(rel, PM.FRAME)] || 0) : 0;
+  const copies = (pc, rel, p) => PM.baseVersionsOf(p, rel).reduce((n, b, i) => n + ownedVersion(pc, rel, b, i), 0) + framedOf(pc, rel);
 
   function statsFor(counts, extra) {
     const packs = realPacks();
@@ -67,9 +69,10 @@ const CM = (() => {
       let owned = 0, mOwned = 0, mTotal = 0;
       for (const rel of cards) {
         const tr = PM.rarityOf(rel); if (out.totals[tr] !== undefined) out.totals[tr]++;
-        const vs = PM.versionsOf(p, rel);
+        const vs = PM.baseVersionsOf(p, rel);
         let any = false;
         vs.forEach((b, i) => { const n = ownedVersion(pc, rel, b, i); mTotal++; if (n > 0) { mOwned++; any = true; out.cards += n; } });
+        { const fr = framedOf(pc, rel); if (fr > 0) { any = true; out.cards += fr; } }
         if (any) { owned++; const r = PM.rarityOf(rel); if (out.byRarity[r] !== undefined) out.byRarity[r]++; }
       }
       out.unique += owned; out.uniqueTotal += cards.length;
@@ -158,7 +161,7 @@ const CM = (() => {
     const p = packById(packId); if (!p) return "";
     const { rel } = split(key);
     const r = PM.rarityOf(rel);
-    return `<button type="button" class="coll r-${esc(r)}${opts.cls ? " " + opts.cls : ""}" data-pack="${esc(packId)}" data-rel="${esc(rel)}" title="${esc(PM.cardName(rel, p))}" aria-label="${esc(PM.cardName(rel, p))}"${opts.wanter ? ` data-wu="${esc(opts.wanter.u)}" data-wn="${esc(opts.wanter.n)}"${opts.wanter.m ? ` data-wm="${esc(JSON.stringify(opts.wanter.m))}"` : ""}` : ""}${opts.trader ? ` data-tu="${esc(opts.trader.u)}" data-tn="${esc(opts.trader.n)}" data-tk="${esc(opts.trader.key)}"` : ""}>
+    return `<button type="button" class="coll r-${esc(r)}${String(key).endsWith("||" + PM.FRAME) ? " framed" : ""}${opts.cls ? " " + opts.cls : ""}" data-pack="${esc(packId)}" data-rel="${esc(rel)}" title="${esc(PM.cardName(rel, p))}" aria-label="${esc(PM.cardName(rel, p))}"${opts.wanter ? ` data-wu="${esc(opts.wanter.u)}" data-wn="${esc(opts.wanter.n)}"${opts.wanter.m ? ` data-wm="${esc(JSON.stringify(opts.wanter.m))}"` : ""}` : ""}${opts.trader ? ` data-tu="${esc(opts.trader.u)}" data-tn="${esc(opts.trader.n)}" data-tk="${esc(opts.trader.key)}"` : ""}>
       <img loading="lazy" alt="" src="${esc(PM.fileUrl(p, rel))}">${opts.badge ? `<span class="coll-badge">${esc(opts.badge)}</span>` : ""}</button>`;
   }
   // make wide / square pictures keep their shape, and clicking open the viewer
