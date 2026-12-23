@@ -605,7 +605,7 @@
         <p>View professional photoshoots.</p>
       </div>
 
-      <div class="gallery-grid" id="unassignedGrid">
+      <div class="collection-grid" id="unassignedGrid">
         <div class="gallery-message">Loading photos...</div>
       </div>
 
@@ -943,6 +943,39 @@
       return card;
     }
 
+    // photoshoots use the same boxes as the collections above
+    function createShootCard(photo) {
+      const card = document.createElement("button");
+      card.className = "collection-card";
+      card.type = "button";
+
+      const image = document.createElement("img");
+      image.className = "collection-cover";
+      image.src = photo.image_url;
+      image.alt = photo.caption || "Muse photoshoot";
+      image.loading = "lazy";
+
+      const tag = document.createElement("span");
+      tag.className = "collection-tag";
+      tag.textContent = "PHOTOSHOOT";
+
+      const arrow = document.createElement("span");
+      arrow.className = "collection-arrow";
+      arrow.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>';
+
+      const info = document.createElement("div");
+      info.className = "collection-info";
+
+      const title = document.createElement("h3");
+      title.textContent = photo.caption || "Muse photoshoot";
+
+      info.appendChild(title);
+      card.append(image, info, tag, arrow);
+      card.addEventListener("click", () => openPhoto(photo));
+
+      return card;
+    }
+
     function renderPhotos(container, photos) {
       container.innerHTML = "";
 
@@ -952,7 +985,7 @@
       }
 
       photos.forEach(photo => {
-        container.appendChild(createPhotoCard(photo));
+        container.appendChild(container === unassignedGrid ? createShootCard(photo) : createPhotoCard(photo));
       });
     }
 
