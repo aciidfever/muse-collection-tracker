@@ -323,10 +323,10 @@ const PM = (() => {
   const PM_canSpare = (back, n) => n > (back === FRAME ? 0 : 1);
   const canSpare = (back, n) => n > (back === FRAME ? 0 : 1);
   // chance that a pulled rare/legendary card is framed. For now only the admin can pull them (testing); set FRAME_CHANCE_PUBLIC (0.05 = 5%) to open it up to everyone.
-  const FRAME_CHANCE_ADMIN = 0.15, FRAME_CHANCE_PUBLIC = 0.05, FRAME_ADMIN_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
+  const FRAME_CHANCE_ADMIN = 0.15, FRAME_CHANCE_PUBLIC = 0.05, FRAME_CHANCE_BOOST = 0.15, FRAME_BOOST_ENDS = Date.UTC(2026, 11, 24, 4, 45, 0),  /* 15% for everyone until Dec 23, 10:45 PM CST, then back to 5% */ FRAME_ADMIN_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
   // limited edition: can only be pulled until Dec 31, 2026 at 12:59 PM CST (that is 18:59 UTC). Cards already pulled stay forever.
   const FRAME_ENDS = Date.UTC(2026, 11, 31, 18, 59, 0);
-  const frameChance = () => Date.now() >= FRAME_ENDS ? 0 : (window.Clerk && window.Clerk.user && window.Clerk.user.id === FRAME_ADMIN_ID) ? FRAME_CHANCE_ADMIN : FRAME_CHANCE_PUBLIC;
+  const frameChance = () => Date.now() >= FRAME_ENDS ? 0 : (window.Clerk && window.Clerk.user && window.Clerk.user.id === FRAME_ADMIN_ID) ? FRAME_CHANCE_ADMIN : (Date.now() < FRAME_BOOST_ENDS ? FRAME_CHANCE_BOOST : FRAME_CHANCE_PUBLIC);
   const hasFramed = (p, rel) => framable(rel) && (((counts[p.id] || {})[keyOf(rel, FRAME)] || 0) > 0);
   // the framed version only shows in the list once you have pulled it
   const versionsOf = (p, rel) => {
