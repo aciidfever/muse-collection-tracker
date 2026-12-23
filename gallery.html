@@ -161,56 +161,125 @@
       font-size: 14px;
     }
 
+    /* collections: same look as the boxes on the home page */
     .collection-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 22px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
     }
 
     .collection-card {
-      display: block;
+      position: relative;
+      display: flex;
+      flex-direction: column;
       text-align: left;
-      padding: 0;
-      border: 1px solid #292929;
+      min-height: 250px;
+      padding: 70px 14px 16px;
+      border: 1px solid var(--border-color, #292929);
       border-radius: 14px;
       overflow: hidden;
-      background: #111;
+      background: linear-gradient(160deg, #181818 0%, #0c0c0c 70%);
       color: white;
       cursor: pointer;
-      transition: .25s ease;
+      transition: transform .25s, border-color .25s, box-shadow .25s;
       font: inherit;
     }
 
+    .collection-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .25s;
+      background: radial-gradient(circle at 85% 0%, rgba(227, 59, 72, .28), transparent 60%);
+    }
+
     .collection-card:hover {
-      transform: translateY(-5px);
-      border-color: #a51d29;
+      transform: translateY(-6px);
+      border-color: var(--red-glow, #e33b48);
+      box-shadow: 0 14px 36px rgba(227, 59, 72, .18);
+    }
+
+    .collection-card:hover::before { opacity: 1; }
+
+    .collection-tag {
+      position: absolute;
+      left: 14px;
+      top: 18px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--red-glow, #e33b48);
+      border: 1px solid rgba(227, 59, 72, .5);
+      border-radius: 999px;
+      padding: 5px 10px;
+      white-space: nowrap;
+    }
+
+    .collection-arrow {
+      position: absolute;
+      right: 14px;
+      top: 14px;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: #fff;
+      background: rgba(227, 59, 72, .12);
+      transition: background .25s, color .25s, transform .25s;
+    }
+
+    .collection-arrow svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .collection-card:hover .collection-arrow {
+      background: var(--red-glow, #e33b48);
+      transform: rotate(45deg);
+    }
+
+    .collection-cover,
+    .collection-placeholder {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      margin-bottom: 14px;
     }
 
     .collection-cover {
-      width: 100%;
-      height: 230px;
-      display: block;
       object-fit: cover;
       background: #1b1b1b;
     }
 
     .collection-placeholder {
-      height: 230px;
       display: flex;
       align-items: center;
       justify-content: center;
       background: linear-gradient(135deg, #191919, #360a10);
       color: #aaa;
-      font-size: 42px;
+      font-size: 36px;
     }
 
     .collection-info {
-      padding: 19px;
+      padding: 0;
     }
 
     .collection-info h3 {
-      font-size: 18px;
-      margin: 0 0 8px;
+      font-family: "Playfair Display", serif;
+      font-size: 19px;
+      margin: 0 0 6px;
+      color: var(--text-primary, #fff);
     }
 
     .collection-info p {
@@ -218,12 +287,8 @@
     }
 
     .collection-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: #d66b73;
+      color: var(--text-secondary, #aaa);
       font-size: 12px;
-      font-weight: 700;
     }
 
     .gallery-toolbar {
@@ -422,9 +487,30 @@
         padding: 50px 5%;
       }
 
-      .collection-grid,
       .gallery-grid {
         grid-template-columns: 1fr;
+      }
+
+      .collection-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .collection-card {
+        min-height: 210px;
+        padding: 64px 12px 14px;
+      }
+
+      .collection-tag {
+        left: 12px;
+        letter-spacing: 1.5px;
+        padding: 5px 8px;
+      }
+
+      .collection-arrow {
+        right: 10px;
+        width: 28px;
+        height: 28px;
       }
 
       .gallery-photo img {
@@ -443,6 +529,13 @@
     body.under-construction .gallery-construction { display: block; text-align: center; padding: 70px 20px; color: var(--text-secondary); }
     .gallery-construction h2 { font-family: "Playfair Display", serif; color: var(--text-primary); }
   </style>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#050505">
+  <link rel="apple-touch-icon" href="/images/app/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Muse Archive">
+  <script src="/push.js?v=1" defer></script>
   <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
 </head>
 
@@ -638,7 +731,7 @@
       });
     }
 
-    function createCollectionCard(collection) {
+    function createCollectionCard(collection, index = 0) {
       const card = document.createElement("button");
       card.className = "collection-card";
       card.type = "button";
@@ -656,6 +749,14 @@
         placeholder.textContent = "♪";
         card.appendChild(placeholder);
       }
+
+      const tag = document.createElement("span");
+      tag.className = "collection-tag";
+      tag.textContent = (currentCollection ? "ALBUM " : "COLLECTION ") + String(index + 1).padStart(2, "0");
+
+      const arrow = document.createElement("span");
+      arrow.className = "collection-arrow";
+      arrow.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>';
 
       const info = document.createElement("div");
       info.className = "collection-info";
@@ -679,12 +780,9 @@
           (photoCount === 1 ? " PHOTO" : " PHOTOS");
       }
 
-      const arrow = document.createElement("span");
-      arrow.textContent = "VIEW COLLECTION ↗";
-
-      footer.append(count, arrow);
+      footer.append(count);
       info.append(title, footer);
-      card.appendChild(info);
+      card.append(info, tag, arrow);
 
       card.addEventListener("click", () => openCollection(collection));
 
@@ -704,8 +802,8 @@
         return;
       }
 
-      collections.forEach(collection => {
-        collectionGrid.appendChild(createCollectionCard(collection));
+      collections.forEach((collection, index) => {
+        collectionGrid.appendChild(createCollectionCard(collection, index));
       });
     }
 
