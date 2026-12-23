@@ -810,13 +810,47 @@
           "Stickers/Butterflies 2 Front.png",
           "Stickers/Spaceship Front.png",
           "Stickers/Shadow Front.png"
+        ],
+        "lyrics": [
+          "Lyrics/Absolution - Intro.jpg",
+          "Lyrics/Absolution Demos - Intro.jpg",
+          "Lyrics/Absolution - Hysteria.jpg",
+          "Lyrics/Absolution Demos - Hysteria.jpg",
+          "Lyrics/Absolution - Apocalypse Please.jpg",
+          "Lyrics/Absolution Demos - Apocalypse Please.jpg",
+          "Lyrics/Absolution - Time is Running Out.jpg",
+          "Lyrics/Absolution Demos - Time is Running Out.jpg",
+          "Lyrics/Absolution - Sing for Absolution.jpg",
+          "Lyrics/Absolution Demos - Sing for Absolution.jpg",
+          "Lyrics/Absolution - Stockholm Syndrome.jpg",
+          "Lyrics/Absolution Demos - Stockholm Syndrome.jpg",
+          "Lyrics/Absolution - Falling Away with You.jpg",
+          "Lyrics/Absolution Demos - Falling Away with You.jpg",
+          "Lyrics/Absolution - Interlude.jpg",
+          "Lyrics/Absolution Demos - Interlude.jpg"
         ]
       },
       "stickerBacks": {
         "Stickers/Butterflies 1 Front.png": "Stickers/Butterflies 1 Back.png",
         "Stickers/Butterflies 2 Front.png": "Stickers/Butterflies 2 Back.png",
         "Stickers/Spaceship Front.png": "Stickers/Spaceship Back.png",
-        "Stickers/Shadow Front.png": "Stickers/Shadow Back.png"
+        "Stickers/Shadow Front.png": "Stickers/Shadow Back.png",
+        "Lyrics/Absolution - Intro.jpg": "Lyrics/Absolution Back.jpg",
+        "Lyrics/Absolution Demos - Intro.jpg": "Lyrics/Absolution Demos Back.jpg",
+        "Lyrics/Absolution - Hysteria.jpg": "Lyrics/Absolution Back.jpg",
+        "Lyrics/Absolution Demos - Hysteria.jpg": "Lyrics/Absolution Demos Back.jpg",
+        "Lyrics/Absolution - Apocalypse Please.jpg": "Lyrics/Absolution Back.jpg",
+        "Lyrics/Absolution Demos - Apocalypse Please.jpg": "Lyrics/Absolution Demos Back.jpg",
+        "Lyrics/Absolution - Time is Running Out.jpg": "Lyrics/Absolution Back.jpg",
+        "Lyrics/Absolution Demos - Time is Running Out.jpg": "Lyrics/Absolution Demos Back.jpg",
+        "Lyrics/Absolution - Sing for Absolution.jpg": "Lyrics/Absolution Back.jpg",
+        "Lyrics/Absolution Demos - Sing for Absolution.jpg": "Lyrics/Absolution Demos Back.jpg",
+        "Lyrics/Absolution - Stockholm Syndrome.jpg": "Lyrics/Absolution Back.jpg",
+        "Lyrics/Absolution Demos - Stockholm Syndrome.jpg": "Lyrics/Absolution Demos Back.jpg",
+        "Lyrics/Absolution - Falling Away with You.jpg": "Lyrics/Absolution Back.jpg",
+        "Lyrics/Absolution Demos - Falling Away with You.jpg": "Lyrics/Absolution Demos Back.jpg",
+        "Lyrics/Absolution - Interlude.jpg": "Lyrics/Absolution Back.jpg",
+        "Lyrics/Absolution Demos - Interlude.jpg": "Lyrics/Absolution Demos Back.jpg"
       },
       "names": {
         "Common/Card_4.jpg": "Muse I",
@@ -896,7 +930,23 @@
         "Stickers/Butterflies 1 Front.png": "Butterfly Cloud",
         "Stickers/Butterflies 2 Front.png": "Butterflies And",
         "Stickers/Spaceship Front.png": "Spaceship",
-        "Stickers/Shadow Front.png": "Shadow"
+        "Stickers/Shadow Front.png": "Shadow",
+        "Lyrics/Absolution - Intro.jpg": "Intro",
+        "Lyrics/Absolution Demos - Intro.jpg": "Intro (Demo)",
+        "Lyrics/Absolution - Hysteria.jpg": "Hysteria",
+        "Lyrics/Absolution Demos - Hysteria.jpg": "Hysteria (Demo)",
+        "Lyrics/Absolution - Apocalypse Please.jpg": "Apocalypse Please",
+        "Lyrics/Absolution Demos - Apocalypse Please.jpg": "Apocalypse Please (Demo)",
+        "Lyrics/Absolution - Time is Running Out.jpg": "Time is Running Out",
+        "Lyrics/Absolution Demos - Time is Running Out.jpg": "Time is Running Out (Demo)",
+        "Lyrics/Absolution - Sing for Absolution.jpg": "Sing for Absolution",
+        "Lyrics/Absolution Demos - Sing for Absolution.jpg": "Sing for Absolution (Demo)",
+        "Lyrics/Absolution - Stockholm Syndrome.jpg": "Stockholm Syndrome",
+        "Lyrics/Absolution Demos - Stockholm Syndrome.jpg": "Stockholm Syndrome (Demo)",
+        "Lyrics/Absolution - Falling Away with You.jpg": "Falling Away with You",
+        "Lyrics/Absolution Demos - Falling Away with You.jpg": "Falling Away with You (Demo)",
+        "Lyrics/Absolution - Interlude.jpg": "Interlude",
+        "Lyrics/Absolution Demos - Interlude.jpg": "Interlude (Demo)"
       }
     },
     {
