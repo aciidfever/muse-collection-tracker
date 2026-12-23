@@ -799,7 +799,13 @@
       }
 
       footer.append(count);
-      info.append(title, footer);
+      // a collection that is just a year already shows it in the tag, so the title is not repeated
+      card.setAttribute("aria-label", collection.title);
+      if (/^\s*(19|20)\d{2}\s*$/.test(String(collection.title || ""))) {
+        info.append(footer);
+      } else {
+        info.append(title, footer);
+      }
       card.append(info, tag, arrow);
 
       card.addEventListener("click", () => openCollection(collection));

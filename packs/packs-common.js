@@ -447,7 +447,7 @@ const PM = (() => {
     const okCount = allowedVersions().length;
     viewer.querySelector("#cvNav").style.visibility = okCount > 1 && !vtrader ? "visible" : "hidden";
     viewer.querySelector("#cvVer").textContent = back === FRAME ? FRAME_NAME : total > 1 ? `Version ${vi + 1} of ${total}` : "";
-    card.classList.toggle("framed", back === FRAME && !card.classList.contains("wide") && !card.classList.contains("sq"));
+    card.classList.toggle("framed", back === FRAME && !card.classList.contains("sq"));
     const n = versionCount(p, rel, vi);
     viewer.querySelector(".cv-you").textContent = n ? (n > 1 ? `You own ${n} of this version` : "You own this version") : "You don't own this version yet";
     const actions = viewer.querySelector(".cv-actions");
@@ -640,6 +640,8 @@ const PM = (() => {
     .coll.wide { aspect-ratio: 7 / 5; }
     .coll.framed .coll-badge, .coll.framed .coll-heart, .coll.framed .coll-back { z-index: 3; }
     .coll.framed.picked::after { z-index: 4; }
+    /* sideways cards get the sideways frame, turned to lie flat on the card */
+    .coll.framed.wide::before { z-index: 1; content: ""; position: absolute; inset: auto; width: 71.4286%; height: 140%; left: 14.2857%; top: -20%; transform: rotate(90deg); border-radius: 6px; pointer-events: none; background: url(/images/card-frames/candy-sideways.gif) center / 100% 100% no-repeat; }
     .coll.framed:not(.wide):not(.sq)::before { z-index: 1; content: ""; position: absolute; inset: 0; border-radius: 6px; pointer-events: none; background: url(/images/card-frames/candy.gif) center / 100% 100% no-repeat; }
     .coll.sq { aspect-ratio: 1 / 1; }
     .coll img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 6px; }
@@ -680,6 +682,10 @@ const PM = (() => {
     .cv-card.framed .cv-front::after {
       content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
       background: url(/images/card-frames/candy.gif) center / 100% 100% no-repeat;
+    }
+    .cv-card.framed.wide .cv-front::after {
+      inset: auto; width: 71.4286%; height: 140%; left: 14.2857%; top: -20%; transform: rotate(90deg);
+      background-image: url(/images/card-frames/candy-sideways.gif);
     }
 
     .cv-backart { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; transform: translate(-50%, -50%); background: center / cover no-repeat; }

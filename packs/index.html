@@ -229,6 +229,12 @@
       content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
       background: url(/images/card-frames/candy.gif) center / 100% 100% no-repeat;
     }
+    .mini.framed.wide::after {
+      inset: auto; width: 71.4286%; height: 140%; left: 14.2857%; top: -20%; transform: rotate(90deg);
+      background-image: url(/images/card-frames/candy-sideways.gif);
+    }
+    /* a sideways card is laid out upright in the card first, then the whole card turns, so it uses the same upright frame */
+    .card-wrap.framed .face.front.sw::after { background-image: url(/images/card-frames/candy-sideways.gif); }
     .mini.wide { aspect-ratio: 7 / 5; }
     .mini.sq { aspect-ratio: 1 / 1; }
     .mini.r-rare { box-shadow: 0 0 12px rgba(74,144,226,.5); }
@@ -380,7 +386,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=54"></script>
+<script src="/packs/packs-common.js?v=55"></script>
 <script>
 /* =====================================================
    SETTINGS
@@ -570,7 +576,7 @@ function showCard() {
   Promise.all([isWide(card.image), isSquare(card.image)]).then(([wide, sq]) => {
     if (myId !== renderId) return;
     card.wide = wide; card.sq = sq;
-    if (card.frameRoll && !wide && !sq && !card.framed) {
+    if (card.frameRoll && !sq && !card.framed) {
       // this pull is the framed version of the card: its own extra version
       card.framed = true; card.backRel = PM.FRAME; card.back = card.frameBack;
       card.isNew = !PM.versionOwned(current, card.rel, PM.FRAME);
