@@ -55,8 +55,8 @@ body.under-construction .home-construction {
   content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
   background: radial-gradient(circle at 85% 0%, rgba(227, 59, 72, .28), transparent 60%);
 }
-.categories-section .category-card:hover { transform: translateY(-6px); border-color: var(--red-glow); box-shadow: 0 14px 36px rgba(227, 59, 72, .18); }
-.categories-section .category-card:hover::before { opacity: 1; }
+@media (hover: hover) { .categories-section .category-card:hover { transform: translateY(-6px); border-color: var(--red-glow); box-shadow: 0 14px 36px rgba(227, 59, 72, .18); } }
+@media (hover: hover) { .categories-section .category-card:hover::before { opacity: 1; } }
 .categories-section .category-number {
   position: absolute; left: 24px; top: 24px;
   font-size: 10px; font-weight: 700; letter-spacing: 2.5px; color: var(--red-glow);
@@ -77,7 +77,7 @@ body.under-construction .home-construction {
   border-radius: 50%; color: #fff; background: rgba(227, 59, 72, .12); transition: background .25s, color .25s, transform .25s;
 }
 .categories-section .category-arrow svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.categories-section .category-card:hover .category-arrow { background: var(--red-glow); color: #fff; transform: rotate(45deg); }
+@media (hover: hover) { .categories-section .category-card:hover .category-arrow { background: var(--red-glow); color: #fff; transform: rotate(45deg); } }
 @media (max-width: 900px) { .categories-section .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) {
   .categories-section .category-card { min-height: 210px; padding: 64px 18px 18px; }
@@ -97,14 +97,14 @@ body.under-construction .home-construction {
 .feed-empty { color: var(--text-secondary); font-size: 14px; }
 .musers-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .muser-card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 10px; background: linear-gradient(160deg, #181818, #0c0c0c); border: 1px solid var(--border-color); border-radius: 14px; text-decoration: none; color: var(--text-primary); text-align: center; transition: transform .25s, border-color .25s; min-width: 0; }
-.muser-card:hover { transform: translateY(-4px); border-color: var(--red-glow); }
+@media (hover: hover) { .muser-card:hover { transform: translateY(-4px); border-color: var(--red-glow); } }
 .muser-card img, .muser-initial { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: var(--bg-secondary); border: 2px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--text-secondary); }
 .muser-card img[class*="frame-"] { border: 0 !important; padding: 2px !important; margin: -2px !important; box-sizing: content-box !important; width: 64px; height: 64px; box-shadow: none; }
 @media (min-width: 701px) { .muser-card img[class*="frame-"] { padding: 3px !important; margin: -3px !important; } }
 .muser-name { font-size: 13px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .merch-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .merch-card { display: block; text-decoration: none; color: var(--text-primary); background: linear-gradient(160deg, #181818, #0c0c0c); border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden; transition: transform .25s, border-color .25s; min-width: 0; }
-.merch-card:hover { transform: translateY(-4px); border-color: var(--red-glow); }
+@media (hover: hover) { .merch-card:hover { transform: translateY(-4px); border-color: var(--red-glow); } }
 .merch-card .merch-img { aspect-ratio: 1 / 1; background: #0a0a0a; display: flex; align-items: center; justify-content: center; }
 .merch-card img { width: 100%; height: 100%; object-fit: cover; }
 .merch-card .merch-info { padding: 12px 14px 14px; }
@@ -112,7 +112,7 @@ body.under-construction .home-construction {
 .merch-card .merch-cat { font-size: 11px; color: var(--red-glow); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4px; }
 .daily-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .daily-row a { display: block; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; border: 1px solid var(--border-color); background: #0a0a0a; transition: transform .25s, border-color .25s; }
-.daily-row a:hover { transform: translateY(-4px); border-color: var(--red-glow); }
+@media (hover: hover) { .daily-row a:hover { transform: translateY(-4px); border-color: var(--red-glow); } }
 .daily-row img { width: 100%; height: 100%; object-fit: cover; display: block; }
 @media (max-width: 700px) {
   .feed-title { font-size: 24px; }
