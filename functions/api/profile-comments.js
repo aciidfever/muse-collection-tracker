@@ -1,3 +1,4 @@
+import { notifyUser } from "../lib/push.js";
 import { adminFlag } from "./admin-view.js";
 
 const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
@@ -92,6 +93,14 @@ async function getPublicProfile(env, username, request) {
     WHERE username = ?
     AND (is_public = 1 OR ? = 1)
   `).bind(username, isAdmin).first();
+}
+
+
+async function whoIs(env, userId) {
+  try {
+    const r = await env.DB.prepare(`SELECT username, display_name FROM user_profiles WHERE user_id = ?`).bind(userId).first();
+    return r ? (r.display_name || r.username) : "Someone";
+  } catch (e) { return "Someone"; }
 }
 
 // LOAD COMMENTS
@@ -223,6 +232,10 @@ export async function onRequestPost({ request, env }) {
       userId,
       comment.trim()
     ).run();
+
+    if (profile.user_id !== userId) {
+      await notifyUser(env, profile.user_id, { title: "New comment", body: `${await whoIs(env, userId)} commented on your profile.`, url: "/dashboard-v2.html" });
+    }
 
     return Response.json({
       success: true,

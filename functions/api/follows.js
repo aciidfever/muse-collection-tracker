@@ -1,3 +1,4 @@
+import { notifyUser } from "../lib/push.js";
 import { adminFlag } from "./admin-view.js";
 
 const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
@@ -119,6 +120,14 @@ function errorResponse(error) {
     },
     { status }
   );
+}
+
+
+async function whoIs(env, userId) {
+  try {
+    const r = await env.DB.prepare(`SELECT username, display_name FROM user_profiles WHERE user_id = ?`).bind(userId).first();
+    return r ? (r.display_name || r.username) : "Someone";
+  } catch (e) { return "Someone"; }
 }
 
 // CHECK FOLLOW STATUS, DASHBOARD COUNTS, AND MEMBER LISTS
@@ -339,13 +348,17 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    await env.DB.prepare(`
+    const added = await env.DB.prepare(`
       INSERT OR IGNORE INTO user_follows (
         follower_id,
         following_id
       )
       VALUES (?, ?)
     `).bind(currentUserId, member.user_id).run();
+
+    if (added?.meta?.changes > 0) {
+      await notifyUser(env, member.user_id, { title: "New follower", body: `${await whoIs(env, currentUserId)} started following you.`, url: "/dashboard-v2.html" });
+    }
 
     return Response.json({
       success: true,

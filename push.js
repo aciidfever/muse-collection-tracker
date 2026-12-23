@@ -60,5 +60,29 @@ const MusePush = (() => {
       mount(el);
     };
   }
+  // Home page: when a signed-in person hasn't turned notifications on yet, show a small banner at the bottom
+  async function promptBanner() {
+    try { if (localStorage.getItem("mpDismissed") > Date.now() - 3 * 86400000) return; } catch (e) {}
+    for (let i = 0; i < 40 && !(window.Clerk && Clerk.session); i++) await new Promise(r => setTimeout(r, 300));
+    if (!(window.Clerk && Clerk.session)) return;
+    if (supported) {
+      if (Notification.permission === "denied") return;
+      try { const sub = await currentSub(); if (sub) { const d = await api("GET", null, "?endpoint=" + encodeURIComponent(sub.endpoint)); if (d.subscribed) return; } } catch (e) {}
+    } else if (!(isIOS && !standalone)) return;
+    const bar = document.createElement("div");
+    bar.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:9999;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));background:rgba(5,5,5,.96);border-top:1px solid #A51D29;color:#fff;font-family:inherit;";
+    bar.innerHTML = '<div id="mpBannerSlot"></div><div style="text-align:center;margin-top:8px"><button type="button" id="mpBannerClose" style="background:none;border:0;color:#999;font:inherit;font-size:13px;cursor:pointer;text-decoration:underline">Not now</button></div>';
+    document.body.appendChild(bar);
+    const close = () => { try { localStorage.setItem("mpDismissed", String(Date.now())); } catch (e) {} bar.remove(); };
+    bar.querySelector("#mpBannerClose").onclick = close;
+    const slot = bar.querySelector("#mpBannerSlot");
+    await mount(slot);
+    if (slot.querySelector("#mpTest")) { slot.querySelector("#mpTest").parentElement.querySelector("b").textContent = "Notifications are on"; setTimeout(() => bar.remove(), 3500); }
+    new MutationObserver(() => { if (slot.querySelector("#mpTest")) setTimeout(() => bar.remove(), 3500); }).observe(slot, { childList: true });
+  }
+  if (/^\/(index\.html)?$/.test(location.pathname)) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", promptBanner); else promptBanner();
+  }
+
   return { mount, supported };
 })();
