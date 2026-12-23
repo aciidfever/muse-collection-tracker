@@ -1,3 +1,5 @@
+import { notifyUser } from "../lib/push.js";
+
 // Gifting, trading and trade-ins for the Muse card packs.
 // Works on the same user_pack_cards table as card-packs.js.
 //
@@ -146,6 +148,14 @@ async function normalize(env, userId, manifest) {
   if (statements.length) await env.DB.batch(statements);
 }
 
+// "Dominic" - how someone is named in a notification
+async function nameOf(env, userId) {
+  try {
+    const r = await env.DB.prepare(`SELECT username, display_name FROM user_profiles WHERE user_id = ?`).bind(userId).first();
+    return r ? (r.display_name || r.username) : "Someone";
+  } catch (e) { return "Someone"; }
+}
+
 async function findMember(env, username) {
   const name = String(username || "").trim().replace(/^@/, "");
   if (!name) throw new HttpError("Enter a username.");
@@ -207,6 +217,7 @@ async function doGift(env, userId, body) {
   }
 
   const after = await giftsLeft(env, userId);
+  await notifyUser(env, member.user_id, { title: "You got a gift!", body: `${await nameOf(env, userId)} gifted you a card.`, url: "/packs/binder.html" });
   return { gifted: { pack, card, to: member.username }, giftsLeft: after.left, nextGiftAt: after.nextAt };
 }
 
@@ -312,6 +323,7 @@ async function doPropose(env, userId, body, manifest) {
     INSERT INTO card_trades (from_user, to_user, give_pack, give_card, want_pack, want_card)
     VALUES (?, ?, ?, ?, ?, ?)
   `).bind(userId, member.user_id, givePack, giveCard_, wantPack, wantCard).run();
+  await notifyUser(env, member.user_id, { title: "New trade offer", body: `${await nameOf(env, userId)} sent you a trade offer.`, url: "/packs/binder.html" });
   return { sentTo: member.username };
 }
 
@@ -367,6 +379,7 @@ async function doAccept(env, userId, body) {
     })).run();
   } catch (e) { /* the community tables may not exist yet */ }
 
+  await notifyUser(env, trade.from_user, { title: "Trade accepted!", body: `${await nameOf(env, userId)} accepted your trade offer.`, url: "/packs/binder.html" });
   return { traded: { got: { pack: trade.give_pack, card: trade.give_card }, gave: { pack: trade.want_pack, card: trade.want_card } } };
 }
 
