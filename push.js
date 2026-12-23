@@ -63,7 +63,9 @@ const MusePush = (() => {
   async function promptBanner() {
     try { if (localStorage.getItem("mpDismissed") > Date.now() - 3 * 86400000) return; } catch (e) {}
     // phone or tablet in a normal browser tab: explain that notifications need the Home Screen app
-    const needInstall = (isIOS || /android/i.test(ua)) && !standalone;
+    const mobile = isIOS || /android/i.test(ua);
+    if (!mobile) return; // no popup on desktop
+    const needInstall = !standalone;
     if (!needInstall) {
       for (let i = 0; i < 40 && !(window.Clerk && Clerk.session); i++) await new Promise(r => setTimeout(r, 300));
       if (!(window.Clerk && Clerk.session)) return;
