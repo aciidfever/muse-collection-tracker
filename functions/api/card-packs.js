@@ -197,7 +197,7 @@ export async function onRequestPost({ request, env }) {
         `).bind(userId).first())?.n || 0;
         // framed cards, finished sets and master sets are rare, so they are always recorded; the hourly cap is only for legendary/sticker spam
         const rare = events.filter(e => e.type === "framed" || e.type === "set" || e.type === "master");
-        const list = recent < 50 ? [...rare, ...events.filter(e => !rare.includes(e))].slice(0, 3) : rare.slice(0, 3);
+        const list = recent < 25 ? [...rare, ...events.filter(e => !rare.includes(e))].slice(0, 3) : rare.slice(0, 3);
         if (list.length) {
           await env.DB.batch(list.map(e => env.DB.prepare(`
             INSERT INTO card_activity (user_id, type, pack_id, card_id) VALUES (?, ?, ?, ?)
