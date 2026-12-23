@@ -51,7 +51,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=46"></script>
+<script src="/packs/packs-common.js?v=49"></script>
 <script src="/packs/community-common.js?v=12"></script>
 <script src="/packs/trading.js?v=17"></script>
 <script>
@@ -181,7 +181,7 @@ function drawTab() {
       let text;
       if (it.type === "master") text = `Completed the <span class="cm-tag-leg">master set</span> of <b>${pk}</b>`;
       else if (it.type === "set") text = `Completed the <span class="cm-tag-leg">set</span> of <b>${pk}</b>`;
-      else if (it.type === "framed") text = `Pulled a <span class="cm-tag-leg">framed card</span>: ${card} <small>${pk}</small>`;
+      else if (it.type === "framed") text = `Pulled a <span class="cm-tag-leg">${esc(PM.FRAME_NAME)}</span> card: ${card} <small>${pk}</small>`;
       else if (it.type === "legendary") text = `Pulled a <span class="cm-tag-leg">Legendary</span>: ${card} <small>${pk}</small>`;
       else if (it.type === "sticker") text = `Pulled a <span class="cm-tag-stk">sticker</span>: ${card} <small>${pk}</small>`;
       else {

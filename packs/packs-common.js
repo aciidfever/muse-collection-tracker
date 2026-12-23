@@ -6,6 +6,7 @@ const PM = (() => {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   // a framed copy of a rare/legendary card is its own extra version; its back picture is the pack's first back
   const FRAME = "frame:candy";
+  const FRAME_NAME = "Christmas 2026";   // what players see for the framed version
   const fileUrl = (p, rel) => { if (rel === FRAME) rel = (p.backs && p.backs[0]) || rel; return "/packs/" + [p.id, ...rel.split("/")].map(encodeURIComponent).join("/"); };
   const cardName = (rel, p) => (p && p.names && p.names[rel]) || rel.split("/").pop().replace(/\.[^.]+$/, "").replace(/ front$/i, "");
   const rarityOf = rel => { const r = rel.split("/")[0].toLowerCase(); return r === "stickers" ? "sticker" : r; };
@@ -322,8 +323,10 @@ const PM = (() => {
   const PM_canSpare = (back, n) => n > (back === FRAME ? 0 : 1);
   const canSpare = (back, n) => n > (back === FRAME ? 0 : 1);
   // chance that a pulled rare/legendary card is framed. For now only the admin can pull them (testing); set FRAME_CHANCE_PUBLIC (0.05 = 5%) to open it up to everyone.
-  const FRAME_CHANCE_ADMIN = 0.25, FRAME_CHANCE_PUBLIC = 0, FRAME_ADMIN_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
-  const frameChance = () => (window.Clerk && window.Clerk.user && window.Clerk.user.id === FRAME_ADMIN_ID) ? FRAME_CHANCE_ADMIN : FRAME_CHANCE_PUBLIC;
+  const FRAME_CHANCE_ADMIN = 0.25, FRAME_CHANCE_PUBLIC = 0.05, FRAME_ADMIN_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
+  // limited edition: can only be pulled until Dec 31, 2026 at 12:59 PM CST (that is 18:59 UTC). Cards already pulled stay forever.
+  const FRAME_ENDS = Date.UTC(2026, 11, 31, 18, 59, 0);
+  const frameChance = () => Date.now() >= FRAME_ENDS ? 0 : (window.Clerk && window.Clerk.user && window.Clerk.user.id === FRAME_ADMIN_ID) ? FRAME_CHANCE_ADMIN : FRAME_CHANCE_PUBLIC;
   const hasFramed = (p, rel) => framable(rel) && (((counts[p.id] || {})[keyOf(rel, FRAME)] || 0) > 0);
   // the framed version only shows in the list once you have pulled it
   const versionsOf = (p, rel) => {
@@ -443,7 +446,7 @@ const PM = (() => {
     const total = versionsOf(p, rel).length;
     const okCount = allowedVersions().length;
     viewer.querySelector("#cvNav").style.visibility = okCount > 1 && !vtrader ? "visible" : "hidden";
-    viewer.querySelector("#cvVer").textContent = back === FRAME ? "Framed version" : total > 1 ? `Version ${vi + 1} of ${total}` : "";
+    viewer.querySelector("#cvVer").textContent = back === FRAME ? FRAME_NAME : total > 1 ? `Version ${vi + 1} of ${total}` : "";
     card.classList.toggle("framed", back === FRAME && !card.classList.contains("wide") && !card.classList.contains("sq"));
     const n = versionCount(p, rel, vi);
     viewer.querySelector(".cv-you").textContent = n ? (n > 1 ? `You own ${n} of this version` : "You own this version") : "You don't own this version yet";
@@ -773,7 +776,7 @@ const PM = (() => {
 
   const versionOwned = (p, rel, back) => { const i = versionsOf(p, rel).indexOf(back || null); return i >= 0 && versionCount(p, rel, i) > 0; };
 
-  return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, baseVersionsOf, hasFramed, FRAME, frameChance, canSpare, versionCount, versionOwned, wishedRels, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard, hasExtra, addOpened, openedCount, paintHearts, isWished, toggleWish, loadWish, scrollTabTo, updateTabDot, navFrom };
+  return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, baseVersionsOf, hasFramed, FRAME, FRAME_NAME, frameChance, canSpare, versionCount, versionOwned, wishedRels, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard, hasExtra, addOpened, openedCount, paintHearts, isWished, toggleWish, loadWish, scrollTabTo, updateTabDot, navFrom };
 })();
 
 /* shows member avatar frames */
