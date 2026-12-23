@@ -229,10 +229,7 @@
       content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
       background: url(/images/card-frames/candy.gif) center / 100% 100% no-repeat;
     }
-    .mini.framed.wide::after {
-      inset: auto; width: 71.4286%; height: 140%; left: 14.2857%; top: -20%; transform: rotate(90deg);
-      background-image: url(/images/card-frames/candy-sideways.gif);
-    }
+    .mini.framed.wide::after { background-image: url(/images/card-frames/candy-wide.gif); }
     /* a sideways card is laid out upright in the card first, then the whole card turns, so it uses the same upright frame */
     .card-wrap.framed .face.front.sw::after { background-image: url(/images/card-frames/candy-sideways.gif); }
     .mini.wide { aspect-ratio: 7 / 5; }
@@ -393,7 +390,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=58"></script>
+<script src="/packs/packs-common.js?v=59"></script>
 <script>
 /* =====================================================
    SETTINGS

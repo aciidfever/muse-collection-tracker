@@ -646,8 +646,9 @@ const PM = (() => {
     .coll.framed .coll-badge, .coll.framed .coll-heart, .coll.framed .coll-back { z-index: 3; }
     .coll.framed.picked::after { z-index: 4; }
     /* sideways cards get the sideways frame, turned to lie flat on the card */
-    .coll.framed.wide::before { z-index: 1; content: ""; position: absolute; inset: auto; width: calc(71.4286% + .8571px); height: calc(140% + 3.6px); left: calc(14.2857% - .4286px); top: calc(-20% - 1.8px); transform: rotate(90deg); border-radius: 6px; pointer-events: none; background: url(/images/card-frames/candy-sideways.gif) center / 100% 100% no-repeat; }
-    /* the image is taken out of the flow so a sideways tile is always exactly 7:5, which the frame above is sized for */
+    /* sideways cards use a sideways frame picture that is already lying flat, so it fits the same way the upright one does */
+    .coll.framed.wide::before { z-index: 1; content: ""; position: absolute; inset: 0; border-radius: 6px; pointer-events: none; background: url(/images/card-frames/candy-wide.gif) center / 100% 100% no-repeat; }
+    /* the image is taken out of the flow so a sideways tile is always exactly 7:5 */
     .coll.wide img { position: absolute; inset: 0; }
     .coll.framed:not(.wide):not(.sq)::before { z-index: 1; content: ""; position: absolute; inset: 0; border-radius: 6px; pointer-events: none; background: url(/images/card-frames/candy.gif) center / 100% 100% no-repeat; }
     .coll.sq { aspect-ratio: 1 / 1; }
@@ -690,14 +691,7 @@ const PM = (() => {
       content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
       background: url(/images/card-frames/candy.gif) center / 100% 100% no-repeat;
     }
-    .cv-card.framed.wide .cv-front::after {
-      inset: auto; width: calc(71.4286% - 1.1429px); height: calc(140% + 1.6px); left: calc(14.2857% + .5714px); top: calc(-20% - .8px); transform: rotate(90deg);
-      background-image: url(/images/card-frames/candy-sideways.gif);
-    }
-    @supports (width: 1cqw) {
-      .cv-card.framed.wide .cv-front { container-type: size; }
-      .cv-card.framed.wide .cv-front::after { width: 100cqh; height: 100cqw; left: calc(50% - 50cqh); top: calc(50% - 50cqw); }
-    }
+    .cv-card.framed.wide .cv-front::after { background-image: url(/images/card-frames/candy-wide.gif); }
 
     .cv-backart { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; transform: translate(-50%, -50%); background: center / cover no-repeat; }
     .cv-card.wide .cv-backart { width: 71.4286%; height: 140%; transform: translate(-50%, -50%) rotate(90deg); }
