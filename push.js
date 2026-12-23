@@ -47,7 +47,7 @@ const MusePush = (() => {
       el.querySelector("#mpOff").onclick = async () => { try { const s = await currentSub(); if (s) { await api("POST", { action: "unsubscribe", endpoint: s.endpoint }); await s.unsubscribe(); } } catch (err) { alert(err.message); } mount(el); };
       return;
     }
-    box("Get a notification on this device when someone gifts you a card or sends a trade offer.", `<button type="button" class="pack-button small" id="mpOn">Turn on notifications</button>`);
+    box("Get a notification when someone gifts you a card, sends a trade offer, follows you or comments on your profile.", `<button type="button" class="pack-button small" id="mpOn">Turn on notifications</button>`);
     el.querySelector("#mpOn").onclick = async e => {
       e.target.disabled = true;
       try {
@@ -69,16 +69,29 @@ const MusePush = (() => {
       if (Notification.permission === "denied") return;
       try { const sub = await currentSub(); if (sub) { const d = await api("GET", null, "?endpoint=" + encodeURIComponent(sub.endpoint)); if (d.subscribed) return; } } catch (e) {}
     } else if (!(isIOS && !standalone)) return;
+    if (!document.getElementById("mpPopStyle")) {
+      const st = document.createElement("style"); st.id = "mpPopStyle";
+      st.textContent = "#mpPop{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}"
+        + "#mpCard{width:100%;max-width:360px;padding:30px 24px 20px;background:linear-gradient(180deg,#161616,#0b0b0b);border:1px solid #A51D29;border-radius:20px;box-shadow:0 20px 60px rgba(165,29,41,.35);text-align:center;color:#fff;font-family:inherit}"
+        + "#mpBell{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:rgba(165,29,41,.2);border:1px solid #A51D29;display:flex;align-items:center;justify-content:center}"
+        + "#mpBell svg{width:30px;height:30px;stroke:#E33B48;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}"
+        + "#mpCard h2{margin:0 0 8px;font-family:'Playfair Display',serif;font-size:24px}"
+        + "#mpCard .mp-box{margin:0;padding:0;border:0;font-size:15px;line-height:1.45;color:#bbb}#mpCard .mp-box b{display:none}#mpCard .mp-box p{margin:0 0 18px}"
+        + "#mpCard .mp-box button{display:block;width:100%;margin:0 0 8px;padding:14px;border:0;border-radius:12px;background:#A51D29;color:#fff;font:inherit;font-weight:600;font-size:16px;cursor:pointer}"
+        + "#mpCard .mp-box button.ghost{background:#222;font-weight:500}";
+      document.head.appendChild(st);
+    }
     const bar = document.createElement("div");
-    bar.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:9999;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));background:rgba(5,5,5,.96);border-top:1px solid #A51D29;color:#fff;font-family:inherit;";
-    bar.innerHTML = '<div id="mpBannerSlot"></div><div style="text-align:center;margin-top:8px"><button type="button" id="mpBannerClose" style="background:none;border:0;color:#999;font:inherit;font-size:13px;cursor:pointer;text-decoration:underline">Not now</button></div>';
+    bar.id = "mpPop";
+    bar.innerHTML = '<div id="mpCard"><div id="mpBell"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div><h2>Stay in the loop</h2><div id="mpBannerSlot"></div><button type="button" id="mpBannerClose" style="background:none;border:0;color:#888;font:inherit;font-size:14px;margin-top:6px;padding:8px;cursor:pointer">Not now</button></div>';
     document.body.appendChild(bar);
     const close = () => { try { localStorage.setItem("mpDismissed", String(Date.now())); } catch (e) {} bar.remove(); };
     bar.querySelector("#mpBannerClose").onclick = close;
     const slot = bar.querySelector("#mpBannerSlot");
+    const done = () => { if (slot.querySelector("#mpTest")) { bar.querySelector("h2").textContent = "Notifications are on"; bar.querySelector("#mpBannerClose").textContent = "Close"; setTimeout(() => bar.remove(), 2500); } };
     await mount(slot);
-    if (slot.querySelector("#mpTest")) { slot.querySelector("#mpTest").parentElement.querySelector("b").textContent = "Notifications are on"; setTimeout(() => bar.remove(), 3500); }
-    new MutationObserver(() => { if (slot.querySelector("#mpTest")) setTimeout(() => bar.remove(), 3500); }).observe(slot, { childList: true });
+    done();
+    new MutationObserver(done).observe(slot, { childList: true });
   }
   if (/^\/(index\.html)?$/.test(location.pathname)) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", promptBanner); else promptBanner();
