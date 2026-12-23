@@ -638,7 +638,7 @@ const PM = (() => {
     @media (max-width: 600px) { .ptabs { position: fixed; left: 10px; right: 10px; bottom: 10px; width: auto; margin: 0; z-index: 900; border-radius: 20px; padding: 6px; background: rgba(14,18,16,.96); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); } body { padding-bottom: 100px; } .ptab { font-size: .7rem; padding: 10px 2px 13px; } .ptab svg { width: 22px; height: 22px; } }
     .coll { position: relative; width: min(100px, 27vw); aspect-ratio: 5 / 7; border-radius: 8px; border: 2px solid var(--border-color); overflow: visible; background: #050505; padding: 0; cursor: pointer; font: inherit; }
     .coll.wide { aspect-ratio: 7 / 5; }
-    .coll.framed .coll-badge, .coll.framed .coll-heart { z-index: 3; }
+    .coll.framed .coll-badge, .coll.framed .coll-heart, .coll.framed .coll-back { z-index: 3; }
     .coll.framed:not(.wide):not(.sq)::after { z-index: 1; content: ""; position: absolute; inset: 0; border-radius: 6px; pointer-events: none; background: url(/images/card-frames/candy.gif) center / 100% 100% no-repeat; }
     .coll.sq { aspect-ratio: 1 / 1; }
     .coll img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 6px; }
