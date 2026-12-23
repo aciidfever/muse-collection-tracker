@@ -151,6 +151,11 @@
 
     .member-card .member-avatar[class*="frame-"] { margin: 6px 0 18px !important; }
 
+    /* The Signal rings are drawn outside the photo, so give those cards the room they need */
+    .member-card { --ring: 11px; }
+    .member-card:has(.frame-overlay) { padding-top: calc(22px + var(--ring) + 1px); }
+    .member-card:has(.frame-overlay) h3 { margin-top: calc(var(--ring) + 2px); }
+
     .member-card .member-display-name { max-width: 100%; white-space: nowrap; overflow: hidden; }
 
     .member-avatar-placeholder {
@@ -223,7 +228,8 @@
       .members-heading { align-items: flex-start; flex-direction: column; }
       .members-heading h1 { font-size: 30px; }
       .members-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-      .member-card { padding: 14px 10px; }
+      .member-card { padding: 14px 10px; --ring: 8px; }
+      .member-card:has(.frame-overlay) { padding-top: calc(14px + var(--ring) + 1px); }
       .member-avatar, .member-avatar-placeholder { width: 72px; height: 72px; font-size: 24px; margin-bottom: 10px; }
       .member-bio { display: none; }
       .member-search { flex-wrap: wrap; }
