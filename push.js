@@ -42,8 +42,7 @@ const MusePush = (() => {
     if (!configured) { box("Notifications aren't switched on for the site yet. Check back soon!"); return; }
     if (Notification.permission === "denied") { box("Notifications are blocked for Muse Archive. Turn them on in your phone or browser settings, then come back here."); return; }
     if (on) {
-      box("On. You'll hear about gifts and trade offers.", `<button type="button" class="pack-button ghost small" id="mpTest">Send a test</button><button type="button" class="pack-button ghost small" id="mpOff">Turn off</button>`);
-      el.querySelector("#mpTest").onclick = async e => { e.target.disabled = true; try { await api("POST", { action: "test" }); } catch (err) { alert(err.message); } e.target.disabled = false; };
+      box("On. You'll hear about gifts, trades, new followers and comments.", `<button type="button" class="pack-button ghost small" id="mpOff">Turn off</button>`);
       el.querySelector("#mpOff").onclick = async () => { try { const s = await currentSub(); if (s) { await api("POST", { action: "unsubscribe", endpoint: s.endpoint }); await s.unsubscribe(); } } catch (err) { alert(err.message); } mount(el); };
       return;
     }
@@ -88,7 +87,7 @@ const MusePush = (() => {
     const close = () => { try { localStorage.setItem("mpDismissed", String(Date.now())); } catch (e) {} bar.remove(); };
     bar.querySelector("#mpBannerClose").onclick = close;
     const slot = bar.querySelector("#mpBannerSlot");
-    const done = () => { if (slot.querySelector("#mpTest")) { bar.querySelector("h2").textContent = "Notifications are on"; bar.querySelector("#mpBannerClose").textContent = "Close"; setTimeout(() => bar.remove(), 2500); } };
+    const done = () => { if (slot.querySelector("#mpOff")) { bar.querySelector("h2").textContent = "Notifications are on"; bar.querySelector("#mpBannerClose").textContent = "Close"; setTimeout(() => bar.remove(), 2500); } };
     await mount(slot);
     done();
     new MutationObserver(done).observe(slot, { childList: true });

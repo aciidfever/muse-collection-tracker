@@ -19,7 +19,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Muse Archive">
-  <script src="/push.js?v=3" defer></script>
+  <script src="/push.js?v=4" defer></script>
 </head>
 <body>
 
@@ -95,7 +95,6 @@ function render() {
       <div class="pf-user">@${esc(u.username)}${me ? " (you)" : ""}</div>
       ${u.bio ? `<p class="pf-bio">${esc(u.bio)}</p>` : ""}
       <a class="pack-button ghost small" href="/user.html?username=${encodeURIComponent(u.username)}">View main profile</a>
-      ${me ? '<div id="pushSlot"></div>' : ""}
     </div>
 
     <div class="pf-tiles">
@@ -136,7 +135,6 @@ function render() {
     : `<div class="pf-empty">${me ? "Pick up to 6 favourite cards to show off here." : "No showcase cards yet."}</div>`;
   CM.wire($("showcase"));
   if (me) $("editShow").addEventListener("click", editShowcase);
-  if (me && typeof MusePush !== "undefined" && $("pushSlot")) MusePush.mount($("pushSlot"));
 
   const ph = $("progH"), pb = $("progBody");
   const togg = () => { const c = pb.classList.toggle("closed"); ph.setAttribute("aria-expanded", String(!c)); };
