@@ -572,18 +572,6 @@
 
   <main class="gallery-page">
 
-    <section class="gallery-intro">
-      <p class="eyebrow">EXPLORE THE ARCHIVE</p>
-
-      <h1>Muse <span>Photo Gallery</span></h1>
-
-      <p>
-        A collection of photographs documenting Muse,
-        their performances, promotional appearances and
-        moments behind the scenes.
-      </p>
-    </section>
-
     <!-- COLLECTION BROWSER -->
 
     <div class="gallery-toolbar">
@@ -595,10 +583,10 @@
     <section class="gallery-section" id="collectionsSection">
 
       <div class="gallery-section-heading">
-        <p class="eyebrow" id="collectionEyebrow">EXPLORE PHOTOGRAPHS</p>
-        <h2 id="collectionHeading">Photo collections</h2>
+        <p class="eyebrow" id="collectionEyebrow" hidden></p>
+        <h2 id="collectionHeading">Replica Muse.mu Gallery</h2>
         <p id="collectionDescription">
-          Browse photographs organised into collections.
+          Go through a replica of the old gallery that was on the muse.mu website.
         </p>
       </div>
 
@@ -613,9 +601,8 @@
     <section class="gallery-section" id="unassignedSection">
 
       <div class="gallery-section-heading">
-        <p class="eyebrow">MORE PHOTOGRAPHS</p>
-        <h2>Other photos</h2>
-        <p>Photographs that aren't part of an album.</p>
+        <h2>Photoshoots</h2>
+        <p>View professional photoshoots.</p>
       </div>
 
       <div class="gallery-grid" id="unassignedGrid">
@@ -849,6 +836,7 @@
         collectionHistory.length === 1
           ? "PHOTO COLLECTION"
           : "ALBUMS";
+      collectionEyebrow.hidden = false;
 
       renderCollections(collection.id);
 
@@ -883,10 +871,11 @@
       backButton.hidden = currentCollection === null;
 
       if (currentCollection === null) {
-        collectionHeading.textContent = "Photo collections";
+        collectionHeading.textContent = "Replica Muse.mu Gallery";
         collectionDescription.textContent =
-          "Browse photographs organised into collections.";
-        collectionEyebrow.textContent = "EXPLORE PHOTOGRAPHS";
+          "Go through a replica of the old gallery that was on the muse.mu website.";
+        collectionEyebrow.textContent = "";
+        collectionEyebrow.hidden = true;
 
         renderCollections(null);
 
