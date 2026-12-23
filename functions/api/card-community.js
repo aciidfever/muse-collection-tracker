@@ -263,7 +263,7 @@ async function feed(env) {
            up.username, up.display_name, up.avatar_url
     FROM card_activity a
     JOIN user_profiles up ON up.user_id = a.user_id
-    WHERE up.is_public = 1
+    WHERE up.is_public = 1 AND a.type != 'legendary'
     ORDER BY a.id DESC LIMIT 60
   `).all()).results || [];
   return json({
@@ -371,7 +371,7 @@ async function profile(env, url, viewerId) {
       SELECT kind, pack_id, card_id, position FROM card_profile_items WHERE user_id = ? ORDER BY kind, position, rowid
     `).bind(user.user_id).all()).results || [];
     activity = (await env.DB.prepare(`
-      SELECT id, type, pack_id, card_id, detail, created_at FROM card_activity WHERE user_id = ? ORDER BY id DESC LIMIT 12
+      SELECT id, type, pack_id, card_id, detail, created_at FROM card_activity WHERE user_id = ? AND type != 'legendary' ORDER BY id DESC LIMIT 12
     `).bind(user.user_id).all()).results || [];
   } catch (e) { if (!/no such table/i.test(e.message)) throw e; }
 
