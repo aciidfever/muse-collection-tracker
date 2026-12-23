@@ -9,6 +9,14 @@ const MusePush = (() => {
 
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 
+  // opening the app clears the red number and the waiting notifications
+  const clearBadge = async () => {
+    try { if (navigator.clearAppBadge) await navigator.clearAppBadge(); } catch (e) {}
+    try { const reg = await navigator.serviceWorker.getRegistration(); if (reg) (await reg.getNotifications()).forEach(n => n.close()); } catch (e) {}
+  };
+  clearBadge();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") clearBadge(); });
+
   const toBytes = b64 => { const p = "=".repeat((4 - b64.length % 4) % 4); const s = atob((b64 + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(s, c => c.charCodeAt(0)); };
   async function api(method, body, qs) {
     const token = window.Clerk && Clerk.session ? await Clerk.session.getToken() : null;

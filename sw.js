@@ -5,12 +5,19 @@ self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : "" }; }
-  event.waitUntil(self.registration.showNotification(data.title || "Muse Archive", {
-    body: data.body || "",
-    icon: "/images/app/icon-192.png",
-    badge: "/images/app/badge.png",
-    data: { url: data.url || "/" },
-  }));
+  event.waitUntil((async () => {
+    await self.registration.showNotification(data.title || "Muse Archive", {
+      body: data.body || "",
+      icon: "/images/app/icon-192.png",
+      badge: "/images/app/badge.png",
+      data: { url: data.url || "/" },
+    });
+    // red number on the app icon = how many notifications are waiting
+    try {
+      const shown = await self.registration.getNotifications();
+      if (self.navigator && navigator.setAppBadge) await navigator.setAppBadge(shown.length || 1);
+    } catch (e) {}
+  })());
 });
 
 self.addEventListener("notificationclick", event => {
