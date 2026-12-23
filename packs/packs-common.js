@@ -639,7 +639,7 @@ const PM = (() => {
     .coll { position: relative; width: min(100px, 27vw); aspect-ratio: 5 / 7; border-radius: 8px; border: 2px solid var(--border-color); overflow: visible; background: #050505; padding: 0; cursor: pointer; font: inherit; }
     .coll.wide { aspect-ratio: 7 / 5; }
     .coll.framed .coll-badge, .coll.framed .coll-heart, .coll.framed .coll-back { z-index: 3; }
-    .coll.framed:not(.wide):not(.sq)::after { z-index: 1; content: ""; position: absolute; inset: 0; border-radius: 6px; pointer-events: none; background: url(/images/card-frames/candy.gif) center / 100% 100% no-repeat; }
+    .coll.framed:not(.wide):not(.sq)::before { z-index: 1; content: ""; position: absolute; inset: 0; border-radius: 6px; pointer-events: none; background: url(/images/card-frames/candy.gif) center / 100% 100% no-repeat; }
     .coll.sq { aspect-ratio: 1 / 1; }
     .coll img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 6px; }
     .coll.r-rare { border-color: #4a90e2; }
