@@ -744,6 +744,109 @@ fetch(MANIFEST_URL, { cache: "no-cache" })
 PM.ready().then(() => PM.token()).then(t => fetch("/api/discord-link", { headers: t ? { Authorization: "Bearer " + t } : {} })).then(r => r.json()).then(d => { if (d.ready) $("discordNote").hidden = false; }).catch(() => {});
 </script>
 
+
+<!-- Christmas gift popup -->
+<style>
+  .xg { z-index: 1100; align-items: center; background: rgba(0,0,0,.86); }
+  .xg .modal-panel { max-width: 640px; border-color: #f5c542; box-shadow: 0 0 40px rgba(245,197,66,.25); padding: 30px 18px 26px; }
+  .xg-eyebrow { color: #f5c542; font-size: .75rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; margin-bottom: 8px; }
+  .xg-g { color: #3fb36b; } .xg-r { color: #e33b48; }
+  .xg-title { font-family: "Playfair Display", serif; font-size: 1.7rem; margin-bottom: 8px; }
+  .xg-text { color: var(--text-secondary); line-height: 1.55; max-width: 420px; margin: 0 auto 22px; }
+  .xg-box { display: block; width: 112px; height: auto; margin: 0 auto 18px; animation: xgbob 2.4s ease-in-out infinite; }
+  @keyframes xgbob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+  .xg .pack-button { margin-bottom: 6px; }
+  .xg-later { display: block; margin: 4px auto 0; }
+  .xg-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; margin: 18px 0 22px; }
+  .xg-grid { gap: 12px; align-items: flex-end; }
+  .xg-grid .mini { width: min(104px, 24vw); }
+  .xg-grid .mini-wrap { opacity: 0; animation: xgin .45s ease-out forwards; }
+  @keyframes xgin { from { opacity: 0; transform: translateY(12px) scale(.92); } to { opacity: 1; transform: none; } }
+  .xg-err { color: #ff8a93; font-size: .9rem; margin: 0 0 12px; min-height: 1.2em; }
+  @media (prefers-reduced-motion: reduce) { .xg-box, .xg-grid .mini-wrap { animation: none; opacity: 1; } }
+</style>
+<script>
+(function () {
+  const preview = /[?&]giftpreview=1/.test(location.search);
+  const img = (pack, rel) => "/packs/" + [pack, ...rel.split("/")].map(encodeURIComponent).join("/");
+  const esc2 = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let box = null;
+  const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; } })();
+
+  function close() { if (box) { box.remove(); box = null; } document.body.style.overflow = ""; }
+
+  function open() {
+    if (box) return;
+    box = document.createElement("div");
+    box.className = "modal xg";
+    box.innerHTML = `
+      <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="xgTitle">
+        <div id="xgBody">
+          <div class="xg-eyebrow"><span class="xg-g">Merry</span> <span class="xg-r">Musemas</span></div>
+          <img class="xg-box" src="/images/christmas-gift.png" alt="">
+          <div class="xg-title" id="xgTitle">A gift from Acid :D</div>
+          <p class="xg-text">Thank you for all being my guinea pigs and hope you all have / had a good Christmas!</p>
+          <div class="xg-err" id="xgErr"></div>
+          <button class="pack-button" id="xgOpen" type="button">Open your gift</button>
+          <button class="link-button xg-later" id="xgLater" type="button">Not now</button>
+        </div>
+      </div>`;
+    document.body.appendChild(box);
+    document.body.style.overflow = "hidden";
+    document.getElementById("xgLater").addEventListener("click", close);
+    document.getElementById("xgOpen").addEventListener("click", claim);
+  }
+
+  async function claim() {
+    const btn = document.getElementById("xgOpen"), err = document.getElementById("xgErr");
+    btn.disabled = true; btn.textContent = "Opening...";
+    try {
+      const t = await PM.token();
+      const r = await fetch("/api/christmas-gift", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" },
+        body: JSON.stringify({ preview, tz })
+      });
+      const d = await r.json();
+      if (!d.success) { if (d.claimed) { close(); return; } throw new Error(d.error || "Something went wrong."); }
+      await show(d.cards || [], preview);
+    } catch (e) {
+      err.textContent = String(e.message || "Something went wrong. Try again.");
+      btn.disabled = false; btn.textContent = "Open your gift";
+    }
+  }
+
+  async function show(cards, wasPreview) {
+    const wide = await Promise.all(cards.map(c => isWide(img(c.pack, c.rel))));
+    const sq = await Promise.all(cards.map(c => isSquare(img(c.pack, c.rel))));
+    const body = document.getElementById("xgBody");
+    const minis = cards.map((c, i) =>
+      `<div class="mini-wrap" style="animation-delay:${i * 0.12}s"><div class="new-tag show">NEW</div><div class="mini${wide[i] ? " wide" : ""}${sq[i] ? " sq" : ""} r-${esc2(c.rarity)}" style="background-image:url('${esc2(img(c.pack, c.rel))}')"></div></div>`
+    ).join("");
+    body.innerHTML = `
+      <div class="xg-eyebrow"><span class="xg-g">Merry</span> <span class="xg-r">Musemas</span></div>
+      <div class="xg-title" id="xgTitle">You got . . .</div>
+      ${cards.length ? "" : '<p class="xg-text" style="margin-bottom:0">You already have every Legendary and Sticker card, so there was nothing new to give. Thank you for collecting!</p>'}
+      <div class="xg-grid">${minis}</div>
+      <button class="pack-button" id="xgDone" type="button">Close</button>`;
+    document.getElementById("xgDone").addEventListener("click", close);
+    if (!wasPreview) { try { await PM.refresh(); if (typeof renderPicker === "function") renderPicker(); } catch (e) {} }
+  }
+
+  (async function init() {
+    try {
+      await PM.ready();
+      if (!PM.isSignedIn()) return;
+      const t = await PM.token();
+      if (!t) return;
+      const r = await fetch("/api/christmas-gift?tz=" + encodeURIComponent(tz) + (preview ? "&preview=1" : ""), { headers: { Authorization: "Bearer " + t } });
+      const d = await r.json();
+      if (d.success && d.available && !d.claimed) open();
+    } catch (e) { /* never get in the way of the page */ }
+  })();
+})();
+</script>
+
 <script src="/frames.js?v=2" defer></script>
 </body>
 </html>
