@@ -288,6 +288,7 @@
 
   </main>
 
+    <script src="edition-info.js"></script>
     <script>
     let clerk;
     let currentToken;
@@ -661,8 +662,22 @@
         const details = document.createElement("div");
         details.className = "collection-details";
 
-        addDetail(details, "Format", item.format);
-        addDetail(details, "Edition", item.edition_name);
+        // the same parts as the edition page (see edition-info.js)
+        const info = EditionInfo.describe({
+          ...item,
+          id: item.edition_id,
+          album_title: item.release_title
+        });
+
+        [
+          ["Format", info.format],
+          ["Type", info.type],
+          ["Edition", info.edition.join(", ")],
+          ["Details", info.details.join(", ")],
+          ["Region", info.region]
+        ].forEach(([label, value]) => {
+          if (value) addDetail(details, label, value);
+        });
 
         const link = document.createElement("a");
 

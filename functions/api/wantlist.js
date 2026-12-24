@@ -110,9 +110,12 @@ export async function onRequestGet({ request, env }) {
         e.region,
         e.catalog_number,
         e.edition_description,
+        e.subcategory,
         e.label,
         r.id AS release_id,
         r.title AS release_title,
+        r.category AS release_category,
+        r.subcategory AS release_type,
         CASE
           WHEN r.id = 'will-of-the-people' THEN 'images/wotp.jpg'
           ELSE 'images/' || r.id || '.jpg'

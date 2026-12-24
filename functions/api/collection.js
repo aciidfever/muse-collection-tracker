@@ -95,11 +95,13 @@ export async function onRequestGet({ request, env }) {
         e.format,
         e.edition_name,
         e.edition_description,
+        e.subcategory,
         e.limited_quantity,
         e.region,
         e.catalog_number,
         r.title AS release_title,
         r.category AS release_category,
+        r.subcategory AS release_type,
         r.release_date,
         CASE
           WHEN r.id = 'will-of-the-people' THEN 'images/wotp.jpg'
