@@ -99,6 +99,20 @@
     }
     .album-chip:hover { border-color: var(--red-glow); }
     .album-chip[aria-pressed="true"] { background: var(--red-primary); border-color: var(--red-glow); color: #fff; }
+    /* REGION MENU: opens over the editions, right under its button */
+    .region-menu { position: relative; }
+    .region-button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 134px; }
+    .region-button.on { background: var(--red-primary); border-color: var(--red-glow); color: #fff; }
+    .region-button svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+    .region-button[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .region-list {
+      position: absolute; left: 0; top: calc(100% + 8px); z-index: 20; width: 220px; max-height: 264px; padding: 6px; overflow-y: auto; overscroll-behavior: contain;
+      border: 1px solid #444; border-radius: 14px; background: #141414; box-shadow: 0 16px 40px rgba(0, 0, 0, .7); scrollbar-width: thin; scrollbar-color: var(--red-primary) #1f1f1f;
+    }
+    .region-list button { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--text-primary); font: 400 14px "DM Sans", sans-serif; text-align: left; cursor: pointer; }
+    .region-list button:hover, .region-list button:focus-visible { background: #2a2a2a; outline: none; }
+    .region-list button[aria-selected="true"] { background: var(--red-primary); color: #fff; }
+
     .album-find {
       flex: 1; min-width: 180px; padding: 10px 18px; border: 1px solid #333; border-radius: 999px; background: var(--bg-card);
       color: var(--text-primary); font: 400 14px "DM Sans", sans-serif; outline: none;
@@ -159,7 +173,8 @@
       .album-facts { display: contents; }
       .album-top .back-link { order: -1; margin-bottom: 18px; }
       .album-facts h1 { margin-top: 18px; }
-      .album-find { flex-basis: 100%; }
+      .album-find, .region-menu { flex-basis: 100%; }
+      .region-button, .region-list { width: 100%; }
       .album-rating { width: 100%; }
       .album-editions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
       .ed-card { padding: 11px; }
@@ -227,6 +242,13 @@
 
     <div class="album-bar" id="album-bar" hidden>
       <div class="album-chips" id="album-chips"></div>
+      <div class="region-menu" id="region-menu" hidden>
+        <button type="button" class="album-chip region-button" id="region-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="region-list">
+          <span id="region-label">All regions</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="region-list" id="region-list" role="listbox" aria-label="Region" hidden></div>
+      </div>
       <input type="search" class="album-find" id="album-find" placeholder="Search editions" aria-label="Search editions">
     </div>
 
@@ -253,6 +275,7 @@
     let album = null;
     let allEditions = [];
     let selectedFilter = "All";
+    let selectedRegion = "";
     let ownedEditionIds = new Set();
     let savedItems = new Map();   // what is saved with each owned edition: quantity, notes, copy number
     let wantlistEditionIds = new Set();
@@ -318,6 +341,87 @@
 
       return getFormatCategory(edition.format) === selectedFilter;
     }
+
+    // "UK, Europe & US" counts as UK, as Europe and as US
+    function getRegions(edition) {
+      return infoOf(edition).region
+        .split(/\s*(?:,|&|\band\b)\s*/)
+        .filter(Boolean)
+        .map(region => region === "USA" ? "US" : region);
+    }
+
+    const matchesRegion = edition => !selectedRegion || getRegions(edition).includes(selectedRegion);
+
+    function openRegions(open) {
+      const list = $("region-list");
+
+      list.hidden = !open;
+      $("region-button").setAttribute("aria-expanded", String(open));
+      if (!open) return;
+
+      // stay on the screen when the button is near the right edge
+      list.style.left = "0";
+      const over = list.getBoundingClientRect().right - (document.documentElement.clientWidth - 12);
+      if (over > 0) list.style.left = `${-over}px`;
+
+      (list.querySelector('[aria-selected="true"]') || list.firstElementChild).focus();
+    }
+
+    function chooseRegion(region) {
+      selectedRegion = region;
+      $("region-label").textContent = region || "All regions";
+      $("region-button").classList.toggle("on", Boolean(region));
+      $("region-list").querySelectorAll("button").forEach(option =>
+        option.setAttribute("aria-selected", String(option.dataset.region === region))
+      );
+    }
+
+    function renderRegions() {
+      const regions = [...new Set(allEditions.flatMap(getRegions))].sort((a, b) => a.localeCompare(b));
+
+      // no menu when there is nothing to choose between
+      $("region-menu").hidden = regions.length < 2;
+
+      $("region-list").replaceChildren(...["", ...regions].map(region => {
+        const option = document.createElement("button");
+        option.type = "button";
+        option.setAttribute("role", "option");
+        option.dataset.region = region;
+        option.textContent = region || "All regions";
+        option.addEventListener("click", () => {
+          chooseRegion(region);
+          openRegions(false);
+          $("region-button").focus();
+          renderEditions();
+        });
+        return option;
+      }));
+
+      chooseRegion(selectedRegion);
+    }
+
+    $("region-button").addEventListener("click", () => openRegions($("region-list").hidden));
+
+    document.addEventListener("click", event => {
+      if (!$("region-list").hidden && !$("region-menu").contains(event.target)) openRegions(false);
+    });
+
+    $("region-menu").addEventListener("keydown", event => {
+      if ($("region-list").hidden) return;
+
+      const options = [...$("region-list").children];
+      const now = options.indexOf(document.activeElement);
+
+      if (event.key === "Escape") {
+        openRegions(false);
+        $("region-button").focus();
+      } else if (event.key === "Tab") openRegions(false);
+      else if (event.key === "ArrowDown") options[Math.min(options.length - 1, now + 1)].focus();
+      else if (event.key === "ArrowUp") options[Math.max(0, now - 1)].focus();
+      else return;
+
+      if (event.key !== "Tab") event.preventDefault();
+    });
 
     function matchesSearch(edition) {
       const term = $("album-find").value.trim().toLowerCase();
@@ -550,13 +654,14 @@
       want.addEventListener("click", () => toggleSaved(edition, want, errorBox, "want"));
 
       actions.append(own, want);
-      card.append(link, actions, errorBox);
+      // the message sits above the buttons, so the buttons line up in every box
+      card.append(link, errorBox, actions);
 
       return card;
     }
 
     function renderEditions() {
-      const visible = allEditions.filter(edition => matchesFilter(edition) && matchesSearch(edition));
+      const visible = allEditions.filter(edition => matchesFilter(edition) && matchesRegion(edition) && matchesSearch(edition));
 
       $("album-editions").replaceChildren(...visible.map(createEditionCard));
       $("album-note").textContent = visible.length ? "" : "No editions found.";
@@ -566,6 +671,7 @@
       if (!allEditions.length) return;
       renderOwned();
       renderChips();
+      renderRegions();
       renderEditions();
     }
 
