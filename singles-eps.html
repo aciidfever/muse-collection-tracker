@@ -113,21 +113,119 @@
   text-transform: uppercase;
 }
 
-    .album-preview-image {
+    /* same boxes as the home page and the gallery */
+    .singles-page { max-width: 1400px; width: 100%; margin: auto; padding: 75px 6%; }
+    .singles-heading { margin-bottom: 25px; }
+    .singles-heading h2 { font-family: "Playfair Display", serif; font-size: 30px; margin: 5px 0; }
+    .singles-heading p:not(.eyebrow) { color: var(--text-secondary); font-size: 14px; }
+    .singles-message { grid-column: 1 / -1; color: var(--text-secondary); padding: 30px 0; }
+
+    .singles-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .single-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 64px 14px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      overflow: hidden;
+      background: linear-gradient(160deg, #181818 0%, #0c0c0c 70%);
+      color: var(--text-primary);
+      transition: transform .25s, border-color .25s, box-shadow .25s;
+    }
+
+    .single-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .25s;
+      background: radial-gradient(circle at 85% 0%, rgba(227, 59, 72, .28), transparent 60%);
+    }
+
+    .single-tag {
+      position: absolute;
+      left: 14px;
+      top: 18px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--red-glow);
+      border: 1px solid rgba(227, 59, 72, .5);
+      border-radius: 999px;
+      padding: 5px 10px;
+      white-space: nowrap;
+    }
+
+    .single-arrow {
+      position: absolute;
+      right: 14px;
+      top: 14px;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: #fff;
+      background: rgba(227, 59, 72, .12);
+      transition: background .25s, transform .25s;
+    }
+
+    .single-arrow svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .single-art {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 100%;
-      height: 220px;
-      object-fit: contain;
-      display: block;
-      margin-bottom: 15px;
-      border-radius: 8px;
+      aspect-ratio: 1 / 1;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #191919, #360a10);
+      color: #aaa;
+      font-size: 36px;
     }
 
-    .album-preview-card h3 {
-      margin-bottom: 8px;
+    .single-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+    .single-card h3 { font-family: "Playfair Display", serif; font-size: 19px; line-height: 1.25; margin: 0 0 6px; overflow-wrap: anywhere; }
+    .single-type { font-size: 11px; color: var(--red-glow); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 4px; }
+    .single-date { font-size: 12px; color: var(--text-secondary); }
+
+    @media (hover: hover) {
+      .single-card:hover { transform: translateY(-6px); border-color: var(--red-glow); box-shadow: 0 14px 36px rgba(227, 59, 72, .18); }
+      .single-card:hover::before { opacity: 1; }
+      .single-card:hover .single-arrow { background: var(--red-glow); transform: rotate(45deg); }
     }
 
-    .album-preview-card p {
-      margin-bottom: 0;
+    .single-card:focus-visible { outline: 2px solid var(--red-glow); outline-offset: 3px; }
+
+    @media (max-width: 900px) { .singles-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    @media (max-width: 600px) {
+      .singles-page { padding: 45px 16px; }
+      .singles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .single-card { padding: 56px 12px 14px; }
+      .single-tag { left: 12px; top: 16px; letter-spacing: 1.5px; padding: 5px 8px; }
+      .single-arrow { right: 10px; width: 28px; height: 28px; }
+      .single-card h3 { font-size: 16px; }
     }
 
     @media (max-width: 800px) {
@@ -220,32 +318,65 @@
     <p>In the meantime, you can browse the <a href="studio-albums.html">Studio Albums</a>.</p>
   </section>
 
-  <main>
-    <section class="categories-section">
+  <main class="singles-page">
+    <div class="singles-heading">
+      <p class="eyebrow">YOUR COLLECTION</p>
+      <h2>Singles &amp; EPs</h2>
+      <p>Explore the Muse singles and EP discography.</p>
+    </div>
 
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">YOUR COLLECTION</p>
-          <h2>Singles & EPs</h2>
-          <p>Explore the Muse singles and EP discography.</p>
-        </div>
-      </div>
-
-      <div id="single-list">
-        Loading singles and EPs...
-      </div>
-
-    </section>
+    <div class="singles-grid" id="single-list">
+      <p class="singles-message">Loading singles and EPs...</p>
+    </div>
   </main>
 
   <script>
+    const singleList = document.getElementById("single-list");
+
+    const coverOverrides = {
+      "muscle-museum-single": "muscle-museum.jpg"
+    };
+
+    function escapeHTML(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    // "1999-09-06" becomes "6 September 1999"; a year on its own stays as it is
+    function formatReleaseDate(date) {
+      if (!date) return "Release date unavailable";
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
+
+      return new Date(date + "T00:00:00").toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+    }
+
+    function showSinglesMessage(message) {
+      singleList.innerHTML = `<p class="singles-message">${escapeHTML(message)}</p>`;
+    }
+
+    function singleCard(release) {
+      const year = String(release.release_date || "").slice(0, 4) || "SINGLE";
+      const cover = coverOverrides[release.id] || `${release.id}.jpg`;
+
+      return `
+        <a href="album.html?id=${encodeURIComponent(release.id)}" class="single-card">
+          <span class="single-tag">${escapeHTML(year)}</span>
+          <span class="single-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span>
+          <span class="single-art">
+            <span aria-hidden="true">♪</span>
+            <img src="images/${encodeURIComponent(cover)}" alt="${escapeHTML(release.title)} artwork" loading="lazy" onerror="this.remove()">
+          </span>
+          <h3>${escapeHTML(release.title)}</h3>
+          ${release.subcategory ? `<p class="single-type">${escapeHTML(release.subcategory)}</p>` : ""}
+          <p class="single-date">${escapeHTML(formatReleaseDate(release.release_date))}</p>
+        </a>
+      `;
+    }
+
     async function loadSingles() {
-      const singleList = document.getElementById("single-list");
-
-      const coverOverrides = {
-        "muscle-museum-single": "muscle-museum.jpg"
-      };
-
       try {
         const response = await fetch(
           "/api/releases?category=Singles%20and%20EPs"
@@ -258,41 +389,15 @@
         const releases = await response.json();
 
         if (!releases.length) {
-          singleList.textContent = "No singles or EPs found.";
+          showSinglesMessage("No singles or EPs found.");
           return;
         }
 
-        singleList.innerHTML = `
-          <div class="category-grid">
-            ${releases.map(release => `
-              <a
-                href="album.html?id=${encodeURIComponent(release.id)}"
-                class="category-card album-preview-card"
-              >
-                <img
-                  src="images/${coverOverrides[release.id] || `${release.id}.jpg`}"
-                  alt="${release.title} artwork"
-                  class="album-preview-image"
-                  onerror="this.style.display='none'"
-                >
-
-                <h3>${release.title}</h3>
-
-                <p>
-                  ${release.release_date || "Release date unavailable"}
-                </p>
-
-                <span class="category-arrow">↗</span>
-              </a>
-            `).join("")}
-          </div>
-        `;
-
+        singleList.innerHTML = releases.map(singleCard).join("");
       } catch (error) {
         console.error(error);
 
-        singleList.textContent =
-          "The singles and EPs catalogue couldn't be loaded. Please try again.";
+        showSinglesMessage("The singles and EPs catalogue couldn't be loaded. Please try again.");
       }
     }
 
