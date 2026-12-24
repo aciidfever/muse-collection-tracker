@@ -352,6 +352,7 @@
   <section class="picker" id="picker">
     <div id="authNote"></div>
     <div class="pack-grid" id="packGrid"><p class="pack-msg">Loading packs...</p></div>
+    <p class="pack-msg" id="discordNote" style="padding-top:26px" hidden><a class="link-button" href="/packs/discord.html">Open packs in Discord</a></p>
   </section>
 
   <!-- one card at a time -->
@@ -738,6 +739,9 @@ fetch(MANIFEST_URL, { cache: "no-cache" })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(data => { packs = data.packs || []; renderPicker(); PM.ready().then(() => { renderPicker(); PM.renderAuthNote($("authNote")); }); })
   .catch(() => { $("packGrid").innerHTML = '<p class="pack-msg">Couldn\'t load the packs. Try refreshing.</p>'; });
+
+// the Discord link only shows once the bot has been set up, and only to people allowed to use it
+PM.ready().then(() => PM.token()).then(t => fetch("/api/discord-link", { headers: t ? { Authorization: "Bearer " + t } : {} })).then(r => r.json()).then(d => { if (d.ready) $("discordNote").hidden = false; }).catch(() => {});
 </script>
 
 <script src="/frames.js?v=2" defer></script>
