@@ -49,6 +49,21 @@
     .album-owned { margin-top: 16px; font-size: 15px; }
     .album-owned span { color: var(--text-secondary); }
 
+    /* STAR RATING */
+    .album-rating { margin-top: 18px; }
+    .star-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+    .stars { position: relative; display: inline-block; width: 170px; height: 34px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    .stars svg { position: absolute; left: 0; top: 0; width: 170px; height: 34px; }
+    .stars .star-empty { fill: #2c2c2c; stroke: #555; stroke-width: .6; }
+    .stars .star-fill { position: absolute; inset: 0 auto 0 0; width: 0; overflow: hidden; }
+    .stars .star-fill svg { fill: var(--red-glow); }
+    .stars:focus-visible { outline: 2px solid var(--red-glow); outline-offset: 4px; border-radius: 6px; }
+    .star-mine { font-size: 14px; }
+    .star-clear { padding: 0; border: 0; background: none; color: var(--text-secondary); font: 400 13px "DM Sans", sans-serif; text-decoration: underline; cursor: pointer; }
+    .star-clear:hover { color: var(--red-glow); }
+    .star-average { margin-top: 6px; color: var(--text-secondary); font-size: 13px; }
+    .star-average.error { color: var(--red-glow); }
+
     .album-bar {
       display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 22px; padding: 16px 0;
       border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);
@@ -166,6 +181,15 @@
         <h1 id="album-title">Loading album...</h1>
         <p class="album-meta" id="album-meta"></p>
         <p class="album-owned" id="album-owned" aria-live="polite"></p>
+
+        <div class="album-rating" id="album-rating" hidden>
+          <div class="star-row">
+            <div class="stars" id="stars" role="slider" tabindex="0" aria-label="Your rating" aria-valuemin="1" aria-valuemax="5"></div>
+            <span class="star-mine" id="star-mine"></span>
+            <button type="button" class="star-clear" id="star-clear" hidden>Remove</button>
+          </div>
+          <p class="star-average" id="star-average" aria-live="polite"></p>
+        </div>
       </div>
     </div>
 
@@ -484,6 +508,7 @@
         const title = data.album?.title || "Album";
 
         album = data.album || null;
+        loadRating();
         allEditions = data.editions || [];
 
         document.title = `${title} | Muse Archive`;
@@ -511,6 +536,127 @@
         $("album-note").textContent = "The editions catalogue couldn't be loaded. Please try again.";
       }
     }
+
+    /* STAR RATING: 1 to 5 in half steps */
+    const STAR = "M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.05 1.1-6.5-4.7-4.6 6.5-.95z";
+    const starRow = className => `<svg class="${className}" viewBox="0 0 120 24" aria-hidden="true">${
+      [0, 1, 2, 3, 4].map(i => `<path transform="translate(${i * 24} 0)" d="${STAR}"/>`).join("")
+    }</svg>`;
+
+    const stars = $("stars");
+    stars.innerHTML = `${starRow("star-empty")}<div class="star-fill">${starRow("")}</div>`;
+
+    let ratings = { count: 0, average: null, mine: null };
+    let savingRating = false;
+    let ratingLoad = 0;
+
+    const starText = value => `${value} ${value === 1 ? "star" : "stars"}`;
+
+    // value is what the stars show: the saved rating, or the one being pointed at
+    function drawStars(value) {
+      stars.querySelector(".star-fill").style.width = `${(value || 0) * 20}%`;
+    }
+
+    function renderRating() {
+      const { mine, average, count } = ratings;
+
+      drawStars(mine);
+      $("star-mine").textContent = mine ? `Your rating: ${mine}` : accountReady ? "Choose a star to rate" : "Log in to rate";
+      $("star-clear").hidden = !mine;
+      stars.setAttribute("aria-valuenow", String(mine || 1));
+      stars.setAttribute("aria-valuetext", mine ? starText(mine) : "Not rated yet");
+
+      const box = $("star-average");
+      box.classList.remove("error");
+      box.textContent = count ? `${average} average from ${count} ${count === 1 ? "rating" : "ratings"}` : "No ratings yet";
+      $("album-rating").hidden = false;
+    }
+
+    async function requestRating(method = "GET", rating = null) {
+      const token = await getAuthToken();
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const isGet = method === "GET";
+
+      if (!isGet) headers["Content-Type"] = "application/json";
+
+      const response = await fetch(
+        isGet ? `/api/album-ratings?release_id=${encodeURIComponent(albumId)}` : "/api/album-ratings",
+        { method, headers, body: isGet ? undefined : JSON.stringify({ release_id: albumId, rating }) }
+      );
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not save your rating.");
+      return result;
+    }
+
+    async function loadRating() {
+      if (!albumId || !album) return;
+
+      const load = ++ratingLoad;
+
+      try {
+        const result = await requestRating();
+
+        // a newer load, or a rating saved meanwhile, wins over this one
+        if (load !== ratingLoad) return;
+        ratings = result;
+        renderRating();
+      } catch (error) {
+        console.error("Could not load ratings:", error);
+      }
+    }
+
+    // rating is a number from 1 to 5, or null to remove it
+    async function saveRating(rating) {
+      if (!accountReady) {
+        if (clerk && !clerk.isSignedIn) clerk.openSignIn();
+        return;
+      }
+      if (savingRating) return;
+
+      savingRating = true;
+      ratingLoad++;
+      drawStars(rating);
+
+      try {
+        ratings = await requestRating(rating === null ? "DELETE" : "POST", rating);
+        renderRating();
+      } catch (error) {
+        console.error("Rating error:", error);
+        renderRating();
+        $("star-average").textContent = error.message;
+        $("star-average").classList.add("error");
+      } finally {
+        savingRating = false;
+      }
+    }
+
+    // the left half of a star is a half, the right half is the whole star
+    function ratingAt(event) {
+      const box = stars.getBoundingClientRect();
+      const halves = Math.ceil(((event.clientX - box.left) / box.width) * 10);
+      return Math.min(10, Math.max(2, halves)) / 2;
+    }
+
+    stars.addEventListener("pointermove", event => {
+      if (event.pointerType !== "mouse" || savingRating) return;
+      const value = ratingAt(event);
+      drawStars(value);
+      if (accountReady) $("star-mine").textContent = starText(value);
+    });
+    stars.addEventListener("pointerleave", () => { if (!savingRating) renderRating(); });
+    stars.addEventListener("click", event => saveRating(ratingAt(event)));
+    $("star-clear").addEventListener("click", () => saveRating(null));
+
+    stars.addEventListener("keydown", event => {
+      const now = ratings.mine || 0;
+      const next = {
+        ArrowRight: now + 0.5, ArrowUp: now + 0.5, ArrowLeft: now - 0.5, ArrowDown: now - 0.5, Home: 1, End: 5
+      }[event.key];
+
+      if (next === undefined) return;
+      event.preventDefault();
+      saveRating(Math.min(5, Math.max(1, next)));
+    });
 
     // singles and EPs go back to their own list
     async function setBackLink() {
@@ -641,6 +787,7 @@
       }
 
       renderAll();
+      loadRating();
     }
 
     $("album-find").addEventListener("input", renderEditions);
