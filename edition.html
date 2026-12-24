@@ -27,236 +27,97 @@
 ></script>
 
   <style>
+    /* EDITION PAGE: same look as the album pages */
+    .edition-page { max-width: 1400px; width: 100%; margin: auto; padding: 60px 6%; }
 
-    /* EDITION PAGE */
-
-    .edition-page {
-      max-width: 1100px;
-      margin: 50px auto;
-      padding: 20px;
+    /* same back button as the members page */
+    .back-link {
+      display: inline-block; color: var(--text-primary); text-decoration: none; border: 1px solid var(--red-primary);
+      border-radius: 25px; padding: 10px 16px; font-size: 13px; white-space: nowrap; transition: background .2s;
     }
+    .back-link:hover { background: var(--red-primary); }
 
-    .edition-back {
-      display: inline-block;
-      margin-bottom: 25px;
-      color: #8b6f5a;
+    .ed-view { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 40px; align-items: start; }
+    .ed-info { min-width: 0; }
+
+    .ed-main {
+      position: relative; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1 / 1; padding: 0;
+      border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden; background: #0a0a0a; color: #777; font-size: 56px;
     }
+    a.ed-main { cursor: zoom-in; }
+    .ed-main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .ed-caption { color: var(--text-secondary); font-size: 13px; margin-top: 10px; }
+    .ed-caption:empty { display: none; }
 
-    .edition-header {
-      margin-bottom: 35px;
+    .ed-thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .ed-thumb { aspect-ratio: 1 / 1; padding: 0; border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: #0a0a0a; cursor: pointer; transition: border-color .2s; }
+    .ed-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .ed-thumb:hover, .ed-thumb[aria-pressed="true"] { border-color: var(--red-glow); }
+
+    .ed-tag {
+      display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--red-glow);
+      border: 1px solid rgba(227, 59, 72, .5); border-radius: 999px; padding: 5px 10px;
     }
+    .ed-info h1 { font-family: "Playfair Display", serif; font-size: clamp(28px, 4vw, 44px); line-height: 1.2; margin: 14px 0 8px; overflow-wrap: anywhere; }
+    .ed-sub { color: var(--text-secondary); font-size: 14px; line-height: 1.6; }
+    .ed-taghold { margin-top: 24px; }
 
-    .edition-header h1 {
-      font-size: 38px;
-      margin-bottom: 8px;
+    .ed-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .ed-actions button {
+      flex: 1; min-width: 0; padding: 12px 8px; border: 1px solid #3a3a3a; border-radius: 9px; background: transparent; color: var(--text-primary);
+      font: 600 13px "DM Sans", sans-serif; cursor: pointer; transition: background .2s, border-color .2s;
     }
+    .ed-actions button:disabled { opacity: .6; cursor: progress; }
+    .ed-own:hover { border-color: #2f9e5b; }
+    .ed-want:hover { border-color: #e56a9b; }
+    .ed-actions .ed-own[aria-pressed="true"] { background: #1f7a43; border-color: #2f9e5b; color: #fff; }
+    .ed-actions .ed-want[aria-pressed="true"] { background: #c23a72; border-color: #e56a9b; color: #fff; }
+    .ed-actions { max-width: 360px; margin-top: 22px; }
+    .ed-status { min-height: 20px; margin-top: 10px; color: var(--text-secondary); font-size: 13px; }
+    .ed-status.error { color: var(--red-glow); }
 
-    .edition-album {
-      color: #8b6f5a;
-      font-size: 17px;
+    .ed-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+    .ed-fact, .ed-panel { border: 1px solid var(--border-color); border-radius: 14px; background: linear-gradient(160deg, #181818 0%, #0c0c0c 70%); }
+    .ed-fact { padding: 14px 16px; min-width: 0; }
+    .ed-fact dt { color: var(--red-glow); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 5px; }
+    .ed-fact dd { margin: 0; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+
+    .ed-panel { padding: 20px; margin-top: 12px; }
+    .ed-panel h2 { font-family: "Playfair Display", serif; font-size: 20px; margin: 0 0 10px; }
+    .ed-panel p { color: var(--text-secondary); font-size: 14px; line-height: 1.7; }
+    .ed-notes { white-space: pre-line; overflow-wrap: anywhere; }
+    .ed-panel label { display: block; margin-bottom: 8px; font-size: 14px; }
+    .ed-panel input {
+      display: block; width: 100%; max-width: 260px; margin-bottom: 10px; padding: 11px 16px; border: 1px solid #333; border-radius: 10px;
+      background: var(--bg-card); color: var(--text-primary); font: 400 16px "DM Sans", sans-serif;
     }
+    .ed-panel input:focus { outline: none; border-color: var(--red-glow); }
+    .ed-panel .copy-number-status.error { color: var(--red-glow); }
+    .ed-panel .copy-number-status.success { color: #57c485; }
 
-    .edition-description {
-      color: #8b6f5a;
-      font-size: 15px;
-      margin-top: 0;
-      line-height: 1.5;
+    .edition-message { color: var(--text-secondary); font-size: 15px; margin-top: 20px; }
+
+    .back-link:focus-visible, .ed-thumb:focus-visible, .ed-main:focus-visible, .ed-actions button:focus-visible { outline: 2px solid var(--red-glow); outline-offset: 2px; }
+
+    @media (max-width: 900px) {
+      .ed-view { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+      .ed-photos { width: 100%; max-width: 560px; }
+      /* the back button moves above the photo, like the album pages */
+      .ed-info { display: contents; }
+      .ed-info > .back-link { order: -1; justify-self: start; }
+      .ed-info > * { margin-top: 0; }
+      .ed-info h1 { margin: -8px 0 -14px; }
+      .ed-actions { width: 100%; }
+      .ed-status { margin: -12px 0; }
+      .ed-status:empty { display: none; }
+      .ed-panel { margin-top: -10px; }
     }
-
-    .edition-details {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 15px;
-      margin-bottom: 40px;
-    }
-
-    .detail-item {
-      background: #ffffff;
-      border: 1px solid #e8e1d9;
-      border-radius: 12px;
-      padding: 18px;
-    }
-
-    .detail-item strong {
-      display: block;
-      margin-bottom: 6px;
-      color: #8b6f5a;
-      font-size: 13px;
-      text-transform: uppercase;
-    }
-
-    .detail-item span {
-      font-size: 16px;
-    }
-
-    /* WANTLIST BUTTON */
-
-    .edition-wantlist {
-      margin-bottom: 35px;
-    }
-
-    .edition-wantlist-button {
-      display: block;
-      width: 100%;
-      max-width: 400px;
-      padding: 14px 18px;
-      border: 2px solid #873b49;
-      border-radius: 9px;
-      background: transparent;
-      color: #873b49;
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s, color 0.2s;
-    }
-
-    .edition-wantlist-button:hover {
-      background: rgba(135, 59, 73, 0.1);
-    }
-
-    .edition-wantlist-button.is-added {
-      background: #873b49;
-      border-color: #873b49;
-      color: #ffffff;
-    }
-
-    .edition-wantlist-status {
-      display: block;
-      margin-top: 8px;
-      font-size: 14px;
-      color: #625a53;
-    }
-
-    .numbered-edition {
-      background: #ffffff;
-      border: 1px solid #e8e1d9;
-      border-radius: 12px;
-      padding: 22px;
-      margin-bottom: 40px;
-    }
-
-    .numbered-edition h2 {
-      font-size: 20px;
-      margin: 0 0 18px;
-    }
-
-    .copy-number-field label {
-      display: block;
-      margin-bottom: 6px;
-      color: #8b6f5a;
-      font-size: 13px;
-      text-transform: uppercase;
-    }
-
-    .copy-number-field input {
-      display: block;
-      width: 100%;
-      max-width: 300px;
-      padding: 12px 14px;
-      border: 1px solid #e8e1d9;
-      border-radius: 9px;
-      font: inherit;
-      font-size: 16px;
-      background: #fff;
-      color: #222;
-    }
-
-    .copy-number-field input:focus {
-      outline: 2px solid #8b6f5a;
-      outline-offset: 2px;
-    }
-
-    .copy-number-help {
-      color: #625a53;
-      font-size: 14px;
-      margin-top: 9px;
-    }
-
-    .copy-number-status {
-      margin-top: 12px;
-      font-size: 14px;
-      color: #625a53;
-    }
-
-    .copy-number-status.error {
-      color: #a51d29;
-    }
-
-    .copy-number-status.success {
-      color: #47734c;
-    }
-
-    .edition-notes {
-      background: #ffffff;
-      border: 1px solid #e8e1d9;
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 40px;
-      white-space: pre-line;
-    }
-
-    .edition-notes h2 {
-      margin-bottom: 10px;
-      font-size: 20px;
-    }
-
-    .edition-gallery h2 {
-      margin-bottom: 20px;
-    }
-
-    .edition-images {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .edition-image-card {
-      background: #ffffff;
-      border: 1px solid #e8e1d9;
-      border-radius: 12px;
-      overflow: hidden;
-    }
-
-    .edition-image-card img {
-      display: block;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      object-fit: contain;
-      background: #f0ede8;
-    }
-
-    .edition-image-card p {
-      padding: 12px;
-      font-size: 14px;
-      color: #625a53;
-    }
-
-    .edition-message {
-      padding: 25px;
-      background: #ffffff;
-      border-radius: 12px;
-      color: #625a53;
-    }
-    /* RESPONSIVE */
-
-    @media (max-width: 700px) {
-      .edition-details {
-        grid-template-columns: 1fr;
-      }
-
-      .edition-images {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .edition-header h1 {
-        font-size: 30px;
-      }
-    }
-
-    @media (max-width: 450px) {
-      .edition-images {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 600px) {
+      .edition-page { padding: 28px 16px 45px; }
+      .ed-thumbs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+      .ed-facts { gap: 10px; }
+      .ed-fact { padding: 12px; }
+      .ed-fact dd { font-size: 14px; }
     }
   </style>
   <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
@@ -293,47 +154,25 @@
   </nav>
 </header>
 
-  <main class="edition-page">
-
-    <a href="javascript:history.back()" class="edition-back">
-      ← Back
-    </a>
-
-    <div id="edition-content">
-      <p class="edition-message">Loading edition details...</p>
-    </div>
-
+  <main class="edition-page" id="edition-content">
+    <a href="studio-albums.html" class="back-link">← Back</a>
+    <p class="edition-message">Loading edition details...</p>
   </main>
 
   <script>
-    let clerk;
-    let clerkReady = false;
-    let currentEditionId;
+    const content = document.getElementById("edition-content");
+    const currentEditionId = new URLSearchParams(window.location.search).get("id");
 
-    async function loadClerk() {
-      try {
-        if (clerkReady && clerk) {
-          return true;
-        }
+    let clerk = null;
+    let savedItem = null;        // this edition in the member's collection, if they own it
+    let isWanted = false;
+    let accountReady = false;
+    let isNumbered = false;
+    let limitedQuantity = null;
 
-        clerk = window.Clerk;
-
-        if (!clerk) return false;
-
-        await clerk.load({
-          ui: {
-            ClerkUI: window.__internal_ClerkUICtor
-          }
-        });
-
-        clerkReady = true;
-
-        return true;
-
-      } catch (error) {
-        console.error("Clerk loading error:", error);
-        return false;
-      }
+    async function getAuthToken() {
+      if (!clerk || !clerk.isSignedIn || !clerk.session) return null;
+      return await clerk.session.getToken();
     }
 
     async function updateNavigationAccount() {
@@ -436,335 +275,270 @@
       return typeParts.join(", ") || subcategory || "Other";
     }
 
+    function showMessage(message, backHref = "studio-albums.html", backText = "← Back to Studio Albums") {
+      content.innerHTML = `
+        <a href="${escapeHTML(backHref)}" class="back-link">${escapeHTML(backText)}</a>
+        <p class="edition-message">${escapeHTML(message)}</p>
+      `;
+    }
+
     async function loadEdition() {
-      const params = new URLSearchParams(window.location.search);
-      const editionId = params.get("id");
-      const content = document.getElementById("edition-content");
-
-      currentEditionId = editionId;
-
-      if (!editionId) {
-        content.innerHTML = `
-          <p class="edition-message">No edition was selected.</p>
-        `;
+      if (!currentEditionId) {
+        showMessage("No edition was selected.");
         return;
       }
 
       try {
-        const response = await fetch(
-          `/api/editions?edition_id=${encodeURIComponent(editionId)}`
-        );
-
+        const response = await fetch(`/api/editions?edition_id=${encodeURIComponent(currentEditionId)}`);
         const data = await response.json();
 
         if (!response.ok || !data.edition) {
           throw new Error(data.error || "Edition could not be found.");
         }
 
-        const edition = data.edition;
-        const images = data.images || [];
-
-        const isNumbered =
-          /numbered/i.test(edition.edition_name || "") ||
-          /numbered/i.test(edition.edition_description || "");
-
-        const editionType =
-          edition.subcategories?.find(
-            subcategory => subcategory.category === "Edition"
-          )?.name ||
-          getEditionType(
-            edition.edition_description,
-            edition.subcategory
-          );
-
-        const details = [
-          ["Format", edition.format],
-          ["Edition", editionType],
-          ["Label", edition.label],
-          ["Region", edition.region],
-          ["Barcode", edition.catalog_number],
-          ["Release Year", edition.release_year]
-        ];
-
-        if (edition.exclusive_to) {
-          details.push(["Exclusive to", edition.exclusive_to]);
-        }
-
-        if (
-          edition.limited_quantity !== null &&
-          edition.limited_quantity !== undefined
-        ) {
-          details.push([
-            "Limited to",
-            `${Number(edition.limited_quantity).toLocaleString("en-US")} copies`
-          ]);
-        }
-
-        content.innerHTML = `
-          <section class="edition-header">
-            <p class="edition-album">
-              ${escapeHTML(edition.album_title || "Muse release")}
-            </p>
-
-            <h1>${escapeHTML(edition.edition_name || edition.format || "Edition details")}</h1>
-
-            ${edition.edition_description ? `
-              <p class="edition-description">
-                ${escapeHTML(edition.edition_description)}
-              </p>
-            ` : ""}
-          </section>
-
-          <section class="edition-details">
-            ${details.map(([label, value]) => `
-              <div class="detail-item">
-                <strong>${escapeHTML(label)}</strong>
-                <span>${escapeHTML(value || "Not specified")}</span>
-              </div>
-            `).join("")}
-          </section>
-
-          <section class="edition-wantlist">
-            <button
-              type="button"
-              id="edition-wantlist-button"
-              class="edition-wantlist-button"
-              disabled
-            >
-              Loading Wantlist status...
-            </button>
-
-            <small
-              id="edition-wantlist-status"
-              class="edition-wantlist-status"
-              role="status"
-            ></small>
-          </section>
-
-          ${isNumbered ? `
-            <section class="numbered-edition">
-              <h2>Numbered edition</h2>
-
-              <div id="copy-number-area">
-                <p class="copy-number-help">
-                  Checking sign-in status...
-                </p>
-              </div>
-            </section>
-          ` : ""}
-
-          ${edition.notes ? `
-            <section class="edition-notes">
-              <h2>Additional information</h2>
-              <p style="white-space: pre-line;">${escapeHTML(edition.notes)}</p>
-            </section>
-          ` : ""}
-
-          <section class="edition-gallery">
-            <h2>Edition photographs</h2>
-
-            ${images.length ? `
-              <div class="edition-images">
-                ${images.map(image => `
-                  <div class="edition-image-card">
-                    <img
-                      src="${escapeHTML(image.image_path)}"
-                      alt="${escapeHTML(image.caption || "Edition photograph")}"
-                      loading="lazy"
-                    >
-                    ${image.caption ? `
-                      <p>${escapeHTML(image.caption)}</p>
-                    ` : ""}
-                  </div>
-                `).join("")}
-              </div>
-            ` : `
-              <p class="edition-message">
-                No photographs have been added to this edition yet.
-              </p>
-            `}
-          </section>
-        `;
-
-        await setupEditionWantlist();
-
-        if (isNumbered) {
-          await setupCopyNumber(edition);
-        }
-
+        renderEdition(data.edition, data.images || []);
+        renderAccount();
       } catch (error) {
         console.error("Could not load edition:", error);
-
-        content.innerHTML = `
-          <p class="edition-message">
-            Could not load this edition. Please try again later.
-          </p>
-        `;
+        showMessage("Could not load this edition. Please try again later.");
       }
     }
 
-    async function setupEditionWantlist() {
-      const button = document.getElementById("edition-wantlist-button");
-      const status = document.getElementById("edition-wantlist-status");
+    function renderEdition(edition, images) {
+      const album = edition.album_title || "Album";
+      const name = edition.edition_name || edition.format || "Edition details";
 
-      if (!button || !status) return;
+      isNumbered = [edition.edition_name, edition.edition_description].some(text => /numbered/i.test(text || ""));
+      limitedQuantity = edition.limited_quantity ?? null;
 
-      const clerkLoaded = await loadClerk();
+      const editionType =
+        edition.subcategories?.find(subcategory => subcategory.category === "Edition")?.name ||
+        getEditionType(edition.edition_description, edition.subcategory);
 
-      if (!clerkLoaded || !clerk.user || !clerk.session) {
-        button.disabled = true;
-        button.textContent = "+ Add to Wantlist";
-        status.textContent = "Please sign in to manage your Wantlist.";
-        return;
+      const details = [
+        ["Format", edition.format],
+        ["Edition", editionType],
+        ["Label", edition.label],
+        ["Region", edition.region],
+        ["Barcode", edition.catalog_number],
+        ["Release Year", edition.release_year]
+      ];
+
+      if (edition.exclusive_to) details.push(["Exclusive to", edition.exclusive_to]);
+
+      if (limitedQuantity !== null) {
+        details.push(["Limited to", `${Number(limitedQuantity).toLocaleString("en-US")} copies`]);
       }
 
-      try {
-        const token = await clerk.session.getToken();
+      document.title = `${name} | Muse Archive`;
 
-        const response = await fetch("/api/wantlist", {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        });
+      content.innerHTML = `
+        <div class="ed-view">
+          <section class="ed-photos" aria-label="Edition photographs">
+            ${images.length ? `
+              <a class="ed-main" id="ed-main" target="_blank" rel="noopener" title="Open full size"><img alt=""></a>
+              <p class="ed-caption" id="ed-caption"></p>
+              ${images.length > 1 ? `
+                <div class="ed-thumbs">
+                  ${images.map((image, index) => `
+                    <button type="button" class="ed-thumb" data-index="${index}" aria-label="${escapeHTML(image.caption || `Photo ${index + 1}`)}">
+                      <img src="${escapeHTML(image.image_path)}" alt="" loading="lazy">
+                    </button>
+                  `).join("")}
+                </div>
+              ` : ""}
+            ` : `
+              <div class="ed-main" aria-hidden="true">♪</div>
+              <p class="ed-caption">No photographs have been added to this edition yet.</p>
+            `}
+          </section>
 
-        const result = await response.json();
+          <div class="ed-info">
+            <a href="album.html?id=${encodeURIComponent(edition.release_id)}" class="back-link">← Back to ${escapeHTML(album)}</a>
+            <div class="ed-taghold"><span class="ed-tag">${escapeHTML(edition.format || "Edition")}</span></div>
+            <h1>${escapeHTML(name)}</h1>
+            <p class="ed-sub">${escapeHTML([...new Set([edition.region, edition.edition_description].filter(Boolean))].join(" · "))}</p>
 
-        if (!response.ok) {
-          throw new Error(result.error || "Could not load your Wantlist.");
-        }
+            <div class="ed-actions">
+              <button type="button" class="ed-own" id="ed-own" aria-pressed="false">Own</button>
+              <button type="button" class="ed-want" id="ed-want" aria-pressed="false">Want</button>
+            </div>
+            <p class="ed-status" id="ed-status" role="status"></p>
 
-        const isAdded = (result.wantlist || []).some(item =>
-          item.item_type === "edition" &&
-          String(item.edition_id) === String(currentEditionId)
-        );
+            <dl class="ed-facts">
+              ${details.map(([label, value]) => `
+                <div class="ed-fact">
+                  <dt>${escapeHTML(label)}</dt>
+                  <dd>${escapeHTML(value || "Not specified")}</dd>
+                </div>
+              `).join("")}
+            </dl>
 
-        button.textContent = isAdded
-          ? "✓ On Your Wantlist"
-          : "+ Add to Wantlist";
+            ${isNumbered ? `
+              <section class="ed-panel">
+                <h2>Numbered edition</h2>
+                <div id="copy-number-area"></div>
+              </section>
+            ` : ""}
 
-        button.classList.toggle("is-added", isAdded);
-        button.disabled = false;
-
-        button.addEventListener("click", async () => {
-          button.disabled = true;
-          status.textContent = "Saving...";
-
-          try {
-            const currentToken = await clerk.session.getToken();
-            const currentlyAdded = button.classList.contains("is-added");
-
-            const updateResponse = await fetch("/api/wantlist", {
-              method: currentlyAdded ? "DELETE" : "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${currentToken}`
-              },
-              body: JSON.stringify({
-                edition_id: String(currentEditionId)
-              })
-            });
-
-            const updateResult = await updateResponse.json();
-
-            if (!updateResponse.ok) {
-              throw new Error(
-                updateResult.error || "Could not update your Wantlist."
-              );
-            }
-
-            button.classList.toggle("is-added", !currentlyAdded);
-
-            button.textContent = currentlyAdded
-              ? "+ Add to Wantlist"
-              : "✓ On Your Wantlist";
-
-            status.textContent = currentlyAdded
-              ? "Removed from your Wantlist."
-              : "Item added to your Wantlist!";
-
-          } catch (error) {
-            console.error("Wantlist update error:", error);
-            status.textContent = error.message;
-          } finally {
-            button.disabled = false;
-          }
-        });
-
-      } catch (error) {
-        console.error("Wantlist loading error:", error);
-        button.disabled = true;
-        button.textContent = "+ Add to Wantlist";
-        status.textContent = "Could not load your Wantlist. Please refresh.";
-      }
-    }
-
-    async function setupCopyNumber(edition) {
-      const area = document.getElementById("copy-number-area");
-
-      if (!area) return;
-
-      const clerkLoaded = await loadClerk();
-
-      if (!clerkLoaded || !clerk.user || !clerk.session) {
-        area.innerHTML = `
-          <p class="copy-number-help">
-            Please sign in to add your personal copy number to My Collection.
-          </p>
-        `;
-        return;
-      }
-
-      let savedCopyNumber = null;
-
-      try {
-        const token = await clerk.session.getToken();
-
-        const response = await fetch("/api/collection", {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        });
-
-        if (response.ok) {
-          const result = await response.json();
-
-          const existingItem = (result.collection || []).find(
-            item => item.edition_id === currentEditionId
-          );
-
-          if (existingItem && existingItem.copy_number !== null) {
-            savedCopyNumber = existingItem.copy_number;
-          }
-        }
-      } catch (error) {
-        console.error("Could not load saved copy number:", error);
-      }
-
-      area.innerHTML = `
-        <div class="copy-number-field">
-          <label for="copy-number-input">Your copy number</label>
-
-          <input
-            type="number"
-            id="copy-number-input"
-            min="1"
-            ${edition.limited_quantity ? `max="${Number(edition.limited_quantity)}"` : ""}
-            step="1"
-            placeholder="Enter your copy number"
-            value="${savedCopyNumber !== null ? escapeHTML(savedCopyNumber) : ""}"
-          >
-
-          <p class="copy-number-help">
-            Your number will be saved automatically to My Collection.
-          </p>
-
-          <p id="copy-number-status" class="copy-number-status" role="status"></p>
+            ${edition.notes ? `
+              <section class="ed-panel">
+                <h2>Additional information</h2>
+                <p class="ed-notes">${escapeHTML(edition.notes)}</p>
+              </section>
+            ` : ""}
+          </div>
         </div>
       `;
 
-      const input = document.getElementById("copy-number-input");
+      if (images.length) {
+        const showPhoto = index => {
+          const photo = images[index];
+          const main = document.getElementById("ed-main");
 
-      input.addEventListener("change", saveCopyNumber);
+          main.href = photo.image_path;
+          main.firstElementChild.src = photo.image_path;
+          main.firstElementChild.alt = photo.caption || `${name}, photo ${index + 1}`;
+          document.getElementById("ed-caption").textContent = photo.caption || "";
+          content.querySelectorAll(".ed-thumb").forEach((thumb, i) =>
+            thumb.setAttribute("aria-pressed", String(i === index))
+          );
+        };
+
+        content.querySelectorAll(".ed-thumb").forEach(thumb =>
+          thumb.addEventListener("click", () => showPhoto(Number(thumb.dataset.index)))
+        );
+        showPhoto(0);
+      }
+
+      document.getElementById("ed-own").addEventListener("click", () => toggleSaved("own"));
+      document.getElementById("ed-want").addEventListener("click", () => toggleSaved("want"));
+    }
+
+    function showStatus(message, isError = false) {
+      const status = document.getElementById("ed-status");
+      status.textContent = message;
+      status.className = isError ? "ed-status error" : "ed-status";
+    }
+
+    function paintButtons() {
+      const own = document.getElementById("ed-own");
+      const want = document.getElementById("ed-want");
+      if (!own || !want) return;
+
+      own.setAttribute("aria-pressed", String(Boolean(savedItem)));
+      own.textContent = savedItem ? "✓ Own" : "Own";
+      want.setAttribute("aria-pressed", String(isWanted));
+      want.textContent = isWanted ? "♥ Want" : "Want";
+    }
+
+    // fills in everything that depends on who is logged in
+    function renderAccount() {
+      if (!document.getElementById("ed-own")) return;
+
+      paintButtons();
+      showStatus(accountReady ? "" : "Log in to add this to your collection or wantlist.");
+      if (isNumbered) renderCopyNumber();
+    }
+
+    // removing an owned edition also deletes these, so people are warned first
+    function savedExtras() {
+      const extras = [];
+      if (savedItem?.copy_number != null) extras.push("copy number");
+      if (savedItem?.notes) extras.push("notes");
+      if (Number(savedItem?.quantity) > 1) extras.push("quantity");
+      return extras.join(" and ");
+    }
+
+    let removeConfirmed = false;
+
+    async function toggleSaved(kind) {
+      if (!accountReady) {
+        if (clerk && !clerk.isSignedIn) clerk.openSignIn();
+        else showStatus("Your collection couldn't be loaded. Please refresh the page.", true);
+        return;
+      }
+
+      const isOwn = kind === "own";
+      const isRemoving = isOwn ? Boolean(savedItem) : isWanted;
+
+      if (isOwn && isRemoving && savedExtras() && !removeConfirmed) {
+        removeConfirmed = true;
+        showStatus(`This will also delete your saved ${savedExtras()}. Click Own again to remove it.`, true);
+        return;
+      }
+
+      removeConfirmed = false;
+
+      const button = document.getElementById(isOwn ? "ed-own" : "ed-want");
+      button.disabled = true;
+      showStatus("Saving...");
+
+      try {
+        const token = await getAuthToken();
+        if (!token) throw new Error("Please log in again.");
+
+        const body = { edition_id: String(currentEditionId) };
+
+        if (isOwn && !isRemoving) {
+          body.quantity = 1;
+          body.notes = "";
+        }
+
+        const response = await fetch(isOwn ? "/api/collection" : "/api/wantlist", {
+          method: isRemoving ? "DELETE" : "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify(body)
+        });
+
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Could not save your change.");
+
+        if (isOwn) savedItem = isRemoving ? null : { quantity: 1, notes: "", copy_number: null };
+        else isWanted = !isRemoving;
+
+        if (isOwn && isNumbered) renderCopyNumber();
+
+        showStatus(
+          `${isRemoving ? "Removed from" : "Added to"} your ${isOwn ? "collection" : "wantlist"}.`
+        );
+      } catch (error) {
+        console.error("Save error:", error);
+        showStatus(error.message || "Could not save your change.", true);
+      } finally {
+        button.disabled = false;
+        paintButtons();
+      }
+    }
+
+    function renderCopyNumber() {
+      const area = document.getElementById("copy-number-area");
+      if (!area) return;
+
+      if (!accountReady) {
+        area.innerHTML = `<p>Log in to add your personal copy number to My Collection.</p>`;
+        return;
+      }
+
+      area.innerHTML = `
+        <label for="copy-number-input">Your copy number</label>
+        <input
+          type="number"
+          id="copy-number-input"
+          min="1"
+          ${limitedQuantity ? `max="${Number(limitedQuantity)}"` : ""}
+          step="1"
+          placeholder="Enter your copy number"
+          value="${escapeHTML(savedItem?.copy_number ?? "")}"
+        >
+        <p>Your number will be saved automatically to My Collection.</p>
+        <p id="copy-number-status" class="copy-number-status" role="status"></p>
+      `;
+
+      document.getElementById("copy-number-input").addEventListener("change", saveCopyNumber);
     }
 
     async function saveCopyNumber() {
@@ -817,6 +591,16 @@
           throw new Error(result.error || "Could not save copy number.");
         }
 
+        // saving a number also adds the edition to the collection
+        savedItem = {
+          quantity: 1,
+          notes: "",
+          ...savedItem,
+          copy_number: value === "" ? null : Number(value)
+        };
+        paintButtons();
+        showStatus("");
+
         showCopyNumberStatus(
           value === "" ? "Copy number cleared." : "Copy number saved!",
           "success"
@@ -847,15 +631,71 @@
       })[character]);
     }
 
-    window.addEventListener("load", async () => {
-      const clerkLoaded = await loadClerk();
+    async function loadSaved() {
+      if (!clerk.isSignedIn) return;
 
-      if (clerkLoaded) {
-        await updateNavigationAccount();
-        clerk.addListener(updateNavigationAccount);
+      const headers = { Authorization: `Bearer ${await getAuthToken()}` };
+      const [collectionResponse, wantlistResponse] = await Promise.all([
+        fetch("/api/collection", { headers }),
+        fetch("/api/wantlist", { headers })
+      ]);
+      const collection = await collectionResponse.json();
+      const wantlist = await wantlistResponse.json();
+
+      if (!collectionResponse.ok || !wantlistResponse.ok) {
+        throw new Error("Could not load your collection.");
       }
 
-      await loadEdition();
+      const id = String(currentEditionId);
+      savedItem = (collection.collection || []).find(item => String(item.edition_id) === id) || null;
+      isWanted = (wantlist.wantlist || []).some(item =>
+        item.item_type === "edition" && String(item.edition_id) === id
+      );
+      accountReady = true;
+    }
+
+    // runs on page load and again whenever someone logs in or out
+    let shownUserId;
+
+    async function refreshAccount() {
+      const userId = clerk.user?.id || null;
+      if (userId === shownUserId) return;
+      shownUserId = userId;
+
+      accountReady = false;
+      savedItem = null;
+      isWanted = false;
+
+      try {
+        await Promise.all([updateNavigationAccount(), loadSaved()]);
+        renderAccount();
+      } catch (error) {
+        console.error("Account loading error:", error);
+        renderAccount();
+        if (document.getElementById("ed-status")) {
+          showStatus("Your collection couldn't be loaded. Please refresh the page.", true);
+        }
+      }
+    }
+
+    loadEdition();
+
+    window.addEventListener("load", async () => {
+      clerk = window.Clerk;
+      if (!clerk) return;
+
+      try {
+        await clerk.load({
+          ui: {
+            ClerkUI: window.__internal_ClerkUICtor
+          }
+        });
+
+        await refreshAccount();
+        clerk.addListener(refreshAccount);
+      } catch (error) {
+        console.error("Clerk loading error:", error);
+      }
     });
   </script>
 
