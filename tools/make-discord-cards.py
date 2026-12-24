@@ -6,7 +6,7 @@ Cards without one still work: that pull just shows as separate pictures.
 Every picture is saved with identical JPEG settings on purpose: functions/lib/card-strip.js joins them
 without re-compressing, which only works when size, quality and restart markers all match."""
 import json, os, sys
-from PIL import Image, ImageDraw, ImageSequence, ImageStat
+from PIL import Image, ImageDraw, ImageFilter, ImageStat
 
 OUT = "images/discord-cards"
 UNIT, HEIGHT = 128, 352                 # an upright card is 2 units wide, a sideways card is 4
@@ -36,7 +36,24 @@ def cover(im, size):
     x, y = (im.width - size[0]) // 2, (im.height - size[1]) // 2
     return im.crop((x, y, x + size[0], y + size[1]))
 
+def make_sticker(im):
+    """Stickers are see-through, so the border follows the shape of the sticker instead of being a box."""
+    im = im.crop(im.getchannel("A").point(lambda a: 255 if a > 40 else 0).getbbox() or (0, 0, *im.size))
+    slot, room = (UNIT * 2, HEIGHT), (228, 324)
+    k = min(room[0] / im.width, room[1] / im.height)
+    im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+    layer = Image.new("RGBA", slot)
+    layer.paste(im, ((slot[0] - im.width) // 2, (slot[1] - im.height) // 2))
+    alpha = layer.getchannel("A")
+    grow = lambda px: alpha.filter(ImageFilter.MaxFilter(px * 2 + 1)).filter(ImageFilter.GaussianBlur(1))
+    canvas = Image.new("RGB", slot, BG)
+    canvas.paste(COLORS["sticker"], (0, 0), grow(6))
+    canvas.paste("#ffffff", (0, 0), grow(3))
+    canvas.paste(layer, (0, 0), alpha)
+    return canvas
+
 def make(im, rarity, frame=None):
+    if rarity == "sticker" and im.getchannel("A").getextrema()[0] < 40: return make_sticker(im)
     ratio = im.width / im.height
     wide, square = ratio > 1.05, abs(ratio - 1) <= 0.05
     slot = (UNIT * (4 if wide else 2), HEIGHT)
@@ -47,7 +64,7 @@ def make(im, rarity, frame=None):
     if not frame: canvas.paste(COLORS[rarity], at, mask(box, 14))
     inner = (box[0] - 2 * b, box[1] - 2 * b)
     art = cover(im, inner)
-    under = Image.new("RGBA", inner, ((44, 44, 54) if rarity == "sticker" else BG) + (255,))   # stickers are see-through; under.alpha_composite(art)
+    under = Image.new("RGBA", inner, BG + (255,)); under.alpha_composite(art)
     if frame: under.alpha_composite(frame[wide].resize(inner, Image.LANCZOS))
     canvas.paste(under.convert("RGB"), (at[0] + b, at[1] + b), mask(inner, 9 if b else 14))
     return canvas
