@@ -312,7 +312,7 @@
         return "Box sets";
       }
 
-      return "Other formats";
+      return "Other";
     }
 
     // name, format, type and so on for one edition (see edition-info.js)
@@ -463,9 +463,12 @@
       const filters = [
         "All",
         ...new Set(allEditions.map(edition => getFormatCategory(edition.format)))
-      ];
+      ].filter(filter => filter !== "Other");
 
       if (allEditions.some(isPromoEdition)) filters.push("Promo");
+
+      // VHS and anything else unusual goes last, right before Owned
+      if (allEditions.some(edition => getFormatCategory(edition.format) === "Other")) filters.push("Other");
       if (accountReady) filters.push("Owned", "Missing");
 
       $("album-chips").replaceChildren(...filters.map(filter => {
@@ -605,7 +608,9 @@
 
       const tag = document.createElement("span");
       tag.className = "ed-tag";
-      tag.textContent = getFormatCategory(edition.format);
+      // the box says what it really is, e.g. "VHS" instead of "Other"
+      const category = getFormatCategory(edition.format);
+      tag.textContent = category === "Other" ? edition.format || category : category;
 
       const art = document.createElement("div");
       art.className = "ed-art";
