@@ -83,6 +83,7 @@
     .heart-icon { width: 13px; height: 13px; margin-right: 5px; fill: currentColor; vertical-align: -1px; }
     .ed-actions { max-width: 360px; margin-top: 22px; }
     .ed-status { min-height: 20px; margin-top: 10px; color: var(--text-secondary); font-size: 13px; }
+    .ed-status button { padding: 0; border: 0; background: none; color: var(--red-glow); font: 400 13px "DM Sans", sans-serif; text-decoration: underline; cursor: pointer; }
     .ed-status.error { color: var(--red-glow); }
 
     .ed-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
@@ -751,6 +752,15 @@
         showStatus(
           `${isRemoving ? "Removed from" : "Added to"} your ${isOwn ? "collection" : "wantlist"}.`
         );
+
+        // someone who just got an edition has probably stopped wanting it
+        if (isOwn && !isRemoving && isWanted) {
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.textContent = "Remove from wantlist";
+          remove.addEventListener("click", () => toggleSaved("want"));
+          document.getElementById("ed-status").replaceChildren("Added to your collection. Still on your wantlist. ", remove);
+        }
         loadCommunity();
       } catch (error) {
         console.error("Save error:", error);

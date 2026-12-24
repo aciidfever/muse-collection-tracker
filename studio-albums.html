@@ -21,23 +21,117 @@
 
   <style>
 
-    /* ALBUM CARDS */
+    /* same boxes as the home page, the gallery and Singles & EPs */
+    .albums-page { max-width: 1400px; width: 100%; margin: auto; padding: 75px 6%; }
+    .albums-heading { margin-bottom: 25px; }
+    .albums-heading h2 { font-family: "Playfair Display", serif; font-size: 30px; margin: 5px 0; }
+    .albums-heading p:not(.eyebrow) { color: var(--text-secondary); font-size: 14px; }
+    .albums-message { grid-column: 1 / -1; color: var(--text-secondary); padding: 30px 0; }
 
-    .album-preview-image {
+    .albums-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .album-box-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 64px 14px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      overflow: hidden;
+      background: linear-gradient(160deg, #181818 0%, #0c0c0c 70%);
+      color: var(--text-primary);
+      transition: transform .25s, border-color .25s, box-shadow .25s;
+    }
+
+    .album-box-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .25s;
+      background: radial-gradient(circle at 85% 0%, rgba(227, 59, 72, .28), transparent 60%);
+    }
+
+    .album-box-tag {
+      position: absolute;
+      left: 14px;
+      top: 18px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--red-glow);
+      border: 1px solid rgba(227, 59, 72, .5);
+      border-radius: 999px;
+      padding: 5px 10px;
+      white-space: nowrap;
+    }
+
+    .album-box-arrow {
+      position: absolute;
+      right: 14px;
+      top: 14px;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: #fff;
+      background: rgba(227, 59, 72, .12);
+      transition: background .25s, transform .25s;
+    }
+
+    .album-box-arrow svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .album-box-art {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 100%;
-      height: 220px;
-      object-fit: contain;
-      display: block;
-      margin-bottom: 15px;
-      border-radius: 8px;
+      aspect-ratio: 1 / 1;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #191919, #360a10);
+      color: #aaa;
+      font-size: 36px;
     }
 
-    .album-preview-card h3 {
-      margin-bottom: 8px;
+    .album-box-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+    .album-box-card h3 { font-family: "Playfair Display", serif; font-size: 19px; line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
+
+    @media (hover: hover) {
+      .album-box-card:hover { transform: translateY(-6px); border-color: var(--red-glow); box-shadow: 0 14px 36px rgba(227, 59, 72, .18); }
+      .album-box-card:hover::before { opacity: 1; }
+      .album-box-card:hover .album-box-arrow { background: var(--red-glow); transform: rotate(45deg); }
     }
 
-    .album-preview-card p {
-      margin-bottom: 0;
+    .album-box-card:focus-visible { outline: 2px solid var(--red-glow); outline-offset: 3px; }
+
+    @media (max-width: 900px) { .albums-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    @media (max-width: 600px) {
+      .albums-page { padding: 45px 16px; }
+      .albums-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .album-box-card { padding: 56px 12px 14px; }
+      .album-box-tag { left: 12px; top: 16px; letter-spacing: 1.5px; padding: 5px 8px; }
+      .album-box-arrow { right: 10px; width: 28px; height: 28px; }
+      .album-box-card h3 { font-size: 16px; }
     }
 
   </style>
@@ -75,83 +169,72 @@
     </nav>
   </header>
 
-  <main>
+  <main class="albums-page">
+    <div class="albums-heading">
+      <h2>Studio Albums</h2>
+      <p>Explore the Muse studio discography.</p>
+    </div>
 
-    <section class="categories-section">
-
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">YOUR COLLECTION</p>
-          <h2>Studio Albums</h2>
-          <p>Explore the Muse studio discography.</p>
-        </div>
-      </div>
-
-      <div id="album-list">
-        Loading studio albums...
-      </div>
-
-    </section>
-
+    <div class="albums-grid" id="album-list">
+      <p class="albums-message">Loading studio albums...</p>
+    </div>
   </main>
 
   <script>
-    async function loadAlbums() {
-      const albumList = document.getElementById("album-list");
+    const albumList = document.getElementById("album-list");
 
+    const coverOverrides = {
+      "will-of-the-people": "wotp.jpg",
+      "black-holes-and-revelations": "black-holes.jpg"
+    };
+
+    function escapeHTML(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function showAlbumsMessage(message) {
+      albumList.innerHTML = `<p class="albums-message">${escapeHTML(message)}</p>`;
+    }
+
+    function albumCard(release) {
+      const year = String(release.release_date || "").slice(0, 4) || "ALBUM";
+      const cover = coverOverrides[release.id] || `${release.id}.jpg`;
+
+      return `
+        <a href="album.html?id=${encodeURIComponent(release.id)}" class="album-box-card">
+          <span class="album-box-tag">${escapeHTML(year)}</span>
+          <span class="album-box-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span>
+          <span class="album-box-art">
+            <span aria-hidden="true">♪</span>
+            <img src="images/${encodeURIComponent(cover)}" alt="${escapeHTML(release.title)} artwork" loading="lazy" onerror="this.remove()">
+          </span>
+          <h3>${escapeHTML(release.title)}</h3>
+        </a>
+      `;
+    }
+
+    async function loadAlbums() {
       try {
         const response = await fetch(
           "/api/releases?category=Studio%20albums"
         );
 
         if (!response.ok) {
-          throw new Error("Could not load albums.");
+          throw new Error("Could not load studio albums.");
         }
 
-        const albums = await response.json();
+        const releases = await response.json();
 
-        if (!albums.length) {
-          albumList.textContent = "No studio albums found.";
+        if (!releases.length) {
+          showAlbumsMessage("No studio albums found.");
           return;
         }
 
-        albumList.innerHTML = `
-          <div class="category-grid">
-            ${albums.map(album => {
-              const coverName =
-                album.id === "will-of-the-people"
-                  ? "wotp"
-                  : album.id;
-
-              return `
-                <a
-                  href="album.html?id=${encodeURIComponent(album.id)}"
-                  class="category-card album-preview-card"
-                >
-                  <img
-                    src="images/${coverName}.jpg"
-                    alt="${album.title} album cover"
-                    class="album-preview-image"
-                  >
-
-                  <h3>${album.title}</h3>
-
-                  <p>
-                    ${album.release_date || "Release date unavailable"}
-                  </p>
-
-                  <span class="category-arrow">↗</span>
-                </a>
-              `;
-            }).join("")}
-          </div>
-        `;
-
+        albumList.innerHTML = releases.map(albumCard).join("");
       } catch (error) {
         console.error(error);
 
-        albumList.textContent =
-          "The album catalogue couldn't be loaded. Please try again.";
+        showAlbumsMessage("The album catalogue couldn't be loaded. Please try again.");
       }
     }
 

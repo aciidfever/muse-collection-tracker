@@ -141,6 +141,8 @@
     .heart-icon { width: 13px; height: 13px; margin-right: 5px; fill: currentColor; vertical-align: -1px; }
     .ed-error { color: var(--red-glow); font-size: 12px; }
     .ed-error:not(:empty) { margin-top: 8px; }
+    .ed-error.note { color: var(--text-secondary); }
+    .ed-error button { padding: 4px 0; border: 0; background: none; color: var(--red-glow); font: 400 12px "DM Sans", sans-serif; text-decoration: underline; cursor: pointer; }
 
     .back-link:focus-visible, .album-chip:focus-visible, .ed-link:focus-visible, .ed-actions button:focus-visible { outline: 2px solid var(--red-glow); outline-offset: 2px; }
 
@@ -244,6 +246,7 @@
     // covers whose file name is different from the release id
     const coverOverrides = {
       "will-of-the-people": "wotp",
+      "black-holes-and-revelations": "black-holes",
       "muscle-museum-single": "muscle-museum"
     };
 
@@ -251,6 +254,7 @@
     let allEditions = [];
     let selectedFilter = "All";
     let ownedEditionIds = new Set();
+    let savedItems = new Map();   // what is saved with each owned edition: quantity, notes, copy number
     let wantlistEditionIds = new Set();
     let accountReady = false;
     let clerk = null;
@@ -387,6 +391,26 @@
       button.innerHTML = isOn ? onHTML : offText;
     }
 
+    // removing an owned edition also deletes these, so people are warned first
+    function getSavedExtras(id) {
+      const item = savedItems.get(id);
+      const extras = [];
+      if (item?.copy_number != null) extras.push("copy number");
+      if (item?.notes) extras.push("notes");
+      if (Number(item?.quantity) > 1) extras.push("quantity");
+      return extras.join(" and ");
+    }
+
+    // someone who just got an edition has probably stopped wanting it
+    function offerToStopWanting(errorBox, onRemove) {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Remove from wantlist";
+      remove.addEventListener("click", onRemove);
+      errorBox.className = "ed-error note";
+      errorBox.replaceChildren("Still on your wantlist. ", remove);
+    }
+
     // Own and Want save the same way: to the collection or to the wantlist
     async function toggleSaved(edition, button, errorBox, kind) {
       if (!accountReady) {
@@ -398,7 +422,17 @@
       const id = String(edition.id);
       const saved = kind === "own" ? ownedEditionIds : wantlistEditionIds;
       const isRemoving = saved.has(id);
+      const extras = kind === "own" && isRemoving ? getSavedExtras(id) : "";
 
+      errorBox.className = "ed-error";
+
+      if (extras && !button.dataset.confirmed) {
+        button.dataset.confirmed = "yes";
+        errorBox.textContent = `This will also delete your saved ${extras}. Click Own again to remove it.`;
+        return;
+      }
+
+      delete button.dataset.confirmed;
       button.disabled = true;
       errorBox.textContent = "";
 
@@ -430,6 +464,18 @@
 
         if (isRemoving) saved.delete(id);
         else saved.add(id);
+
+        if (kind === "own") {
+          if (isRemoving) savedItems.delete(id);
+          else {
+            savedItems.set(id, { quantity: 1, notes: "", copy_number: null });
+
+            if (wantlistEditionIds.has(id)) {
+              const want = button.parentElement.querySelector(".ed-want");
+              offerToStopWanting(errorBox, () => toggleSaved(edition, want, errorBox, "want"));
+            }
+          }
+        }
 
         renderOwned();
       } catch (error) {
@@ -819,7 +865,8 @@
         throw new Error("Could not load your collection.");
       }
 
-      ownedEditionIds = new Set((collection.collection || []).map(item => String(item.edition_id)));
+      savedItems = new Map((collection.collection || []).map(item => [String(item.edition_id), item]));
+      ownedEditionIds = new Set(savedItems.keys());
       wantlistEditionIds = new Set(
         (wantlist.wantlist || [])
           .filter(item => item.item_type === "edition")
@@ -907,6 +954,7 @@
       shownUserId = userId;
 
       accountReady = false;
+      savedItems = new Map();
       ownedEditionIds = new Set();
       wantlistEditionIds = new Set();
       if (!userId && ["Owned", "Missing"].includes(selectedFilter)) selectedFilter = "All";
