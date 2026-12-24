@@ -1,6 +1,7 @@
 // The Muse Archive Discord bot. Discord sends every command here, and pulls go straight into the member's collection.
 import { discordApi, ensureTables, getSetting, mayUse } from "../lib/discord.js";
 import { savePulls } from "../lib/save-pulls.js";
+import { joinCards } from "../lib/card-strip.js";
 import { drawPack, pullsToSave, imageSize, fileUrl, cardName, canOpen, allCards, ownsCard, rarityOf } from "../lib/pack-draw.js";
 
 const EPHEMERAL = 64, COMPONENTS_V2 = 1 << 15;
@@ -76,8 +77,24 @@ async function isSquare(env, origin, p, rel) {
   } catch (e) { return true; }
 }
 
+// all the pulled cards side by side in one picture, or null if any of them has no ready-made picture yet
+const PULL_FILE = "pull.jpg";
+async function pullPicture(env, origin, cards) {
+  try {
+    const get = async path => {
+      const u = origin + "/images/discord-cards/" + path.split("/").map(encodeURIComponent).join("/");
+      const r = env.ASSETS ? await env.ASSETS.fetch(new URL(u)) : await fetch(u);
+      if (!r.ok || !/image/.test(r.headers.get("Content-Type") || "")) throw new Error("No picture for " + path);
+      return new Uint8Array(await r.arrayBuffer());
+    };
+    const [blank, ...files] = await Promise.all([get("blank.jpg"), ...cards.map(c => get(`${c.pack.id}/${c.rel}${c.framed ? ".framed" : ""}.jpg`))]);
+    return { name: PULL_FILE, type: "image/jpeg", bytes: joinCards(files, blank) };
+  } catch (e) { console.error("Discord picture failed:", e); return null; }
+}
+
 /* ---------- opening a pack ---------- */
-function pullMessage(origin, p, who, cards, bonus, plain) {
+// picture: "one" (all cards joined), "each" (separate pictures) or "none"
+function pullMessage(origin, p, who, cards, bonus, picture) {
   const lines = cards.map((c, i) => {
     const bits = [`**${clean(cardName(c.pack, c.rel))}**`, RARITY_NAME[c.rarity] || c.rarity];
     if (c.framed) bits.push(FRAME_NAME);
@@ -85,16 +102,18 @@ function pullMessage(origin, p, who, cards, bonus, plain) {
     if (c.isNew) bits.push("NEW");
     return `${i + 1}. ||${bits.join(" · ")}||`;
   });
-  const parts = [text(`### ${clean(p.title)}\n**${clean(who)}** opened a pack. Tap each card to reveal it.`)];
+  const parts = [text(`### ${clean(p.title)}\n**${clean(who)}** opened a pack. ${picture === "one" ? "Tap the picture to reveal the cards." : "Tap each card to reveal it."}`)];
   if (bonus) parts.push(text(`**${clean(bonus.title)}**\n${clean(bonus.text)}`));
-  if (!plain) parts.push({ type: 12, items: cards.map((c, i) => ({ media: { url: fileUrl(origin, c.pack, c.rel) }, spoiler: true, description: `Card ${i + 1}` })) });
+  if (picture === "one") parts.push({ type: 12, items: [{ media: { url: "attachment://" + PULL_FILE }, spoiler: true, description: "The cards in this pack" }] });
+  if (picture === "each") parts.push({ type: 12, items: cards.map((c, i) => ({ media: { url: fileUrl(origin, c.pack, c.rel) }, spoiler: true, description: `Card ${i + 1}` })) });
   parts.push(text(lines.join("\n")));
   parts.push(row({ type: 2, style: 1, label: "Open another", custom_id: "open:" + p.id.slice(0, 95) }, linkButton("My binder", origin + "/packs/binder.html")));
   return { flags: COMPONENTS_V2, allowed_mentions: { parse: [] }, components: parts };
 }
 
 async function openPack(env, origin, it, userId, who, p, packs) {
-  const edit = body => discordApi(`/webhooks/${it.application_id}/${it.token}/messages/@original`, { method: "PATCH", body });
+  const edit = (body, file) => discordApi(`/webhooks/${it.application_id}/${it.token}/messages/@original`, { method: "PATCH", body, file });
+  const message = picture => pullMessage(origin, p, who, drawn.cards, drawn.bonus, picture);
   let drawn;
   try {
     const [counts, wished] = await Promise.all([loadCounts(env, userId), loadWished(env, userId, p.id)]);
@@ -105,10 +124,13 @@ async function openPack(env, origin, it, userId, who, p, packs) {
     return edit({ content: "Something went wrong opening that pack. Try again in a moment." }).catch(() => {});
   }
   // the cards are saved from here on, so always try to show them
-  try { await edit(pullMessage(origin, p, who, drawn.cards, drawn.bonus)); }
+  try {
+    const file = await pullPicture(env, origin, drawn.cards);
+    await (file ? edit({ ...message("one"), attachments: [{ id: 0, filename: PULL_FILE }] }, file) : edit(message("each")));
+  }
   catch (e) {
     console.error("Discord message failed:", e);
-    await edit(pullMessage(origin, p, who, drawn.cards, drawn.bonus, true)).catch(err => console.error(err));
+    await edit(message("none")).catch(err => console.error(err));
   }
 }
 

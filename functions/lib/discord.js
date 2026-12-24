@@ -10,11 +10,18 @@ export const mayUse = userId => !ADMIN_ONLY || userId === ADMIN_USER_ID;
 const API = "https://discord.com/api/v10";
 const AGENT = "DiscordBot (https://muse-collection-tracker.pages.dev, 1.0)";
 
-export async function discordApi(path, { method = "GET", token, body } = {}) {
+export async function discordApi(path, { method = "GET", token, body, file } = {}) {
+  // file: { name, type, bytes } is uploaded along with the message
+  const form = () => {
+    const f = new FormData();
+    f.append("payload_json", JSON.stringify(body));
+    f.append("files[0]", new Blob([file.bytes], { type: file.type }), file.name);
+    return f;
+  };
   const send = () => fetch(API + path, {
     method,
-    headers: { "User-Agent": AGENT, ...(token ? { Authorization: "Bot " + token } : {}), ...(body ? { "Content-Type": "application/json" } : {}) },
-    body: body ? JSON.stringify(body) : undefined
+    headers: { "User-Agent": AGENT, ...(token ? { Authorization: "Bot " + token } : {}), ...(body && !file ? { "Content-Type": "application/json" } : {}) },
+    body: file ? form() : body ? JSON.stringify(body) : undefined
   });
   let res = await send();
   if (res.status === 429 || res.status >= 500) {
