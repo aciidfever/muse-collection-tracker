@@ -277,6 +277,89 @@ async function initialiseHistoryPage() {
       }
     });
 
+    // NAVIGATION ACCOUNT
+
+    const accountArea = document.querySelector(".nav-account");
+    const loginButton = document.querySelector(".login-button");
+    const signupButton = document.querySelector(".signup-button");
+
+    loginButton?.addEventListener("click", event => {
+      event.preventDefault();
+      clerk.openSignIn();
+    });
+
+    signupButton?.addEventListener("click", event => {
+      event.preventDefault();
+      clerk.openSignUp();
+    });
+
+    async function updateNavigationAccount() {
+      document.getElementById("nav-profile-link")?.remove();
+
+      if (!clerk.isSignedIn || !clerk.user || !clerk.session) {
+        accountArea.hidden = false;
+        loginButton.style.display = "";
+        signupButton.style.display = "";
+        return;
+      }
+
+      loginButton.style.display = "none";
+      signupButton.style.display = "none";
+      accountArea.hidden = false;
+
+      let navUsername = clerk.user.username || "";
+      let avatarURL = "";
+
+      try {
+        const navToken = await clerk.session.getToken();
+
+        const response = await fetch("/api/profile", {
+          headers: {
+            Authorization: `Bearer ${navToken}`
+          }
+        });
+
+        const result = await response.json();
+        const navProfile = result.profile || result;
+
+        if (response.ok) {
+          navUsername = navProfile.username || navUsername;
+          avatarURL = navProfile.avatar_url || "";
+        }
+      } catch (error) {
+        console.error("Could not load navigation profile:", error);
+      }
+
+      const profileLink = document.createElement("a");
+      profileLink.id = "nav-profile-link";
+      profileLink.className = "nav-profile-link";
+      profileLink.href = navUsername
+        ? `user.html?username=${encodeURIComponent(navUsername)}`
+        : "profile.html";
+      profileLink.setAttribute("aria-label", "View your profile");
+
+      const initial = (navUsername || "M").charAt(0).toUpperCase();
+
+      if (avatarURL && /^https?:\/\//i.test(avatarURL)) {
+        const image = document.createElement("img");
+        image.src = avatarURL;
+        image.alt = "Profile picture";
+
+        image.onerror = () => {
+          profileLink.textContent = initial;
+        };
+
+        profileLink.appendChild(image);
+      } else {
+        profileLink.textContent = initial;
+      }
+
+      accountArea.appendChild(profileLink);
+    }
+
+    await updateNavigationAccount();
+    clerk.addListener(updateNavigationAccount);
+
     if (!clerk.user || !clerk.session) {
       container.innerHTML = `
         <div class="history-message">

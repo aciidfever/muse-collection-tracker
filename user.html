@@ -31,57 +31,6 @@
       padding: 0 20px;
     }
 
-/* DESKTOP NAVIGATION */
-.site-header .navbar {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.site-header .navbar .logo {
-  position: absolute;
-  left: 25px;
-}
-
-.site-header .navbar .nav-links {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex: none;
-  margin: 0 auto;
-  gap: 28px;
-}
-
-.site-header .navbar .nav-account {
-  position: absolute;
-  right: 35px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.nav-profile-link {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #873b49;
-  color: #873b49;
-  font-weight: 700;
-  text-decoration: none;
-  flex-shrink: 0;
-}
-
-.nav-profile-link img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-      
     .profile-cover {
       height: 300px;
       background: #873b49;
@@ -557,23 +506,6 @@
       margin-top: 10px;
     }
 
-@media (max-width: 800px) {
-  .site-header .navbar {
-    flex-wrap: wrap;
-    gap: 15px;
-  }
-
-  .site-header .navbar .logo,
-  .site-header .navbar .nav-account {
-    position: static;
-  }
-
-  .site-header .navbar .nav-links {
-    flex-wrap: wrap;
-    gap: 15px;
-  }
-}
-
     @media (max-width: 700px) {
       .showcase-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -606,44 +538,6 @@
       .profile-avatar { position: relative; top: -12px; }
       .profile-details .profile-username { position: relative; top: -4px; }
 
-    .site-header .navbar {
-      display: flex;
-      flex-direction: row;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .site-header .navbar .logo {
-      position: static;
-      width: 100%;
-      display: flex;
-      justify-content: center;
-    }
-
-    .site-header .navbar .nav-links {
-      display: flex;
-      flex-direction: row;
-      flex-wrap: nowrap;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      width: auto;
-      margin: 0;
-    }
-
-    .site-header .navbar .nav-account {
-      position: static;
-      display: contents;
-    }
-
-    .site-header .navbar .nav-profile-link {
-      width: 38px;
-      height: 38px;
-      flex-shrink: 0;
-    }
-      
     .profile-heading {
       display: flex;
       position: relative;

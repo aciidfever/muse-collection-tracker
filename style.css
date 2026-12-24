@@ -119,21 +119,55 @@ a {
   object-fit: cover;
 }
 
-/* TABLET NAVIGATION */
-@media (max-width: 800px) {
+.nav-profile-fallback {
+  font-size: 17px;
+  text-transform: uppercase;
+}
+
+/* LOG IN AND CREATE ACCOUNT BUTTONS */
+.site-header .navbar .nav-account button {
+  padding: 9px 16px;
+  border: 1px solid #873b49;
+  border-radius: 20px;
+  background: transparent;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.site-header .navbar .nav-account .signup-button {
+  background: #873b49;
+}
+
+.site-header .navbar .nav-account button:hover {
+  background: #a51d29;
+  border-color: #a51d29;
+}
+
+/* TABLET NAVIGATION: logo on its own row, links and account below it */
+@media (max-width: 1000px) {
   .site-header .navbar {
+    height: auto;
+    padding: 14px 20px 16px;
     flex-wrap: wrap;
-    gap: 15px;
+    gap: 12px 28px;
   }
 
-  .site-header .navbar .logo,
-  .site-header .navbar .nav-account {
+  .site-header .navbar .logo {
     position: static;
+    width: 100%;
+    display: flex;
+    justify-content: center;
   }
 
   .site-header .navbar .nav-links {
-    flex-wrap: wrap;
-    gap: 15px;
+    margin: 0;
+  }
+
+  .site-header .navbar .nav-account {
+    position: static;
   }
 }
 
