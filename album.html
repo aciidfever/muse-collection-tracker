@@ -698,10 +698,6 @@
         loadRating();
         allEditions = data.editions || [];
 
-        // VHS, Betacam and other unusual formats always go last
-        const isOther = edition => Number(getFormatCategory(edition.format) === "Other");
-        allEditions.sort((a, b) => isOther(a) - isOther(b));
-
         document.title = `${title} | Muse Archive`;
         $("album-title").textContent = title;
         $("album-meta").textContent = [
