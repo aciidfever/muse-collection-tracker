@@ -44,12 +44,18 @@
       position: relative; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1 / 1; padding: 0;
       border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden; background: #0a0a0a; color: #777; font-size: 56px;
     }
-    a.ed-main { cursor: zoom-in; }
+    button.ed-main { cursor: zoom-in; font: inherit; }
     .ed-main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
     .ed-caption { color: var(--text-secondary); font-size: 13px; margin-top: 10px; }
     .ed-caption:empty { display: none; }
 
-    .ed-thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    /* four fit at a time; any more scroll sideways */
+    .ed-thumbs { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 30px) / 4); gap: 10px; margin-top: 12px; }
+    .ed-thumbs.scrolls { overflow-x: auto; padding-bottom: 12px; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--red-primary) #1a1a1a; }
+    .ed-thumbs.scrolls::-webkit-scrollbar { height: 8px; }
+    .ed-thumbs.scrolls::-webkit-scrollbar-track { background: #1a1a1a; border-radius: 99px; }
+    .ed-thumbs.scrolls::-webkit-scrollbar-thumb { background: var(--red-primary); border-radius: 99px; }
+    .ed-thumbs.scrolls .ed-thumb { scroll-snap-align: start; }
     .ed-thumb { aspect-ratio: 1 / 1; padding: 0; border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: #0a0a0a; cursor: pointer; transition: border-color .2s; }
     .ed-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .ed-thumb:hover, .ed-thumb[aria-pressed="true"] { border-color: var(--red-glow); }
@@ -72,6 +78,7 @@
     .ed-want:hover { border-color: #e56a9b; }
     .ed-actions .ed-own[aria-pressed="true"] { background: #1f7a43; border-color: #2f9e5b; color: #fff; }
     .ed-actions .ed-want[aria-pressed="true"] { background: #c23a72; border-color: #e56a9b; color: #fff; }
+    .heart-icon { width: 13px; height: 13px; margin-right: 5px; fill: currentColor; vertical-align: -1px; }
     .ed-actions { max-width: 360px; margin-top: 22px; }
     .ed-status { min-height: 20px; margin-top: 10px; color: var(--text-secondary); font-size: 13px; }
     .ed-status.error { color: var(--red-glow); }
@@ -95,6 +102,43 @@
     .ed-panel .copy-number-status.error { color: var(--red-glow); }
     .ed-panel .copy-number-status.success { color: #57c485; }
 
+    /* OWNED BY AND WANTED BY */
+    .ed-counts { display: flex; flex-wrap: wrap; gap: 10px; }
+    .ed-count {
+      padding: 9px 16px; border: 1px solid #333; border-radius: 999px; background: transparent; color: var(--text-primary);
+      font: 500 13px "DM Sans", sans-serif; cursor: pointer; transition: background .2s, border-color .2s;
+    }
+    .ed-count:hover { border-color: var(--red-glow); }
+    .ed-count[aria-expanded="true"] { background: var(--red-primary); border-color: var(--red-glow); }
+    .ed-members { margin-top: 16px; max-height: 320px; overflow-y: auto; }
+    .ed-member { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border-color); color: var(--text-primary); text-decoration: none; }
+    .ed-member:hover { color: var(--red-glow); }
+    .ed-member img, .ed-avatar { flex: none; width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: #2a2a2a; display: grid; place-items: center; font-weight: 700; }
+    .ed-member small { color: var(--text-secondary); }
+
+    /* PHOTO POP-UP: same look as the gallery */
+    .photo-modal { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; padding: 60px 80px; background: rgba(0, 0, 0, .95); }
+    .photo-modal.open { display: flex; }
+    .photo-modal figure { display: flex; flex-direction: column; align-items: center; max-width: 1050px; width: 100%; margin: 0; }
+    .photo-modal img { max-width: 100%; max-height: 75vh; object-fit: contain; border-radius: 8px; }
+    .photo-modal figcaption { margin-top: 16px; color: #fff; text-align: center; font-size: 15px; }
+    .photo-modal figcaption small { display: block; margin-top: 4px; color: #aaa; font-size: 13px; }
+    .photo-modal button { position: absolute; display: flex; align-items: center; justify-content: center; border: 0; color: #fff; cursor: pointer; }
+    .photo-close { top: 14px; right: 18px; width: 44px; height: 44px; background: transparent; font-size: 32px; line-height: 1; }
+    .photo-arrow { top: 50%; width: 48px; height: 48px; margin-top: -24px; border-radius: 50%; background: rgba(227, 59, 72, .25); transition: background .2s; }
+    .photo-arrow:hover { background: var(--red-glow); }
+    .photo-arrow[hidden] { display: none !important; }
+    .photo-arrow svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .photo-prev { left: 18px; }
+    .photo-next { right: 18px; }
+    .photo-modal button:focus-visible, .ed-count:focus-visible { outline: 2px solid var(--red-glow); outline-offset: 2px; }
+    @media (max-width: 700px) {
+      .photo-modal { padding: 60px 12px 96px; }
+      .photo-arrow { top: auto; bottom: 26px; margin: 0; }
+      .photo-prev { left: calc(50% - 62px); }
+      .photo-next { right: calc(50% - 62px); }
+    }
+
     .edition-message { color: var(--text-secondary); font-size: 15px; margin-top: 20px; }
 
     .back-link:focus-visible, .ed-thumb:focus-visible, .ed-main:focus-visible, .ed-actions button:focus-visible { outline: 2px solid var(--red-glow); outline-offset: 2px; }
@@ -114,7 +158,6 @@
     }
     @media (max-width: 600px) {
       .edition-page { padding: 28px 16px 45px; }
-      .ed-thumbs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
       .ed-facts { gap: 10px; }
       .ed-fact { padding: 12px; }
       .ed-fact dd { font-size: 14px; }
@@ -159,9 +202,23 @@
     <p class="edition-message">Loading edition details...</p>
   </main>
 
+  <!-- PHOTO POP-UP -->
+  <div class="photo-modal" id="photo-modal" role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <button type="button" class="photo-close" id="photo-close" aria-label="Close photo">&times;</button>
+    <button type="button" class="photo-arrow photo-prev" id="photo-prev" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <figure>
+      <img id="photo-image" alt="">
+      <figcaption><span id="photo-caption"></span><small id="photo-count"></small></figcaption>
+    </figure>
+    <button type="button" class="photo-arrow photo-next" id="photo-next" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+
   <script>
     const content = document.getElementById("edition-content");
     const currentEditionId = new URLSearchParams(window.location.search).get("id");
+
+    // drawn as a shape, because phones turn the heart character into an emoji
+    const HEART = '<svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
 
     let clerk = null;
     let savedItem = null;        // this edition in the member's collection, if they own it
@@ -336,10 +393,10 @@
         <div class="ed-view">
           <section class="ed-photos" aria-label="Edition photographs">
             ${images.length ? `
-              <a class="ed-main" id="ed-main" target="_blank" rel="noopener" title="Open full size"><img alt=""></a>
+              <button type="button" class="ed-main" id="ed-main" aria-label="Open photo"><img alt=""></button>
               <p class="ed-caption" id="ed-caption"></p>
               ${images.length > 1 ? `
-                <div class="ed-thumbs">
+                <div class="ed-thumbs${images.length > 4 ? " scrolls" : ""}" id="ed-thumbs">
                   ${images.map((image, index) => `
                     <button type="button" class="ed-thumb" data-index="${index}" aria-label="${escapeHTML(image.caption || `Photo ${index + 1}`)}">
                       <img src="${escapeHTML(image.image_path)}" alt="" loading="lazy">
@@ -374,6 +431,14 @@
               `).join("")}
             </dl>
 
+            <section class="ed-panel" id="ed-community">
+              <div class="ed-counts">
+                <button type="button" class="ed-count" id="ed-owners" aria-expanded="false" aria-controls="ed-members">Owned by ...</button>
+                <button type="button" class="ed-count" id="ed-wanters" aria-expanded="false" aria-controls="ed-members">Wanted by ...</button>
+              </div>
+              <div class="ed-members" id="ed-members" hidden></div>
+            </section>
+
             ${isNumbered ? `
               <section class="ed-panel">
                 <h2>Numbered edition</h2>
@@ -391,28 +456,179 @@
         </div>
       `;
 
+      photos = images.map((image, index) => ({
+        src: image.image_path,
+        caption: image.caption || "",
+        alt: image.caption || `${name}, photo ${index + 1}`
+      }));
+
       if (images.length) {
-        const showPhoto = index => {
-          const photo = images[index];
+        showPhoto = index => {
+          const photo = photos[index];
           const main = document.getElementById("ed-main");
 
-          main.href = photo.image_path;
-          main.firstElementChild.src = photo.image_path;
-          main.firstElementChild.alt = photo.caption || `${name}, photo ${index + 1}`;
-          document.getElementById("ed-caption").textContent = photo.caption || "";
+          photoIndex = index;
+          main.firstElementChild.src = photo.src;
+          main.firstElementChild.alt = photo.alt;
+          document.getElementById("ed-caption").textContent = photo.caption;
           content.querySelectorAll(".ed-thumb").forEach((thumb, i) =>
             thumb.setAttribute("aria-pressed", String(i === index))
           );
+
+          // keep the chosen small photo in view
+          const strip = document.getElementById("ed-thumbs");
+          const thumb = strip?.children[index];
+          if (thumb) {
+            const left = thumb.offsetLeft - strip.offsetLeft;
+            if (left < strip.scrollLeft) strip.scrollLeft = left;
+            else if (left + thumb.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+              strip.scrollLeft = left + thumb.offsetWidth - strip.clientWidth;
+            }
+          }
         };
 
         content.querySelectorAll(".ed-thumb").forEach(thumb =>
           thumb.addEventListener("click", () => showPhoto(Number(thumb.dataset.index)))
         );
+        document.getElementById("ed-main").addEventListener("click", openPhotos);
         showPhoto(0);
       }
 
+      document.getElementById("ed-owners").addEventListener("click", () => toggleMembers("owners"));
+      document.getElementById("ed-wanters").addEventListener("click", () => toggleMembers("wantlist"));
+      loadCommunity();
+
       document.getElementById("ed-own").addEventListener("click", () => toggleSaved("own"));
       document.getElementById("ed-want").addEventListener("click", () => toggleSaved("want"));
+    }
+
+    /* PHOTO POP-UP */
+    let photos = [];
+    let photoIndex = 0;
+    let showPhoto = () => {};
+    const photoModal = document.getElementById("photo-modal");
+
+    function drawPopup() {
+      const photo = photos[photoIndex];
+      document.getElementById("photo-image").src = photo.src;
+      document.getElementById("photo-image").alt = photo.alt;
+      document.getElementById("photo-caption").textContent = photo.caption;
+      document.getElementById("photo-count").textContent = photos.length > 1 ? `${photoIndex + 1} of ${photos.length}` : "";
+    }
+
+    function openPhotos() {
+      drawPopup();
+      document.getElementById("photo-prev").hidden = photos.length < 2;
+      document.getElementById("photo-next").hidden = photos.length < 2;
+      photoModal.classList.add("open");
+      document.body.style.overflow = "hidden";
+      document.getElementById("photo-close").focus();
+    }
+
+    function closePhotos() {
+      photoModal.classList.remove("open");
+      document.body.style.overflow = "";
+      document.getElementById("ed-main")?.focus();
+    }
+
+    // goes round to the start after the last photo
+    function movePhoto(step) {
+      if (photos.length < 2) return;
+      showPhoto((photoIndex + step + photos.length) % photos.length);
+      drawPopup();
+    }
+
+    document.getElementById("photo-close").addEventListener("click", closePhotos);
+    document.getElementById("photo-prev").addEventListener("click", () => movePhoto(-1));
+    document.getElementById("photo-next").addEventListener("click", () => movePhoto(1));
+
+    photoModal.addEventListener("click", event => {
+      if (event.target === photoModal || event.target.tagName === "FIGURE") closePhotos();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (!photoModal.classList.contains("open")) return;
+
+      if (event.key === "Escape") closePhotos();
+      else if (event.key === "ArrowLeft") movePhoto(-1);
+      else if (event.key === "ArrowRight") movePhoto(1);
+      else if (event.key === "Tab") {
+        const buttons = [...photoModal.querySelectorAll("button:not([hidden])")];
+        const next = buttons.indexOf(document.activeElement) + (event.shiftKey ? -1 : 1);
+        event.preventDefault();
+        buttons[(next + buttons.length) % buttons.length].focus();
+      }
+    });
+
+    // swipe left or right on phones
+    let swipeStart = null;
+    photoModal.addEventListener("touchstart", event => {
+      swipeStart = event.touches.length === 1 ? event.touches[0].clientX : null;
+    }, { passive: true });
+    photoModal.addEventListener("touchend", event => {
+      if (swipeStart === null) return;
+      const moved = event.changedTouches[0].clientX - swipeStart;
+      swipeStart = null;
+      if (Math.abs(moved) > 50) movePhoto(moved < 0 ? 1 : -1);
+    });
+
+    /* OWNED BY AND WANTED BY (public profiles only) */
+    let community = null;
+    let openMembers = null;
+
+    const memberCount = count => `${count} ${count === 1 ? "member" : "members"}`;
+
+    async function loadCommunity() {
+      const owners = document.getElementById("ed-owners");
+      const wanters = document.getElementById("ed-wanters");
+
+      try {
+        const response = await fetch(`/api/edition-community?id=${encodeURIComponent(currentEditionId)}`);
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Could not load community.");
+
+        community = result;
+        owners.textContent = `Owned by ${memberCount(result.owner_count)}`;
+        wanters.textContent = `Wanted by ${memberCount(result.wantlist_count)}`;
+        renderMembers();
+      } catch (error) {
+        console.error("Edition community error:", error);
+        if (!community) {
+          owners.textContent = "Owners unavailable";
+          wanters.textContent = "Wantlist unavailable";
+        }
+      }
+    }
+
+    function toggleMembers(kind) {
+      if (!community) return;
+      openMembers = openMembers === kind ? null : kind;
+      renderMembers();
+    }
+
+    function renderMembers() {
+      const box = document.getElementById("ed-members");
+
+      document.getElementById("ed-owners").setAttribute("aria-expanded", String(openMembers === "owners"));
+      document.getElementById("ed-wanters").setAttribute("aria-expanded", String(openMembers === "wantlist"));
+      box.hidden = !openMembers;
+      if (!openMembers) return;
+
+      const members = community[openMembers] || [];
+
+      box.innerHTML = members.length ? members.map(member => {
+        const username = escapeHTML(member.username);
+        const displayName = member.display_name || member.username;
+
+        return `
+          <a class="ed-member" href="user.html?username=${encodeURIComponent(member.username)}">
+            ${member.avatar_url
+              ? `<img data-frame-user="${username}" src="${escapeHTML(member.avatar_url)}" alt="">`
+              : `<span class="ed-avatar">${escapeHTML(displayName.charAt(0).toUpperCase())}</span>`}
+            <span><strong>${escapeHTML(displayName)}</strong><br><small>@${username}</small></span>
+          </a>
+        `;
+      }).join("") : `<p>No public members ${openMembers === "owners" ? "own" : "want"} this edition yet.</p>`;
     }
 
     function showStatus(message, isError = false) {
@@ -429,7 +645,7 @@
       own.setAttribute("aria-pressed", String(Boolean(savedItem)));
       own.textContent = savedItem ? "✓ Own" : "Own";
       want.setAttribute("aria-pressed", String(isWanted));
-      want.textContent = isWanted ? "♥ Want" : "Want";
+      want.innerHTML = isWanted ? `${HEART}Want` : "Want";
     }
 
     // fills in everything that depends on who is logged in
@@ -505,6 +721,7 @@
         showStatus(
           `${isRemoving ? "Removed from" : "Added to"} your ${isOwn ? "collection" : "wantlist"}.`
         );
+        loadCommunity();
       } catch (error) {
         console.error("Save error:", error);
         showStatus(error.message || "Could not save your change.", true);
@@ -534,7 +751,7 @@
           placeholder="Enter your copy number"
           value="${escapeHTML(savedItem?.copy_number ?? "")}"
         >
-        <p>Your number will be saved automatically to My Collection.</p>
+        <p>Your number will be auto saved to your collection.</p>
         <p id="copy-number-status" class="copy-number-status" role="status"></p>
       `;
 
@@ -600,6 +817,7 @@
         };
         paintButtons();
         showStatus("");
+        loadCommunity();
 
         showCopyNumberStatus(
           value === "" ? "Copy number cleared." : "Copy number saved!",

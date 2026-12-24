@@ -99,6 +99,7 @@
     .ed-want:hover { border-color: #e56a9b; }
     .ed-actions .ed-own[aria-pressed="true"] { background: #1f7a43; border-color: #2f9e5b; color: #fff; }
     .ed-actions .ed-want[aria-pressed="true"] { background: #c23a72; border-color: #e56a9b; color: #fff; }
+    .heart-icon { width: 13px; height: 13px; margin-right: 5px; fill: currentColor; vertical-align: -1px; }
     .ed-error { color: var(--red-glow); font-size: 12px; }
     .ed-error:not(:empty) { margin-top: 8px; }
 
@@ -181,6 +182,9 @@
     const $ = id => document.getElementById(id);
 
     const albumId = new URLSearchParams(window.location.search).get("id");
+
+    // drawn as a shape, because phones turn the heart character into an emoji
+    const HEART = '<svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
 
     // covers whose file name is different from the release id
     const coverOverrides = {
@@ -368,9 +372,10 @@
       $("album-bar").hidden = false;
     }
 
-    function paintButton(button, isOn, onText, offText) {
+    // the text is always one of our own labels, never something a member typed
+    function paintButton(button, isOn, onHTML, offText) {
       button.setAttribute("aria-pressed", String(isOn));
-      button.textContent = isOn ? onText : offText;
+      button.innerHTML = isOn ? onHTML : offText;
     }
 
     // Own and Want save the same way: to the collection or to the wantlist
@@ -424,7 +429,7 @@
       } finally {
         button.disabled = false;
         if (kind === "own") paintButton(button, saved.has(id), "✓ Own", "Own");
-        else paintButton(button, saved.has(id), "♥ Want", "Want");
+        else paintButton(button, saved.has(id), `${HEART}Want`, "Want");
       }
     }
 
@@ -480,7 +485,7 @@
       const want = document.createElement("button");
       want.type = "button";
       want.className = "ed-want";
-      paintButton(want, wantlistEditionIds.has(id), "♥ Want", "Want");
+      paintButton(want, wantlistEditionIds.has(id), `${HEART}Want`, "Want");
 
       const errorBox = document.createElement("p");
       errorBox.className = "ed-error";
