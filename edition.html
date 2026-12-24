@@ -37,8 +37,10 @@
     }
     .back-link:hover { background: var(--red-primary); }
 
-    .ed-view { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 40px; align-items: start; }
-    .ed-info { min-width: 0; }
+    .ed-view { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); column-gap: 40px; grid-template-rows: auto 1fr; align-items: start; }
+    .ed-info { grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
+    /* on a computer, owned by and wanted by sit under the photos */
+    .ed-community { grid-column: 1; grid-row: 2; }
 
     .ed-main {
       position: relative; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1 / 1; padding: 0;
@@ -51,11 +53,11 @@
 
     /* four fit at a time; any more scroll sideways */
     .ed-thumbs { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 30px) / 4); gap: 10px; margin-top: 12px; }
-    .ed-thumbs.scrolls { overflow-x: auto; padding-bottom: 12px; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--red-primary) #1a1a1a; }
+    .ed-thumbs.scrolls { overflow-x: auto; padding-bottom: 12px; scrollbar-width: thin; scrollbar-color: var(--red-primary) #1a1a1a; }
     .ed-thumbs.scrolls::-webkit-scrollbar { height: 8px; }
     .ed-thumbs.scrolls::-webkit-scrollbar-track { background: #1a1a1a; border-radius: 99px; }
     .ed-thumbs.scrolls::-webkit-scrollbar-thumb { background: var(--red-primary); border-radius: 99px; }
-    .ed-thumbs.scrolls .ed-thumb { scroll-snap-align: start; }
+    .ed-thumbs.dragging, .ed-thumbs.dragging .ed-thumb { cursor: grabbing; }
     .ed-thumb { aspect-ratio: 1 / 1; padding: 0; border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: #0a0a0a; cursor: pointer; transition: border-color .2s; }
     .ed-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .ed-thumb:hover, .ed-thumb[aria-pressed="true"] { border-color: var(--red-glow); }
@@ -144,7 +146,10 @@
     .back-link:focus-visible, .ed-thumb:focus-visible, .ed-main:focus-visible, .ed-actions button:focus-visible { outline: 2px solid var(--red-glow); outline-offset: 2px; }
 
     @media (max-width: 900px) {
-      .ed-view { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+      .ed-view { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 22px; }
+      /* on phones: numbered edition, then owned by and wanted by, then the notes */
+      .ed-community { grid-column: auto; grid-row: auto; order: 1; }
+      .ed-more { order: 2; }
       .ed-photos { width: 100%; max-width: 560px; }
       /* the back button moves above the photo, like the album pages */
       .ed-info { display: contents; }
@@ -431,14 +436,6 @@
               `).join("")}
             </dl>
 
-            <section class="ed-panel" id="ed-community">
-              <div class="ed-counts">
-                <button type="button" class="ed-count" id="ed-owners" aria-expanded="false" aria-controls="ed-members">Owned by ...</button>
-                <button type="button" class="ed-count" id="ed-wanters" aria-expanded="false" aria-controls="ed-members">Wanted by ...</button>
-              </div>
-              <div class="ed-members" id="ed-members" hidden></div>
-            </section>
-
             ${isNumbered ? `
               <section class="ed-panel">
                 <h2>Numbered edition</h2>
@@ -447,12 +444,20 @@
             ` : ""}
 
             ${edition.notes ? `
-              <section class="ed-panel">
+              <section class="ed-panel ed-more">
                 <h2>Additional information</h2>
                 <p class="ed-notes">${escapeHTML(edition.notes)}</p>
               </section>
             ` : ""}
           </div>
+
+          <section class="ed-panel ed-community" id="ed-community">
+            <div class="ed-counts">
+              <button type="button" class="ed-count" id="ed-owners" aria-expanded="false" aria-controls="ed-members">Owned by ...</button>
+              <button type="button" class="ed-count" id="ed-wanters" aria-expanded="false" aria-controls="ed-members">Wanted by ...</button>
+            </div>
+            <div class="ed-members" id="ed-members" hidden></div>
+          </section>
         </div>
       `;
 
@@ -491,6 +496,7 @@
           thumb.addEventListener("click", () => showPhoto(Number(thumb.dataset.index)))
         );
         document.getElementById("ed-main").addEventListener("click", openPhotos);
+        if (images.length > 4) setupStrip(document.getElementById("ed-thumbs"));
         showPhoto(0);
       }
 
@@ -500,6 +506,58 @@
 
       document.getElementById("ed-own").addEventListener("click", () => toggleSaved("own"));
       document.getElementById("ed-want").addEventListener("click", () => toggleSaved("want"));
+    }
+
+    /* SMALL PHOTOS: the mouse wheel or dragging moves the row left and right */
+    function setupStrip(strip) {
+      strip.addEventListener("wheel", event => {
+        if (event.ctrlKey) return;
+
+        const amount = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+        const step = event.deltaMode === 1 ? amount * 32 : amount;
+        const end = strip.scrollWidth - strip.clientWidth;
+        const canMove = step > 0 ? strip.scrollLeft < end - 1 : strip.scrollLeft > 0;
+
+        // at either end the page scrolls as normal
+        if (!canMove) return;
+        event.preventDefault();
+        strip.scrollLeft += step;
+      }, { passive: false });
+
+      let startX = null;
+      let startScroll = 0;
+      let dragged = false;
+
+      strip.addEventListener("mousedown", event => {
+        if (event.button !== 0 || !event.target.closest(".ed-thumb")) return;
+        startX = event.clientX;
+        startScroll = strip.scrollLeft;
+        dragged = false;
+      });
+
+      window.addEventListener("mousemove", event => {
+        if (startX === null) return;
+        const moved = event.clientX - startX;
+        if (!dragged && Math.abs(moved) < 6) return;
+        dragged = true;
+        strip.classList.add("dragging");
+        strip.scrollLeft = startScroll - moved;
+      });
+
+      window.addEventListener("mouseup", () => {
+        startX = null;
+        strip.classList.remove("dragging");
+        setTimeout(() => { dragged = false; }, 0);
+      });
+
+      strip.addEventListener("dragstart", event => event.preventDefault());
+
+      // letting go after a drag should not also pick a photo
+      strip.addEventListener("click", event => {
+        if (!dragged) return;
+        event.preventDefault();
+        event.stopPropagation();
+      }, true);
     }
 
     /* PHOTO POP-UP */
