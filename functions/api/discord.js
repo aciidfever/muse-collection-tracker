@@ -4,7 +4,7 @@ import { savePulls } from "../lib/save-pulls.js";
 import { drawPack, pullsToSave, imageSize, fileUrl, cardName, canOpen, allCards, ownsCard, rarityOf } from "../lib/pack-draw.js";
 
 const EPHEMERAL = 64, COMPONENTS_V2 = 1 << 15;
-const RED = 0xb3121d, GOLD = 0xd9a441;
+const RED = 0xb3121d;
 const RARITY_NAME = { common: "Common", rare: "Rare", legendary: "Legendary", sticker: "Sticker", lyrics: "Lyrics" };
 const SOON = "The Muse Archive bot is still being worked on. Check back soon!";
 const FRAME_NAME = "Christmas 2026";
@@ -90,7 +90,7 @@ function pullMessage(origin, p, who, cards, bonus, plain) {
   if (!plain) parts.push({ type: 12, items: cards.map((c, i) => ({ media: { url: fileUrl(origin, c.pack, c.rel) }, spoiler: true, description: `Card ${i + 1}` })) });
   parts.push(text(lines.join("\n")));
   parts.push(row({ type: 2, style: 1, label: "Open another", custom_id: "open:" + p.id.slice(0, 95) }, linkButton("My binder", origin + "/packs/binder.html")));
-  return { flags: COMPONENTS_V2, allowed_mentions: { parse: [] }, components: [{ type: 17, accent_color: bonus ? GOLD : RED, components: parts }] };
+  return { flags: COMPONENTS_V2, allowed_mentions: { parse: [] }, components: parts };
 }
 
 async function openPack(env, origin, it, userId, who, p, packs) {
