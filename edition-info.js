@@ -52,17 +52,24 @@
     "will-of-the-people-cd-3": "CD, DVD"
   };
 
+  // box sets where each disc has its own color
+  const DETAILS = {
+    "simulation-theory-film-deluxe-edition": ["Pink + Blue Marbled LP", "Pink Cassette", "Box Set"],
+    "simulation-theory-film-super-deluxe-edition": ["Clear/Pink Nucleus LP", "Pink Cassette", "Gatefold", "Box Set"]
+  };
+
   const words = text => String(text).toLowerCase().match(/[a-z0-9"]+/g) || [];
   const clean = text => text.replace(/\s+/g, " ").replace(/^[\s,–—\-+/]+|[\s,–—\-+/]+$/g, "").trim();
   const plain = text => words(text).join(" ");
 
   function split(text) {
-    let value = String(text || "");
+    // Blu-spec CD2 is a kind of disc, not the second CD of a set
+    let value = String(text || "").replace(/\bblue?-spec CD ?2\b/gi, "Blu-spec CD²");
     PHRASES.forEach((phrase, i) => { value = value.split(phrase).join(`@@${i}@@`); });
 
     return value
       .split(/[,\n]/)
-      .map(part => clean(part.replace(/@@(\d)@@/g, (_, i) => PHRASES[i])))
+      .map(part => clean(part.replace("CD²", "CD_2").replace(/@@(\d)@@/g, (_, i) => PHRASES[i])))
       .filter(Boolean);
   }
 
@@ -191,7 +198,7 @@
       format: medium,
       type,
       edition: kept,
-      details: [...sizes, ...looks, ...packaging],
+      details: DETAILS[edition.id] || [...sizes, ...looks, ...packaging].map(item => item.replace("CD_2", "CD2")),
       region: /^unknown$/i.test(edition.region || "") ? "" : edition.region || "",
       isPromo: kept.includes("Promo"),
       isNumbered: kept.includes("Numbered")

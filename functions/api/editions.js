@@ -56,7 +56,9 @@ export async function onRequestGet({ request, env }) {
           editions.notes,
           releases.title AS album_title,
           releases.release_date AS album_release_date,
-          releases.release_year AS release_year
+          releases.release_year AS release_year,
+          releases.category AS release_category,
+          releases.subcategory AS release_type
         FROM editions
         JOIN releases
           ON editions.release_id = releases.id
@@ -86,7 +88,7 @@ export async function onRequestGet({ request, env }) {
     // Load all editions belonging to an album
     if (releaseId) {
       const album = await env.DB.prepare(`
-  SELECT id, title, release_date
+  SELECT id, title, release_date, category, subcategory
   FROM releases
   WHERE id = ?
 `)
