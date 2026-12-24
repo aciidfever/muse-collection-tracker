@@ -63,6 +63,30 @@
     .star-clear:hover { color: var(--red-glow); }
     .star-average { margin-top: 6px; color: var(--text-secondary); font-size: 13px; }
     .star-average.error { color: var(--red-glow); }
+    .star-note { margin-top: 4px; color: var(--text-secondary); font-size: 12px; }
+    .star-toggle { margin-top: 4px; padding: 6px 0; border: 0; background: none; color: var(--red-glow); font: 400 13px "DM Sans", sans-serif; text-decoration: underline; cursor: pointer; }
+    .star-toggle:hover { color: var(--text-primary); }
+    .star-toggle:focus-visible, .star-clear:focus-visible, .rater:focus-visible { outline: 2px solid var(--red-glow); outline-offset: 2px; }
+
+    /* two members per row and four rows on a computer, then it scrolls */
+    .star-members { max-width: 660px; margin-top: 8px; padding: 6px 14px; border: 1px solid var(--border-color); border-radius: 14px; background: linear-gradient(160deg, #181818 0%, #0c0c0c 70%); }
+    .rater-list {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 58px; column-gap: 26px; max-height: 232px;
+      overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--red-primary) #1a1a1a;
+    }
+    .rater-list.scrolls { padding-right: 10px; }
+    .rater { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--text-primary); text-decoration: none; }
+    .rater:hover .rater-name strong { color: var(--red-glow); }
+    .rater > img, .rater-initial { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: #2a2a2a; display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+    .rater-name { flex: 1; min-width: 0; font-size: 14px; line-height: 1.35; }
+    .rater-name strong, .rater-name small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rater-name small { color: var(--text-secondary); font-size: 12px; }
+    .rater-stars { position: relative; flex: none; width: 75px; height: 15px; }
+    .rater-stars svg { position: absolute; left: 0; top: 0; width: 75px; height: 15px; fill: #3a3a3a; }
+    .rater-stars span { position: absolute; inset: 0 auto 0 0; overflow: hidden; }
+    .rater-stars span svg { fill: var(--red-glow); }
+    .rater-score { flex: none; width: 22px; font-size: 13px; text-align: right; }
+    .star-members p { padding: 10px 0; color: var(--text-secondary); font-size: 13px; }
 
     .album-bar {
       display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 22px; padding: 16px 0;
@@ -124,6 +148,8 @@
       .ed-card:hover { transform: translateY(-4px); border-color: var(--red-glow); box-shadow: 0 14px 36px rgba(227, 59, 72, .18); }
     }
     @media (max-width: 1000px) { .album-editions { grid-template-columns: repeat(3, minmax(0, 1fr)); } .album-art { width: 220px; } }
+    /* on phones and small tablets: one member per row, four at a time */
+    @media (max-width: 1000px) { .rater-list { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 600px) {
       .album-view { padding: 28px 16px 45px; }
       /* the back button moves above the cover on phones */
@@ -132,6 +158,7 @@
       .album-top .back-link { order: -1; margin-bottom: 18px; }
       .album-facts h1 { margin-top: 18px; }
       .album-find { flex-basis: 100%; }
+      .album-rating { width: 100%; }
       .album-editions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
       .ed-card { padding: 11px; }
       .ed-card h2 { font-size: 13px; }
@@ -189,6 +216,9 @@
             <button type="button" class="star-clear" id="star-clear" hidden>Remove</button>
           </div>
           <p class="star-average" id="star-average" aria-live="polite"></p>
+          <p class="star-note" id="star-note" hidden>Other members can see your rating, unless your profile is private.</p>
+          <button type="button" class="star-toggle" id="star-toggle" aria-expanded="false" aria-controls="star-members" hidden>See all ratings</button>
+          <div class="star-members" id="star-members" hidden></div>
         </div>
       </div>
     </div>
@@ -568,11 +598,14 @@
 
       const box = $("star-average");
       box.classList.remove("error");
+      $("star-note").hidden = !accountReady || Boolean(mine);
+      $("star-toggle").hidden = !count;
+      if (!count) toggleMembers(false);
       box.textContent = count ? `${average} average from ${count} ${count === 1 ? "rating" : "ratings"}` : "No ratings yet";
       $("album-rating").hidden = false;
     }
 
-    async function requestRating(method = "GET", rating = null) {
+    async function requestRating(method = "GET", rating = null, extra = "") {
       const token = await getAuthToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
       const isGet = method === "GET";
@@ -580,7 +613,7 @@
       if (!isGet) headers["Content-Type"] = "application/json";
 
       const response = await fetch(
-        isGet ? `/api/album-ratings?release_id=${encodeURIComponent(albumId)}` : "/api/album-ratings",
+        isGet ? `/api/album-ratings?release_id=${encodeURIComponent(albumId)}${extra}` : "/api/album-ratings",
         { method, headers, body: isGet ? undefined : JSON.stringify({ release_id: albumId, rating }) }
       );
       const result = await response.json();
@@ -600,10 +633,107 @@
         if (load !== ratingLoad) return;
         ratings = result;
         renderRating();
+        if (membersOpen) loadMembers();
       } catch (error) {
         console.error("Could not load ratings:", error);
       }
     }
+
+    /* WHO GAVE WHICH RATING */
+    let membersOpen = false;
+
+    function toggleMembers(open) {
+      membersOpen = open;
+      $("star-toggle").textContent = open ? "Hide ratings" : "See all ratings";
+      $("star-toggle").setAttribute("aria-expanded", String(open));
+      $("star-members").hidden = !open;
+      if (open) loadMembers();
+    }
+
+    function createRater(member) {
+      const row = document.createElement("a");
+      row.className = "rater";
+      row.href = `user.html?username=${encodeURIComponent(member.username)}`;
+
+      let picture;
+      const showInitial = () => {
+        const initial = document.createElement("span");
+        initial.className = "rater-initial";
+        initial.textContent = member.display_name.charAt(0).toUpperCase();
+        return initial;
+      };
+
+      if (/^(https?:\/\/|\/)/i.test(member.avatar_url || "")) {
+        picture = document.createElement("img");
+        picture.src = member.avatar_url;
+        picture.alt = "";
+        picture.dataset.frameUser = member.username;
+        picture.onerror = () => picture.replaceWith(showInitial());
+      } else picture = showInitial();
+
+      const name = document.createElement("span");
+      name.className = "rater-name";
+      const display = document.createElement("strong");
+      display.textContent = member.is_me ? "You" : member.display_name;
+      const username = document.createElement("small");
+      username.textContent = `@${member.username}`;
+      name.append(display, username);
+
+      const starsBox = document.createElement("span");
+      starsBox.className = "rater-stars";
+      starsBox.setAttribute("role", "img");
+      starsBox.setAttribute("aria-label", starText(member.rating));
+      starsBox.innerHTML = `${starRow("")}<span style="width:${Number(member.rating) * 20}%">${starRow("")}</span>`;
+
+      const score = document.createElement("span");
+      score.className = "rater-score";
+      score.textContent = member.rating;
+
+      row.append(picture, name, starsBox, score);
+      return row;
+    }
+
+    async function loadMembers() {
+      const box = $("star-members");
+      const say = message => {
+        const line = document.createElement("p");
+        line.textContent = message;
+        return line;
+      };
+
+      if (!box.children.length) box.replaceChildren(say("Loading ratings..."));
+
+      try {
+        const { members, unlisted } = await requestRating("GET", null, "&members=1");
+        const parts = [];
+
+        if (members.length) {
+          const list = document.createElement("div");
+          list.className = "rater-list";
+          list.append(...members.map(createRater));
+          parts.push(list);
+        }
+
+        if (unlisted) {
+          const text = `${unlisted} ${unlisted === 1 ? "rating" : "ratings"} from ${unlisted === 1 ? "a private member" : "private members"}`;
+          parts.push(say(members.length ? `+ ${text}` : text));
+        }
+
+        const scroll = box.querySelector(".rater-list")?.scrollTop || 0;
+        box.replaceChildren(...parts);
+
+        const list = box.querySelector(".rater-list");
+        if (list) {
+          list.classList.toggle("scrolls", list.scrollHeight > list.clientHeight + 1);
+          list.scrollTop = scroll;
+        }
+      } catch (error) {
+        console.error("Could not load the list of ratings:", error);
+        box.replaceChildren(say("The ratings couldn't be loaded. Please try again."));
+      }
+    }
+
+    $("star-toggle").addEventListener("click", () => toggleMembers(!membersOpen));
 
     // rating is a number from 1 to 5, or null to remove it
     async function saveRating(rating) {
@@ -620,6 +750,7 @@
       try {
         ratings = await requestRating(rating === null ? "DELETE" : "POST", rating);
         renderRating();
+        if (membersOpen) loadMembers();
       } catch (error) {
         console.error("Rating error:", error);
         renderRating();

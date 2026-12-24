@@ -117,6 +117,35 @@ async function getSummary(env, releaseId, userId) {
   };
 }
 
+// Who gave which rating. Members with private profiles are only counted, never named
+// (each member still sees their own rating in the list).
+async function getMembers(env, releaseId, userId) {
+  const result = await env.DB.prepare(`
+    SELECT
+      up.username,
+      up.display_name,
+      up.avatar_url,
+      ar.half_stars,
+      ar.user_id = ? AS is_me
+    FROM album_ratings ar
+    JOIN user_profiles up ON up.user_id = ar.user_id
+    WHERE ar.release_id = ?
+      AND up.username IS NOT NULL
+      AND up.username != ''
+      AND (up.is_public = 1 OR ar.user_id = ?)
+    ORDER BY is_me DESC, ar.half_stars DESC, up.username COLLATE NOCASE
+    LIMIT 500
+  `).bind(userId || "", releaseId, userId || "").all();
+
+  return (result.results || []).map(member => ({
+    username: member.username,
+    display_name: member.display_name || member.username,
+    avatar_url: member.avatar_url || null,
+    rating: member.half_stars / 2,
+    is_me: Boolean(member.is_me)
+  }));
+}
+
 function handleError(error, message) {
   console.error(message, error);
   const signedOut = error.message === "Please sign in first.";
@@ -129,7 +158,8 @@ function handleError(error, message) {
 // ANYONE CAN SEE THE AVERAGE; SIGNED-IN MEMBERS ALSO GET THEIR OWN RATING
 export async function onRequestGet({ request, env }) {
   try {
-    const releaseId = new URL(request.url).searchParams.get("release_id");
+    const params = new URL(request.url).searchParams;
+    const releaseId = params.get("release_id");
 
     if (!isReleaseId(releaseId)) {
       return Response.json({ error: "Invalid album." }, { status: 400 });
@@ -138,7 +168,15 @@ export async function onRequestGet({ request, env }) {
     const userId = request.headers.get("Authorization") ? await getUserId(request) : null;
 
     await ensureTable(env);
-    return Response.json(await getSummary(env, releaseId, userId));
+    const summary = await getSummary(env, releaseId, userId);
+
+    // ?members=1 also lists who rated it
+    if (params.get("members") === "1") {
+      summary.members = await getMembers(env, releaseId, userId);
+      summary.unlisted = Math.max(0, summary.count - summary.members.length);
+    }
+
+    return Response.json(summary);
   } catch (error) {
     return handleError(error, "Could not load ratings.");
   }
