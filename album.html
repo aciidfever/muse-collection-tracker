@@ -550,7 +550,8 @@
       want.addEventListener("click", () => toggleSaved(edition, want, errorBox, "want"));
 
       actions.append(own, want);
-      card.append(link, actions, errorBox);
+      // the message sits above the buttons, so the buttons line up in every box
+      card.append(link, errorBox, actions);
 
       return card;
     }
