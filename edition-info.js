@@ -211,7 +211,9 @@
   // Splits the saved notes into the songs ("Tracks: A, B and C.") and everything else.
   function splitNotes(notes) {
     const text = String(notes || "").trim();
-    const match = text.match(/(^|\s)([^.:\n]*\btracks\b[^.:\n]*):\s+(.+?)\.(?=\s|$)/i);
+    // "Tracks: ..." first, then sentences such as "Both discs have the same four tracks: ..."
+    const match = text.match(/(^|\s)(Tracks):\s+(.+?)\.(?=\s|$)/)
+      || text.match(/(^|\s)([^.:\n]*\bsame\b[^.:\n]*\btracks\b[^.:\n]*):\s+(.+?)\.(?=\s|$)/i);
     if (!match) return { info: text, tracks: [] };
 
     let [, , lead, list] = match;
