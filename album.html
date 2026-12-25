@@ -312,6 +312,8 @@
         return "Box sets";
       }
 
+      if (value.includes("digital")) return "Digital";
+
       return "Other";
     }
 
@@ -463,7 +465,10 @@
       const filters = [
         "All",
         ...new Set(allEditions.map(edition => getFormatCategory(edition.format)))
-      ].filter(filter => filter !== "Other");
+      ].filter(filter => filter !== "Other" && filter !== "Digital");
+
+      // after the formats you can hold
+      if (allEditions.some(edition => getFormatCategory(edition.format) === "Digital")) filters.push("Digital");
 
       if (allEditions.some(isPromoEdition)) filters.push("Promo");
 
