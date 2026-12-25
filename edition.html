@@ -102,6 +102,22 @@
     .ed-tracks li:first-child { border-top: 0; padding-top: 2px; }
     .ed-tracks li:last-child { padding-bottom: 0; }
     .ed-tracks li::before { content: counter(track); flex: 0 0 18px; color: var(--red-glow); text-align: right; }
+    .ed-track-name { flex: 1; min-width: 0; }
+    .ed-track-time { flex: none; font-variant-numeric: tabular-nums; }
+    .ed-tracks-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .ed-tracks-head h2 { margin: 0; }
+    .ed-track-row { display: grid; grid-template-columns: minmax(0, 1fr) 84px 40px; gap: 8px; margin-bottom: 8px; }
+    .ed-panel .ed-track-row input { width: 100%; max-width: none; margin: 0; padding: 10px 12px; }
+    .ed-panel textarea {
+      display: block; width: 100%; padding: 12px 14px; border: 1px solid #333; border-radius: 10px; resize: vertical;
+      background: var(--bg-card); color: var(--text-primary); font: 400 16px/1.5 "DM Sans", sans-serif;
+    }
+    .ed-panel textarea:focus { outline: none; border-color: var(--red-glow); }
+    .ed-track-remove { border: 1px solid #333; border-radius: 10px; background: transparent; color: var(--text-secondary); font-size: 20px; line-height: 1; cursor: pointer; }
+    .ed-track-remove:hover { border-color: var(--red-glow); color: var(--text-primary); }
+    .ed-track-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 8px; }
+    .ed-count.ed-track-save { background: var(--red-primary); border-color: var(--red-glow); }
+    .ed-track-save:disabled { opacity: .6; cursor: progress; }
     .ed-panel label { display: block; margin-bottom: 8px; font-size: 14px; }
     .ed-panel input {
       display: block; width: 100%; max-width: 260px; margin-bottom: 10px; padding: 11px 16px; border: 1px solid #333; border-radius: 10px;
@@ -239,6 +255,9 @@
     let accountReady = false;
     let isNumbered = false;
     let limitedQuantity = null;
+    let infoText = "";           // the Additional Info, without the songs
+    let tracks = [];             // [{ title, length }]
+    let canEdit = false;   // admin only, and the server checks again when saving
 
     async function getAuthToken() {
       if (!clerk || !clerk.isSignedIn || !clerk.session) return null;
@@ -426,19 +445,9 @@
               </section>
             ` : ""}
 
-            ${extra.info ? `
-              <section class="ed-panel ed-more">
-                <h2>Additional Info</h2>
-                <p class="ed-notes">${escapeHTML(extra.info)}</p>
-              </section>
-            ` : ""}
+            <section class="ed-panel ed-more" id="ed-info-panel" hidden></section>
 
-            ${extra.tracks.length ? `
-              <section class="ed-panel ed-more">
-                <h2>Tracklist</h2>
-                <ol class="ed-tracks">${extra.tracks.map(track => `<li>${escapeHTML(track)}</li>`).join("")}</ol>
-              </section>
-            ` : ""}
+            <section class="ed-panel ed-more" id="ed-tracklist" hidden></section>
           </div>
 
           <section class="ed-panel ed-community" id="ed-community">
@@ -450,6 +459,12 @@
           </section>
         </div>
       `;
+
+      // songs saved with the edit button win over the ones in the notes
+      tracks = edition.tracks || extra.tracks.map(title => ({ title }));
+      infoText = extra.info;
+      renderInfo();
+      renderTracklist();
 
       photos = images.map((image, index) => ({
         src: image.image_path,
@@ -884,6 +899,198 @@
       }
     }
 
+    function renderInfo() {
+      const panel = document.getElementById("ed-info-panel");
+      if (!panel || panel.querySelector("form")) return;
+
+      panel.hidden = !infoText && !canEdit;
+      panel.innerHTML = `
+        <div class="ed-tracks-head">
+          <h2>Additional Info</h2>
+          ${canEdit ? `<button type="button" class="ed-count" id="ed-info-edit">${infoText ? "Edit" : "Add info"}</button>` : ""}
+        </div>
+        ${infoText ? `<p class="ed-notes">${escapeHTML(infoText)}</p>` : `<p>No info yet. Only you can see this.</p>`}
+      `;
+      document.getElementById("ed-info-edit")?.addEventListener("click", editInfo);
+    }
+
+    function editInfo() {
+      const panel = document.getElementById("ed-info-panel");
+
+      panel.innerHTML = `
+        <h2>Additional Info</h2>
+        <form id="ed-info-form">
+          <textarea id="ed-info-text" aria-label="Additional Info" rows="6" maxlength="5000">${escapeHTML(infoText)}</textarea>
+          <div class="ed-track-buttons">
+            <button type="button" class="ed-count" id="ed-info-cancel">Cancel</button>
+            <button type="submit" class="ed-count ed-track-save">Save</button>
+          </div>
+          <p class="copy-number-status" id="ed-info-status" role="status"></p>
+        </form>
+      `;
+
+      const close = () => { panel.innerHTML = ""; renderInfo(); };
+
+      document.getElementById("ed-info-text").focus();
+      document.getElementById("ed-info-cancel").addEventListener("click", close);
+      document.getElementById("ed-info-form").addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const status = document.getElementById("ed-info-status");
+        const save = event.target.querySelector(".ed-track-save");
+        save.disabled = true;
+        status.className = "copy-number-status";
+        status.textContent = "Saving...";
+
+        try {
+          // the songs may still be part of the old notes, so they are saved along with the new text
+          const result = await saveEdition({ info: document.getElementById("ed-info-text").value, tracks });
+          infoText = result.info;
+          close();
+        } catch (error) {
+          console.error("Additional Info save error:", error);
+          status.className = "copy-number-status error";
+          status.textContent = error.message;
+          save.disabled = false;
+        }
+      });
+    }
+
+    async function saveEdition(changes) {
+      const response = await fetch("/api/admin-edition", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${await getAuthToken()}`
+        },
+        body: JSON.stringify({ edition_id: currentEditionId, ...changes })
+      });
+      const result = await response.json();
+
+      if (!response.ok) throw new Error(result.error || "Could not save the changes.");
+      return result;
+    }
+
+    function renderTracklist() {
+      const panel = document.getElementById("ed-tracklist");
+      if (!panel || panel.querySelector("form")) return;
+
+      panel.hidden = !tracks.length && !canEdit;
+      panel.innerHTML = `
+        <div class="ed-tracks-head">
+          <h2>Tracklist</h2>
+          ${canEdit ? `<button type="button" class="ed-count" id="ed-tracks-edit">${tracks.length ? "Edit" : "Add songs"}</button>` : ""}
+        </div>
+        ${tracks.length ? `
+          <ol class="ed-tracks">${tracks.map(track => `
+            <li><span class="ed-track-name">${escapeHTML(track.title)}</span>${track.length ? `<span class="ed-track-time">${escapeHTML(track.length)}</span>` : ""}</li>
+          `).join("")}</ol>
+        ` : `<p>No songs yet. Only you can see this.</p>`}
+      `;
+      document.getElementById("ed-tracks-edit")?.addEventListener("click", editTracklist);
+    }
+
+    function trackRow(track = {}) {
+      const row = document.createElement("div");
+      row.className = "ed-track-row";
+      row.innerHTML = `
+        <input type="text" class="ed-track-title" aria-label="Song" placeholder="Song" maxlength="200" value="${escapeHTML(track.title || "")}">
+        <input type="text" class="ed-track-length" aria-label="Time" placeholder="0:00" maxlength="9" value="${escapeHTML(track.length || "")}">
+        <button type="button" class="ed-track-remove" aria-label="Remove song">×</button>
+      `;
+      row.querySelector(".ed-track-remove").addEventListener("click", () => row.remove());
+      return row;
+    }
+
+    function editTracklist() {
+      const panel = document.getElementById("ed-tracklist");
+
+      panel.innerHTML = `
+        <h2>Tracklist</h2>
+        <form id="ed-tracks-form" novalidate>
+          <div id="ed-track-rows"></div>
+          <div class="ed-track-buttons">
+            <button type="button" class="ed-count" id="ed-track-add">Add song</button>
+            <button type="button" class="ed-count" id="ed-track-cancel">Cancel</button>
+            <button type="submit" class="ed-count ed-track-save">Save</button>
+          </div>
+          <p class="copy-number-status" id="ed-track-status" role="status"></p>
+        </form>
+      `;
+
+      const rows = document.getElementById("ed-track-rows");
+      (tracks.length ? tracks : [{}]).forEach(track => rows.append(trackRow(track)));
+
+      document.getElementById("ed-track-add").addEventListener("click", () => {
+        rows.append(trackRow());
+        rows.lastElementChild.querySelector("input").focus();
+      });
+      document.getElementById("ed-track-cancel").addEventListener("click", closeTrackEditor);
+      document.getElementById("ed-tracks-form").addEventListener("submit", saveTracklist);
+    }
+
+    function closeTrackEditor() {
+      document.getElementById("ed-tracklist").innerHTML = "";
+      renderTracklist();
+    }
+
+    async function saveTracklist(event) {
+      event.preventDefault();
+
+      const status = document.getElementById("ed-track-status");
+      const save = event.target.querySelector(".ed-track-save");
+      const show = (message, type = "") => {
+        status.textContent = message;
+        status.className = `copy-number-status ${type}`;
+      };
+
+      const list = [...document.querySelectorAll(".ed-track-row")].map(row => ({
+        title: row.querySelector(".ed-track-title").value.trim(),
+        length: row.querySelector(".ed-track-length").value.trim().replace(/[.;,]/g, ":")
+      })).filter(track => track.title || track.length);
+
+      if (list.some(track => !track.title)) return show("Every time needs a song name next to it.", "error");
+
+      const wrong = list.find(track => track.length && !/^\d{1,3}:[0-5]\d(:[0-5]\d)?$/.test(track.length));
+      if (wrong) return show(`The time for "${wrong.title}" should look like 3:03.`, "error");
+
+      save.disabled = true;
+      show("Saving...");
+
+      try {
+        const result = await saveEdition({ tracks: list });
+        tracks = result.tracks;
+        closeTrackEditor();
+      } catch (error) {
+        console.error("Tracklist save error:", error);
+        show(error.message, "error");
+        save.disabled = false;
+      }
+    }
+
+    // shows the edit buttons when the admin is logged in
+    async function loadEditing() {
+      canEdit = false;
+
+      if (clerk.isSignedIn) {
+        try {
+          const response = await fetch("/api/admin-edition", {
+            headers: { Authorization: `Bearer ${await getAuthToken()}` }
+          });
+          canEdit = response.ok && (await response.json()).admin === true;
+        } catch (error) {
+          console.error("Admin check error:", error);
+        }
+      }
+
+      if (!canEdit) {
+        document.getElementById("ed-tracks-form")?.remove();
+        document.getElementById("ed-info-form")?.remove();
+      }
+      renderInfo();
+      renderTracklist();
+    }
+
     function showCopyNumberStatus(message, type) {
       const status = document.getElementById("copy-number-status");
 
@@ -937,6 +1144,7 @@
       accountReady = false;
       savedItem = null;
       isWanted = false;
+      loadEditing();
 
       try {
         await Promise.all([updateNavigationAccount(), loadSaved()]);

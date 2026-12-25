@@ -38,6 +38,20 @@ export async function onRequestGet({ request, env }) {
       return result.results || [];
     }
 
+    // The saved songs and times, or null when only the notes have them
+    async function getEditionTracks(id) {
+      try {
+        const row = await env.DB.prepare(
+          "SELECT tracks FROM edition_tracklists WHERE edition_id = ?"
+        ).bind(id).first();
+
+        const tracks = row ? JSON.parse(row.tracks) : null;
+        return Array.isArray(tracks) ? tracks : null;
+      } catch {
+        return null; // no tracklists have been saved yet
+      }
+    }
+
     // Load one specific edition
     if (editionId) {
       const edition = await env.DB.prepare(`
@@ -76,6 +90,8 @@ export async function onRequestGet({ request, env }) {
 
       edition.subcategories =
         await getEditionSubcategories(editionId);
+
+      edition.tracks = await getEditionTracks(editionId);
 
       const images = await getEditionImages(editionId);
 
