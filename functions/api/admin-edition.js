@@ -1,6 +1,6 @@
 import { adminFlag } from "./admin-view.js";
 
-// EDIT AN EDITION (admin only): its Additional Info and its songs and times.
+// EDIT AN EDITION (admin only): its details, its Additional Info and its songs and times.
 // GET tells the edition page whether to show the edit buttons. PUT saves the parts that are sent.
 const TIME = /^\d{1,3}:[0-5]\d(:[0-5]\d)?$/;
 
@@ -21,6 +21,28 @@ function cleanTracks(list) {
   }
 
   return tracks;
+}
+
+// The boxes on the edition page. "|" keeps the parts of subcategory apart (see edition-info.js).
+function cleanDetails(input) {
+  const text = (key, max = 300) => String(input?.[key] ?? "").replace(/\|/g, "/").replace(/\s+/g, " ").trim().slice(0, max);
+  const limited = String(input?.limited ?? "").replace(/[,\s]/g, "");
+
+  if (!text("title") || !text("format")) return { error: "Title and Format can't be empty." };
+  if (limited && !/^[1-9]\d{0,8}$/.test(limited)) return { error: "Limited to should be a number, like 999." };
+
+  return {
+    values: [
+      text("format", 100),
+      text("details") || null,
+      `${text("type", 60)} | ${text("edition")} | ${text("title")}`,
+      text("label") || null,
+      text("region", 100) || null,
+      text("barcode", 60) || null,
+      limited ? Number(limited) : null,
+      text("exclusive") || null
+    ]
+  };
 }
 
 export async function onRequest({ request, env }) {
@@ -50,8 +72,14 @@ export async function onRequest({ request, env }) {
     const tracks = hasTracks ? cleanTracks(body.tracks) : null;
     const info = String(body.info ?? "").trim();
 
-    if (!editionId || (!hasTracks && !hasInfo)) {
+    const details = body.details !== undefined ? cleanDetails(body.details) : null;
+
+    if (!editionId || (!hasTracks && !hasInfo && !details)) {
       return Response.json({ error: "Nothing to save." }, { status: 400 });
+    }
+
+    if (details?.error) {
+      return Response.json({ error: details.error }, { status: 400 });
     }
 
     if (info.length > 5000) {
@@ -95,7 +123,16 @@ export async function onRequest({ request, env }) {
       changes.push(env.DB.prepare("UPDATE editions SET notes = ? WHERE id = ?").bind(info || null, editionId));
     }
 
-    // both or neither, so a tracklist can't get lost halfway
+    if (details) {
+      changes.push(env.DB.prepare(`
+        UPDATE editions SET
+          format = ?, edition_description = ?, subcategory = ?, label = ?,
+          region = ?, catalog_number = ?, limited_quantity = ?, exclusive_to = ?
+        WHERE id = ?
+      `).bind(...details.values, editionId));
+    }
+
+    // all or nothing, so a tracklist can't get lost halfway
     await env.DB.batch(changes);
 
     return Response.json({ success: true, tracks, info });

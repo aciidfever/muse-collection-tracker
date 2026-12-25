@@ -104,7 +104,32 @@
     return { medium: clean(FORMATS[edition.id] || medium), sizes };
   }
 
+  const list = text => String(text || "").split(",").map(clean).filter(Boolean);
+
+  // Editions changed with the edit button are saved as "Type | Edition | Title" in subcategory,
+  // with the details in edition_description. Those are shown exactly as typed.
+  function exactParts(edition) {
+    const parts = String(edition.subcategory || "").split("|").map(clean);
+    return parts.length === 3 ? parts : null;
+  }
+
   function describe(edition, release) {
+    const exact = exactParts(edition);
+
+    if (exact) {
+      const [type, editions, title] = exact;
+      return {
+        title: title || release?.title || edition.album_title || edition.edition_name || "Edition",
+        format: clean(String(edition.format || "")),
+        type,
+        edition: list(editions),
+        details: split(edition.edition_description).map(item => item.replace("CD_2", "CD2")),
+        region: /^unknown$/i.test(edition.region || "") ? "" : edition.region || "",
+        isPromo: /\bpromo/i.test(editions),
+        isNumbered: /\bnumbered\b/i.test(editions)
+      };
+    }
+
     const releaseTitle = release?.title || edition.album_title || "";
     const releaseType = `${release?.subcategory || edition.release_type || ""} ${release?.category || edition.release_category || ""}`;
     const name = clean(String(edition.edition_name || ""));
