@@ -28,7 +28,7 @@
     [/\bremastered\b/i, "Remastered"],
     [/\bunofficial( release)?\b/i, "Unofficial"],
     [/\bmisprint\b/i, "Misprint"],
-    [/\bCD ?([12])\b(?! *\+)/, "CD$1"]
+    [/\bCD ?([123])\b(?! *\+)/, "CD$1"]
   ];
 
   const TYPES = [
@@ -202,7 +202,7 @@
       !(label === "Anniversary" && editions.some(item => /^XX Anniversary/.test(item)))
     );
     const order = EDITION.map(item => item[1]);
-    const rank = label => /^CD[12]$/.test(label) ? 99 : order.indexOf(label);
+    const rank = label => /^CD[123]$/.test(label) ? 99 : order.indexOf(label);
     kept.sort((a, b) => rank(a) - rank(b));
 
     let type = types.find(item => item === "Maxi-Single");
