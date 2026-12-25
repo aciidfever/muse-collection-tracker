@@ -97,6 +97,11 @@
     .ed-panel h2 { font-family: "Playfair Display", serif; font-size: 20px; margin: 0 0 10px; }
     .ed-panel p { color: var(--text-secondary); font-size: 14px; line-height: 1.7; }
     .ed-notes { white-space: pre-line; overflow-wrap: anywhere; }
+    .ed-tracks { margin: 0; padding: 0; list-style: none; counter-reset: track; }
+    .ed-tracks li { display: flex; gap: 14px; padding: 9px 0; border-top: 1px solid var(--border-color); color: var(--text-secondary); font-size: 14px; line-height: 1.5; counter-increment: track; overflow-wrap: anywhere; }
+    .ed-tracks li:first-child { border-top: 0; padding-top: 2px; }
+    .ed-tracks li:last-child { padding-bottom: 0; }
+    .ed-tracks li::before { content: counter(track); flex: 0 0 18px; color: var(--red-glow); text-align: right; }
     .ed-panel label { display: block; margin-bottom: 8px; font-size: 14px; }
     .ed-panel input {
       display: block; width: 100%; max-width: 260px; margin-bottom: 10px; padding: 11px 16px; border: 1px solid #333; border-radius: 10px;
@@ -347,8 +352,10 @@
       const album = edition.album_title || "Album";
       const info = EditionInfo.describe(edition);
       const name = info.title;
+      // older copies of edition-info.js can't split the notes, so show them whole
+      const extra = EditionInfo.splitNotes ? EditionInfo.splitNotes(edition.notes) : { info: edition.notes || "", tracks: [] };
 
-      isNumbered = [edition.edition_name, edition.edition_description].some(text => /numbered/i.test(text || ""));
+      isNumbered = [edition.edition_name, edition.edition_description, edition.subcategory].some(text => /\bnumbered\b/i.test(text || ""));
       limitedQuantity = edition.limited_quantity ?? null;
 
       const details = [
@@ -419,10 +426,17 @@
               </section>
             ` : ""}
 
-            ${edition.notes ? `
+            ${extra.info ? `
               <section class="ed-panel ed-more">
-                <h2>Additional information</h2>
-                <p class="ed-notes">${escapeHTML(edition.notes)}</p>
+                <h2>Additional Info</h2>
+                <p class="ed-notes">${escapeHTML(extra.info)}</p>
+              </section>
+            ` : ""}
+
+            ${extra.tracks.length ? `
+              <section class="ed-panel ed-more">
+                <h2>Tracklist</h2>
+                <ol class="ed-tracks">${extra.tracks.map(track => `<li>${escapeHTML(track)}</li>`).join("")}</ol>
               </section>
             ` : ""}
           </div>

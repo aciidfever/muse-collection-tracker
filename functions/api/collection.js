@@ -207,7 +207,7 @@ export async function onRequestPatch({ request, env }) {
     }
 
     const edition = await env.DB.prepare(`
-      SELECT edition_name, edition_description, limited_quantity
+      SELECT edition_name, edition_description, subcategory, limited_quantity
       FROM editions
       WHERE id = ?
     `).bind(editionId).first();
@@ -221,7 +221,8 @@ export async function onRequestPatch({ request, env }) {
 
     const isNumbered =
       /numbered/i.test(edition.edition_name || "") ||
-      /numbered/i.test(edition.edition_description || "");
+      /numbered/i.test(edition.edition_description || "") ||
+      /\bnumbered\b/i.test(edition.subcategory || "");
 
     if (!isNumbered) {
       return Response.json(

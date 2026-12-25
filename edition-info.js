@@ -205,5 +205,43 @@
     };
   }
 
-  root.EditionInfo = { describe };
+  // Song titles that have a comma or "and" in them, so the track list isn't split in the wrong place.
+  const TRICKY_SONGS = ["Please, Please, Please, Let Me Get What I Want", "Butterflies and Hurricanes", "Butterflies & Hurricanes"];
+
+  // Splits the saved notes into the songs ("Tracks: A, B and C.") and everything else.
+  function splitNotes(notes) {
+    const text = String(notes || "").trim();
+    const match = text.match(/(^|\s)([^.:\n]*\btracks\b[^.:\n]*):\s+(.+?)\.(?=\s|$)/i);
+    if (!match) return { info: text, tracks: [] };
+
+    let [, , lead, list] = match;
+    const after = [];
+
+    // ", plus the video" and ", recorded at ..." are about the edition, not songs
+    const extra = list.match(/,\s+(plus|recorded)\s+(.+)$/i);
+    if (extra) list = list.slice(0, extra.index);
+
+    TRICKY_SONGS.forEach((song, index) => { list = list.split(song).join(`\u0001${index}\u0001`); });
+    const parts = list.split(/,\s+/);
+    const last = parts.pop();
+    const cut = last.lastIndexOf(" and ");
+    parts.push(...(cut > 0 ? [last.slice(0, cut), last.slice(cut + 5)] : [last]));
+
+    const tracks = parts
+      .map(part => part.replace(/\u0001(\d+)\u0001/g, (_, index) => TRICKY_SONGS[index]).trim())
+      .filter(Boolean)
+      .map(part => part.charAt(0).toUpperCase() + part.slice(1));
+
+    if (extra) {
+      after.push(/plus/i.test(extra[1]) ? `Also has ${extra[2]}.` : `${tracks[tracks.length - 1]} was recorded ${extra[2]}.`);
+    }
+
+    const before = text.slice(0, match.index).trim();
+    const rest = text.slice(match.index + match[0].length).trim();
+    if (!/^tracks$/i.test(lead.trim())) after.unshift(`${lead.trim()}.`);
+
+    return { info: [before, ...after, rest].filter(Boolean).join(" "), tracks };
+  }
+
+  root.EditionInfo = { describe, splitNotes };
 })(typeof window === "undefined" ? globalThis : window);
