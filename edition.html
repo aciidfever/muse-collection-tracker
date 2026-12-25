@@ -255,6 +255,8 @@
     let accountReady = false;
     let isNumbered = false;
     let limitedQuantity = null;
+    let releasedText = "";       // "June 14, 1999", when this edition has its own date
+    let releaseYear = "";        // the year of the single or album, used when it doesn't
     let infoText = "";           // the Additional Info, without the songs
     let tracks = [];             // [{ title, length }]
     let canEdit = false;   // admin only, and the server checks again when saving
@@ -388,6 +390,12 @@
         ["Release Year", edition.release_year]
       ];
 
+      // an exact release date takes the place of the year
+      const dated = EditionInfo.splitReleased ? EditionInfo.splitReleased(extra.info) : { released: "", info: extra.info };
+      releasedText = dated.released;
+      releaseYear = edition.release_year || "";
+      details[details.length - 1] = ["Released", releasedText || releaseYear || " "];
+
       if (edition.exclusive_to) details.push(["Exclusive to", edition.exclusive_to]);
 
       if (limitedQuantity !== null) {
@@ -431,7 +439,7 @@
 
             <dl class="ed-facts">
               ${details.filter(([, value]) => value).map(([label, value, isWide]) => `
-                <div class="ed-fact${isWide ? " wide" : ""}">
+                <div class="ed-fact${isWide ? " wide" : ""}"${label === "Released" ? ' id="ed-released"' : ""}>
                   <dt>${escapeHTML(label)}</dt>
                   <dd>${escapeHTML(value)}</dd>
                 </div>
@@ -462,7 +470,8 @@
 
       // songs saved with the edit button win over the ones in the notes
       tracks = edition.tracks || extra.tracks.map(title => ({ title }));
-      infoText = extra.info;
+      infoText = dated.info;
+      renderReleased();
       renderInfo();
       renderTracklist();
 
@@ -899,6 +908,15 @@
       }
     }
 
+    function renderReleased() {
+      const box = document.getElementById("ed-released");
+      if (!box) return;
+
+      box.hidden = !releasedText && !releaseYear;
+      box.querySelector("dt").textContent = releasedText ? "Released" : "Release Year";
+      box.querySelector("dd").textContent = releasedText || releaseYear;
+    }
+
     function renderInfo() {
       const panel = document.getElementById("ed-info-panel");
       if (!panel || panel.querySelector("form")) return;
@@ -920,7 +938,10 @@
       panel.innerHTML = `
         <h2>Additional Info</h2>
         <form id="ed-info-form">
-          <textarea id="ed-info-text" aria-label="Additional Info" rows="6" maxlength="5000">${escapeHTML(infoText)}</textarea>
+          <label for="ed-info-date">Release date</label>
+          <input type="text" id="ed-info-date" placeholder="June 14, 1999" maxlength="30" value="${escapeHTML(releasedText)}">
+          <label for="ed-info-text">Info</label>
+          <textarea id="ed-info-text" rows="6" maxlength="5000">${escapeHTML(infoText)}</textarea>
           <div class="ed-track-buttons">
             <button type="button" class="ed-count" id="ed-info-cancel">Cancel</button>
             <button type="submit" class="ed-count ed-track-save">Save</button>
@@ -938,14 +959,26 @@
 
         const status = document.getElementById("ed-info-status");
         const save = event.target.querySelector(".ed-track-save");
+        const date = document.getElementById("ed-info-date").value.trim().replace(/\s+/g, " ").replace(/^[a-z]/, letter => letter.toUpperCase());
+        const text = document.getElementById("ed-info-text").value.trim();
+
+        if (date && !EditionInfo.isDate(date)) {
+          status.className = "copy-number-status error";
+          status.textContent = "The release date should look like June 14, 1999. Just June 1999 or 1999 is fine too.";
+          return;
+        }
+
         save.disabled = true;
         status.className = "copy-number-status";
         status.textContent = "Saving...";
 
         try {
           // the songs may still be part of the old notes, so they are saved along with the new text
-          const result = await saveEdition({ info: document.getElementById("ed-info-text").value, tracks });
-          infoText = result.info;
+          const result = await saveEdition({ info: EditionInfo.joinReleased(date, text), tracks });
+          const saved = EditionInfo.splitReleased(result.info);
+          releasedText = saved.released;
+          infoText = saved.info;
+          renderReleased();
           close();
         } catch (error) {
           console.error("Additional Info save error:", error);

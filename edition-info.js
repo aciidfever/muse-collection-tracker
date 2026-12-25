@@ -208,6 +208,31 @@
   // Song titles that have a comma or "and" in them, so the track list isn't split in the wrong place.
   const TRICKY_SONGS = ["Please, Please, Please, Let Me Get What I Want", "Butterflies and Hurricanes", "Butterflies & Hurricanes"];
 
+  const MONTH = "(?:January|February|March|April|May|June|July|August|September|October|November|December)";
+  const RELEASED = new RegExp(`(^|\\s)Released (?:in |on )?(${MONTH} \\d{1,2}, \\d{4}|${MONTH} \\d{4}|\\d{4})(?: for Record Store Day)?\\.(?=\\s|$)`);
+  const RELEASED_LATER = new RegExp(`, released (${MONTH} \\d{1,2}, \\d{4})\\.(?=\\s|$)`);
+  const DATE = new RegExp(`^(?:${MONTH} \\d{1,2}, \\d{4}|${MONTH} \\d{4}|\\d{4})$`);
+
+  // Takes "Released June 14, 1999." out of the text, so the page can show it in its own box.
+  function splitReleased(text) {
+    const match = text.match(RELEASED);
+    if (match) {
+      const rest = `${text.slice(0, match.index).trim()} ${text.slice(match.index + match[0].length).trim()}`.trim();
+      return { released: match[2], info: rest };
+    }
+
+    const later = text.match(RELEASED_LATER);
+    return later ? { released: later[1], info: text.replace(RELEASED_LATER, ".") } : { released: "", info: text };
+  }
+
+  const isDate = text => DATE.test(text);
+
+  // The opposite of splitReleased, for saving.
+  function joinReleased(released, info) {
+    if (!released) return info;
+    return `Released ${/,/.test(released) ? "" : "in "}${released}. ${info}`.trim();
+  }
+
   // Splits the saved notes into the songs ("Tracks: A, B and C.") and everything else.
   function splitNotes(notes) {
     const text = String(notes || "").trim();
@@ -245,5 +270,5 @@
     return { info: [before, ...after, rest].filter(Boolean).join(" "), tracks };
   }
 
-  root.EditionInfo = { describe, splitNotes };
+  root.EditionInfo = { describe, splitNotes, splitReleased, joinReleased, isDate };
 })(typeof window === "undefined" ? globalThis : window);
