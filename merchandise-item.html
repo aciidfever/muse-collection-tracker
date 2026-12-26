@@ -248,6 +248,11 @@
     .ed-tag-new { display: flex; gap: 8px; align-items: center; margin-top: 14px; }
     .ed-panel .ed-tag-new input[type="text"] { flex: 1; min-width: 0; margin: 0; }
     .ed-tag-new input[type="color"] { width: 42px; height: 40px; padding: 2px; border: 1px solid var(--border-color); border-radius: 10px; background: #0d0d0d; cursor: pointer; }
+    .ed-edit-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; margin-top: 12px; }
+    .ed-edit-row > div:empty { display: none; }
+    .ed-edit-row > div:has(.ed-panel) { flex: 1 1 100%; }
+    .ed-edit-row .ed-details-edit { margin-top: 0; }
+    .ed-edit-row .ed-panel { margin-top: 0; }
   </style>
   <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -1093,8 +1098,10 @@
 
             ${creditName ? `<p class="ed-credit">Photo credit: ${creditUrl ? `<a href="${escapeHTML(creditUrl)}" target="_blank" rel="noopener noreferrer">${escapeHTML(creditName)}</a>` : escapeHTML(creditName)}</p>` : ""}
 
-            <div id="ed-tags-area"></div>
-            <div id="ed-details-area"></div>
+            <div class="ed-edit-row">
+              <div id="ed-tags-area"></div>
+              <div id="ed-details-area"></div>
+            </div>
 
             ${item.notes ? `<section class="ed-panel"><h2>Notes</h2><p class="ed-notes">${escapeHTML(item.notes)}</p></section>` : ""}
           </div>
