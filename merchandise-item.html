@@ -29,265 +29,211 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
   <style>
+    /* EDITION PAGE: same look as the album pages */
+    .edition-page { max-width: 1400px; width: 100%; margin: auto; padding: 60px 6%; }
 
-    .merch-detail-page {
-      max-width: 1200px;
-      margin: 50px auto;
-      padding: 0 24px;
-    }
-
+    /* same back button as the members page */
     .back-link {
-      display: inline-block;
-      margin-bottom: 30px;
-      color: #873b49;
-      text-decoration: none;
-      font-weight: 600;
+      display: inline-block; color: var(--text-primary); text-decoration: none; border: 1px solid var(--red-primary);
+      border-radius: 25px; padding: 10px 16px; font-size: 13px; white-space: nowrap; transition: background .2s;
+    }
+    .back-link:hover { background: var(--red-primary); }
+
+    .ed-view { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); column-gap: 40px; grid-template-rows: auto 1fr; align-items: start; }
+    .ed-info { grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
+    /* on a computer, owned by and wanted by sit under the photos */
+    .ed-community { grid-column: 1; grid-row: 2; }
+
+    .ed-main {
+      position: relative; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1 / 1; padding: 0;
+      border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden; background: #0a0a0a; color: #777; font-size: 56px;
+    }
+    button.ed-main { cursor: zoom-in; font: inherit; }
+    .ed-main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .ed-caption { color: var(--text-secondary); font-size: 13px; margin-top: 10px; }
+    .ed-caption:empty { display: none; }
+
+    /* four fit at a time; any more scroll sideways */
+    .ed-thumbs { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 30px) / 4); gap: 10px; margin-top: 12px; }
+    .ed-thumbs.scrolls { overflow-x: auto; padding-bottom: 12px; scrollbar-width: thin; scrollbar-color: var(--red-primary) #1a1a1a; }
+    .ed-thumbs.scrolls::-webkit-scrollbar { height: 8px; }
+    .ed-thumbs.scrolls::-webkit-scrollbar-track { background: #1a1a1a; border-radius: 99px; }
+    .ed-thumbs.scrolls::-webkit-scrollbar-thumb { background: var(--red-primary); border-radius: 99px; }
+    .ed-thumbs.dragging, .ed-thumbs.dragging .ed-thumb { cursor: grabbing; }
+    .ed-thumb { aspect-ratio: 1 / 1; padding: 0; border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: #0a0a0a; cursor: pointer; transition: border-color .2s; }
+    .ed-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .ed-thumb:hover, .ed-thumb[aria-pressed="true"] { border-color: var(--red-glow); }
+
+    .ed-tag {
+      display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--red-glow);
+      border: 1px solid rgba(227, 59, 72, .5); border-radius: 999px; padding: 5px 10px;
+    }
+    .ed-info h1 { font-family: "Playfair Display", serif; font-size: clamp(28px, 4vw, 44px); line-height: 1.2; margin: 14px 0 8px; overflow-wrap: anywhere; }
+    .ed-sub { color: var(--text-secondary); font-size: 14px; line-height: 1.6; }
+    .ed-taghold { margin-top: 24px; }
+
+    .ed-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .ed-actions button {
+      flex: 1; min-width: 0; padding: 12px 8px; border: 1px solid #3a3a3a; border-radius: 9px; background: transparent; color: var(--text-primary);
+      font: 600 13px "DM Sans", sans-serif; cursor: pointer; transition: background .2s, border-color .2s;
+    }
+    .ed-actions button:disabled { opacity: .6; cursor: progress; }
+    .ed-own:hover { border-color: #2f9e5b; }
+    .ed-want:hover { border-color: #e56a9b; }
+    .ed-actions .ed-own[aria-pressed="true"] { background: #1f7a43; border-color: #2f9e5b; color: #fff; }
+    .ed-actions .ed-want[aria-pressed="true"] { background: #c23a72; border-color: #e56a9b; color: #fff; }
+    .heart-icon { width: 13px; height: 13px; margin-right: 5px; fill: currentColor; vertical-align: -1px; }
+    .ed-actions { max-width: 360px; margin-top: 22px; }
+    .ed-status { min-height: 20px; margin-top: 10px; color: var(--text-secondary); font-size: 13px; }
+    .ed-status button { padding: 0; border: 0; background: none; color: var(--red-glow); font: 400 13px "DM Sans", sans-serif; text-decoration: underline; cursor: pointer; }
+    .ed-status.error { color: var(--red-glow); }
+
+    .ed-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+    .ed-fact, .ed-panel { border: 1px solid var(--border-color); border-radius: 14px; background: linear-gradient(160deg, #181818 0%, #0c0c0c 70%); }
+    .ed-fact { padding: 14px 16px; min-width: 0; }
+    .ed-fact.wide { grid-column: 1 / -1; }
+    .ed-fact dt { color: var(--red-glow); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 5px; }
+    .ed-fact dd { margin: 0; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+
+    .ed-panel { padding: 20px; margin-top: 12px; }
+    .ed-panel h2 { font-family: "Playfair Display", serif; font-size: 20px; margin: 0 0 10px; }
+    .ed-panel p { color: var(--text-secondary); font-size: 14px; line-height: 1.7; }
+    .ed-notes { white-space: pre-line; overflow-wrap: anywhere; }
+    .ed-tracks { margin: 0; padding: 0; list-style: none; counter-reset: track; }
+    .ed-tracks li { display: flex; gap: 14px; padding: 9px 0; border-top: 1px solid var(--border-color); color: var(--text-secondary); font-size: 14px; line-height: 1.5; counter-increment: track; overflow-wrap: anywhere; }
+    .ed-tracks li:first-child { border-top: 0; padding-top: 2px; }
+    .ed-tracks li:last-child { padding-bottom: 0; }
+    .ed-tracks li::before { content: counter(track); flex: 0 0 18px; color: var(--red-glow); text-align: right; }
+    .ed-details-edit { margin-top: 12px; }
+    .ed-details-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .ed-details-fields .wide { grid-column: 1 / -1; }
+    .ed-panel .ed-details-fields input { width: 100%; max-width: none; margin: 0; }
+    .ed-panel .ed-details-fields label { margin-bottom: 6px; }
+    .ed-track-name { flex: 1; min-width: 0; }
+    .ed-track-time { flex: none; font-variant-numeric: tabular-nums; }
+    .ed-tracks-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .ed-tracks-head h2 { margin: 0; }
+    .ed-track-row { display: grid; grid-template-columns: minmax(0, 1fr) 84px 40px; gap: 8px; margin-bottom: 8px; }
+    .ed-panel .ed-track-row input { width: 100%; max-width: none; margin: 0; padding: 10px 12px; }
+    .ed-panel textarea {
+      display: block; width: 100%; padding: 12px 14px; border: 1px solid #333; border-radius: 10px; resize: vertical;
+      background: var(--bg-card); color: var(--text-primary); font: 400 16px/1.5 "DM Sans", sans-serif;
+    }
+    .ed-panel textarea:focus { outline: none; border-color: var(--red-glow); }
+    .ed-track-remove { border: 1px solid #333; border-radius: 10px; background: transparent; color: var(--text-secondary); font-size: 20px; line-height: 1; cursor: pointer; }
+    .ed-track-remove:hover { border-color: var(--red-glow); color: var(--text-primary); }
+    .ed-track-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 8px; }
+    .ed-count.ed-track-save { background: var(--red-primary); border-color: var(--red-glow); }
+    .ed-track-save:disabled { opacity: .6; cursor: progress; }
+    .ed-panel label { display: block; margin-bottom: 8px; font-size: 14px; }
+    .ed-panel input {
+      display: block; width: 100%; max-width: 260px; margin-bottom: 10px; padding: 11px 16px; border: 1px solid #333; border-radius: 10px;
+      background: var(--bg-card); color: var(--text-primary); font: 400 16px "DM Sans", sans-serif;
+    }
+    .ed-panel input:focus { outline: none; border-color: var(--red-glow); }
+    .ed-panel .copy-number-status.error { color: var(--red-glow); }
+    .ed-panel .copy-number-status.success { color: #57c485; }
+
+    /* EDIT PHOTOS: admin only, on a computer */
+    .ed-photo-edit { margin-top: 14px; }
+    .ed-photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0; padding: 0; list-style: none; }
+    .ed-photo-item { position: relative; border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: #0a0a0a; cursor: grab; }
+    .ed-photo-item:hover { border-color: var(--red-glow); }
+    .ed-photo-item.moving { opacity: .35; }
+    .ed-photo-item img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: contain; pointer-events: none; }
+    .ed-photo-item:first-child::before {
+      content: "Cover"; position: absolute; z-index: 1; top: 6px; left: 6px; padding: 3px 8px; border-radius: 999px;
+      background: var(--red-primary); color: #fff; font-size: 11px; font-weight: 700;
+    }
+    .ed-photo-tools { display: grid; grid-template-columns: 1fr 1fr 1fr; border-top: 1px solid var(--border-color); }
+    .ed-photo-tools button { padding: 8px 0; border: 0; background: transparent; color: var(--text-primary); font-size: 16px; line-height: 1; cursor: pointer; }
+    .ed-photo-tools button:hover:not(:disabled) { background: var(--red-primary); }
+    .ed-photo-tools button:focus-visible { outline: 2px solid var(--red-glow); outline-offset: -2px; }
+    .ed-photo-tools button:disabled { opacity: .3; cursor: default; }
+    @media (max-width: 900px) { #ed-photos-area { display: none; } }
+
+    /* OWNED BY AND WANTED BY */
+    .ed-counts { display: flex; flex-wrap: wrap; gap: 10px; }
+    .ed-count {
+      padding: 9px 16px; border: 1px solid #333; border-radius: 999px; background: transparent; color: var(--text-primary);
+      font: 500 13px "DM Sans", sans-serif; cursor: pointer; transition: background .2s, border-color .2s;
+    }
+    .ed-count:hover { border-color: var(--red-glow); }
+    .ed-count[aria-expanded="true"] { background: var(--red-primary); border-color: var(--red-glow); }
+    .ed-members { margin-top: 16px; max-height: 320px; overflow-y: auto; }
+    .ed-member { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border-color); color: var(--text-primary); text-decoration: none; }
+    .ed-member:hover { color: var(--red-glow); }
+    .ed-member img, .ed-avatar { flex: none; width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: #2a2a2a; display: grid; place-items: center; font-weight: 700; }
+    .ed-member small { color: var(--text-secondary); }
+
+    /* PHOTO POP-UP: same look as the gallery */
+    .photo-modal { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; padding: 60px 80px; background: rgba(0, 0, 0, .95); }
+    .photo-modal.open { display: flex; }
+    .photo-modal figure { display: flex; flex-direction: column; align-items: center; max-width: 1050px; width: 100%; margin: 0; }
+    .photo-modal img { max-width: 100%; max-height: 75vh; object-fit: contain; border-radius: 8px; }
+    .photo-modal figcaption { margin-top: 16px; color: #fff; text-align: center; font-size: 15px; }
+    .photo-modal figcaption small { display: block; margin-top: 4px; color: #aaa; font-size: 13px; }
+    .photo-modal button { position: absolute; display: flex; align-items: center; justify-content: center; border: 0; color: #fff; cursor: pointer; }
+    .photo-close { top: 14px; right: 18px; width: 44px; height: 44px; background: transparent; font-size: 32px; line-height: 1; }
+    .photo-arrow { top: 50%; width: 48px; height: 48px; margin-top: -24px; border-radius: 50%; background: rgba(227, 59, 72, .25); transition: background .2s; }
+    .photo-arrow:hover { background: var(--red-glow); }
+    .photo-arrow[hidden] { display: none !important; }
+    .photo-arrow svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .photo-prev { left: 18px; }
+    .photo-next { right: 18px; }
+    .photo-modal button:focus-visible, .ed-count:focus-visible { outline: 2px solid var(--red-glow); outline-offset: 2px; }
+    @media (max-width: 700px) {
+      .photo-modal { padding: 60px 12px 96px; }
+      .photo-arrow { top: auto; bottom: 26px; margin: 0; }
+      .photo-prev { left: calc(50% - 62px); }
+      .photo-next { right: calc(50% - 62px); }
     }
 
-    .merch-detail-layout {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 50px;
-      align-items: start;
+    .edition-message { color: var(--text-secondary); font-size: 15px; margin-top: 20px; }
+
+    .back-link:focus-visible, .ed-thumb:focus-visible, .ed-main:focus-visible, .ed-actions button:focus-visible { outline: 2px solid var(--red-glow); outline-offset: 2px; }
+
+    @media (max-width: 900px) {
+      .ed-view { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 22px; }
+      /* on phones: numbered edition, then owned by and wanted by, then the notes */
+      .ed-community { grid-column: auto; grid-row: auto; order: 1; }
+      .ed-more { order: 2; }
+      .ed-photos { width: 100%; max-width: 560px; }
+      /* the back button moves above the photo, like the album pages */
+      .ed-info { display: contents; }
+      .ed-info > .back-link { order: -1; justify-self: start; }
+      .ed-info > * { margin-top: 0; }
+      .ed-info h1 { margin: -8px 0 -14px; }
+      .ed-actions { width: 100%; }
+      .ed-status { margin: -12px 0; }
+      .ed-status:empty { display: none; }
+      .ed-panel { margin-top: -10px; }
+    }
+    @media (max-width: 600px) {
+      .edition-page { padding: 28px 16px 45px; }
+      .ed-facts { gap: 10px; }
+      .ed-fact { padding: 12px; }
+      .ed-fact dd { font-size: 14px; }
     }
 
-    .merch-main-image {
-      width: 100%;
-      max-height: 600px;
-      object-fit: contain;
-      background: #eeeae4;
-      border-radius: 8px;
-    }
-
-    .merch-image-gallery {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-top: 15px;
-    }
-
-    .merch-image-gallery img {
-      width: 100%;
-      aspect-ratio: 1;
-      object-fit: cover;
-      cursor: pointer;
-      border-radius: 5px;
-      border: 2px solid transparent;
-    }
-
-    .merch-image-gallery img.active {
-      border-color: #873b49;
-    }
-
-    .merch-detail-info h1 {
-      font-family: "Playfair Display", serif;
-      color: #873b49;
-      margin-top: 0;
-      font-size: 2.3rem;
-    }
-
-    .merch-detail-labels {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 20px;
-    }
-
-    .authenticity {
-      display: inline-block;
-      padding: 6px 12px;
-      border-radius: 20px;
-      background: #eee7e2;
-      color: #873b49;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-
-    .merch-detail-tag {
-      display: inline-block;
-      padding: 6px 12px;
-      border-radius: 20px;
-      color: #292725;
-      font-size: 0.85rem;
-      font-weight: 700;
-      line-height: 1.2;
-    }
-
-    .merch-description {
-      line-height: 1.7;
-      margin: 20px 0;
-    }
-
-    .merch-detail-list {
-      border-top: 1px solid #ddd5ce;
-      margin-top: 25px;
-    }
-
-    .merch-detail-row {
-      display: grid;
-      grid-template-columns: 150px 1fr;
-      gap: 15px;
-      padding: 14px 0;
-      border-bottom: 1px solid #ddd5ce;
-    }
-
-    .merch-detail-label {
-      font-weight: 700;
-      color: #873b49;
-    }
-
-    .merch-detail-value {
-      overflow-wrap: anywhere;
-    }
-
-    .merch-notes {
-      margin-top: 25px;
-      padding: 18px;
-      background: #eeeae4;
-      border-radius: 8px;
-      line-height: 1.6;
-    }
-
-    .merch-photo-credit {
-      margin-top: 18px;
-      margin-bottom: 18px;
-      color: #77706a;
-      font-size: 14px;
-    }
-
-    .merch-photo-credit a {
-      color: #873b49;
-      font-weight: 700;
-      text-decoration: none;
-    }
-
-    .merch-photo-credit a:hover {
-      text-decoration: underline;
-    }
-
-    .merch-loading,
-    .merch-error {
-      padding: 40px 0;
-      text-align: center;
-    }
-
-    /* MERCHANDISE WANTLIST */
-    .merch-detail-wantlist {
-      margin-top: 25px;
-    }
-
-    .merch-detail-wantlist-button {
-      display: block;
-      width: 100%;
-      max-width: 400px;
-      padding: 14px 18px;
-      border: 2px solid #d98a9a;
-      border-radius: 9px;
-      background: transparent;
-      color: #873b49;
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.2s, color 0.2s;
-    }
-
-    .merch-detail-wantlist-button:hover {
-      background: rgba(135, 59, 73, 0.1);
-    }
-
-    .merch-detail-wantlist-button.is-added {
-      background: #873b49;
-      border-color: #873b49;
-      color: #fff;
-    }
-
-    .merch-detail-wantlist-button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .merch-detail-wantlist-status {
-      display: block;
-      margin-top: 8px;
-      color: #77706a;
-      font-size: 13px;
-    }
-
-    /* MERCHANDISE COMMUNITY */
-
-    .merch-community {
-      margin-top: 22px;
-      padding-top: 18px;
-      border-top: 1px solid #ddd5ce;
-    }
-
-    .merch-community-counts {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .merch-community-count {
-      padding: 9px 14px;
-      border: 1px solid #d9c6c3;
-      border-radius: 7px;
-      background: transparent;
-      color: #873b49;
-      font: inherit;
-      cursor: pointer;
-    }
-
-    .merch-community-count:hover {
-      background: #eee7e2;
-    }
-
-    .merch-community-members {
-      margin-top: 15px;
-    }
-
-    .merch-community-member {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px solid #eee5df;
-      color: #873b49;
-      text-decoration: none;
-    }
-
-    .merch-community-member img,
-    .merch-community-avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: #eee7e2;
-      display: grid;
-      place-items: center;
-    }
-
-    .merch-community-empty {
-      color: #77706a;
-      font-size: 14px;
-    }
-    /* RESPONSIVE */
-
-    @media (max-width: 750px) {
-      .merch-detail-layout {
-        grid-template-columns: 1fr;
-        gap: 30px;
-      }
-
-      .merch-detail-info h1 {
-        font-size: 1.9rem;
-      }
-
-      .merch-detail-row {
-        grid-template-columns: 120px 1fr;
-      }
-    }
-
+    /* MERCHANDISE ITEM: details with lines between them, like before */
+    .ed-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+    .ed-tags .ed-tag { margin: 0; }
+    .merch-tag { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #111; }
+    .ed-qty { display: none; align-items: center; gap: 10px; margin-top: 12px; color: var(--text-secondary); font-size: 14px; }
+    .ed-qty.show { display: flex; }
+    .ed-qty input { width: 84px; padding: 9px 10px; border: 1px solid var(--border-color); border-radius: 10px; background: #0d0d0d; color: var(--text-primary); font: inherit; }
+    .ed-qty input:focus { outline: none; border-color: var(--red-glow); }
+    .ed-lines { margin: 26px 0 0; border-top: 1px solid var(--border-color); }
+    .ed-line { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--border-color); }
+    .ed-line dt { color: var(--red-glow); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; padding-top: 3px; }
+    .ed-line dd { margin: 0; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+    .ed-credit { margin-top: 14px; color: var(--text-secondary); font-size: 13px; }
+    .ed-credit a { color: var(--red-glow); }
+    .ed-details-fields textarea { width: 100%; min-height: 90px; resize: vertical; }
+    .ed-sub:empty { display: none; }
+    @media (max-width: 600px) { .ed-line { grid-template-columns: 1fr; gap: 4px; } }
+    .ed-panel select { width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 10px; background: #0d0d0d; color: var(--text-primary); font: inherit; }
   </style>
   <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -325,30 +271,48 @@
     </nav>
   </header>
 
-  <main class="merch-detail-page">
-
-    <a href="merchandise.html" class="back-link">
-      ← Back to Merchandise
-    </a>
-
-    <div id="merchandiseContent">
-      <p class="merch-loading">Loading merchandise...</p>
-    </div>
-
+  <main class="edition-page" id="edition-content">
+    <a href="merchandise.html" class="back-link">← Back to Merchandise</a>
+    <p class="edition-message">Loading merchandise...</p>
   </main>
 
+
+  <!-- PHOTO POP-UP -->
+  <div class="photo-modal" id="photo-modal" role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <button type="button" class="photo-close" id="photo-close" aria-label="Close photo">&times;</button>
+    <button type="button" class="photo-arrow photo-prev" id="photo-prev" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <figure>
+      <img id="photo-image" alt="">
+      <figcaption><span id="photo-caption"></span><small id="photo-count"></small></figcaption>
+    </figure>
+    <button type="button" class="photo-arrow photo-next" id="photo-next" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+
+
   <script>
-    let detailClerk;
-    let detailToken = null;
-    let detailWantlistIds = new Set();
+    const content = document.getElementById("edition-content");
+    const merchandiseId = new URLSearchParams(window.location.search).get("id");
 
-    const merchandiseContent =
-      document.getElementById("merchandiseContent");
+    let clerk = null;
+    let canEdit = false;
+    let accountReady = false;
+    let owned = null;          // { quantity, notes } once the member owns it
+    let isWanted = false;
+    let currentItem = null;
+    let photos = [];
+    let photoIndex = 0;
+    let showPhoto = () => {};
 
-    const params = new URLSearchParams(window.location.search);
-    const merchandiseId = params.get("id");
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      })[character]);
+    }
 
-    /* NAVIGATION ACCOUNT */
+    async function getAuthToken() {
+      if (!clerk || !clerk.isSignedIn || !clerk.session) return null;
+      return await clerk.session.getToken();
+    }
 
     async function setupNavigation(clerk) {
       const accountArea = document.querySelector(".nav-account");
@@ -428,568 +392,681 @@
       clerk.addListener(updateAccount);
     }
 
-    /* SET UP WANTLIST */
 
-    async function setupDetailWantlist() {
-      const button = document.getElementById(
-        "merchDetailWantlistButton"
-      );
+    /* SMALL PHOTOS: the mouse wheel or dragging moves the row left and right */
+    function setupStrip(strip) {
+      strip.addEventListener("wheel", event => {
+        if (event.ctrlKey) return;
+        const amount = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+        event.preventDefault();
+        strip.scrollLeft += event.deltaMode === 1 ? amount * 32 : amount;
+      }, { passive: false });
 
-      const status = document.getElementById(
-        "merchDetailWantlistStatus"
-      );
+      let startX = null;
+      let startScroll = 0;
+      let dragged = false;
 
-      if (!button || !status) return;
+      strip.addEventListener("mousedown", event => {
+        if (event.button !== 0 || !event.target.closest(".ed-thumb")) return;
+        startX = event.clientX;
+        startScroll = strip.scrollLeft;
+        dragged = false;
+      });
+      window.addEventListener("mousemove", event => {
+        if (startX === null) return;
+        const moved = event.clientX - startX;
+        if (!dragged && Math.abs(moved) < 6) return;
+        dragged = true;
+        strip.classList.add("dragging");
+        strip.scrollLeft = startScroll - moved;
+      });
+      window.addEventListener("mouseup", () => {
+        startX = null;
+        strip.classList.remove("dragging");
+        setTimeout(() => { dragged = false; }, 0);
+      });
+      strip.addEventListener("dragstart", event => event.preventDefault());
+      strip.addEventListener("click", event => {
+        if (!dragged) return;
+        event.preventDefault();
+        event.stopPropagation();
+      }, true);
+    }
+
+    /* PHOTO POP-UP */
+    const photoModal = document.getElementById("photo-modal");
+
+    function drawPopup() {
+      const photo = photos[photoIndex];
+      document.getElementById("photo-image").src = photo.src;
+      document.getElementById("photo-image").alt = photo.alt;
+      document.getElementById("photo-caption").textContent = photo.caption;
+      document.getElementById("photo-count").textContent = photos.length > 1 ? `${photoIndex + 1} of ${photos.length}` : "";
+    }
+
+    function openPhotos() {
+      drawPopup();
+      document.getElementById("photo-prev").hidden = photos.length < 2;
+      document.getElementById("photo-next").hidden = photos.length < 2;
+      photoModal.classList.add("open");
+      document.body.style.overflow = "hidden";
+      document.getElementById("photo-close").focus();
+    }
+
+    function closePhotos() {
+      photoModal.classList.remove("open");
+      document.body.style.overflow = "";
+      document.getElementById("ed-main")?.focus();
+    }
+
+    function movePhoto(step) {
+      if (photos.length < 2) return;
+      showPhoto((photoIndex + step + photos.length) % photos.length);
+      drawPopup();
+    }
+
+    document.getElementById("photo-close").addEventListener("click", closePhotos);
+    document.getElementById("photo-prev").addEventListener("click", () => movePhoto(-1));
+    document.getElementById("photo-next").addEventListener("click", () => movePhoto(1));
+    photoModal.addEventListener("click", event => {
+      if (event.target === photoModal || event.target.tagName === "FIGURE") closePhotos();
+    });
+    document.addEventListener("keydown", event => {
+      if (!photoModal.classList.contains("open")) return;
+      if (event.key === "Escape") closePhotos();
+      else if (event.key === "ArrowLeft") movePhoto(-1);
+      else if (event.key === "ArrowRight") movePhoto(1);
+      else if (event.key === "Tab") {
+        const buttons = [...photoModal.querySelectorAll("button:not([hidden])")];
+        const next = buttons.indexOf(document.activeElement) + (event.shiftKey ? -1 : 1);
+        event.preventDefault();
+        buttons[(next + buttons.length) % buttons.length].focus();
+      }
+    });
+    let swipeStart = null;
+    photoModal.addEventListener("touchstart", event => {
+      swipeStart = event.touches.length === 1 ? event.touches[0].clientX : null;
+    }, { passive: true });
+    photoModal.addEventListener("touchend", event => {
+      if (swipeStart === null) return;
+      const moved = event.changedTouches[0].clientX - swipeStart;
+      swipeStart = null;
+      if (Math.abs(moved) > 50) movePhoto(moved < 0 ? 1 : -1);
+    });
+
+    /* OWN, WANT AND QUANTITY */
+    function showStatus(text, isError = false) {
+      const status = document.getElementById("ed-status");
+      if (!status) return;
+      status.textContent = text;
+      status.classList.toggle("error", isError);
+    }
+
+    function drawSaved() {
+      const own = document.getElementById("ed-own");
+      const want = document.getElementById("ed-want");
+      const qty = document.getElementById("ed-qty");
+      if (!own || !want) return;
+
+      own.setAttribute("aria-pressed", String(Boolean(owned)));
+      want.setAttribute("aria-pressed", String(isWanted));
+      own.textContent = owned ? "✓ Own" : "Own";
+      want.textContent = isWanted ? "✓ Want" : "Want";
+      qty.classList.toggle("show", Boolean(owned));
+      if (owned) document.getElementById("ed-qty-input").value = owned.quantity;
+    }
+
+    async function loadAccount() {
+      accountReady = false;
+      if (!clerk || !clerk.isSignedIn) return;
 
       try {
-        detailClerk = window.Clerk;
+        const token = await getAuthToken();
+        const headers = { Authorization: `Bearer ${token}` };
+        const [collection, wantlist] = await Promise.all([
+          fetch("/api/merchandise-collection", { headers }).then(r => r.json()),
+          fetch("/api/wantlist", { headers }).then(r => r.json())
+        ]);
 
-        if (!detailClerk) {
-          throw new Error("Authentication could not load.");
-        }
-
-        if (!detailClerk.isLoaded()) {
-          await detailClerk.load({
-            ui: {
-              ClerkUI: window.__internal_ClerkUICtor
-            }
-          });
-        }
-
-        if (!detailClerk.user || !detailClerk.session) {
-          button.textContent = "+ Add to Wantlist";
-          button.disabled = true;
-          status.textContent = "Sign in to save items to your Wantlist.";
-          return;
-        }
-
-        detailToken = await detailClerk.session.getToken();
-
-        const response = await fetch("/api/wantlist", {
-          headers: {
-            Authorization: `Bearer ${detailToken}`
-          }
-        });
-
-        const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error(result.error || "Could not load your Wantlist.");
-        }
-
-        detailWantlistIds = new Set(
-          (result.wantlist || [])
-            .filter(item => item.item_type === "merchandise")
-            .map(item => String(item.merchandise_id))
-        );
-
-        updateDetailWantlistButton(button, status);
-
-        button.addEventListener("click", updateDetailWantlist);
-
+        const mine = (collection.collection || []).find(entry => String(entry.merchandise_id) === String(merchandiseId));
+        owned = mine ? { quantity: mine.quantity || 1, notes: mine.notes || "" } : null;
+        isWanted = (wantlist.wantlist || []).some(entry => entry.item_type === "merchandise" && String(entry.merchandise_id) === String(merchandiseId));
+        accountReady = true;
+        drawSaved();
       } catch (error) {
-        console.error("Detail Wantlist error:", error);
-        button.textContent = "+ Add to Wantlist";
-        button.disabled = true;
-        status.textContent = "Unable to load Wantlist status. Please refresh.";
+        console.error("Account load error:", error);
+        showStatus("Your collection couldn't be loaded. Please refresh the page.", true);
       }
     }
 
-    /* UPDATE BUTTON APPEARANCE */
+    async function sendSaved(url, method, body) {
+      const token = await getAuthToken();
+      if (!token) throw new Error("Please log in again.");
 
-    function updateDetailWantlistButton(button, status) {
-      const isAdded = detailWantlistIds.has(String(merchandiseId));
-
-      button.textContent = isAdded
-        ? "✓ On Your Wantlist"
-        : "+ Add to Wantlist";
-
-      button.classList.toggle("is-added", isAdded);
-
-      status.textContent = isAdded
-        ? "This item is on your Wantlist."
-        : "";
+      const response = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(body)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Could not save that.");
     }
 
-    /* ADD OR REMOVE FROM WANTLIST */
+    async function toggleSaved(kind) {
+      if (!accountReady) {
+        if (clerk && !clerk.isSignedIn) clerk.openSignIn();
+        else showStatus("Your collection couldn't be loaded. Please refresh the page.", true);
+        return;
+      }
 
-    async function updateDetailWantlist() {
-      const button = document.getElementById(
-        "merchDetailWantlistButton"
-      );
-
-      const status = document.getElementById(
-        "merchDetailWantlistStatus"
-      );
-
-      const id = String(merchandiseId);
-      const isAdded = detailWantlistIds.has(id);
-
+      const isOwn = kind === "own";
+      const removing = isOwn ? Boolean(owned) : isWanted;
+      const button = document.getElementById(isOwn ? "ed-own" : "ed-want");
       button.disabled = true;
-      status.textContent = isAdded ? "Removing..." : "Adding...";
+      showStatus("Saving...");
 
       try {
-        const response = await fetch("/api/wantlist", {
-          method: isAdded ? "DELETE" : "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${detailToken}`
-          },
-          body: JSON.stringify({
-            merchandise_id: id
-          })
-        });
-
-        const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error(result.error || "Could not update your Wantlist.");
-        }
-
-        if (isAdded) {
-          detailWantlistIds.delete(id);
+        if (isOwn) {
+          if (removing) await sendSaved("/api/merchandise-collection", "DELETE", { merchandise_id: String(merchandiseId) });
+          else await sendSaved("/api/merchandise-collection", "POST", { merchandise_id: String(merchandiseId), quantity: 1, notes: "" });
+          owned = removing ? null : { quantity: 1, notes: "" };
         } else {
-          detailWantlistIds.add(id);
+          await sendSaved("/api/wantlist", removing ? "DELETE" : "POST", { merchandise_id: String(merchandiseId) });
+          isWanted = !removing;
         }
-
-        updateDetailWantlistButton(button, status);
-
-        status.textContent = isAdded
-          ? "Removed from your Wantlist."
-          : "Added to your Wantlist.";
-
+        showStatus(removing ? (isOwn ? "Removed from your collection." : "Removed from your wantlist.") : (isOwn ? "Added to your collection." : "Added to your wantlist."));
+        drawSaved();
+        loadCommunity();
       } catch (error) {
-        console.error("Wantlist update error:", error);
-        status.textContent = error.message;
+        console.error("Save error:", error);
+        showStatus(error.message, true);
       } finally {
         button.disabled = false;
       }
     }
 
-    /* LOAD MERCHANDISE COMMUNITY */
-
-    async function loadMerchandiseCommunity() {
-      const ownersButton = document.getElementById("merchOwnersButton");
-      const wantlistButton = document.getElementById("merchWantlistButton");
-      const membersContainer = document.getElementById("merchCommunityMembers");
-
-      if (!ownersButton || !wantlistButton || !membersContainer) return;
-
-      try {
-        const response = await fetch(
-          `/api/merchandise-community?id=${encodeURIComponent(merchandiseId)}`
-        );
-
-        const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error(result.error || "Could not load community.");
-        }
-
-        const owners = result.owners || [];
-        const wantlist = result.wantlist || [];
-
-        ownersButton.textContent = `Owned by ${result.owner_count} members`;
-        wantlistButton.textContent = `Wanted by ${result.wantlist_count} members`;
-
-        function showMembers(members, heading) {
-          membersContainer.hidden = false;
-
-          if (!members.length) {
-            membersContainer.innerHTML = `
-              <p class="merch-community-empty">
-                No public members ${heading.toLowerCase()} this item yet.
-              </p>
-            `;
-            return;
+    let qtyTimer = null;
+    function setupQuantity() {
+      const input = document.getElementById("ed-qty-input");
+      input.addEventListener("input", () => {
+        const value = Number(input.value);
+        if (!owned || !Number.isInteger(value) || value < 1 || value > 999) return;
+        clearTimeout(qtyTimer);
+        showStatus("Saving...");
+        qtyTimer = setTimeout(async () => {
+          try {
+            await sendSaved("/api/merchandise-collection", "POST", { merchandise_id: String(merchandiseId), quantity: value, notes: owned.notes });
+            owned.quantity = value;
+            showStatus("Quantity saved.");
+          } catch (error) {
+            showStatus(error.message, true);
           }
+        }, 500);
+      });
+      input.addEventListener("blur", () => {
+        if (owned && !(Number(input.value) >= 1)) input.value = owned.quantity;
+      });
+    }
 
-          membersContainer.innerHTML = `
-            <strong>${heading}</strong>
-            ${members.map(member => {
-              const username = escapeHTML(member.username);
-              const displayName = escapeHTML(member.display_name || member.username);
-              const avatar = member.avatar_url
-                ? `<img data-frame-user="${username}" src="${escapeHTML(member.avatar_url)}" alt="">`
-                : `<span class="merch-community-avatar">${escapeHTML(
-                    (member.display_name || member.username).charAt(0).toUpperCase()
-                  )}</span>`;
+    /* OWNED BY AND WANTED BY */
+    let community = null;
+    let openMembers = null;
+    const memberCount = count => `${count} ${count === 1 ? "member" : "members"}`;
 
-              return `
-                <a
-                  class="merch-community-member"
-                  href="user.html?username=${encodeURIComponent(member.username)}"
-                >
-                  ${avatar}
-                  <span>
-                    <strong>${displayName}</strong><br>
-                    <small>@${username}</small>
-                  </span>
-                </a>
-              `;
-            }).join("")}
-          `;
-        }
-
-        ownersButton.addEventListener("click", () => {
-          showMembers(owners, "Members who own this item");
-        });
-
-        wantlistButton.addEventListener("click", () => {
-          showMembers(wantlist, "Members who want this item");
-        });
-
+    async function loadCommunity() {
+      try {
+        const response = await fetch(`/api/merchandise-community?id=${encodeURIComponent(merchandiseId)}`);
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Could not load community.");
+        community = result;
+        document.getElementById("ed-owners").textContent = `Owned by ${memberCount(result.owner_count || 0)}`;
+        document.getElementById("ed-wanters").textContent = `Wanted by ${memberCount(result.wantlist_count || 0)}`;
+        if (openMembers) drawMembers();
       } catch (error) {
-        console.error("Merchandise community error:", error);
-
-        ownersButton.textContent = "Owners unavailable";
-        wantlistButton.textContent = "Wantlist unavailable";
+        console.error("Community error:", error);
+        document.getElementById("ed-owners").textContent = "Owners unavailable";
+        document.getElementById("ed-wanters").textContent = "Wantlist unavailable";
       }
     }
 
-    /* HTML ESCAPING */
+    function drawMembers() {
+      const box = document.getElementById("ed-members");
+      const owners = document.getElementById("ed-owners");
+      const wanters = document.getElementById("ed-wanters");
+      owners.setAttribute("aria-expanded", String(openMembers === "owners"));
+      wanters.setAttribute("aria-expanded", String(openMembers === "wantlist"));
+      box.hidden = !openMembers;
+      if (!openMembers || !community) return;
 
-    function escapeHTML(value) {
-      return String(value ?? "").replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-      })[character]);
+      const members = (openMembers === "owners" ? community.owners : community.wantlist) || [];
+      box.innerHTML = members.length ? members.map(member => {
+        const username = escapeHTML(member.username);
+        const name = escapeHTML(member.display_name || member.username);
+        const avatar = member.avatar_url
+          ? `<img data-frame-user="${username}" src="${escapeHTML(member.avatar_url)}" alt="">`
+          : `<span class="ed-avatar">${escapeHTML((member.display_name || member.username).charAt(0).toUpperCase())}</span>`;
+        return `<a class="ed-member" href="user.html?username=${encodeURIComponent(member.username)}">${avatar}<span>${name}<br><small>@${username}</small></span></a>`;
+      }).join("") : `<p>No public members ${openMembers === "owners" ? "own" : "want"} this item yet.</p>`;
     }
 
-    /* MERCHANDISE TAGS */
+    function toggleMembers(which) {
+      openMembers = openMembers === which ? null : which;
+      drawMembers();
+    }
 
+    /* EDIT (admin only) */
+    async function saveItem(changes) {
+      const response = await fetch("/api/admin-merchandise-item", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${await getAuthToken()}` },
+        body: JSON.stringify({ merchandise_id: merchandiseId, ...changes })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Could not save the changes.");
+      return result;
+    }
+
+    function renderPhotoEditor() {
+      const area = document.getElementById("ed-photos-area");
+      if (!area || area.querySelector("form")) return;
+      area.innerHTML = canEdit && photos.length ? `<button type="button" class="ed-count ed-photo-edit" id="ed-photos-edit">Edit photos</button>` : "";
+      document.getElementById("ed-photos-edit")?.addEventListener("click", editPhotos);
+    }
+
+    function editPhotos() {
+      const area = document.getElementById("ed-photos-area");
+      let list = [...photos];
+      let removed = [];
+      let moving = null;
+
+      area.innerHTML = `
+        <section class="ed-panel">
+          <h2>Edit photos</h2>
+          <p>Drag the photos into the order you want. The first one is the cover.</p>
+          <form id="ed-photos-form">
+            <ul class="ed-photo-grid" id="ed-photo-grid"></ul>
+            <p class="copy-number-status" id="ed-photos-status" role="status"></p>
+            <div class="ed-track-buttons">
+              <button type="button" class="ed-count" id="ed-photos-cancel">Cancel</button>
+              <button type="button" class="ed-count" id="ed-photos-undo" hidden>Undo remove</button>
+              <button type="submit" class="ed-count ed-track-save">Save</button>
+            </div>
+          </form>
+        </section>
+      `;
+
+      const grid = document.getElementById("ed-photo-grid");
+      const status = document.getElementById("ed-photos-status");
+      const undo = document.getElementById("ed-photos-undo");
+      const save = area.querySelector(".ed-track-save");
+
+      const draw = () => {
+        grid.innerHTML = list.map((photo, index) => `
+          <li class="ed-photo-item" draggable="true" data-id="${photo.id}">
+            <img src="${escapeHTML(photo.src)}" alt="${escapeHTML(photo.alt)}">
+            <div class="ed-photo-tools">
+              <button type="button" data-act="left" aria-label="Move photo ${index + 1} earlier" title="Move earlier" ${index ? "" : "disabled"}>←</button>
+              <button type="button" data-act="remove" aria-label="Remove photo ${index + 1}" title="Remove">×</button>
+              <button type="button" data-act="right" aria-label="Move photo ${index + 1} later" title="Move later" ${index < list.length - 1 ? "" : "disabled"}>→</button>
+            </div>
+          </li>
+        `).join("");
+        undo.hidden = !removed.length;
+        status.className = "copy-number-status";
+        status.textContent = removed.length ? `${removed.length} ${removed.length === 1 ? "photo" : "photos"} will be removed when you save.` : "";
+      };
+
+      grid.addEventListener("click", event => {
+        const button = event.target.closest("[data-act]");
+        if (!button || save.disabled) return;
+        const id = button.closest("li").dataset.id;
+        const from = list.findIndex(photo => String(photo.id) === id);
+        const act = button.dataset.act;
+        const [photo] = list.splice(from, 1);
+
+        if (act === "remove") removed.push({ photo, from });
+        else list.splice(from + (act === "left" ? -1 : 1), 0, photo);
+
+        draw();
+        const item = [...grid.children].find(li => li.dataset.id === id);
+        const next = item && [item.querySelector(`[data-act="${act}"]`), item.querySelector('[data-act="remove"]')].find(el => !el.disabled);
+        (next || undo).focus();
+      });
+
+      undo.addEventListener("click", () => {
+        const { photo, from } = removed.pop();
+        list.splice(Math.min(from, list.length), 0, photo);
+        draw();
+      });
+
+      grid.addEventListener("dragstart", event => {
+        moving = event.target.closest(".ed-photo-item");
+        if (!moving || save.disabled) { event.preventDefault(); moving = null; return; }
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", moving.dataset.id);
+        setTimeout(() => moving?.classList.add("moving"), 0);
+      });
+      grid.addEventListener("dragover", event => {
+        if (!moving) return;
+        event.preventDefault();
+        const over = event.target.closest(".ed-photo-item");
+        if (!over || over === moving) return;
+        const items = [...grid.children];
+        const box = over.getBoundingClientRect();
+        const past = event.clientX > box.left + box.width / 2;
+        const forward = items.indexOf(over) > items.indexOf(moving);
+        const sameRow = over.offsetTop === moving.offsetTop;
+        if (forward && (past || !sameRow)) over.after(moving);
+        else if (!forward && (!past || !sameRow)) over.before(moving);
+      });
+      grid.addEventListener("drop", event => { if (moving) event.preventDefault(); });
+      grid.addEventListener("dragend", () => {
+        if (!moving) return;
+        moving = null;
+        const order = [...grid.children].map(item => item.dataset.id);
+        list.sort((a, b) => order.indexOf(String(a.id)) - order.indexOf(String(b.id)));
+        draw();
+      });
+
+      document.getElementById("ed-photos-cancel").addEventListener("click", () => {
+        area.innerHTML = "";
+        renderPhotoEditor();
+      });
+
+      document.getElementById("ed-photos-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        if (save.disabled) return;
+        save.disabled = true;
+        undo.hidden = true;
+        status.className = "copy-number-status";
+        status.textContent = "Saving...";
+
+        try {
+          await saveItem({ photos: { order: list.map(photo => photo.id), remove: removed.map(({ photo }) => photo.id) } });
+          window.location.reload();
+        } catch (error) {
+          console.error("Photos save error:", error);
+          status.className = "copy-number-status error";
+          status.textContent = error.message;
+          undo.hidden = !removed.length;
+          save.disabled = false;
+        }
+      });
+
+      draw();
+    }
+
+    const DETAIL_FIELDS = [
+      ["name", "Name", "Showbiz tour t-shirt", "wide"],
+      ["category", "Category", "Shirts"],
+      ["subcategory", "Subcategory", "Tour shirts"],
+      ["authenticity", "Authenticity", "Official", ["Official", "Unofficial", "Bootleg"]],
+      ["release_year", "Release Year", "2009"],
+      ["tour_or_album", "Album / Tour", "The Resistance"],
+      ["manufacturer", "Manufacturer", "Giant"],
+      ["exclusive_to", "Exclusive to", "Japan"],
+      ["limited_quantity", "Limited to", "500"],
+      ["description", "Description", "", "area"],
+      ["notes", "Notes", "", "area"],
+      ["photo_credit_username", "Photo credit", "Leave empty for no credit"],
+      ["photo_credit_type", "Credit links to", "", "select"],
+      ["photo_credit_url", "Social link (only for a social link)", "https://instagram.com/name", "wide"]
+    ];
+
+    function renderDetailsEditor() {
+      const area = document.getElementById("ed-details-area");
+      if (!area || area.querySelector("form")) return;
+      area.innerHTML = canEdit ? `<button type="button" class="ed-count ed-details-edit" id="ed-details-edit">Edit info</button>` : "";
+      document.getElementById("ed-details-edit")?.addEventListener("click", editDetails);
+    }
+
+    function editDetails() {
+      const area = document.getElementById("ed-details-area");
+
+      area.innerHTML = `
+        <section class="ed-panel">
+          <h2>Edit info</h2>
+          <form id="ed-details-form" novalidate>
+            <div class="ed-details-fields">
+              ${DETAIL_FIELDS.map(([key, label, example, kind]) => {
+                const value = escapeHTML(currentItem[key] ?? "");
+                const wide = kind === "wide" || kind === "area";
+                const field = kind === "select"
+                  ? `<select id="ed-field-${key}"><option value="profile">Their Muse Archive profile</option><option value="social">A social link</option><option value="none">Nothing, just the name</option></select>`
+                  : kind === "area"
+                  ? `<textarea id="ed-field-${key}" maxlength="3000">${value}</textarea>`
+                  : `<input type="text" id="ed-field-${key}" placeholder="${escapeHTML(example)}" maxlength="200" autocomplete="off" ${Array.isArray(kind) ? `list="ed-list-${key}"` : ""} value="${value}">
+                     ${Array.isArray(kind) ? `<datalist id="ed-list-${key}">${kind.map(choice => `<option value="${escapeHTML(choice)}"></option>`).join("")}</datalist>` : ""}`;
+                return `<div class="${wide ? "wide" : ""}"><label for="ed-field-${key}">${label}</label>${field}</div>`;
+              }).join("")}
+            </div>
+            <p>Leave a box empty to remove it from the page.</p>
+            <div class="ed-track-buttons">
+              <button type="button" class="ed-count" id="ed-details-cancel">Cancel</button>
+              <button type="submit" class="ed-count ed-track-save">Save</button>
+            </div>
+            <p class="copy-number-status" id="ed-details-status" role="status"></p>
+          </form>
+        </section>
+      `;
+
+      document.getElementById("ed-field-photo_credit_type").value = currentItem.photo_credit_type || "profile";
+
+      document.getElementById("ed-details-cancel").addEventListener("click", () => {
+        area.innerHTML = "";
+        renderDetailsEditor();
+      });
+
+      document.getElementById("ed-details-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        const status = document.getElementById("ed-details-status");
+        const save = event.target.querySelector(".ed-track-save");
+        save.disabled = true;
+        status.className = "copy-number-status";
+        status.textContent = "Saving...";
+
+        try {
+          await saveItem({
+            details: Object.fromEntries(DETAIL_FIELDS.map(([key]) => [key, document.getElementById(`ed-field-${key}`).value]))
+          });
+          window.location.reload();
+        } catch (error) {
+          console.error("Details save error:", error);
+          status.className = "copy-number-status error";
+          status.textContent = error.message;
+          save.disabled = false;
+        }
+      });
+    }
+
+    async function loadEditing() {
+      canEdit = false;
+      if (clerk.isSignedIn) {
+        try {
+          const response = await fetch("/api/admin-merchandise-item", {
+            headers: { Authorization: `Bearer ${await getAuthToken()}` }
+          });
+          canEdit = response.ok && (await response.json()).admin === true;
+        } catch (error) {
+          console.error("Admin check error:", error);
+        }
+      }
+      if (!canEdit) {
+        document.getElementById("ed-details-form")?.remove();
+        document.getElementById("ed-photos-form")?.remove();
+      }
+      renderPhotoEditor();
+      renderDetailsEditor();
+    }
+
+    /* PAGE */
     function renderMerchandiseTags(tags) {
-      if (!Array.isArray(tags) || !tags.length) return "";
-
-      return tags.map(tag => {
-        const color = /^#[0-9a-f]{6}$/i.test(tag.color || "")
-          ? tag.color
-          : "#deddd9";
-
-        return `
-          <span
-            class="merch-detail-tag"
-            style="background-color: ${color};"
-          >${escapeHTML(tag.name)}</span>
-        `;
+      return (Array.isArray(tags) ? tags : []).map(tag => {
+        const color = /^#[0-9a-f]{6}$/i.test(tag.color || "") ? tag.color : "#deddd9";
+        return `<span class="merch-tag" style="background-color:${color}">${escapeHTML(tag.name)}</span>`;
       }).join("");
     }
 
-    /* DETAIL ROW */
+    function renderItem(item) {
+      currentItem = item;
+      const images = item.images || [];
+      document.title = `${item.name} | Muse Archive`;
 
-    function addDetailRow(label, value) {
-      if (
-        value === null ||
-        value === undefined ||
-        value === ""
-      ) {
-        return "";
-      }
+      const rows = [
+        ["Category", item.category],
+        ["Subcategory", item.subcategory],
+        ["Release Year", item.release_year],
+        ["Album / Tour", item.tour_or_album],
+        ["Manufacturer", item.manufacturer],
+        ["Exclusive to", item.exclusive_to],
+        ["Limited to", item.limited_quantity ? `${Number(item.limited_quantity).toLocaleString("en-US")} copies` : ""]
+      ].filter(([, value]) => value !== null && value !== undefined && value !== "");
 
-      return `
-        <div class="merch-detail-row">
-          <div class="merch-detail-label">
-            ${escapeHTML(label)}
+      const creditName = item.photo_credit_username;
+      const creditUrl = item.photo_credit_type === "profile"
+        ? `user.html?username=${encodeURIComponent(creditName || "")}`
+        : item.photo_credit_type === "social" && /^https:\/\/\S+$/i.test(item.photo_credit_url || "") ? item.photo_credit_url : "";
+
+      content.innerHTML = `
+        <div class="ed-view">
+          <section class="ed-photos" aria-label="Merchandise photographs">
+            ${images.length ? `
+              <button type="button" class="ed-main" id="ed-main" aria-label="Open photo"><img alt=""></button>
+              <p class="ed-caption" id="ed-caption"></p>
+              ${images.length > 1 ? `
+                <div class="ed-thumbs${images.length > 4 ? " scrolls" : ""}" id="ed-thumbs">
+                  ${images.map((image, index) => `
+                    <button type="button" class="ed-thumb" data-index="${index}" aria-label="${escapeHTML(image.caption || `Photo ${index + 1}`)}">
+                      <img src="${escapeHTML(image.image_path)}" alt="" loading="lazy">
+                    </button>
+                  `).join("")}
+                </div>
+              ` : ""}
+            ` : `
+              <div class="ed-main" aria-hidden="true">★</div>
+              <p class="ed-caption">No photographs have been added to this item yet.</p>
+            `}
+            <div id="ed-photos-area"></div>
+          </section>
+
+          <div class="ed-info">
+            <a href="merchandise.html" class="back-link">← Back to Merchandise</a>
+            <div class="ed-tags">
+              <span class="ed-tag">${escapeHTML(item.authenticity || "Official")}</span>
+              ${renderMerchandiseTags(item.tags)}
+            </div>
+            <h1>${escapeHTML(item.name)}</h1>
+            <p class="ed-sub">${escapeHTML(item.description || "")}</p>
+
+            <div class="ed-actions">
+              <button type="button" class="ed-own" id="ed-own" aria-pressed="false">Own</button>
+              <button type="button" class="ed-want" id="ed-want" aria-pressed="false">Want</button>
+            </div>
+            <div class="ed-qty" id="ed-qty">
+              <label for="ed-qty-input">Quantity owned</label>
+              <input type="number" id="ed-qty-input" min="1" max="999" step="1" value="1" inputmode="numeric">
+            </div>
+            <p class="ed-status" id="ed-status" role="status"></p>
+
+            ${rows.length ? `<dl class="ed-lines">${rows.map(([label, value]) => `
+              <div class="ed-line"><dt>${escapeHTML(label)}</dt><dd>${escapeHTML(value)}</dd></div>
+            `).join("")}</dl>` : ""}
+
+            ${creditName ? `<p class="ed-credit">Photo credit: ${creditUrl ? `<a href="${escapeHTML(creditUrl)}" target="_blank" rel="noopener noreferrer">${escapeHTML(creditName)}</a>` : escapeHTML(creditName)}</p>` : ""}
+
+            <div id="ed-details-area"></div>
+
+            ${item.notes ? `<section class="ed-panel"><h2>Notes</h2><p class="ed-notes">${escapeHTML(item.notes)}</p></section>` : ""}
           </div>
 
-          <div class="merch-detail-value">
-            ${escapeHTML(value)}
-          </div>
+          <section class="ed-panel ed-community" id="ed-community">
+            <div class="ed-counts">
+              <button type="button" class="ed-count" id="ed-owners" aria-expanded="false" aria-controls="ed-members">Owned by ...</button>
+              <button type="button" class="ed-count" id="ed-wanters" aria-expanded="false" aria-controls="ed-members">Wanted by ...</button>
+            </div>
+            <div class="ed-members" id="ed-members" hidden></div>
+          </section>
         </div>
       `;
+
+      photos = images.map((image, index) => ({
+        id: image.id,
+        src: image.image_path,
+        caption: image.caption || "",
+        alt: image.caption || `${item.name}, photo ${index + 1}`
+      }));
+
+      if (images.length) {
+        showPhoto = index => {
+          const photo = photos[index];
+          const main = document.getElementById("ed-main");
+          photoIndex = index;
+          main.firstElementChild.src = photo.src;
+          main.firstElementChild.alt = photo.alt;
+          document.getElementById("ed-caption").textContent = photo.caption;
+          content.querySelectorAll(".ed-thumb").forEach((thumb, i) => thumb.setAttribute("aria-pressed", String(i === index)));
+
+          const strip = document.getElementById("ed-thumbs");
+          const thumb = strip?.children[index];
+          if (thumb) {
+            const left = thumb.offsetLeft - strip.offsetLeft;
+            if (left < strip.scrollLeft) strip.scrollLeft = left;
+            else if (left + thumb.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+              strip.scrollLeft = left + thumb.offsetWidth - strip.clientWidth;
+            }
+          }
+        };
+        content.querySelectorAll(".ed-thumb").forEach(thumb =>
+          thumb.addEventListener("click", () => showPhoto(Number(thumb.dataset.index)))
+        );
+        document.getElementById("ed-main").addEventListener("click", openPhotos);
+        if (images.length > 4) setupStrip(document.getElementById("ed-thumbs"));
+        showPhoto(0);
+      }
+
+      document.getElementById("ed-owners").addEventListener("click", () => toggleMembers("owners"));
+      document.getElementById("ed-wanters").addEventListener("click", () => toggleMembers("wantlist"));
+      document.getElementById("ed-own").addEventListener("click", () => toggleSaved("own"));
+      document.getElementById("ed-want").addEventListener("click", () => toggleSaved("want"));
+      setupQuantity();
     }
-
-    /* CHANGE MAIN IMAGE */
-
-    function changeMainImage(thumbnail) {
-      const mainImage =
-        document.getElementById("mainMerchImage");
-
-      if (!mainImage) return;
-
-      mainImage.src = thumbnail.dataset.image;
-
-      document.querySelectorAll(".merch-image-gallery img")
-        .forEach(image => image.classList.remove("active"));
-
-      thumbnail.classList.add("active");
-    }
-
-    /* LOAD MERCHANDISE */
 
     async function loadMerchandise() {
       if (!merchandiseId) {
-        merchandiseContent.innerHTML = `
-          <p class="merch-error">
-            No merchandise item was selected.
-          </p>
-        `;
+        content.innerHTML = `<a href="merchandise.html" class="back-link">← Back to Merchandise</a><p class="edition-message">No merchandise item was selected.</p>`;
         return;
       }
 
-      try {
-        const response = await fetch("/api/merchandise");
+      const response = await fetch("/api/merchandise");
+      if (!response.ok) throw new Error("Could not load merchandise.");
+      const item = ((await response.json()).merchandise || []).find(entry => String(entry.id) === String(merchandiseId));
 
-        if (!response.ok) {
-          throw new Error("Could not load merchandise.");
-        }
-
-        const result = await response.json();
-
-        const items = result.merchandise || [];
-
-        const item = items.find(
-          entry => entry.id === merchandiseId
-        );
-
-        if (!item) {
-          merchandiseContent.innerHTML = `
-            <p class="merch-error">
-              Merchandise item not found.
-            </p>
-          `;
-          return;
-        }
-
-        const images = item.images || [];
-
-        const firstImage = images.length
-          ? images[0].image_path
-          : "";
-
-        merchandiseContent.innerHTML = `
-          <div class="merch-detail-layout">
-
-            <div class="merch-detail-images">
-
-              ${
-                firstImage
-                  ? `
-                    <img
-                      id="mainMerchImage"
-                      class="merch-main-image"
-                      src="${escapeHTML(firstImage)}"
-                      alt="${escapeHTML(item.name)}"
-                    >
-                  `
-                  : `
-                    <div
-                      class="merch-main-image"
-                      style="display:grid;place-items:center;min-height:300px;"
-                    >
-                      No image available
-                    </div>
-                  `
-              }
-
-              ${
-                images.length
-                  ? `
-                    <div class="merch-image-gallery">
-
-                      ${images.map((image, index) => `
-                        <img
-                          src="${escapeHTML(image.image_path)}"
-                          alt="${escapeHTML(image.caption || item.name)}"
-                          data-image="${escapeHTML(image.image_path)}"
-                          class="${index === 0 ? "active" : ""}"
-                        >
-                      `).join("")}
-
-                    </div>
-                  `
-                  : ""
-              }
-
-            </div>
-
-            <div class="merch-detail-info">
-
-              <div class="merch-detail-labels">
-                <span class="authenticity">
-                  ${escapeHTML(item.authenticity || "Official")}
-                </span>
-                ${renderMerchandiseTags(item.tags)}
-              </div>
-
-              <h1>${escapeHTML(item.name)}</h1>
-
-              ${
-                item.description
-                  ? `
-                    <div class="merch-description">
-                      ${escapeHTML(item.description)}
-                    </div>
-                  `
-                  : ""
-              }
-
-              <div class="merch-detail-list">
-
-                ${addDetailRow("Category", item.category)}
-                ${addDetailRow("Subcategory", item.subcategory)}
-                ${addDetailRow("Release Year", item.release_year)}
-                ${addDetailRow("Album / Tour", item.tour_or_album)}
-                ${addDetailRow("Manufacturer", item.manufacturer)}
-                ${addDetailRow("Exclusive To", item.exclusive_to)}
-
-                ${addDetailRow(
-                  "Limited Quantity",
-                  item.limited_quantity
-                    ? `Limited to ${item.limited_quantity} copies`
-                    : ""
-                )}
-
-              </div>
-
-              <!-- WANTLIST BUTTON -->
-
-              <div class="merch-detail-wantlist">
-
-                <button
-                  type="button"
-                  id="merchDetailWantlistButton"
-                  class="merch-detail-wantlist-button"
-                  disabled
-                >
-                  Loading Wantlist status...
-                </button>
-
-                <small
-                  id="merchDetailWantlistStatus"
-                  class="merch-detail-wantlist-status"
-                  role="status"
-                ></small>
-
-                ${
-                  item.photo_credit_username
-                    ? (() => {
-                        const username = escapeHTML(item.photo_credit_username);
-
-                        const creditUrl =
-                          item.photo_credit_type === "profile"
-                            ? `user.html?username=${encodeURIComponent(item.photo_credit_username)}`
-                            : item.photo_credit_type === "social" &&
-                              /^https:\/\/\S+$/i.test(item.photo_credit_url || "")
-                              ? item.photo_credit_url
-                              : "";
-
-                        return `
-                          <div class="merch-photo-credit">
-                            Photo credit:
-                            ${
-                              creditUrl
-                                ? `<a href="${escapeHTML(creditUrl)}" target="_blank" rel="noopener noreferrer">${username}</a>`
-                                : username
-                            }
-                          </div>
-                        `;
-                      })()
-                    : ""
-                }
-
-                <!-- COMMUNITY COUNTS -->
-                <div class="merch-community" id="merchCommunity">
-
-                  <div class="merch-community-counts">
-                    <button
-                      type="button"
-                      class="merch-community-count"
-                      id="merchOwnersButton"
-                    >
-                      Owned by 0 members
-                    </button>
-
-                    <button
-                      type="button"
-                      class="merch-community-count"
-                      id="merchWantlistButton"
-                    >
-                      Wanted by 0 members
-                    </button>
-                  </div>
-
-                  <div
-                    class="merch-community-members"
-                    id="merchCommunityMembers"
-                    hidden
-                  ></div>
-
-                </div>
-
-              </div>
-
-              ${
-                item.notes
-                  ? `
-                    <div class="merch-notes">
-                      <strong>Notes</strong>
-                      <p>${escapeHTML(item.notes)}</p>
-                    </div>
-                  `
-                  : ""
-              }
-
-            </div>
-
-          </div>
-        `;
-
-        await setupDetailWantlist();
-        await loadMerchandiseCommunity();
-
-        document.querySelectorAll(".merch-image-gallery img")
-          .forEach(thumbnail => {
-            thumbnail.addEventListener("click", () => {
-              changeMainImage(thumbnail);
-            });
-          });
-
-      } catch (error) {
-        console.error("Could not load merchandise:", error);
-
-        merchandiseContent.innerHTML = `
-          <p class="merch-error">
-            Unable to load this merchandise item.
-          </p>
-        `;
+      if (!item) {
+        content.innerHTML = `<a href="merchandise.html" class="back-link">← Back to Merchandise</a><p class="edition-message">Merchandise item not found.</p>`;
+        return;
       }
-    }
 
-    /* INITIALISE CLERK AND PAGE */
+      renderItem(item);
+      loadCommunity();
+      await Promise.all([loadAccount(), loadEditing()]);
+    }
 
     window.addEventListener("load", async () => {
       try {
-        const clerk = window.Clerk;
+        clerk = window.Clerk;
+        if (!clerk) throw new Error("Authentication could not load.");
 
-        if (!clerk) {
-          throw new Error("Authentication could not load.");
-        }
-
-        await clerk.load({
-          ui: {
-            ClerkUI: window.__internal_ClerkUICtor
-          }
-        });
-
+        await clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
         await setupNavigation(clerk);
         await loadMerchandise();
-
       } catch (error) {
         console.error("Page initialization error:", error);
-
-        if (!merchandiseContent.innerHTML.includes("Unable to load")) {
-          merchandiseContent.innerHTML = `
-            <p class="merch-error">
-              Unable to initialize this page. Please refresh.
-            </p>
-          `;
+        if (!currentItem) {
+          content.innerHTML = `<a href="merchandise.html" class="back-link">← Back to Merchandise</a><p class="edition-message">Unable to load this merchandise item. Please refresh.</p>`;
         }
       }
     });
+
   </script>
 
 <script src="/frames.js" defer></script>
