@@ -474,7 +474,9 @@
           if (signinMessage) signinMessage.hidden = false;
         }
 
-        await loadMerchandise();
+        // the list was already loading while the account loaded; draw it again with the member's Own and Want
+        await merchandiseReady;
+        if (merchandiseLoaded) renderMerchandise();
 
       } catch (error) {
         console.error("Merchandise page error:", error);
@@ -1269,6 +1271,15 @@ categoryButtons.forEach(button => {
     renderMerchandise();
   });
 });
+
+// start loading the list straight away instead of waiting for sign-in to finish
+let merchandiseLoaded = false;
+const merchandiseReady = loadMerchandise()
+  .then(() => { merchandiseLoaded = true; })
+  .catch(error => {
+    console.error("Merchandise loading error:", error);
+    merchNote.textContent = "Unable to load merchandise. Please refresh the page.";
+  });
   </script>
 
 <script>

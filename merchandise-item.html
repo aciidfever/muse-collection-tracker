@@ -1166,13 +1166,16 @@
       setupQuantity();
     }
 
+    // start fetching the item straight away, while sign-in is still loading
+    const itemRequest = merchandiseId ? fetch(`/api/merchandise?id=${encodeURIComponent(merchandiseId)}`) : null;
+
     async function loadMerchandise() {
       if (!merchandiseId) {
         content.innerHTML = `<a href="merchandise.html" class="back-link">← Back to Merchandise</a><p class="edition-message">No merchandise item was selected.</p>`;
         return;
       }
 
-      const response = await fetch("/api/merchandise");
+      const response = await itemRequest;
       if (!response.ok) throw new Error("Could not load merchandise.");
       const item = ((await response.json()).merchandise || []).find(entry => String(entry.id) === String(merchandiseId));
 
@@ -1193,8 +1196,9 @@
         if (!clerk) throw new Error("Authentication could not load.");
 
         await clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
-        await setupNavigation(clerk);
+        const navigation = setupNavigation(clerk);
         await loadMerchandise();
+        await navigation;
       } catch (error) {
         console.error("Page initialization error:", error);
         if (!currentItem) {

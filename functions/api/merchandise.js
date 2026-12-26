@@ -5,9 +5,10 @@ export async function onRequestGet({ request, env }) {
 
     const category = url.searchParams.get("category");
     const subcategory = url.searchParams.get("subcategory");
+    const itemId = url.searchParams.get("id");
 
     // GET MERCHANDISE SUBCATEGORIES
-    const subcategoryResult = await env.DB.prepare(`
+    const subcategoryPromise = itemId ? Promise.resolve({ results: [] }) : env.DB.prepare(`
       SELECT
         id,
         name,
@@ -63,6 +64,11 @@ export async function onRequestGet({ request, env }) {
       bindings.push(subcategory);
     }
 
+    if (itemId) {
+      conditions.push("id = ?");
+      bindings.push(itemId);
+    }
+
     if (conditions.length > 0) {
       query += ` WHERE ${conditions.join(" AND ")}`;
     }
@@ -83,50 +89,50 @@ export async function onRequestGet({ request, env }) {
         .all();
     }
 
-    // GET IMAGES AND TAGS FOR EACH ITEM
-    const merchandise = await Promise.all(
-      (result.results || []).map(async item => {
-        const [images, tags] = await Promise.all([
-          env.DB.prepare(`
-            SELECT
-              id,
-              image_path,
-              caption,
-              sort_order
-            FROM merchandise_images
-            WHERE merchandise_id = ?
-            ORDER BY sort_order, id
-          `)
-            .bind(item.id)
-            .all(),
+    // GET ALL THE IMAGES AND TAGS IN TWO QUERIES (not two per item, which was slow)
+    const rows = result.results || [];
+    const oneItem = rows.length === 1 && itemId ? rows[0].id : null;
 
-          env.DB.prepare(`
-            SELECT
-              t.id,
-              t.name,
-              t.color
-            FROM merchandise_tag_assignments a
-            JOIN merchandise_tags t
-              ON t.id = a.tag_id
-            WHERE a.merchandise_id = ?
-            ORDER BY t.name COLLATE NOCASE
-          `)
-            .bind(item.id)
-            .all()
-        ]);
+    const [imageResult, tagResult] = await Promise.all([
+      env.DB.prepare(`
+        SELECT merchandise_id, id, image_path, caption, sort_order
+        FROM merchandise_images
+        ${oneItem ? "WHERE merchandise_id = ?" : ""}
+        ORDER BY sort_order, id
+      `).bind(...(oneItem ? [oneItem] : [])).all(),
 
-        return {
-          ...item,
-          images: images.results || [],
-          tags: tags.results || []
-        };
-      })
-    );
+      env.DB.prepare(`
+        SELECT a.merchandise_id, t.id, t.name, t.color
+        FROM merchandise_tag_assignments a
+        JOIN merchandise_tags t
+          ON t.id = a.tag_id
+        ${oneItem ? "WHERE a.merchandise_id = ?" : ""}
+        ORDER BY t.name COLLATE NOCASE
+      `).bind(...(oneItem ? [oneItem] : [])).all()
+    ]);
+
+    const imagesByItem = new Map();
+    for (const { merchandise_id, ...image } of imageResult.results || []) {
+      if (!imagesByItem.has(merchandise_id)) imagesByItem.set(merchandise_id, []);
+      imagesByItem.get(merchandise_id).push(image);
+    }
+
+    const tagsByItem = new Map();
+    for (const { merchandise_id, ...tag } of tagResult.results || []) {
+      if (!tagsByItem.has(merchandise_id)) tagsByItem.set(merchandise_id, []);
+      tagsByItem.get(merchandise_id).push(tag);
+    }
+
+    const merchandise = rows.map(item => ({
+      ...item,
+      images: imagesByItem.get(item.id) || [],
+      tags: tagsByItem.get(item.id) || []
+    }));
 
     // RETURN ITEMS AND SUBCATEGORIES
     return Response.json({
       merchandise,
-      subcategories: subcategoryResult.results || []
+      subcategories: (await subcategoryPromise).results || []
     });
 
   } catch (error) {
