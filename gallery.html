@@ -835,7 +835,10 @@
     }
 
     // albums whose photos show no caption at all (by collection id)
-    const CAPTIONLESS_COLLECTIONS = [162]; // 2006 > Press Shots
+    const CAPTIONLESS_COLLECTIONS = [
+      162, // 2006 > Press Shots
+      129  // 2009 > Undisclosed Desires Video Shoot
+    ];
 
     function captionText(photo) {
       if (photo.caption) return photo.caption;
