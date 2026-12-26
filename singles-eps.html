@@ -207,6 +207,23 @@
       "muscle-museum-single": "muscle-museum.jpg"
     };
 
+    // the order of the page. Anything new that isn't listed here goes at the end, by date.
+    const ORDER = [
+      "muse-ep", "muscle-museum-ep", "muscle-museum-single", "uno", "showbiz-sampler", "cave", "sunburn",
+      "unintended", "random-1-8", "plug-in-baby", "new-born", "bliss", "feeling-good",
+      "hyper-music-feeling-good", "hyper-music", "dead-star-in-your-world", "house-of-the-rising-sun",
+      "time-is-running-out", "hysteria", "absolution-sampler", "stockholm-syndrome", "sing-for-absolution",
+      "butterflies-and-hurricanes", "apocalypse-please", "starlight", "supermassive-black-hole",
+      "knights-of-cydonia", "invincible", "map-of-the-problematique", "uprising", "undisclosed-desires",
+      "united-states-of-eurasia", "exogenesis-symphony", "neutron-star-collision", "resistance-single",
+      "mk-ultra", "exogenesis-part-iv-salvation", "survival", "madness", "follow-me", "supremacy-single",
+      "panic-station", "big-freeze", "dead-inside", "dead-inside-psycho", "mercy", "psycho", "reapers",
+      "aftermath", "dig-down", "something-human", "the-dark-side-single", "thought-contagion", "pressure-single",
+      "ghosts", "you-make-me-feel-like-its-halloween", "will-of-the-people-single", "wont-stand-down",
+      "compliance", "unravelling", "nightshift-superstar", "be-with-you", "cryogen"
+    ];
+    const place = release => (ORDER.indexOf(release.id) + 1) || ORDER.length + 1;
+
     function escapeHTML(value) {
       return String(value == null ? "" : value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
@@ -249,6 +266,7 @@
           return;
         }
 
+        releases.sort((a, b) => place(a) - place(b));
         singleList.innerHTML = releases.map(singleCard).join("");
       } catch (error) {
         console.error(error);
