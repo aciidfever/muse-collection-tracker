@@ -824,6 +824,11 @@ document.addEventListener("keydown", event => {
 
       filteredItems = filteredItems.filter(matchesSearch);
 
+      // "All" shows the newest items first; a category is A to Z
+      if (selectedCategory === "All" && filteredItems.some(item => item.added_order !== undefined)) {
+        filteredItems = [...filteredItems].sort((a, b) => (b.added_order || 0) - (a.added_order || 0));
+      }
+
       renderAssociationFilter();
       renderOwned();
       renderCover();

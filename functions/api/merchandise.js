@@ -69,10 +69,19 @@ export async function onRequestGet({ request, env }) {
 
     query += ` ORDER BY name COLLATE NOCASE`;
 
-    const result = await env.DB
-      .prepare(query)
-      .bind(...bindings)
-      .all();
+    // rowid is the order items were added, so the page can show the newest first
+    let result;
+    try {
+      result = await env.DB
+        .prepare(query.replace("SELECT\n        id,", "SELECT\n        rowid AS added_order,\n        id,"))
+        .bind(...bindings)
+        .all();
+    } catch (error) {
+      result = await env.DB
+        .prepare(query)
+        .bind(...bindings)
+        .all();
+    }
 
     // GET IMAGES AND TAGS FOR EACH ITEM
     const merchandise = await Promise.all(
