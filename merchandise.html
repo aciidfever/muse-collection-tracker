@@ -29,412 +29,147 @@
 
   <style>
 
-    /* ALBUM OR TOUR DROPDOWN */
+    /* MERCHANDISE PAGE: same look as the album pages */
+    .album-view { max-width: 1400px; width: 100%; margin: auto; padding: 60px 6%; }
 
-.merchandise-album-filter {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  margin: 20px 0;
-  z-index: 20;
-}
+    .album-top { display: flex; align-items: flex-start; gap: 34px; margin-bottom: 34px; }
 
-.merchandise-album-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  min-width: 220px;
-  padding: 10px 16px;
-  border: 1px solid #873b49;
-  border-radius: 6px;
-  background: #fff;
-  color: #873b49;
-  font: inherit;
-  cursor: pointer;
-}
-
-.merchandise-album-arrow {
-  transition: transform 0.2s ease;
-}
-
-.merchandise-album-toggle[aria-expanded="true"] .merchandise-album-arrow {
-  transform: rotate(180deg);
-}
-
-.merchandise-album-dropdown {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: 260px;
-  max-height: 300px;
-  overflow-y: auto;
-  padding: 6px;
-  background: #fff;
-  border: 1px solid #e2dadd;
-  border-radius: 6px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
-  z-index: 1000;
-}
-
-.merchandise-album-dropdown[hidden] {
-  display: none;
-}
-
-.merchandise-album-option {
-  display: block;
-  width: 100%;
-  padding: 10px 12px;
-  border: none;
-  border-radius: 4px;
-  background: transparent;
-  color: #333;
-  text-align: left;
-  font: inherit;
-  cursor: pointer;
-}
-
-.merchandise-album-option:hover,
-.merchandise-album-option.active {
-  background: #f3e9eb;
-  color: #873b49;
-}
-
-    /* MERCHANDISE PAGE */
-
-    .merchandise-page {
-      width: 100%;
-      min-height: 70vh;
-      padding: 50px 25px 80px;
+    .album-art {
+      position: relative; flex: none; width: 280px; aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #191919, #360a10); color: #aaa; font-size: 48px;
     }
+    .album-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-    .merchandise-heading {
-      text-align: center;
-      padding: 25px 20px 35px;
+    .album-facts { min-width: 0; }
+
+    /* same back button as the members page */
+    .back-link {
+      display: inline-block; color: var(--text-primary); text-decoration: none; border: 1px solid var(--red-primary);
+      border-radius: 25px; padding: 10px 16px; font-size: 13px; white-space: nowrap; transition: background .2s;
     }
+    .back-link:hover { background: var(--red-primary); }
 
-    .merchandise-heading h1 {
-      font-family: "Playfair Display", serif;
-      font-size: 42px;
-      margin: 10px 0 12px;
+    .album-facts h1 { font-family: "Playfair Display", serif; font-size: clamp(30px, 5vw, 52px); line-height: 1.15; margin: 20px 0 10px; overflow-wrap: anywhere; }
+    .album-meta { color: var(--text-secondary); font-size: 14px; }
+    .album-owned { margin-top: 16px; font-size: 15px; }
+    .album-owned span { color: var(--text-secondary); }
+    .album-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 22px; padding: 16px 0;
+      border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);
     }
-
-    .merchandise-heading p {
-      color: #77706a;
-      font-size: 14px;
+    .album-chips { display: contents; }
+    .album-chip {
+      padding: 9px 17px; border: 1px solid #333; border-radius: 999px; background: transparent; color: var(--text-primary);
+      font: 500 13px "DM Sans", sans-serif; cursor: pointer; transition: background .2s, border-color .2s;
     }
-
-    .merchandise-categories,
-    .merchandise-subcategories {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-      margin: 20px auto;
+    .album-chip:hover { border-color: var(--red-glow); }
+    .album-chip[aria-pressed="true"] { background: var(--red-primary); border-color: var(--red-glow); color: #fff; }
+    /* REGION MENU: opens over the editions, right under its button */
+    .region-menu { position: relative; }
+    .region-button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 134px; }
+    .region-button.on { background: var(--red-primary); border-color: var(--red-glow); color: #fff; }
+    .region-button svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+    .region-button[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .region-list {
+      position: absolute; left: 0; top: calc(100% + 8px); z-index: 20; width: 220px; max-height: 264px; padding: 6px; overflow-y: auto; overscroll-behavior: contain;
+      border: 1px solid #444; border-radius: 14px; background: #141414; box-shadow: 0 16px 40px rgba(0, 0, 0, .7); scrollbar-width: thin; scrollbar-color: var(--red-primary) #1f1f1f;
     }
+    .region-list button { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--text-primary); font: 400 14px "DM Sans", sans-serif; text-align: left; cursor: pointer; }
+    .region-list button:hover, .region-list button:focus-visible { background: #2a2a2a; outline: none; }
+    .region-list button[aria-selected="true"] { background: var(--red-primary); color: #fff; }
 
-    .merchandise-categories {
-      margin-bottom: 18px;
+    .album-find {
+      flex: 1; min-width: 180px; padding: 10px 18px; border: 1px solid #333; border-radius: 999px; background: var(--bg-card);
+      color: var(--text-primary); font: 400 14px "DM Sans", sans-serif; outline: none;
     }
+    .album-find:focus { border-color: var(--red-glow); }
+    .album-find::placeholder { color: var(--text-secondary); }
 
-    .merchandise-subcategories {
-      max-width: 1100px;
-      margin-bottom: 40px;
+    .album-note { color: var(--text-secondary); font-size: 14px; }
+    .album-note:not(:empty) { margin-bottom: 18px; }
+
+    .album-editions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+
+    .ed-card {
+      position: relative; display: flex; flex-direction: column; padding: 14px; border: 1px solid var(--border-color); border-radius: 14px;
+      overflow: hidden; background: linear-gradient(160deg, #181818 0%, #0c0c0c 70%); transition: transform .25s, border-color .25s, box-shadow .25s;
     }
-
-    .merchandise-category,
-    .merchandise-subcategory {
-      padding: 11px 20px;
-      border: 1px solid #873b49;
-      border-radius: 25px;
-      color: #873b49;
-      background: white;
-      font-family: inherit;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-      transition: 0.2s;
+    .ed-link { display: block; flex: 1; color: var(--text-primary); text-decoration: none; }
+    .ed-tag {
+      display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--red-glow);
+      border: 1px solid rgba(227, 59, 72, .5); border-radius: 999px; padding: 5px 10px;
     }
-
-    .merchandise-category.active,
-    .merchandise-category:hover,
-    .merchandise-subcategory.active,
-    .merchandise-subcategory:hover {
-      background: #873b49;
-      color: white;
+    .ed-art {
+      position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; margin: 12px 0 14px;
+      border-radius: 10px; overflow: hidden; background: #0a0a0a; color: #777; font-size: 34px;
     }
+    .ed-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #0a0a0a; }
+    .ed-card h2 { font: 600 15px/1.35 "DM Sans", sans-serif; margin: 0 0 5px; overflow-wrap: anywhere; }
+    .ed-sub { color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
 
-    .merchandise-subcategories:empty {
-      display: none;
+    .ed-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .ed-actions button {
+      flex: 1; min-width: 0; padding: 10px 4px; border: 1px solid #3a3a3a; border-radius: 9px; background: transparent; color: var(--text-primary);
+      font: 600 13px "DM Sans", sans-serif; cursor: pointer; transition: background .2s, border-color .2s;
     }
+    .ed-actions button:disabled { opacity: .6; cursor: progress; }
+    .ed-own:hover { border-color: #2f9e5b; }
+    .ed-want:hover { border-color: #e56a9b; }
+    .ed-actions .ed-own[aria-pressed="true"] { background: #1f7a43; border-color: #2f9e5b; color: #fff; }
+    .ed-actions .ed-want[aria-pressed="true"] { background: #c23a72; border-color: #e56a9b; color: #fff; }
+    .heart-icon { width: 13px; height: 13px; margin-right: 5px; fill: currentColor; vertical-align: -1px; }
+    .ed-error { color: var(--red-glow); font-size: 12px; }
+    .ed-error:not(:empty) { margin-top: 8px; }
+    .ed-error.note { color: var(--text-secondary); }
+    .ed-error button { padding: 4px 0; border: 0; background: none; color: var(--red-glow); font: 400 12px "DM Sans", sans-serif; text-decoration: underline; cursor: pointer; }
 
-    .merchandise-association-filter {
-      max-width: 1400px;
-      margin: 0 auto 20px;
-      text-align: center;
-      color: #873b49;
-      font-size: 13px;
+    @media (hover: hover) {
+      .ed-card:hover { transform: translateY(-4px); border-color: var(--red-glow); box-shadow: 0 14px 36px rgba(227, 59, 72, .18); }
     }
-
-    .merchandise-association-filter a {
-      color: #873b49;
-      font-weight: 700;
-      margin-left: 8px;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-
-    #merchandise-list {
-      max-width: 1400px;
-      margin: 0 auto;
-      text-align: center;
-      color: #77706a;
-      padding: 35px 15px;
-      min-height: 150px;
-    }
-
-    .merchandise-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 25px;
-      text-align: left;
-    }
-
-    .merchandise-card {
-      background: white;
-      border: 1px solid #e8e2dc;
-      border-radius: 6px;
-      overflow: hidden;
-      padding-bottom: 20px;
-      transition: transform 0.2s;
-    }
-
-    .merchandise-card:hover {
-      transform: translateY(-4px);
-    }
-
-    .merchandise-image {
-      display: block;
-      width: 100%;
-      height: 240px;
-      object-fit: contain;
-      background: #f7f5f1;
-      padding: 15px;
-    }
-
-    .merchandise-image-placeholder {
-      display: grid;
-      place-items: center;
-      width: 100%;
-      height: 240px;
-      background: #f7f5f1;
-      color: #77706a;
-      font-size: 13px;
-    }
-
-    .merchandise-card h3 {
-      font-family: "Playfair Display", serif;
-      font-size: 17px;
-      color: #873b49;
-      margin: 18px 18px 8px;
-    }
-
-    .merchandise-labels {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin: 0 18px 8px;
-    }
-
-    .merchandise-authenticity,
-    .merchandise-tag {
-      display: inline-block;
-      margin: 0;
-      padding: 5px 10px;
-      border-radius: 15px;
-      font-size: 10px;
-      font-weight: 700;
-      line-height: 1.3;
-    }
-
-    .merchandise-authenticity {
-      background: #f1e8e8;
-      color: #873b49;
-      text-transform: uppercase;
-    }
-
-    .merchandise-tag {
-      color: #292725;
-    }
-
-    .merchandise-labels .merchandise-tag {
-      display: inline-block;
-      padding: 5px 10px;
-      border: 1px solid rgba(41, 39, 37, 0.12);
-      border-radius: 15px;
-      color: #292725;
-      font-size: 10px;
-      font-weight: 700;
-      line-height: 1.3;
-    }
-
-    .merchandise-association {
-      margin: 5px 18px 12px;
-      color: #77706a;
-      font-size: 12px;
-    }
-
-    .merchandise-association a {
-      color: #873b49;
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .merchandise-association a:hover {
-      text-decoration: underline;
-    }
-
-    .merchandise-details {
-      display: inline-block;
-      margin: 5px 18px 0;
-      color: #873b49;
-      font-size: 12px;
-      font-weight: 700;
-      text-decoration: none;
-    }
-
-    .merchandise-details:hover {
-      text-decoration: underline;
-    }
-
-    .merchandise-ownership {
-      margin: 14px 18px;
-      padding: 13px;
-      background: #f8f5f1;
-      border: 1px solid #e8e1d9;
-      border-radius: 8px;
-    }
-
-    .merchandise-owned-label {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      color: #873b49;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .merchandise-owned-label input {
-      width: 17px;
-      height: 17px;
-      accent-color: #873b49;
-      cursor: pointer;
-    }
-
-    .merchandise-quantity {
-      display: none;
-      margin-top: 12px;
-    }
-
-    .merchandise-quantity.visible {
-      display: block;
-    }
-
-    .merchandise-quantity label {
-      display: block;
-      margin-bottom: 6px;
-      font-size: 12px;
-      color: #77706a;
-    }
-
-    .merchandise-quantity input {
-      width: 100%;
-      padding: 9px;
-      border: 1px solid #d8cec5;
-      border-radius: 5px;
-      font: inherit;
-    }
-
-    .merchandise-save-status {
-      min-height: 16px;
-      margin-top: 7px;
-      font-size: 11px;
-      color: #77706a;
-    }
-
-    /* MERCHANDISE WANTLIST BUTTON */
-
-    .merchandise-wantlist-button {
-      display: block;
-      width: calc(100% - 36px);
-      margin: 12px 18px 0;
-      padding: 11px;
-      border: 2px solid #d98a9a;
-      border-radius: 8px;
-      background: transparent;
-      color: #873b49;
-      font: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.2s, color 0.2s;
-    }
-
-    .merchandise-wantlist-button:hover {
-      background: rgba(135, 59, 73, 0.1);
-    }
-
-    .merchandise-wantlist-button.is-added {
-      background: #873b49;
-      border-color: #873b49;
-      color: #ffffff;
-    }
-
-    .merchandise-wantlist-status {
-      display: block;
-      margin: 7px 18px 0;
-      font-size: 11px;
-      color: #77706a;
-    }
-
-    .merchandise-signin {
-      max-width: 600px;
-      margin: 20px auto;
-      padding: 15px;
-      text-align: center;
-      background: #f8f5f1;
-      border-radius: 8px;
-      color: #873b49;
-      font-size: 13px;
-    }
-
-    @media (max-width: 900px) {
-      .merchandise-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
+    @media (max-width: 1000px) { .album-editions { grid-template-columns: repeat(3, minmax(0, 1fr)); } .album-art { width: 220px; } }
     @media (max-width: 600px) {
-      .merchandise-page {
-        padding: 30px 15px 60px;
-      }
-
-      .merchandise-heading h1 {
-        font-size: 32px;
-      }
-
-      .merchandise-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .merchandise-image,
-      .merchandise-image-placeholder {
-        height: 260px;
-      }
+      .album-view { padding: 28px 16px 45px; }
+      /* the back button moves above the cover on phones */
+      .album-top { flex-direction: column; gap: 0; margin-bottom: 24px; }
+      .album-facts { display: contents; }
+      .album-top .back-link { order: -1; margin-bottom: 18px; }
+      .album-facts h1 { margin-top: 18px; }
+      .album-find, .region-menu { flex-basis: 100%; }
+      .region-button, .region-list { width: 100%; }
+      .album-editions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .ed-card { padding: 11px; }
+      .ed-card h2 { font-size: 13px; }
+      .ed-actions { gap: 6px; }
+      .ed-actions button { font-size: 12px; }
     }
+
+    /* merchandise additions */
+    .album-chip.active { background: var(--red-primary); border-color: var(--red-glow); color: #fff; }
+    /* sub-categories get their own row under the categories */
+    .merchandise-subcategories { display: flex; flex-wrap: wrap; gap: 10px; flex-basis: 100%; }
+    .merchandise-subcategories:empty { display: none; }
+    /* sub-category chips: site red, but squarer with a dark red tint, so they read as a second level */
+    .album-chip.merchandise-subcategory { border-radius: 10px; border-color: #9a1f12; background: #73180E; color: #fff; }
+    .album-chip.merchandise-subcategory:hover { border-color: var(--red-glow); }
+    .album-chip.merchandise-subcategory.active { background: #BA2717; border-color: #BA2717; color: #fff; }
+    .merchandise-album-option { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--text-primary); font: 400 14px "DM Sans", sans-serif; text-align: left; cursor: pointer; }
+    .merchandise-album-option:hover, .merchandise-album-option:focus-visible { background: #2a2a2a; outline: none; }
+    .merchandise-album-option.active { background: var(--red-primary); color: #fff; }
+    .merchandise-association-filter { margin-bottom: 18px; color: var(--text-secondary); font-size: 14px; }
+    .merchandise-association-filter strong { color: var(--text-primary); }
+    .merchandise-association-filter a { margin-left: 10px; color: var(--red-glow); text-decoration: underline; }
+    .ed-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .merchandise-tag { padding: 3px 9px; border-radius: 999px; color: #1a1a1a; font-size: 11px; font-weight: 600; }
+    .ed-qty { display: none; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; color: var(--text-secondary); font-size: 12px; }
+    .ed-qty.visible { display: flex; }
+    .ed-qty input { width: 72px; padding: 7px 8px; border: 1px solid #333; border-radius: 8px; background: var(--bg-card); color: var(--text-primary); font: 400 13px "DM Sans", sans-serif; }
+    .ed-art { font-size: 34px; }
+    /* UNDER CONSTRUCTION: set MERCH_CONSTRUCTION_MODE to false in the script at the bottom of this page to reopen the page */
+    .merch-construction { display: none; }
+    body.under-construction main.album-view { display: none; }
+    body.under-construction .merch-construction { display: block; text-align: center; padding: 70px 20px; color: var(--text-secondary); }
+    .merch-construction h2 { font-family: "Playfair Display", serif; color: var(--text-primary); }
   </style>
   <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -446,7 +181,7 @@
   <script src="/push.js?v=6" defer></script>
 </head>
 
-<body>
+<body class="under-construction">
 
   <!-- NAVIGATION -->
 
@@ -472,72 +207,42 @@
     </nav>
   </header>
 
-  <main class="merchandise-page">
+  <section class="merch-construction">
+    <h2>Under construction</h2>
+    <p>The merchandise page is being worked on and will be back soon. Check back later!</p>
+  </section>
 
-    <div class="merchandise-heading">
-      <p class="eyebrow">THE MUSE COLLECTION</p>
-      <h1>Merchandise</h1>
-      <p>Explore official and unofficial Muse merchandise.</p>
+  <main class="album-view">
+    <div class="album-bar">
+      <div class="album-chips">
+        <button type="button" class="album-chip merchandise-category active" data-category="All">All</button>
+        <button type="button" class="album-chip merchandise-category" data-category="Shirts">Shirts</button>
+        <button type="button" class="album-chip merchandise-category" data-category="Jackets">Jackets</button>
+        <button type="button" class="album-chip merchandise-category" data-category="Hats">Hats</button>
+        <button type="button" class="album-chip merchandise-category" data-category="Accessories">Accessories</button>
+        <button type="button" class="album-chip merchandise-category" data-category="Collectibles">Collectibles</button>
+        <button type="button" class="album-chip merchandise-category" data-category="Books & Magazines">Books & Magazines</button>
+        <button type="button" class="album-chip merchandise-category" data-category="Posters">Posters</button>
+        <button type="button" class="album-chip merchandise-category" data-category="Other">Other</button>
+      </div>
+
+      <div id="merchandise-subcategories" class="merchandise-subcategories"></div>
+
+      <div class="region-menu merchandise-album-filter">
+        <button type="button" id="merchandise-album-toggle" class="album-chip region-button merchandise-album-toggle" aria-haspopup="listbox" aria-expanded="false" aria-controls="merchandise-album-dropdown">
+          <span id="merchandise-album-label">All albums and tours</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div id="merchandise-album-dropdown" class="region-list merchandise-album-dropdown" role="listbox" aria-label="Album or tour" hidden></div>
+      </div>
+
+      <input type="search" class="album-find" id="merchandise-find" placeholder="Search merchandise" aria-label="Search merchandise">
     </div>
 
-    <!-- MAIN CATEGORIES -->
+    <div id="merchandise-association-filter" class="merchandise-association-filter" hidden></div>
 
-    <div class="merchandise-categories">
-
-      <button class="merchandise-category active" data-category="All">All</button>
-      <button class="merchandise-category" data-category="Shirts">Shirts</button>
-      <button class="merchandise-category" data-category="Jackets">Jackets</button>
-      <button class="merchandise-category" data-category="Hats">Hats</button>
-      <button class="merchandise-category" data-category="Accessories">Accessories</button>
-      <button class="merchandise-category" data-category="Collectibles">Collectibles</button>
-      <button class="merchandise-category" data-category="Books & Magazines">Books & Magazines</button>
-      <button class="merchandise-category" data-category="Posters">Posters</button>
-      <button class="merchandise-category" data-category="Other">Other</button>
-
-    </div>
-
-    <!-- SUBCATEGORY FILTERS -->
-
-    <div
-      id="merchandise-subcategories"
-      class="merchandise-subcategories">
-    </div>
-
-<!-- ALBUM OR TOUR FILTER -->
-
-<div class="merchandise-album-filter">
-  <button
-    type="button"
-    id="merchandise-album-toggle"
-    class="merchandise-album-toggle"
-    aria-expanded="false">
-    <span id="merchandise-album-label">All albums and tours</span>
-    <span class="merchandise-album-arrow">▾</span>
-  </button>
-
-  <div
-    id="merchandise-album-dropdown"
-    class="merchandise-album-dropdown"
-    hidden>
-  </div>
-</div>
-
-<!-- ACTIVE ALBUM OR TOUR FILTER -->
-
-<div
-  id="merchandise-association-filter"
-  class="merchandise-association-filter"
-  hidden>
-</div>
-
-    <div id="merchandise-signin" class="merchandise-signin" hidden>
-      Sign in to track which merchandise items you own.
-    </div>
-
-    <div id="merchandise-list">
-      Loading merchandise...
-    </div>
-
+    <p class="album-note" id="merch-note" aria-live="polite">Loading merchandise...</p>
+    <div class="album-editions" id="merchandise-list"></div>
   </main>
 
   <footer>
@@ -731,7 +436,7 @@
             console.error("Wantlist loading error:", error);
           }
         } else {
-          signinMessage.hidden = false;
+          if (signinMessage) signinMessage.hidden = false;
         }
 
         await loadMerchandise();
@@ -739,7 +444,7 @@
       } catch (error) {
         console.error("Merchandise page error:", error);
 
-        merchandiseList.textContent =
+        merchNote.textContent =
           "Unable to load merchandise. Please refresh the page.";
       }
     });
@@ -793,7 +498,7 @@
     // LOAD MERCHANDISE AND SUBCATEGORIES
 
     async function loadMerchandise() {
-      merchandiseList.textContent = "Loading merchandise...";
+      merchNote.textContent = "Loading merchandise...";
 
       const response = await fetch("/api/merchandise");
 
@@ -837,7 +542,7 @@ renderMerchandise();
       allButton.type = "button";
 
       allButton.className =
-        "merchandise-subcategory" +
+        "album-chip merchandise-subcategory" +
         (selectedSubcategory === "All" ? " active" : "");
 
       allButton.textContent = "All " + selectedCategory;
@@ -856,7 +561,7 @@ renderMerchandise();
         button.type = "button";
 
         button.className =
-          "merchandise-subcategory" +
+          "album-chip merchandise-subcategory" +
           (selectedSubcategory === subcategory.name ? " active" : "");
 
         button.textContent = subcategory.name;
@@ -880,6 +585,7 @@ function closeAlbumDropdown() {
 
 function renderAlbumOptions() {
   albumDropdown.innerHTML = "";
+  albumToggle.classList.toggle("on", Boolean(selectedAssociation));
 
   const allOption = document.createElement("button");
 
@@ -1002,381 +708,273 @@ document.addEventListener("keydown", event => {
       );
     }
 
+    const merchNote = document.getElementById("merch-note");
+    const merchOwned = document.getElementById("merch-owned"); // not on the page right now
+    const merchFind = document.getElementById("merchandise-find");
+    let searchText = "";
+
+    // drawn as a shape, because phones turn the heart character into an emoji
+    const HEART = '<svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+
+    merchFind.addEventListener("input", () => {
+      searchText = merchFind.value;
+      renderMerchandise();
+    });
+
+    function matchesSearch(item) {
+      const q = searchText.trim().toLowerCase();
+      if (!q) return true;
+
+      return [
+        item.name, item.category, item.subcategory, item.tour_or_album, item.authenticity,
+        ...(item.tags || []).map(tag => tag.name)
+      ].filter(Boolean).join(" ").toLowerCase().includes(q);
+    }
+
+    // "You own 3 of 120 · 2 on your wantlist"
+    function renderOwned() {
+      if (!merchOwned) return;
+      merchOwned.replaceChildren();
+
+      if (!currentToken || !merchandiseItems.length) return;
+
+      const ids = merchandiseItems.map(item => String(item.id));
+      const owned = ids.filter(id => ownership[id]).length;
+      const wanted = ids.filter(id => merchandiseWantlistIds.has(id)).length;
+
+      const extra = document.createElement("span");
+      extra.textContent = ` · ${wanted} on your wantlist`;
+      merchOwned.append(`You own ${owned} of ${ids.length}`, extra);
+    }
+
+    // the cover picture at the top is the first item that has a photo
+    function renderCover() {
+      const art = document.getElementById("merch-art");
+      if (!art || art.querySelector("img")) return;
+
+      const withPhoto = merchandiseItems.find(item => item.images && item.images.length && item.images[0].image_path);
+      if (!withPhoto) return;
+
+      const image = document.createElement("img");
+      image.src = withPhoto.images[0].image_path;
+      image.alt = "";
+      image.onerror = () => image.remove();
+      art.append(image);
+    }
+
     // DISPLAY MERCHANDISE ITEMS
 
     function renderMerchandise() {
       let filteredItems = merchandiseItems;
 
-      // CATEGORY FILTER
-
       if (selectedCategory !== "All") {
-        filteredItems = filteredItems.filter(item =>
-          item.category === selectedCategory
-        );
+        filteredItems = filteredItems.filter(item => item.category === selectedCategory);
       }
-
-      // SUBCATEGORY FILTER
 
       if (selectedSubcategory !== "All") {
-        filteredItems = filteredItems.filter(item =>
-          item.subcategory === selectedSubcategory
-        );
+        filteredItems = filteredItems.filter(item => item.subcategory === selectedSubcategory);
       }
-
-      // ALBUM OR TOUR FILTER
 
       if (selectedAssociation) {
-        filteredItems = filteredItems.filter(item =>
-          item.tour_or_album === selectedAssociation
-        );
+        filteredItems = filteredItems.filter(item => item.tour_or_album === selectedAssociation);
       }
+
+      filteredItems = filteredItems.filter(matchesSearch);
 
       renderAssociationFilter();
+      renderOwned();
+      renderCover();
 
-      merchandiseList.innerHTML = "";
-
-      if (filteredItems.length === 0) {
-        merchandiseList.textContent =
-          "No merchandise matches this selection.";
-
-        return;
-      }
-
-      const grid = document.createElement("div");
-
-      grid.className = "merchandise-grid";
-
-      filteredItems.forEach(item => {
-        const card = document.createElement("article");
-
-        card.className = "merchandise-card";
-
-        // ITEM IMAGE
-
-        if (item.images && item.images.length > 0) {
-          const image = document.createElement("img");
-
-          image.src = item.images[0].image_path;
-          image.alt = item.images[0].caption || item.name;
-          image.className = "merchandise-image";
-
-          image.onerror = () => {
-            image.style.display = "none";
-          };
-
-          card.appendChild(image);
-
-        } else {
-          const placeholder = document.createElement("div");
-
-          placeholder.className = "merchandise-image-placeholder";
-          placeholder.textContent = "No image available";
-
-          card.appendChild(placeholder);
-        }
-
-        // ITEM NAME
-
-        const name = document.createElement("h3");
-
-        name.textContent = item.name;
-
-        // AUTHENTICITY
-
-        const authenticity = document.createElement("p");
-
-        authenticity.className = "merchandise-authenticity";
-        authenticity.textContent = item.authenticity || "Official";
-
-        const labels = document.createElement("div");
-        labels.className = "merchandise-labels";
-        labels.appendChild(authenticity);
-
-        (item.tags || []).forEach(tag => {
-          const tagLabel = document.createElement("span");
-
-          tagLabel.className = "merchandise-tag";
-          tagLabel.textContent = tag.name;
-          tagLabel.style.backgroundColor = tag.color || "#deddd9";
-
-          labels.appendChild(tagLabel);
-        });
-
-        card.append(name, labels);
-
-        // CLICKABLE ALBUM OR TOUR ASSOCIATION
-
-        if (item.tour_or_album) {
-          const association = document.createElement("p");
-
-          association.className = "merchandise-association";
-
-          const link = document.createElement("a");
-
-          link.href = "#";
-          link.textContent = item.tour_or_album;
-
-          link.addEventListener("click", event => {
-            event.preventDefault();
-
-            selectedAssociation = item.tour_or_album;
-            albumLabel.textContent = selectedAssociation;
-
-            renderAlbumOptions();
-            closeAlbumDropdown();
-            renderMerchandise();
-          });
-
-          association.appendChild(link);
-          card.appendChild(association);
-        }
-
-        // OWNERSHIP CONTROLS
-
-        card.appendChild(createOwnershipControls(item));
-
-        // WANTLIST CONTROLS
-
-        card.appendChild(createWantlistControls(item));
-
-        // VIEW DETAILS
-
-        const details = document.createElement("a");
-
-        details.href =
-          `merchandise-item.html?id=${encodeURIComponent(item.id)}`;
-
-        details.textContent = "View Details →";
-        details.className = "merchandise-details";
-
-        card.appendChild(details);
-
-        grid.appendChild(card);
-      });
-
-      merchandiseList.appendChild(grid);
+      merchandiseList.replaceChildren(...filteredItems.map(createMerchandiseCard));
+      merchNote.textContent = filteredItems.length ? "" : "No merchandise matches this selection.";
     }
 
-    // WANTLIST CONTROLS
-
-    function createWantlistControls(item) {
-      const wrapper = document.createElement("div");
-
-      const button = document.createElement("button");
-
-      button.type = "button";
-      button.className = "merchandise-wantlist-button";
-
-      const status = document.createElement("small");
-
-      status.className = "merchandise-wantlist-status";
-      status.setAttribute("role", "status");
-
-      if (!currentToken) {
-        button.textContent = "+ Add to Wantlist";
-        button.disabled = true;
-
-        status.textContent =
-          "Sign in to save items to your Wantlist.";
-
-      } else {
-        const isAdded = merchandiseWantlistIds.has(String(item.id));
-
-        button.textContent = isAdded
-          ? "✓ On Your Wantlist"
-          : "+ Add to Wantlist";
-
-        if (isAdded) {
-          button.classList.add("is-added");
-        }
-
-        button.addEventListener("click", () => {
-          updateMerchandiseWantlist(item.id, button, status);
-        });
-      }
-
-      wrapper.append(button, status);
-
-      return wrapper;
+    function paintButton(button, on, onHTML, offHTML) {
+      button.innerHTML = on ? onHTML : offHTML;
+      button.setAttribute("aria-pressed", on ? "true" : "false");
     }
 
-    // UPDATE MERCHANDISE WANTLIST
+    function createMerchandiseCard(item) {
+      const id = String(item.id);
 
-    async function updateMerchandiseWantlist(
-      merchandiseId,
-      button,
-      status
-    ) {
-      if (!currentToken) return;
+      const card = document.createElement("article");
+      card.className = "ed-card";
 
-      const id = String(merchandiseId);
+      const link = document.createElement("a");
+      link.className = "ed-link";
+      link.href = `merchandise-item.html?id=${encodeURIComponent(item.id)}`;
 
-      const isAdded = merchandiseWantlistIds.has(id);
+      const tag = document.createElement("span");
+      tag.className = "ed-tag";
+      tag.textContent = item.category || "Merchandise";
 
-      button.disabled = true;
+      const art = document.createElement("div");
+      art.className = "ed-art";
+      art.textContent = "★";
 
-      status.textContent = isAdded
-        ? "Removing..."
-        : "Adding...";
+      if (item.images && item.images.length > 0 && item.images[0].image_path) {
+        const image = document.createElement("img");
+        image.src = item.images[0].image_path;
+        image.alt = item.images[0].caption || item.name || "";
+        image.loading = "lazy";
+        image.onerror = () => image.remove();
+        art.append(image);
+      }
 
-      try {
-        const token = await getFreshToken();
+      const title = document.createElement("h2");
+      title.textContent = item.name;
 
-        const response = await fetch("/api/wantlist", {
-          method: isAdded ? "DELETE" : "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-          },
-          body: JSON.stringify({
-            merchandise_id: id
-          })
+      const subtitle = document.createElement("p");
+      subtitle.className = "ed-sub";
+      subtitle.textContent = [item.authenticity || "Official", item.tour_or_album].filter(Boolean).join(" · ");
+
+      link.append(tag, art, title, subtitle);
+
+      if (item.tags && item.tags.length) {
+        const tags = document.createElement("div");
+        tags.className = "ed-tags";
+
+        item.tags.forEach(t => {
+          const label = document.createElement("span");
+          label.className = "merchandise-tag";
+          label.textContent = t.name;
+          label.style.backgroundColor = t.color || "#deddd9";
+          tags.append(label);
         });
 
-        const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            result.error || "Could not update your Wantlist."
-          );
-        }
-
-        if (isAdded) {
-          merchandiseWantlistIds.delete(id);
-
-          button.textContent = "+ Add to Wantlist";
-          button.classList.remove("is-added");
-
-          status.textContent = "Removed from your Wantlist.";
-
-        } else {
-          merchandiseWantlistIds.add(id);
-
-          button.textContent = "✓ On Your Wantlist";
-          button.classList.add("is-added");
-
-          status.textContent = "Added to your Wantlist.";
-        }
-
-      } catch (error) {
-        console.error("Wantlist update error:", error);
-
-        status.textContent = error.message;
-
-      } finally {
-        button.disabled = false;
-      }
-    }
-
-    // OWNERSHIP CONTROLS
-
-    function createOwnershipControls(item) {
-      const saved = ownership[item.id];
-
-      if (!currentToken) {
-        const signinBox = document.createElement("div");
-
-        signinBox.className = "merchandise-ownership";
-        signinBox.textContent = "Sign in to track ownership.";
-
-        return signinBox;
+        link.append(tags);
       }
 
-      const box = document.createElement("div");
+      const errorBox = document.createElement("p");
+      errorBox.className = "ed-error";
+      errorBox.setAttribute("aria-live", "polite");
 
-      box.className = "merchandise-ownership";
+      const actions = document.createElement("div");
+      actions.className = "ed-actions";
 
-      const label = document.createElement("label");
+      const own = document.createElement("button");
+      own.type = "button";
+      own.className = "ed-own";
+      paintButton(own, Boolean(ownership[id]), "✓ Own", "Own");
 
-      label.className = "merchandise-owned-label";
+      const want = document.createElement("button");
+      want.type = "button";
+      want.className = "ed-want";
+      paintButton(want, merchandiseWantlistIds.has(id), `${HEART}Want`, "Want");
 
-      const checkbox = document.createElement("input");
+      actions.append(own, want);
 
-      checkbox.type = "checkbox";
-      checkbox.checked = Boolean(saved);
+      // how many they own: only shows once they own it
+      const qty = document.createElement("label");
+      qty.className = "ed-qty" + (ownership[id] ? " visible" : "");
+      qty.append("Quantity owned");
 
-      const labelText = document.createElement("span");
+      const qtyInput = document.createElement("input");
+      qtyInput.type = "number";
+      qtyInput.min = "1";
+      qtyInput.max = "999";
+      qtyInput.step = "1";
+      qtyInput.value = ownership[id] ? ownership[id].quantity : 1;
+      qty.append(qtyInput);
 
-      labelText.textContent = "I own this item";
+      const needLogin = () => {
+        errorBox.className = "ed-error note";
+        errorBox.textContent = "Log in to save items.";
+      };
 
-      label.append(checkbox, labelText);
+      own.addEventListener("click", async () => {
+        if (!currentToken) return needLogin();
 
-      const quantityWrapper = document.createElement("div");
+        const wasOwned = Boolean(ownership[id]);
+        const proxy = { checked: wasOwned, disabled: false };
 
-      quantityWrapper.className =
-        "merchandise-quantity" + (saved ? " visible" : "");
+        own.disabled = true;
+        errorBox.className = "ed-error note";
 
-      const quantityLabel = document.createElement("label");
-
-      quantityLabel.textContent = "Quantity owned";
-
-      const quantityInput = document.createElement("input");
-
-      quantityInput.type = "number";
-      quantityInput.min = "1";
-      quantityInput.max = "999";
-      quantityInput.step = "1";
-      quantityInput.value = saved ? saved.quantity : 1;
-
-      quantityWrapper.append(quantityLabel, quantityInput);
-
-      const status = document.createElement("p");
-
-      status.className = "merchandise-save-status";
-
-      checkbox.addEventListener("change", async () => {
-        if (checkbox.checked) {
-          quantityWrapper.classList.add("visible");
-
-          quantityInput.value = "1";
-
-          await saveOwnership(
-            item.id,
-            1,
-            "",
-            checkbox,
-            status
-          );
-
+        if (wasOwned) {
+          await removeOwnership(item.id, proxy, errorBox);
         } else {
-          quantityWrapper.classList.remove("visible");
+          await saveOwnership(item.id, 1, "", proxy, errorBox);
+        }
 
-          await removeOwnership(
-            item.id,
-            checkbox,
-            status
-          );
+        const nowOwned = Boolean(ownership[id]);
+        own.disabled = false;
+        paintButton(own, nowOwned, "✓ Own", "Own");
+        qty.classList.toggle("visible", nowOwned);
+        qtyInput.value = nowOwned ? ownership[id].quantity : 1;
+
+        // a good save clears its own message; a problem stays so they can read it
+        if (nowOwned !== wasOwned) {
+          errorBox.textContent = "";
+          renderOwned();
+        } else {
+          errorBox.className = "ed-error";
         }
       });
 
-      quantityInput.addEventListener("change", async () => {
-        const quantity = Number(quantityInput.value);
+      qtyInput.addEventListener("change", async () => {
+        const quantity = Number(qtyInput.value);
 
-        if (
-          !Number.isInteger(quantity) ||
-          quantity < 1 ||
-          quantity > 999
-        ) {
-          status.textContent = "Enter a quantity from 1 to 999.";
-
-          quantityInput.value =
-            ownership[item.id]?.quantity || 1;
-
+        if (!Number.isInteger(quantity) || quantity < 1 || quantity > 999) {
+          errorBox.className = "ed-error";
+          errorBox.textContent = "Enter a quantity from 1 to 999.";
+          qtyInput.value = ownership[id]?.quantity || 1;
           return;
         }
 
-        await saveOwnership(
-          item.id,
-          quantity,
-          ownership[item.id]?.notes || "",
-          checkbox,
-          status
-        );
+        errorBox.className = "ed-error note";
+        await saveOwnership(item.id, quantity, ownership[id]?.notes || "", { checked: true, disabled: false }, errorBox);
+        qtyInput.value = ownership[id]?.quantity || quantity;
+        if (/^(Saved|Saving)/.test(errorBox.textContent)) errorBox.textContent = "";
+        else errorBox.className = "ed-error";
       });
 
-      box.append(label, quantityWrapper, status);
+      want.addEventListener("click", async () => {
+        if (!currentToken) return needLogin();
 
-      return box;
+        const wasWanted = merchandiseWantlistIds.has(id);
+
+        want.disabled = true;
+        errorBox.className = "ed-error";
+        errorBox.textContent = "";
+
+        try {
+          const token = await getFreshToken();
+
+          const response = await fetch("/api/wantlist", {
+            method: wasWanted ? "DELETE" : "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({ merchandise_id: id })
+          });
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.error || "Could not update your Wantlist.");
+          }
+
+          if (wasWanted) merchandiseWantlistIds.delete(id);
+          else merchandiseWantlistIds.add(id);
+
+          paintButton(want, !wasWanted, `${HEART}Want`, "Want");
+          renderOwned();
+
+        } catch (error) {
+          console.error("Wantlist update error:", error);
+          errorBox.textContent = error.message;
+
+        } finally {
+          want.disabled = false;
+        }
+      });
+
+      // the message sits above the buttons, so the buttons line up in every box
+      card.append(link, errorBox, actions, qty);
+
+      return card;
     }
 
     // SAVE OWNERSHIP
@@ -1509,6 +1107,34 @@ categoryButtons.forEach(button => {
 });
   </script>
 
+<script>
+  /* Lets the site owner and allowed members see the real merchandise page while it is under construction. */
+  (function () {
+    const MERCH_CONSTRUCTION_MODE = true;
+    const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
+    const ALLOWED_USERNAMES = ["domhoward", "matthewbellamy", "chriswolstenholme"];
+
+    if (!MERCH_CONSTRUCTION_MODE) {
+      document.body.classList.remove("under-construction");
+      return;
+    }
+
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries++;
+      const c = window.Clerk;
+      if (c && c.loaded && c.user) {
+        clearInterval(timer);
+        const name = String(c.user.username || "").toLowerCase();
+        if (c.user.id === ADMIN_USER_ID || ALLOWED_USERNAMES.includes(name)) {
+          document.body.classList.remove("under-construction");
+        }
+      } else if (tries > 40) {
+        clearInterval(timer);
+      }
+    }, 500);
+  })();
+</script>
 <script src="/frames.js" defer></script>
 </body>
 </html>
