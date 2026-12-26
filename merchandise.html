@@ -844,7 +844,10 @@ document.addEventListener("keydown", event => {
         if (searchText.trim()) params.set("q", searchText.trim());
         if (currentPage > 1) params.set("page", String(currentPage));
         const query = params.toString();
-        history.replaceState(null, "", location.pathname + (query ? "?" + query : "") + location.hash);
+        const address = location.pathname + (query ? "?" + query : "");
+        history.replaceState(null, "", address + location.hash);
+        // the item pages use this for their Back to Merchandise button
+        try { sessionStorage.setItem("merchBack", address); } catch (error) {}
       } catch (error) {
         // the address can't be changed here; the page still works
       }

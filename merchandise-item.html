@@ -1031,6 +1031,14 @@
       }).join("");
     }
 
+    // Back to Merchandise returns to the filters and page the member left
+    function fixBackLinks() {
+      let address = "";
+      try { address = sessionStorage.getItem("merchBack") || ""; } catch (error) {}
+      if (!/^\/?merchandise(\.html)?(\?[^#\s]*)?$/.test(address)) return;
+      document.querySelectorAll('#edition-content a.back-link[href="merchandise.html"]').forEach(link => { link.href = address; });
+    }
+
     function renderItem(item) {
       currentItem = item;
       const images = item.images || [];
@@ -1174,6 +1182,7 @@
       }
 
       renderItem(item);
+      fixBackLinks();
       loadCommunity();
       await Promise.all([loadAccount(), loadEditing()]);
     }
