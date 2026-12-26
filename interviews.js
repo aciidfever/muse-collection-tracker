@@ -10,6 +10,8 @@ const INTERVIEW_GUESTS = ["nightshiftsuperstar"];
 
 /* These names must match the lists in functions/lib/interviews.js */
 const INTERVIEW_MEMBERS = ["Matt Bellamy", "Dom Howard", "Chris Wolstenholme"];
+/* Tags for the kind of video. They sit next to the members in the form and the filters. */
+const INTERVIEW_TAGS = ["BTS", "Making of"];
 const INTERVIEW_ALBUMS = [
   "Showbiz", "Origin of Symmetry", "Hullabaloo", "Absolution", "Black Holes and Revelations", "HAARP",
   "The Resistance", "The 2nd Law", "Drones", "Simulation Theory", "Will of the People", "The Wow! Signal"
@@ -47,7 +49,9 @@ function escapeHTML(value) {
 }
 
 function membersLabel(members) {
-  return members.length === INTERVIEW_MEMBERS.length ? "Full band" : members.join(" & ");
+  const people = members.filter(name => INTERVIEW_MEMBERS.includes(name));
+  const tags = members.filter(name => INTERVIEW_TAGS.includes(name));
+  return [people.length === INTERVIEW_MEMBERS.length ? "Full band" : people.join(" & "), ...tags].filter(Boolean).join(" · ");
 }
 
 /* sign-in tokens only last about a minute, so ask for a fresh one every time */

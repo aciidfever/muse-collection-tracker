@@ -213,7 +213,7 @@
     </p>
   </footer>
 
-  <script src="/interviews.js?v=4"></script>
+  <script src="/interviews.js?v=5"></script>
   <script>
     const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>';
     const params = new URLSearchParams(location.search);
@@ -301,7 +301,7 @@
     });
 
     function drawFilters() {
-      $("member-chips").innerHTML = ["", ...INTERVIEW_MEMBERS].map(name =>
+      $("member-chips").innerHTML = ["", ...INTERVIEW_MEMBERS, ...INTERVIEW_TAGS].map(name =>
         `<button type="button" class="album-chip" data-member="${escapeHTML(name)}" aria-pressed="${picked.member === name}">${escapeHTML(name || "Everyone")}</button>`).join("");
       drawMenu("year", "All years", [...new Set(interviews.map(item => String(item.year)))].sort().reverse());
       drawMenu("album", "All albums", INTERVIEW_ALBUMS.filter(name => interviews.some(item => item.album === name)));
@@ -359,7 +359,7 @@
     let editId = params.get("edit");
     const form = $("editor-form");
     $("editor-album").insertAdjacentHTML("beforeend", INTERVIEW_ALBUMS.map(name => `<option>${escapeHTML(name)}</option>`).join(""));
-    $("editor-members").insertAdjacentHTML("beforeend", INTERVIEW_MEMBERS.map(name => `<label><input type="checkbox" name="members" value="${escapeHTML(name)}">${escapeHTML(name)}</label>`).join(""));
+    $("editor-members").insertAdjacentHTML("beforeend", [...INTERVIEW_MEMBERS, ...INTERVIEW_TAGS].map(name => `<label><input type="checkbox" name="members" value="${escapeHTML(name)}">${escapeHTML(name)}</label>`).join(""));
 
     function startEditing() {
       const item = interviews.find(entry => String(entry.id) === editId);

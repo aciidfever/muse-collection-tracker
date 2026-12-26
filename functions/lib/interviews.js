@@ -1,8 +1,9 @@
 // Shared by api/interviews.js and api/interview-comments.js.
-// The album and member names must match the lists in /interviews.js.
+// The album, member and tag names must match the lists in /interviews.js.
 const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
 
-export const MEMBERS = ["Matt Bellamy", "Dom Howard", "Chris Wolstenholme"];
+// The last two are tags for the kind of video. They are saved and filtered the same way as the members.
+export const MEMBERS = ["Matt Bellamy", "Dom Howard", "Chris Wolstenholme", "BTS", "Making of"];
 export const ALBUMS = [
   "Showbiz", "Origin of Symmetry", "Hullabaloo", "Absolution", "Black Holes and Revelations", "HAARP",
   "The Resistance", "The 2nd Law", "Drones", "Simulation Theory", "Will of the People", "The Wow! Signal"
