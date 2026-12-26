@@ -242,6 +242,12 @@
     }
     @media (max-width: 420px) { .ed-count .m { display: none; } }
     .ed-counts { justify-content: center; }
+    .ed-tag-pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .ed-tag-choice { padding: 6px 14px; border: 2px solid var(--tag); border-radius: 999px; background: transparent; color: var(--text-primary); font: 600 12px "DM Sans", sans-serif; cursor: pointer; opacity: .7; }
+    .ed-tag-choice[aria-pressed="true"] { background: var(--tag); color: #111; opacity: 1; }
+    .ed-tag-new { display: flex; gap: 8px; align-items: center; margin-top: 14px; }
+    .ed-panel .ed-tag-new input[type="text"] { flex: 1; min-width: 0; margin: 0; }
+    .ed-tag-new input[type="color"] { width: 42px; height: 40px; padding: 2px; border: 1px solid var(--border-color); border-radius: 10px; background: #0d0d0d; cursor: pointer; }
   </style>
   <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -307,6 +313,7 @@
     let owned = null;          // { quantity, notes } once the member owns it
     let isWanted = false;
     let currentItem = null;
+    let allTags = [];
     let photos = [];
     let photoIndex = 0;
     let showPhoto = () => {};
@@ -894,7 +901,9 @@
           const response = await fetch("/api/admin-merchandise-item", {
             headers: { Authorization: `Bearer ${await getAuthToken()}` }
           });
-          canEdit = response.ok && (await response.json()).admin === true;
+          const result = response.ok ? await response.json() : {};
+          canEdit = result.admin === true;
+          allTags = result.tags || [];
         } catch (error) {
           console.error("Admin check error:", error);
         }
@@ -905,6 +914,108 @@
       }
       renderPhotoEditor();
       renderDetailsEditor();
+      renderTagsEditor();
+    }
+
+    /* EDIT TAGS (admin only): tap tags to turn them on or off, or make a new one */
+    function renderTagsEditor() {
+      const area = document.getElementById("ed-tags-area");
+      if (!area || area.querySelector("form")) return;
+      area.innerHTML = canEdit ? `<button type="button" class="ed-count" id="ed-tags-edit">Edit tags</button>` : "";
+      document.getElementById("ed-tags-edit")?.addEventListener("click", editTags);
+    }
+
+    function editTags() {
+      const area = document.getElementById("ed-tags-area");
+      const on = new Set((currentItem.tags || []).map(tag => String(tag.id)));
+      const fresh = [];
+
+      area.innerHTML = `
+        <section class="ed-panel">
+          <h2>Edit tags</h2>
+          <p>Tap a tag to turn it on or off for this item.</p>
+          <form id="ed-tags-form">
+            <div class="ed-tag-pick" id="ed-tag-pick"></div>
+            <div class="ed-tag-new">
+              <input type="text" id="ed-tag-name" maxlength="40" placeholder="New tag, like Photos needed" autocomplete="off">
+              <input type="color" id="ed-tag-color" value="#f5c542" aria-label="Tag colour">
+              <button type="button" class="ed-count" id="ed-tag-add">Add</button>
+            </div>
+            <p class="copy-number-status" id="ed-tags-status" role="status"></p>
+            <div class="ed-track-buttons">
+              <button type="button" class="ed-count" id="ed-tags-cancel">Cancel</button>
+              <button type="submit" class="ed-count ed-track-save">Save</button>
+            </div>
+          </form>
+        </section>
+      `;
+
+      const pick = document.getElementById("ed-tag-pick");
+      const status = document.getElementById("ed-tags-status");
+
+      const draw = () => {
+        const options = [
+          ...allTags.map(tag => ({ key: "t" + tag.id, name: tag.name, color: tag.color, active: on.has(String(tag.id)) })),
+          ...fresh.map((tag, index) => ({ key: "n" + index, name: tag.name, color: tag.color, active: tag.active }))
+        ];
+        pick.innerHTML = options.length ? options.map(option => {
+          const color = /^#[0-9a-f]{6}$/i.test(option.color || "") ? option.color : "#deddd9";
+          return `<button type="button" class="ed-tag-choice" data-key="${option.key}" aria-pressed="${option.active}" style="--tag:${color}">${escapeHTML(option.name)}</button>`;
+        }).join("") : `<p>No tags yet. Add the first one below.</p>`;
+      };
+
+      pick.addEventListener("click", event => {
+        const button = event.target.closest(".ed-tag-choice");
+        if (!button) return;
+        const key = button.dataset.key;
+        if (key[0] === "t") {
+          const id = key.slice(1);
+          if (on.has(id)) on.delete(id); else on.add(id);
+        } else {
+          const tag = fresh[Number(key.slice(1))];
+          tag.active = !tag.active;
+        }
+        draw();
+      });
+
+      document.getElementById("ed-tag-add").addEventListener("click", () => {
+        const input = document.getElementById("ed-tag-name");
+        const name = input.value.trim();
+        if (!name) return;
+
+        const old = allTags.find(tag => tag.name.toLowerCase() === name.toLowerCase());
+        if (old) on.add(String(old.id));
+        else if (!fresh.some(tag => tag.name.toLowerCase() === name.toLowerCase())) {
+          fresh.push({ name, color: document.getElementById("ed-tag-color").value, active: true });
+        }
+        input.value = "";
+        draw();
+      });
+
+      document.getElementById("ed-tags-cancel").addEventListener("click", () => {
+        area.innerHTML = "";
+        renderTagsEditor();
+      });
+
+      document.getElementById("ed-tags-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        const save = event.target.querySelector(".ed-track-save");
+        save.disabled = true;
+        status.className = "copy-number-status";
+        status.textContent = "Saving...";
+
+        try {
+          await saveItem({ tags: { ids: [...on], create: fresh.filter(tag => tag.active).map(({ name, color }) => ({ name, color })) } });
+          window.location.reload();
+        } catch (error) {
+          console.error("Tags save error:", error);
+          status.className = "copy-number-status error";
+          status.textContent = error.message;
+          save.disabled = false;
+        }
+      });
+
+      draw();
     }
 
     /* PAGE */
@@ -982,6 +1093,7 @@
 
             ${creditName ? `<p class="ed-credit">Photo credit: ${creditUrl ? `<a href="${escapeHTML(creditUrl)}" target="_blank" rel="noopener noreferrer">${escapeHTML(creditName)}</a>` : escapeHTML(creditName)}</p>` : ""}
 
+            <div id="ed-tags-area"></div>
             <div id="ed-details-area"></div>
 
             ${item.notes ? `<section class="ed-panel"><h2>Notes</h2><p class="ed-notes">${escapeHTML(item.notes)}</p></section>` : ""}

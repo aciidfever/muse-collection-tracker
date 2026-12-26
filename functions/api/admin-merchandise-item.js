@@ -63,13 +63,72 @@ function cleanPhotos(input) {
   return { order, remove, ids };
 }
 
+// Tags: the ids to keep on this item, plus brand new tags to create (name and colour).
+async function saveTags(env, itemId, input) {
+  const ids = Array.isArray(input?.ids) ? input.ids : [];
+  const create = Array.isArray(input?.create) ? input.create : [];
+  if (ids.length > 50 || create.length > 20) return { error: "That is too many tags." };
+
+  const existing = (await env.DB.prepare("SELECT id, name FROM merchandise_tags").all()).results || [];
+  const known = new Map(existing.map(tag => [String(tag.id), tag]));
+  const chosen = [];
+
+  for (const id of ids) {
+    const tag = known.get(String(id));
+    if (!tag) return { error: "One of those tags no longer exists. Refresh the page and try again." };
+    if (!chosen.includes(tag.id)) chosen.push(tag.id);
+  }
+
+  const columns = (await env.DB.prepare("PRAGMA table_info(merchandise_tags)").all()).results || [];
+  const idColumn = columns.find(column => column.name === "id");
+  const numericId = !idColumn || /INT/i.test(idColumn.type || "");
+
+  for (const entry of create) {
+    const name = cleanText(entry?.name, 40).replace(/\s*\n+\s*/g, " ");
+    const color = /^#[0-9a-f]{6}$/i.test(entry?.color || "") ? entry.color : "#deddd9";
+    if (!name) continue;
+
+    const match = existing.find(tag => String(tag.name).toLowerCase() === name.toLowerCase());
+    if (match) {
+      if (!chosen.includes(match.id)) chosen.push(match.id);
+      continue;
+    }
+
+    let newId;
+    if (numericId) {
+      const result = await env.DB.prepare("INSERT INTO merchandise_tags (name, color) VALUES (?, ?)").bind(name, color).run();
+      newId = result.meta?.last_row_id;
+    } else {
+      newId = crypto.randomUUID();
+      await env.DB.prepare("INSERT INTO merchandise_tags (id, name, color) VALUES (?, ?, ?)").bind(newId, name, color).run();
+    }
+    existing.push({ id: newId, name });
+    chosen.push(newId);
+  }
+
+  const changes = [env.DB.prepare("DELETE FROM merchandise_tag_assignments WHERE merchandise_id = ?").bind(itemId)];
+  for (const tagId of chosen) {
+    changes.push(env.DB.prepare("INSERT INTO merchandise_tag_assignments (merchandise_id, tag_id) VALUES (?, ?)").bind(itemId, tagId));
+  }
+  await env.DB.batch(changes);
+  return {};
+}
+
 export async function onRequest({ request, env }) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204 });
 
   const isAdmin = await adminFlag(request);
 
   if (request.method === "GET") {
-    return Response.json({ admin: Boolean(isAdmin) }, { headers: { "Cache-Control": "no-store" } });
+    let tags = [];
+    if (isAdmin) {
+      try {
+        tags = (await env.DB.prepare("SELECT id, name, color FROM merchandise_tags ORDER BY name COLLATE NOCASE").all()).results || [];
+      } catch (error) {
+        console.error("Could not load tags:", error);
+      }
+    }
+    return Response.json({ admin: Boolean(isAdmin), tags }, { headers: { "Cache-Control": "no-store" } });
   }
 
   if (!isAdmin) return Response.json({ error: "Unauthorized" }, { status: 403 });
@@ -82,7 +141,9 @@ export async function onRequest({ request, env }) {
     const hasPhotos = body.photos !== undefined;
     const photos = hasPhotos ? cleanPhotos(body.photos) : null;
 
-    if (!itemId || (!details && !hasPhotos)) {
+    const hasTags = body.tags !== undefined;
+
+    if (!itemId || (!details && !hasPhotos && !hasTags)) {
       return Response.json({ error: "Nothing to save." }, { status: 400 });
     }
     if (details?.error) return Response.json({ error: details.error }, { status: 400 });
@@ -122,7 +183,13 @@ export async function onRequest({ request, env }) {
       });
     }
 
-    await env.DB.batch(changes);
+    if (changes.length) await env.DB.batch(changes);
+
+    if (hasTags) {
+      const result = await saveTags(env, itemId, body.tags);
+      if (result.error) return Response.json({ error: result.error }, { status: 400 });
+    }
+
     return Response.json({ success: true });
   } catch (error) {
     console.error("Merchandise item save error:", error);
