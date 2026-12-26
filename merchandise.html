@@ -188,6 +188,11 @@
     body.under-construction main.album-view, body.under-construction .to-top { display: none; }
     body.under-construction .merch-construction { display: block; text-align: center; padding: 70px 20px; color: var(--text-secondary); }
     .merch-construction h2 { font-family: "Playfair Display", serif; color: var(--text-primary); }
+    footer .footer-credit a { color: var(--red-glow); text-decoration: none; font-weight: 600; }
+    footer .footer-credit a:hover { text-decoration: underline; }
+    /* the heart and the word sit centred together in the Want button */
+    .ed-actions button { display: inline-flex; align-items: center; justify-content: center; }
+    .ed-actions .heart-icon { margin-right: 5px; vertical-align: 0; flex: none; }
   </style>
   <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -269,8 +274,15 @@
   </button>
 
   <footer>
-    <h3>MUSE ARCHIVE</h3>
-    <p>Preserving the journey of Muse.</p>
+    <div class="logo">
+      MUSE<span>ARCHIVE</span>
+    </div>
+
+    <p class="footer-credit">A fan-made project created by <a href="user.html?username=dominichoward">acidfever</a></p>
+
+    <p class="copyright">
+      © 2026 Muse Archive
+    </p>
   </footer>
 
     <script>
@@ -704,7 +716,7 @@ document.addEventListener("keydown", event => {
       const message = document.createElement("span");
 
       message.textContent =
-        "Showing merchandise associated with ";
+        "Showing merch associated with ";
 
       const associationName = document.createElement("strong");
 
