@@ -172,7 +172,7 @@
     <details class="editor admin-only" id="editor">
       <summary id="editor-title">Add an interview</summary>
       <form id="editor-form">
-        <label class="wide">Video link (YouTube, Vimeo, or a direct .mp4 link)<input name="video_url" type="url" required></label>
+        <label class="wide">Video link (YouTube, Vimeo, Dailymotion, or a direct .mp4 link)<input name="video_url" type="url" required></label>
         <label class="wide">Title<input name="title" maxlength="200" required></label>
         <label>Year<input name="year" type="number" min="1994" max="2100" required></label>
         <label>Album<select name="album" id="editor-album"><option value="">No album</option></select></label>
@@ -213,7 +213,7 @@
     </p>
   </footer>
 
-  <script src="/interviews.js?v=2"></script>
+  <script src="/interviews.js?v=3"></script>
   <script>
     const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>';
     const params = new URLSearchParams(location.search);
@@ -227,8 +227,9 @@
     $("find").value = params.get("q") || "";
 
     function card(item) {
-      const thumb = item.video_type === "youtube"
-        ? `<img src="https://i.ytimg.com/vi/${encodeURIComponent(item.video_ref)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">` : "";
+      const picture = thumbnail(item);
+      const thumb = picture
+        ? `<img src="${escapeHTML(picture)}" alt="" loading="lazy" onerror="this.remove()">` : "";
       return `
         <a class="card" href="interview.html?id=${item.id}">
           <span class="thumb">${thumb}${PLAY}</span>

@@ -29,7 +29,7 @@ function clean(body) {
   if (!title) return { error: "Please add a title." };
 
   const video = readVideo(body.video_url);
-  if (!video) return { error: "That video link isn't supported. Use a YouTube or Vimeo link, or a direct link to an .mp4 or .webm file." };
+  if (!video) return { error: "That video link isn't supported. Use a YouTube, Vimeo or Dailymotion link, or a direct link to an .mp4 or .webm file." };
 
   const year = Number(body.year);
   if (!Number.isInteger(year) || year < 1994 || year > new Date().getFullYear() + 1) {

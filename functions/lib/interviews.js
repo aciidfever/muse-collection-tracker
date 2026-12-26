@@ -61,6 +61,12 @@ export function readVideo(value) {
     return { type: "vimeo", ref, url: `https://vimeo.com/${ref}` };
   }
 
+  if (host === "dai.ly" || host === "dailymotion.com" || host === "geo.dailymotion.com") {
+    const at = parts.indexOf("video");
+    const id = (host === "dai.ly" ? parts[0] : at >= 0 ? parts[at + 1] : url.searchParams.get("video") || "")?.split("_")[0];
+    return /^[a-z0-9]{5,12}$/i.test(id || "") ? { type: "dailymotion", ref: id, url: `https://www.dailymotion.com/video/${id}` } : null;
+  }
+
   if (url.protocol === "https:" && /\.(mp4|webm)$/i.test(url.pathname)) return { type: "file", ref: url.href, url: url.href };
   return null;
 }

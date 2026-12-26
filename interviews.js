@@ -15,6 +15,19 @@ const INTERVIEW_ALBUMS = [
   "The Resistance", "The 2nd Law", "Drones", "Simulation Theory", "Will of the People", "The Wow! Signal"
 ];
 
+/* Dailymotion only plays on other sites through a player ID from a Dailymotion account.
+   Paste one here (like "xabc1") and those videos play on the watch page.
+   While it is empty, the watch page shows a picture that opens the video on Dailymotion. */
+const DAILYMOTION_PLAYER_ID = "";
+
+/* preview picture for a video, or "" when there isn't one */
+function thumbnail(item) {
+  const ref = encodeURIComponent(item.video_ref);
+  if (item.video_type === "youtube") return `https://i.ytimg.com/vi/${ref}/hqdefault.jpg`;
+  if (item.video_type === "dailymotion") return `https://www.dailymotion.com/thumbnail/video/${ref}`;
+  return "";
+}
+
 const $ = id => document.getElementById(id);
 
 function escapeHTML(value) {
