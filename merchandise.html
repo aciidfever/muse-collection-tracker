@@ -534,6 +534,8 @@
       merchandiseItems = result.merchandise || [];
       merchandiseSubcategories = result.subcategories || [];
 
+      restoreFromAddress();
+
       renderSubcategories();
 renderAlbumOptions();
 
@@ -829,6 +831,52 @@ document.addEventListener("keydown", event => {
       merchandiseList.replaceChildren(...pageItems.map(createMerchandiseCard));
       merchNote.textContent = filteredItems.length ? "" : "No merchandise matches this selection.";
       renderPager(totalPages);
+      saveToAddress();
+    }
+
+    // REMEMBER THE FILTERS AND PAGE IN THE ADDRESS, SO BACK RETURNS TO THE SAME SPOT
+    function saveToAddress() {
+      try {
+        const params = new URLSearchParams();
+        if (selectedCategory !== "All") params.set("category", selectedCategory);
+        if (selectedSubcategory !== "All") params.set("sub", selectedSubcategory);
+        if (selectedAssociation) params.set("album", selectedAssociation);
+        if (searchText.trim()) params.set("q", searchText.trim());
+        if (currentPage > 1) params.set("page", String(currentPage));
+        const query = params.toString();
+        history.replaceState(null, "", location.pathname + (query ? "?" + query : "") + location.hash);
+      } catch (error) {
+        // the address can't be changed here; the page still works
+      }
+    }
+
+    function restoreFromAddress() {
+      try {
+        const params = new URLSearchParams(location.search);
+        const category = params.get("category");
+        const sub = params.get("sub");
+        const album = params.get("album");
+        const q = params.get("q") || "";
+        const page = Math.floor(Number(params.get("page"))) || 1;
+
+        const validCategory = category && [...categoryButtons].some(button => button.dataset.category === category);
+        if (validCategory) selectedCategory = category;
+
+        const inCategory = merchandiseItems.filter(item => selectedCategory === "All" || item.category === selectedCategory);
+        if (sub && inCategory.some(item => item.subcategory === sub)) selectedSubcategory = sub;
+        if (album && inCategory.some(item => item.tour_or_album === album)) selectedAssociation = album;
+
+        searchText = q.slice(0, 100);
+        merchFind.value = searchText;
+
+        categoryButtons.forEach(button => button.classList.toggle("active", button.dataset.category === selectedCategory));
+
+        // keep the saved page instead of starting back on page 1
+        lastFilterKey = [selectedCategory, selectedSubcategory, selectedAssociation, searchText.trim().toLowerCase()].join("|");
+        currentPage = page;
+      } catch (error) {
+        console.error("Could not restore filters:", error);
+      }
     }
 
     function goToPage(page) {
