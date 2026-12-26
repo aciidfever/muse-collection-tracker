@@ -165,9 +165,27 @@
     .ed-qty.visible { display: flex; }
     .ed-qty input { width: 72px; padding: 7px 8px; border: 1px solid #333; border-radius: 8px; background: var(--bg-card); color: var(--text-primary); font: 400 13px "DM Sans", sans-serif; }
     .ed-art { font-size: 34px; }
+    /* page numbers under the items */
+    .merch-pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 30px; }
+    .merch-pager[hidden], .to-top[hidden] { display: none; }
+    .merch-pager .album-chip { min-width: 42px; padding: 9px 14px; }
+    .merch-pager .album-chip:disabled { opacity: .4; cursor: default; }
+    .merch-pager .album-chip:disabled:hover { border-color: #333; }
+    .merch-pager .gap { color: var(--text-secondary); padding: 0 4px; }
+    /* back to top button, bottom right */
+    .to-top {
+      position: fixed; z-index: 50; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px));
+      width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; padding: 0;
+      border: 1px solid var(--red-glow); border-radius: 50%; background: var(--red-primary); color: #fff; cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, .55); transition: background .2s, transform .2s;
+    }
+    .to-top:hover { background: var(--red-glow); transform: translateY(-2px); }
+    .to-top:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    @media (max-width: 600px) { .to-top { width: 42px; height: 42px; opacity: .92; right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); } }
+    .to-top svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
     /* UNDER CONSTRUCTION: set MERCH_CONSTRUCTION_MODE to false in the script at the bottom of this page to reopen the page */
     .merch-construction { display: none; }
-    body.under-construction main.album-view { display: none; }
+    body.under-construction main.album-view, body.under-construction .to-top { display: none; }
     body.under-construction .merch-construction { display: block; text-align: center; padding: 70px 20px; color: var(--text-secondary); }
     .merch-construction h2 { font-family: "Playfair Display", serif; color: var(--text-primary); }
   </style>
@@ -243,7 +261,12 @@
 
     <p class="album-note" id="merch-note" aria-live="polite">Loading merchandise...</p>
     <div class="album-editions" id="merchandise-list"></div>
+    <nav class="merch-pager" id="merch-pager" aria-label="Pages" hidden></nav>
   </main>
+
+  <button type="button" class="to-top" id="to-top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+  </button>
 
   <footer>
     <h3>MUSE ARCHIVE</h3>
@@ -713,6 +736,12 @@ document.addEventListener("keydown", event => {
     const merchFind = document.getElementById("merchandise-find");
     let searchText = "";
 
+    // how many items show on one page before they go to the next page
+    const PAGE_SIZE = 24;
+    let currentPage = 1;
+    let lastFilterKey = "";
+    const pager = document.getElementById("merch-pager");
+
     // drawn as a shape, because phones turn the heart character into an emoji
     const HEART = '<svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
 
@@ -785,9 +814,76 @@ document.addEventListener("keydown", event => {
       renderOwned();
       renderCover();
 
-      merchandiseList.replaceChildren(...filteredItems.map(createMerchandiseCard));
+      // a new filter or search starts back on page 1
+      const filterKey = [selectedCategory, selectedSubcategory, selectedAssociation, searchText.trim().toLowerCase()].join("|");
+      if (filterKey !== lastFilterKey) {
+        lastFilterKey = filterKey;
+        currentPage = 1;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
+      currentPage = Math.min(Math.max(1, currentPage), totalPages);
+
+      const pageItems = filteredItems.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+      merchandiseList.replaceChildren(...pageItems.map(createMerchandiseCard));
       merchNote.textContent = filteredItems.length ? "" : "No merchandise matches this selection.";
+      renderPager(totalPages);
     }
+
+    function goToPage(page) {
+      currentPage = page;
+      renderMerchandise();
+      document.querySelector(".album-bar").scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    }
+
+    // Prev  1 ... 4 5 6 ... 12  Next
+    function renderPager(totalPages) {
+      pager.replaceChildren();
+      pager.hidden = totalPages <= 1;
+      if (totalPages <= 1) return;
+
+      const button = (label, page, extra) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "album-chip" + (extra || "");
+        b.textContent = label;
+        if (page === currentPage && !extra) {
+          b.classList.add("active");
+          b.setAttribute("aria-current", "page");
+        }
+        b.addEventListener("click", () => goToPage(page));
+        return b;
+      };
+
+      const prev = button("← Prev", currentPage - 1, " prev");
+      prev.disabled = currentPage === 1;
+      pager.append(prev);
+
+      const pages = new Set([1, totalPages, currentPage - 1, currentPage, currentPage + 1]);
+      let last = 0;
+      [...pages].filter(n => n >= 1 && n <= totalPages).sort((a, b) => a - b).forEach(n => {
+        if (n - last > 1) {
+          const gap = document.createElement("span");
+          gap.className = "gap";
+          gap.textContent = "…";
+          pager.append(gap);
+        }
+        pager.append(button(String(n), n));
+        last = n;
+      });
+
+      const next = button("Next →", currentPage + 1, " next");
+      next.disabled = currentPage === totalPages;
+      pager.append(next);
+    }
+
+    // back to top button: always floating in the bottom right corner
+    const toTop = document.getElementById("to-top");
+    toTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+
 
     function paintButton(button, on, onHTML, offHTML) {
       button.innerHTML = on ? onHTML : offHTML;
