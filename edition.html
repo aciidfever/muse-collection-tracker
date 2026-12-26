@@ -132,6 +132,24 @@
     .ed-panel .copy-number-status.error { color: var(--red-glow); }
     .ed-panel .copy-number-status.success { color: #57c485; }
 
+    /* EDIT PHOTOS: admin only, on a computer */
+    .ed-photo-edit { margin-top: 14px; }
+    .ed-photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0; padding: 0; list-style: none; }
+    .ed-photo-item { position: relative; border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: #0a0a0a; cursor: grab; }
+    .ed-photo-item:hover { border-color: var(--red-glow); }
+    .ed-photo-item.moving { opacity: .35; }
+    .ed-photo-item img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: contain; pointer-events: none; }
+    .ed-photo-item:first-child::before {
+      content: "Cover"; position: absolute; z-index: 1; top: 6px; left: 6px; padding: 3px 8px; border-radius: 999px;
+      background: var(--red-primary); color: #fff; font-size: 11px; font-weight: 700;
+    }
+    .ed-photo-tools { display: grid; grid-template-columns: 1fr 1fr 1fr; border-top: 1px solid var(--border-color); }
+    .ed-photo-tools button { padding: 8px 0; border: 0; background: transparent; color: var(--text-primary); font-size: 16px; line-height: 1; cursor: pointer; }
+    .ed-photo-tools button:hover:not(:disabled) { background: var(--red-primary); }
+    .ed-photo-tools button:focus-visible { outline: 2px solid var(--red-glow); outline-offset: -2px; }
+    .ed-photo-tools button:disabled { opacity: .3; cursor: default; }
+    @media (max-width: 900px) { #ed-photos-area { display: none; } }
+
     /* OWNED BY AND WANTED BY */
     .ed-counts { display: flex; flex-wrap: wrap; gap: 10px; }
     .ed-count {
@@ -443,6 +461,7 @@
               <div class="ed-main" aria-hidden="true">♪</div>
               <p class="ed-caption">No photographs have been added to this edition yet.</p>
             `}
+            <div id="ed-photos-area"></div>
           </section>
 
           <div class="ed-info">
@@ -499,10 +518,12 @@
       renderTracklist();
 
       photos = images.map((image, index) => ({
+        id: image.id,
         src: image.image_path,
         caption: image.caption || "",
         alt: image.caption || `${name}, photo ${index + 1}`
       }));
+      renderPhotoEditor();
 
       if (images.length) {
         showPhoto = index => {
@@ -944,6 +965,149 @@
       ["exclusive", "Exclusive to", "Japan"]
     ];
 
+    /* EDIT PHOTOS (admin only): drag or use the arrows to move them, × to remove one */
+    function renderPhotoEditor() {
+      const area = document.getElementById("ed-photos-area");
+      if (!area || area.querySelector("form")) return;
+
+      area.innerHTML = canEdit && photos.length ? `<button type="button" class="ed-count ed-photo-edit" id="ed-photos-edit">Edit photos</button>` : "";
+      document.getElementById("ed-photos-edit")?.addEventListener("click", editPhotos);
+    }
+
+    function editPhotos() {
+      const area = document.getElementById("ed-photos-area");
+      let list = [...photos];
+      let removed = [];
+      let moving = null;
+
+      area.innerHTML = `
+        <section class="ed-panel">
+          <h2>Edit photos</h2>
+          <p>Drag the photos into the order you want. The first one is the cover.</p>
+          <form id="ed-photos-form">
+            <ul class="ed-photo-grid" id="ed-photo-grid"></ul>
+            <p class="copy-number-status" id="ed-photos-status" role="status"></p>
+            <div class="ed-track-buttons">
+              <button type="button" class="ed-count" id="ed-photos-cancel">Cancel</button>
+              <button type="button" class="ed-count" id="ed-photos-undo" hidden>Undo remove</button>
+              <button type="submit" class="ed-count ed-track-save">Save</button>
+            </div>
+          </form>
+        </section>
+      `;
+
+      const grid = document.getElementById("ed-photo-grid");
+      const status = document.getElementById("ed-photos-status");
+      const undo = document.getElementById("ed-photos-undo");
+      const save = area.querySelector(".ed-track-save");
+
+      const draw = () => {
+        grid.innerHTML = list.map((photo, index) => `
+          <li class="ed-photo-item" draggable="true" data-id="${photo.id}">
+            <img src="${escapeHTML(photo.src)}" alt="${escapeHTML(photo.alt)}">
+            <div class="ed-photo-tools">
+              <button type="button" data-act="left" aria-label="Move photo ${index + 1} earlier" title="Move earlier" ${index ? "" : "disabled"}>←</button>
+              <button type="button" data-act="remove" aria-label="Remove photo ${index + 1}" title="Remove">×</button>
+              <button type="button" data-act="right" aria-label="Move photo ${index + 1} later" title="Move later" ${index < list.length - 1 ? "" : "disabled"}>→</button>
+            </div>
+          </li>
+        `).join("");
+        undo.hidden = !removed.length;
+        status.className = "copy-number-status";
+        status.textContent = removed.length ? `${removed.length} ${removed.length === 1 ? "photo" : "photos"} will be removed when you save.` : "";
+      };
+
+      grid.addEventListener("click", event => {
+        const button = event.target.closest("[data-act]");
+        if (!button || save.disabled) return;
+
+        const id = button.closest("li").dataset.id;
+        const from = list.findIndex(photo => String(photo.id) === id);
+        const act = button.dataset.act;
+        const [photo] = list.splice(from, 1);
+
+        if (act === "remove") removed.push({ photo, from });
+        else list.splice(from + (act === "left" ? -1 : 1), 0, photo);
+
+        draw();
+
+        // keep the keyboard on the photo that moved
+        const item = [...grid.children].find(li => li.dataset.id === id);
+        const next = item && [item.querySelector(`[data-act="${act}"]`), item.querySelector('[data-act="remove"]')].find(el => !el.disabled);
+        (next || undo).focus();
+      });
+
+      undo.addEventListener("click", () => {
+        const { photo, from } = removed.pop();
+        list.splice(Math.min(from, list.length), 0, photo);
+        draw();
+      });
+
+      grid.addEventListener("dragstart", event => {
+        moving = event.target.closest(".ed-photo-item");
+        if (!moving || save.disabled) { event.preventDefault(); moving = null; return; }
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", moving.dataset.id);
+        setTimeout(() => moving?.classList.add("moving"), 0);
+      });
+
+      grid.addEventListener("dragover", event => {
+        if (!moving) return;
+        event.preventDefault();
+
+        const over = event.target.closest(".ed-photo-item");
+        if (!over || over === moving) return;
+
+        // only swap once the mouse is past the middle, so photos don't flicker back and forth
+        const items = [...grid.children];
+        const box = over.getBoundingClientRect();
+        const past = event.clientX > box.left + box.width / 2;
+        const forward = items.indexOf(over) > items.indexOf(moving);
+        const sameRow = over.offsetTop === moving.offsetTop;
+
+        if (forward && (past || !sameRow)) over.after(moving);
+        else if (!forward && (!past || !sameRow)) over.before(moving);
+      });
+
+      grid.addEventListener("drop", event => { if (moving) event.preventDefault(); });
+
+      grid.addEventListener("dragend", () => {
+        if (!moving) return;
+        moving = null;
+        const order = [...grid.children].map(item => item.dataset.id);
+        list.sort((a, b) => order.indexOf(String(a.id)) - order.indexOf(String(b.id)));
+        draw();
+      });
+
+      document.getElementById("ed-photos-cancel").addEventListener("click", () => {
+        area.innerHTML = "";
+        renderPhotoEditor();
+      });
+
+      document.getElementById("ed-photos-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        if (save.disabled) return;
+
+        save.disabled = true;
+        undo.hidden = true;
+        status.className = "copy-number-status";
+        status.textContent = "Saving...";
+
+        try {
+          await saveEdition({ photos: { order: list.map(photo => photo.id), remove: removed.map(({ photo }) => photo.id) } });
+          window.location.reload();
+        } catch (error) {
+          console.error("Photos save error:", error);
+          status.className = "copy-number-status error";
+          status.textContent = error.message;
+          undo.hidden = !removed.length;
+          save.disabled = false;
+        }
+      });
+
+      draw();
+    }
+
     function renderDetailsEditor() {
       const area = document.getElementById("ed-details-area");
       if (!area || area.querySelector("form")) return;
@@ -1220,7 +1384,9 @@
         document.getElementById("ed-tracks-form")?.remove();
         document.getElementById("ed-info-form")?.remove();
         document.getElementById("ed-details-form")?.remove();
+        document.getElementById("ed-photos-form")?.remove();
       }
+      renderPhotoEditor();
       renderDetailsEditor();
       renderInfo();
       renderTracklist();
