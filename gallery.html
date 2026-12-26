@@ -834,6 +834,17 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    // albums whose photos show no caption at all (by collection id)
+    const CAPTIONLESS_COLLECTIONS = [162]; // 2006 > Press Shots
+
+    function captionText(photo) {
+      if (photo.caption) return photo.caption;
+
+      return CAPTIONLESS_COLLECTIONS.includes(Number(photo.collection_id))
+        ? ""
+        : "Muse photograph";
+    }
+
     function createPhotoCard(photo) {
       const card = document.createElement("article");
       card.className = "gallery-photo";
@@ -844,14 +855,20 @@
       image.alt = photo.caption || "Muse photograph";
       image.loading = "lazy";
 
-      const info = document.createElement("div");
-      info.className = "gallery-photo-info";
+      card.appendChild(image);
 
-      const caption = document.createElement("h3");
-      caption.textContent = photo.caption || "Muse photograph";
+      const text = captionText(photo);
 
-      info.appendChild(caption);
-      card.append(image, info);
+      if (text) {
+        const info = document.createElement("div");
+        info.className = "gallery-photo-info";
+
+        const caption = document.createElement("h3");
+        caption.textContent = text;
+
+        info.appendChild(caption);
+        card.appendChild(info);
+      }
 
       card.addEventListener("click", () => openPhoto(photo));
 
@@ -915,7 +932,7 @@
       modalImage.src = photo.image_url;
       modalImage.alt = photo.caption || "Muse photograph";
 
-      modalCaption.textContent = photo.caption || "Muse photograph";
+      modalCaption.textContent = captionText(photo);
       modalDate.textContent = "";
 
       galleryModal.classList.add("open");
