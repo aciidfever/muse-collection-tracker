@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Interview | Muse Archive</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <script
+    defer
+    crossorigin="anonymous"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+    type="text/javascript">
+  </script>
+
+  <script
+    defer
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+    type="text/javascript">
+  </script>
+
+  <style>
+    .construction { display: none; }
+    .construction h2 { font-family: "Playfair Display", serif; color: var(--text-primary); }
+    body.under-construction main { display: none; }
+    body.under-construction .construction { display: block; text-align: center; padding: 70px 20px; color: var(--text-secondary); }
+    body:not(.is-admin) .admin-only { display: none; }
+    footer .footer-credit a { color: var(--red-glow); text-decoration: none; font-weight: 600; }
+    footer .footer-credit a:hover { text-decoration: underline; }
+
+    .page { max-width: 1040px; margin: auto; padding: 40px 24px 70px; }
+    .back-link {
+      display: inline-block; color: var(--text-primary); text-decoration: none; border: 1px solid var(--red-primary);
+      border-radius: 25px; padding: 10px 16px; font-size: 13px; white-space: nowrap; transition: background .2s;
+    }
+    .back-link:hover { background: var(--red-primary); }
+
+    .player { aspect-ratio: 16 / 9; margin: 24px 0 26px; border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden; background: #000; }
+    .player iframe, .player video { display: block; width: 100%; height: 100%; border: 0; }
+    .page h1 { font-family: "Playfair Display", serif; font-size: clamp(25px, 4vw, 38px); line-height: 1.2; overflow-wrap: anywhere; }
+    .source { margin-top: 8px; color: var(--text-secondary); font-size: 14px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .chips a { padding: 8px 15px; border: 1px solid #333; border-radius: 999px; font-size: 13px; transition: border-color .2s; }
+    .chips a:hover { border-color: var(--red-glow); }
+    .description { max-width: 75ch; margin-top: 18px; color: var(--text-secondary); font-size: 15px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .links { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 18px; font-size: 13px; }
+    .links a, .links button { padding: 0; border: 0; background: none; color: var(--red-glow); font: inherit; text-decoration: underline; cursor: pointer; }
+    .page-message { padding: 60px 0; color: var(--text-secondary); text-align: center; }
+    [hidden] { display: none !important; }
+
+    /* COMMENTS: same as the profile page comment section */
+    .comments-section { margin-top: 45px; padding: 28px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; }
+    .comment-form {
+      margin-bottom: 25px;
+    }
+
+    .comment-form textarea {
+      width: 100%;
+      min-height: 100px;
+      box-sizing: border-box;
+      padding: 13px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font: inherit;
+      resize: vertical;
+      background: #fff;
+    }
+
+    .comment-form textarea:focus {
+      outline: none;
+      border-color: #873b49;
+    }
+
+    .comment-form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .comment-character-count {
+      color: #888;
+      font-size: 12px;
+    }
+
+    .comment-submit-button {
+      background: #873b49;
+      color: white;
+      border: none;
+      border-radius: 7px;
+      padding: 11px 19px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .comment-submit-button:hover {
+      background: #a51d29;
+    }
+
+    .comment-submit-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .comment-sign-in {
+      background: #f7f5f1;
+      padding: 16px;
+      border-radius: 8px;
+      color: #666;
+      margin-bottom: 22px;
+    }
+
+    .comment-sign-in a {
+      color: #873b49;
+      font-weight: 600;
+    }
+
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .comment-card {
+      display: flex;
+      gap: 13px;
+      padding: 16px;
+      background: #f7f5f1;
+      border-radius: 9px;
+    }
+
+    .comment-avatar {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: white;
+      flex-shrink: 0;
+    }
+
+    .comment-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .comment-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .comment-author {
+      color: #873b49;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .comment-author:hover {
+      text-decoration: underline;
+    }
+
+    .comment-date {
+      color: #999;
+      font-size: 12px;
+    }
+
+    .comment-text {
+      color: #555;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .comment-delete-button {
+      margin-top: 10px;
+      padding: 5px 10px;
+      background: white;
+      color: #873b49;
+      border: 1px solid #d9c5c8;
+      border-radius: 5px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .comment-delete-button:hover {
+      background: #f2e8e9;
+    }
+
+    .comments-empty {
+      color: #888;
+      padding: 15px 0;
+    }
+
+    .comments-message {
+      font-size: 13px;
+      color: #873b49;
+      margin-top: 10px;
+    }
+
+    .comment-form textarea { background: var(--bg-secondary); color: var(--text-primary); border-color: var(--border-color); }
+    .comment-form textarea:focus { border-color: var(--red-primary); }
+    .comment-character-count, .comment-date, .comments-empty { color: var(--text-secondary); }
+    .comment-submit-button { background: var(--red-primary); }
+    .comment-submit-button:hover { background: var(--red-glow); }
+    .comment-sign-in { background: var(--bg-secondary); color: var(--text-secondary); }
+    .comment-sign-in a, .comment-author, .comments-message { color: var(--red-glow); }
+    .comment-card { background: var(--bg-secondary); border: 1px solid var(--border-color); }
+    .comment-avatar { background: var(--bg-card); }
+    .comment-text { color: var(--text-primary); }
+    .comment-delete-button { background: transparent; color: var(--text-primary); border-color: var(--border-color); }
+    .comment-delete-button:hover { background: var(--bg-card); border-color: var(--red-primary); }
+
+    .comments-message:not(:empty) { margin-bottom: 14px; }
+    @media (max-width: 600px) {
+      .page { padding: 26px 16px 45px; }
+      .comments-section { padding: 20px 16px; }
+      .comment-card { padding: 12px; }
+      .comment-form textarea { font-size: 16px; }
+    }
+  </style>
+  <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#050505">
+  <link rel="apple-touch-icon" href="/images/app/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Muse Archive">
+  <script src="/push.js?v=6" defer></script>
+</head>
+
+<body class="under-construction">
+
+  <!-- NAVIGATION -->
+
+  <header class="site-header">
+    <nav class="navbar">
+
+      <a href="index.html" class="logo">
+        <img src="images/muse-archive-logo.png" alt="Muse Archive" class="nav-logo">
+      </a>
+
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="singles-eps.html">Collections</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+
+      <div class="nav-account">
+        <button type="button" class="login-button">Log in</button>
+        <button type="button" class="signup-button">Create account</button>
+      </div>
+
+    </nav>
+  </header>
+
+  <section class="construction">
+    <h2>Under construction</h2>
+    <p>The interviews page is being worked on and will be back soon. Check back later!</p>
+  </section>
+
+  <main class="page">
+    <a class="back-link" id="back" href="interviews.html">← Back to Interviews</a>
+    <p class="page-message" id="message">Loading interview...</p>
+
+    <article id="interview" hidden>
+      <div class="player" id="player"></div>
+      <h1 id="title"></h1>
+      <p class="source" id="source"></p>
+      <div class="chips" id="chips"></div>
+      <p class="description" id="description"></p>
+      <div class="links">
+        <a id="original" target="_blank" rel="noopener noreferrer"></a>
+        <a class="admin-only" id="edit">Edit interview</a>
+        <button type="button" class="admin-only" id="remove">Delete interview</button>
+      </div>
+
+      <section class="comments-section" aria-label="Comments">
+        <div id="commentFormArea"></div>
+        <div id="commentsMessage" class="comments-message" role="status"></div>
+        <div id="commentsList" class="comment-list"><p class="comments-empty">Loading comments...</p></div>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <div class="logo">
+      MUSE<span>ARCHIVE</span>
+    </div>
+
+    <p class="footer-credit">A fan-made project created by <a href="user.html?username=dominichoward">acidfever</a></p>
+
+    <p class="copyright">
+      © 2026 Muse Archive
+    </p>
+  </footer>
+
+  <script src="/interviews.js?v=1"></script>
+  <script>
+    const id = new URLSearchParams(location.search).get("id") || "";
+    try {
+      const back = sessionStorage.getItem("interviewsBack");
+      if (/^\/interviews(\.html)?(\?|$)/.test(back || "")) $("back").href = back;
+    } catch (error) {}
+
+    function player(item) {
+      if (item.video_type === "file") return `<video controls playsinline preload="metadata" src="${escapeHTML(item.video_ref)}"></video>`;
+      const [ref, code] = item.video_ref.split("/");
+      const src = item.video_type === "vimeo"
+        ? `https://player.vimeo.com/video/${ref}${code ? "?h=" + code : ""}`
+        : `https://www.youtube-nocookie.com/embed/${ref}?rel=0`;
+      return `<iframe src="${escapeHTML(src)}" title="${escapeHTML(item.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+    }
+
+    async function loadInterview() {
+      try {
+        const response = await fetch(`/api/interviews?id=${encodeURIComponent(id)}`);
+        if (response.status === 404) { $("message").textContent = "This interview could not be found."; return; }
+        if (!response.ok) throw new Error("Interview request failed.");
+        const { interview: item } = await response.json();
+
+        document.title = `${item.title} | Muse Archive`;
+        $("title").textContent = item.title;
+        $("source").textContent = item.source || "";
+        $("description").textContent = item.description || "";
+        $("description").hidden = !item.description;
+
+        // each chip opens the list with that year, album or member picked
+        const chip = (kind, value) => `<a href="interviews.html?${kind}=${encodeURIComponent(value)}">${escapeHTML(value)}</a>`;
+        $("chips").innerHTML = [chip("year", item.year), item.album ? chip("album", item.album) : "", ...item.members.map(name => chip("member", name))].join("");
+
+        $("original").href = item.video_url;
+        $("original").textContent = { youtube: "Watch on YouTube", vimeo: "Watch on Vimeo" }[item.video_type] || "Open video file";
+        $("edit").href = `interviews.html?edit=${item.id}`;
+
+        // the video only loads for people who can see the page
+        const showPlayer = () => {
+          if (document.body.classList.contains("under-construction") || $("player").firstChild) return;
+          $("player").innerHTML = player(item);
+        };
+        new MutationObserver(showPlayer).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+        showPlayer();
+
+        $("message").hidden = true;
+        $("interview").hidden = false;
+        startComments();
+      } catch (error) {
+        console.error("Interview error:", error);
+        $("message").textContent = "Something went wrong while loading this interview. Please refresh the page.";
+      }
+    }
+
+    $("remove").addEventListener("click", async () => {
+      if (!confirm("Delete this interview and all of its comments?")) return;
+      try {
+        await api(`/api/interviews?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+        location.href = "interviews.html";
+      } catch (error) { say(error.message); }
+    });
+
+    // COMMENTS
+
+    const say = text => { $("commentsMessage").textContent = text; };
+
+    function commentDate(value) {
+      const date = new Date(String(value || "").replace(" ", "T") + "Z");
+      return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString();
+    }
+
+    function commentCard(comment) {
+      const name = escapeHTML(comment.display_name || comment.username || "Member");
+      const avatar = /^https?:\/\//i.test(comment.avatar_url || "") ? comment.avatar_url : "https://placehold.co/45x45?text=M";
+      return `
+        <article class="comment-card">
+          <img class="comment-avatar" ${comment.username ? `data-frame-user="${escapeHTML(comment.username)}"` : ""} src="${escapeHTML(avatar)}" alt="">
+          <div class="comment-main">
+            <div class="comment-header">
+              ${comment.username ? `<a class="comment-author" href="user.html?username=${encodeURIComponent(comment.username)}">${name}</a>` : `<span class="comment-author">${name}</span>`}
+              <span class="comment-date">${escapeHTML(commentDate(comment.created_at))}</span>
+            </div>
+            <div class="comment-text">${escapeHTML(comment.content)}</div>
+            ${comment.can_delete ? `<button class="comment-delete-button" data-comment-id="${Number(comment.id)}" type="button">Delete comment</button>` : ""}
+          </div>
+        </article>`;
+    }
+
+    async function loadComments() {
+      try {
+        const { comments } = await api(`/api/interview-comments?interview_id=${encodeURIComponent(id)}`);
+        $("commentsList").innerHTML = comments.map(commentCard).join("") || '<p class="comments-empty">No comments yet. Be the first to leave one!</p>';
+      } catch (error) {
+        $("commentsList").innerHTML = `<p class="comments-empty">${escapeHTML(error.message)}</p>`;
+      }
+    }
+
+    function drawForm(clerk) {
+      const area = $("commentFormArea");
+      if (!clerk) { area.innerHTML = '<div class="comment-sign-in">Sign-in is currently unavailable.</div>'; return; }
+      if (!clerk.user) {
+        area.innerHTML = '<div class="comment-sign-in">Please <a href="#">sign in</a> to leave a comment.</div>';
+        area.querySelector("a").addEventListener("click", event => { event.preventDefault(); clerk.openSignIn(); });
+        return;
+      }
+      area.innerHTML = `
+        <form class="comment-form">
+          <textarea maxlength="500" placeholder="Leave a comment..." aria-label="Leave a comment" required></textarea>
+          <div class="comment-form-footer">
+            <span class="comment-character-count">0 / 500</span>
+            <button class="comment-submit-button" type="submit">Post Comment</button>
+          </div>
+        </form>`;
+      const form = area.querySelector("form");
+      const input = form.querySelector("textarea");
+      const count = form.querySelector(".comment-character-count");
+      const button = form.querySelector("button");
+      input.addEventListener("input", () => { count.textContent = `${input.value.length} / 500`; });
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const content = input.value.trim();
+        if (!content) return;
+        button.disabled = true;
+        say("Posting comment...");
+        try {
+          await api("/api/interview-comments", { method: "POST", body: JSON.stringify({ interview_id: id, content }) });
+          input.value = "";
+          count.textContent = "0 / 500";
+          say("Comment posted!");
+          await loadComments();
+        } catch (error) { say(error.message); }
+        button.disabled = false;
+      });
+    }
+
+    $("commentsList").addEventListener("click", async event => {
+      const button = event.target.closest(".comment-delete-button");
+      if (!button || !confirm("Are you sure you want to delete this comment?")) return;
+      button.disabled = true;
+      try {
+        await api(`/api/interview-comments?id=${button.dataset.commentId}`, { method: "DELETE" });
+        say("Comment deleted.");
+        await loadComments();
+      } catch (error) { say(error.message); button.disabled = false; }
+    });
+
+    async function startComments() {
+      const clerk = await clerkReady;
+      // only redraw when someone signs in or out, so a half-typed comment is never lost
+      let drawnFor;
+      const refresh = () => {
+        const user = clerk?.user?.id || null;
+        if (user === drawnFor) return;
+        drawnFor = user;
+        drawForm(clerk);
+        loadComments();
+      };
+      refresh();
+      clerk?.addListener(refresh);
+    }
+
+    loadInterview();
+  </script>
+  <script src="/frames.js" defer></script>
+</body>
+</html>
