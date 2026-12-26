@@ -5,6 +5,8 @@ const INTERVIEWS_CONSTRUCTION_MODE = true;
 
 const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
 const ALLOWED_USERNAMES = ["domhoward", "matthewbellamy", "chriswolstenholme"];
+/* Members who can see the interview pages early. Checked against both their login name and their profile name (all lowercase). */
+const INTERVIEW_GUESTS = ["nightshiftsuperstar"];
 
 /* These names must match the lists in functions/lib/interviews.js */
 const INTERVIEW_MEMBERS = ["Matt Bellamy", "Dom Howard", "Chris Wolstenholme"];
@@ -75,7 +77,7 @@ clerkReady.then(clerk => {
     if (id === shownFor) return;
     shownFor = id;
 
-    const allowed = user && (isSiteAdmin(clerk) || ALLOWED_USERNAMES.includes(String(user.username || "").toLowerCase()));
+    const allowed = user && (isSiteAdmin(clerk) || [...ALLOWED_USERNAMES, ...INTERVIEW_GUESTS].includes(String(user.username || "").toLowerCase()));
     document.body.classList.toggle("under-construction", INTERVIEWS_CONSTRUCTION_MODE && !allowed);
     document.body.classList.toggle("is-admin", isSiteAdmin(clerk));
 
@@ -86,6 +88,7 @@ clerkReady.then(clerk => {
     let profile = {};
     try { const data = await api("/api/profile"); profile = data.profile || data; } catch (error) { console.error("Profile error:", error); }
     if (shownFor !== id) return;
+    if (INTERVIEW_GUESTS.includes(String(profile.username || "").toLowerCase())) document.body.classList.remove("under-construction");
 
     const username = profile.username || user.username || "";
     const link = document.createElement("a");
