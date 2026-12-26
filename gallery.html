@@ -841,7 +841,12 @@
     ];
 
     function captionText(photo) {
-      if (photo.caption) return photo.caption;
+      const text = String(photo.caption || "");
+
+      if (text.trim()) return text.trim();
+
+      // a caption saved as a single space means "show no caption" (can be set with SQL)
+      if (text) return "";
 
       return CAPTIONLESS_COLLECTIONS.includes(Number(photo.collection_id))
         ? ""
@@ -855,7 +860,7 @@
 
       const image = document.createElement("img");
       image.src = photo.image_url;
-      image.alt = photo.caption || "Muse photograph";
+      image.alt = captionText(photo) || "Muse photograph";
       image.loading = "lazy";
 
       card.appendChild(image);
@@ -933,7 +938,7 @@
 
     function openPhoto(photo) {
       modalImage.src = photo.image_url;
-      modalImage.alt = photo.caption || "Muse photograph";
+      modalImage.alt = captionText(photo) || "Muse photograph";
 
       modalCaption.textContent = captionText(photo);
       modalDate.textContent = "";
