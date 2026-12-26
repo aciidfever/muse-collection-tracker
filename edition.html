@@ -220,6 +220,7 @@
       .ed-counts .ed-count { flex: 1 1 0; min-width: 0; padding: 9px 8px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     }
     @media (max-width: 420px) { .ed-count .m { display: none; } }
+    .ed-counts { justify-content: center; }
   </style>
   <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -696,7 +697,7 @@
     let community = null;
     let openMembers = null;
 
-    const memberCount = count => `${count}<span class="m"> ${count === 1 ? "member" : "members"}</span>`;
+    const memberCount = count => String(count);
 
     async function loadCommunity() {
       const owners = document.getElementById("ed-owners");
