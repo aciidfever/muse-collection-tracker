@@ -28,6 +28,18 @@ function thumbnail(item) {
   return "";
 }
 
+/* Vimeo has no fixed picture address, so ask Vimeo for it (once per video) */
+const vimeoPictures = new Map();
+function vimeoThumbnail(url) {
+  if (!vimeoPictures.has(url)) {
+    vimeoPictures.set(url, fetch(`https://vimeo.com/api/oembed.json?width=640&url=${encodeURIComponent(url)}`)
+      .then(response => response.ok ? response.json() : {})
+      .then(data => /^https:\/\//.test(data.thumbnail_url || "") ? data.thumbnail_url : "")
+      .catch(() => ""));
+  }
+  return vimeoPictures.get(url);
+}
+
 const $ = id => document.getElementById(id);
 
 function escapeHTML(value) {

@@ -213,7 +213,7 @@
     </p>
   </footer>
 
-  <script src="/interviews.js?v=3"></script>
+  <script src="/interviews.js?v=4"></script>
   <script>
     const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>';
     const params = new URLSearchParams(location.search);
@@ -232,11 +232,18 @@
         ? `<img src="${escapeHTML(picture)}" alt="" loading="lazy" onerror="this.remove()">` : "";
       return `
         <a class="card" href="interview.html?id=${item.id}">
-          <span class="thumb">${thumb}${PLAY}</span>
+          <span class="thumb"${item.video_type === "vimeo" ? ` data-vimeo="${escapeHTML(item.video_url)}"` : ""}>${thumb}${PLAY}</span>
           <span class="tag">${escapeHTML([item.year, item.album].filter(Boolean).join(" · "))}</span>
           <h2>${escapeHTML(item.title)}</h2>
           <p>${escapeHTML([membersLabel(item.members), item.source].filter(Boolean).join(" · "))}</p>
         </a>`;
+    }
+
+    function loadVimeoPictures() {
+      $("grid").querySelectorAll("[data-vimeo]").forEach(async box => {
+        const picture = await vimeoThumbnail(box.dataset.vimeo);
+        if (picture) box.insertAdjacentHTML("afterbegin", `<img src="${escapeHTML(picture)}" alt="" onerror="this.remove()">`);
+      });
     }
 
     function render() {
@@ -251,6 +258,7 @@
       const totalPages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
       currentPage = Math.min(Math.max(1, currentPage), totalPages);
       $("grid").innerHTML = shown.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE).map(card).join("");
+      loadVimeoPictures();
       drawPager(totalPages);
       if (loaded) $("note").textContent = shown.length ? "" : interviews.length ? "No interviews match. Try a different year, album or member." : "No interviews have been added yet.";
       drawFilters();
