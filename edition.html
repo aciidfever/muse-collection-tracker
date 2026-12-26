@@ -213,6 +213,13 @@
       .ed-fact { padding: 12px; }
       .ed-fact dd { font-size: 14px; }
     }
+    /* phones: owned by and wanted by stay on one row */
+    @media (max-width: 600px) {
+      .ed-community { padding: 16px 12px; }
+      .ed-counts { flex-wrap: nowrap; gap: 8px; }
+      .ed-counts .ed-count { flex: 1 1 0; min-width: 0; padding: 9px 8px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    }
+    @media (max-width: 420px) { .ed-count .m { display: none; } }
   </style>
   <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -689,7 +696,7 @@
     let community = null;
     let openMembers = null;
 
-    const memberCount = count => `${count} ${count === 1 ? "member" : "members"}`;
+    const memberCount = count => `${count}<span class="m"> ${count === 1 ? "member" : "members"}</span>`;
 
     async function loadCommunity() {
       const owners = document.getElementById("ed-owners");
@@ -701,8 +708,8 @@
         if (!response.ok) throw new Error(result.error || "Could not load community.");
 
         community = result;
-        owners.textContent = `Owned by ${memberCount(result.owner_count)}`;
-        wanters.textContent = `Wanted by ${memberCount(result.wantlist_count)}`;
+        owners.innerHTML = `Owned by ${memberCount(result.owner_count)}`;
+        wanters.innerHTML = `Wanted by ${memberCount(result.wantlist_count)}`;
         renderMembers();
       } catch (error) {
         console.error("Edition community error:", error);

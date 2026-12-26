@@ -234,6 +234,13 @@
     .ed-sub:empty { display: none; }
     @media (max-width: 600px) { .ed-line { grid-template-columns: 1fr; gap: 4px; } }
     .ed-panel select { width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 10px; background: #0d0d0d; color: var(--text-primary); font: inherit; }
+    /* phones: owned by and wanted by stay on one row */
+    @media (max-width: 600px) {
+      .ed-community { padding: 16px 12px; }
+      .ed-counts { flex-wrap: nowrap; gap: 8px; }
+      .ed-counts .ed-count { flex: 1 1 0; min-width: 0; padding: 9px 8px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    }
+    @media (max-width: 420px) { .ed-count .m { display: none; } }
   </style>
   <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -611,7 +618,7 @@
     /* OWNED BY AND WANTED BY */
     let community = null;
     let openMembers = null;
-    const memberCount = count => `${count} ${count === 1 ? "member" : "members"}`;
+    const memberCount = count => `${count}<span class="m"> ${count === 1 ? "member" : "members"}</span>`;
 
     async function loadCommunity() {
       try {
@@ -619,8 +626,8 @@
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Could not load community.");
         community = result;
-        document.getElementById("ed-owners").textContent = `Owned by ${memberCount(result.owner_count || 0)}`;
-        document.getElementById("ed-wanters").textContent = `Wanted by ${memberCount(result.wantlist_count || 0)}`;
+        document.getElementById("ed-owners").innerHTML = `Owned by ${memberCount(result.owner_count || 0)}`;
+        document.getElementById("ed-wanters").innerHTML = `Wanted by ${memberCount(result.wantlist_count || 0)}`;
         if (openMembers) drawMembers();
       } catch (error) {
         console.error("Community error:", error);
