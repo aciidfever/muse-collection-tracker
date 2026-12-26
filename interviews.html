@@ -89,6 +89,14 @@
     .tag { align-self: flex-start; margin-bottom: 10px; padding: 5px 10px; border: 1px solid rgba(227, 59, 72, .5); border-radius: 999px; color: var(--red-glow); font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
     .card h2 { margin-bottom: 6px; font: 600 16px/1.35 "DM Sans", sans-serif; overflow-wrap: anywhere; }
     .card p { color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
+    /* page numbers: same as the merchandise page */
+    .pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 30px; }
+    .pager[hidden] { display: none; }
+    .pager .album-chip { min-width: 42px; padding: 9px 14px; }
+    .pager .album-chip:disabled { opacity: .4; cursor: default; }
+    .pager .album-chip:disabled:hover { border-color: #333; }
+    .pager .album-chip[aria-current] { background: var(--red-primary); border-color: var(--red-glow); color: #fff; }
+    .pager .gap { padding: 0 4px; color: var(--text-secondary); }
     /* add / edit form (only the site owner sees it) */
     .editor { margin-bottom: 26px; padding: 18px 20px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-card); }
     .editor summary { cursor: pointer; font-weight: 600; font-size: 15px; }
@@ -190,6 +198,7 @@
 
     <p class="note" id="note" aria-live="polite">Loading interviews...</p>
     <div class="grid" id="grid"></div>
+    <nav class="pager" id="pager" aria-label="Pages" hidden></nav>
   </main>
 
   <footer>
@@ -211,6 +220,10 @@
     const picked = { member: params.get("member") || "", year: params.get("year") || "", album: params.get("album") || "" };
     let interviews = [];
     let loaded = false;
+
+    // how many interviews show on one page before they go to the next page
+    const PAGE_SIZE = 24;
+    let currentPage = Math.floor(Number(params.get("page"))) || 1;
     $("find").value = params.get("q") || "";
 
     function card(item) {
@@ -234,16 +247,49 @@
           && (!picked.album || item.album === picked.album)
           && words.every(word => text.includes(word));
       });
-      $("grid").innerHTML = shown.map(card).join("");
+      const totalPages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+      currentPage = Math.min(Math.max(1, currentPage), totalPages);
+      $("grid").innerHTML = shown.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE).map(card).join("");
+      drawPager(totalPages);
       if (loaded) $("note").textContent = shown.length ? "" : interviews.length ? "No interviews match. Try a different year, album or member." : "No interviews have been added yet.";
       drawFilters();
 
-      // keep the filters in the address, so Back returns to the same list
-      const query = new URLSearchParams(Object.entries({ ...picked, q: $("find").value.trim() }).filter(([, value]) => value)).toString();
+      // keep the filters and page in the address, so Back returns to the same spot
+      const query = new URLSearchParams(Object.entries({ ...picked, q: $("find").value.trim(), page: currentPage > 1 ? currentPage : "" }).filter(([, value]) => value)).toString();
       const address = location.pathname + (query ? "?" + query : "");
       history.replaceState(null, "", address);
       try { sessionStorage.setItem("interviewsBack", address); } catch (error) {}
     }
+
+    // a new filter or search starts back on page 1
+    function filterChanged() {
+      currentPage = 1;
+      render();
+    }
+
+    // Prev  1 ... 4 5 6 ... 12  Next
+    function drawPager(totalPages) {
+      $("pager").hidden = totalPages <= 1;
+      const button = (label, page, off) => `<button type="button" class="album-chip" data-page="${page}"${off ? " disabled" : ""}${label === page ? ` aria-label="Page ${page}"` : ""}${label === currentPage ? ' aria-current="page"' : ""}>${label}</button>`;
+      let last = 0;
+      const numbers = [...new Set([1, currentPage - 1, currentPage, currentPage + 1, totalPages])]
+        .filter(n => n >= 1 && n <= totalPages)
+        .map(n => {
+          const gap = n - last > 1 ? '<span class="gap">…</span>' : "";
+          last = n;
+          return gap + button(n, n);
+        });
+      $("pager").innerHTML = button("← Prev", currentPage - 1, currentPage === 1) + numbers.join("") + button("Next →", currentPage + 1, currentPage === totalPages);
+    }
+
+    $("pager").addEventListener("click", event => {
+      const button = event.target.closest("[data-page]");
+      if (!button) return;
+      currentPage = Number(button.dataset.page);
+      render();
+      $("pager").querySelector("[aria-current]")?.focus({ preventScroll: true });
+      document.querySelector(".album-bar").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
 
     function drawFilters() {
       $("member-chips").innerHTML = ["", ...INTERVIEW_MEMBERS].map(name =>
@@ -271,7 +317,7 @@
       const chip = event.target.closest("[data-member]");
       if (!chip) return;
       picked.member = chip.dataset.member;
-      render();
+      filterChanged();
       $("member-chips").querySelector('[aria-pressed="true"]')?.focus();
     });
     document.addEventListener("click", event => {
@@ -281,12 +327,12 @@
       menus.forEach(other => openMenu(other, other === menu && !wasOpen));
       if (option) {
         picked[menu.id.replace("-menu", "")] = option.dataset.value;
-        render();
+        filterChanged();
         menu.querySelector(".region-button").focus();
       }
     });
     document.addEventListener("keydown", event => { if (event.key === "Escape") menus.forEach(menu => openMenu(menu, false)); });
-    $("find").addEventListener("input", render);
+    $("find").addEventListener("input", filterChanged);
 
     async function load() {
       try {
