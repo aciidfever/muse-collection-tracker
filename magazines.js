@@ -121,7 +121,7 @@ const MAGAZINES = [
   ["Kerrang!", "2006-11-22", "The world according to Matt Bellamy", B, { members: MATT, folder: "Kerrang 22 November 2006", pages: ["page-1.jpg"] }],
   ["NME", "2006-11-25", "Supermassive freak show!", B, { front: true, folder: "NME 25 November 2006", cover: "cover.jpg", pages: ["page-1.jpg"], id: "nme-2006-11-25" }],
   ["Alternative Press", "2006-12", "Musician of the Month", B],
-  ["Kerrang!", "2006-12-13", "My Album of 2006", B, { members: MATT, folder: "Kerrang 13 December 2006", pages: ["page-1.jpg"] }],
+  ["Kerrang!", "2006-12-16", "2006 in review: Knights of Cydonia, and Matt's album of 2006", B, { issue: "1138", pageNumbers: "45", front: false, id: "kerrang-2006-12-13-my-album-of-2006", folder: "Kerrang 13 December 2006", cover: "cover.jpg", pages: ["page-2.jpg", "page-1.jpg"] }],
   ["Kerrang!", "2006-12-23", "He can't wait to wear his Santa outfit", B, { members: MATT, folder: "Kerrang 23 December 2006", pages: ["page-1.jpg"] }],
   ["Blunt Magazine", "2007-01", "", B],
   ["Kerrang!", "2007-01-11", "Random Question Generator", B, { members: MATT, folder: "Kerrang 11 January 2007", pages: ["page-1.jpg"] }],
@@ -169,7 +169,7 @@ const MAGAZINES = [
   ["Q", "2012-10", "Q&A: Matt Bellamy on The 2nd Law", L, { members: MATT, folder: "Q October 2012", cover: "cover.jpg", issue: "315", pages: ["page-1.jpg", "page-2.jpg"], writer: "Andrew Perry" }],
   ["NME", "2012-10-20", "It began as a sketch on a napkin...", L, { front: true, members: MAGAZINE_MEMBERS, folder: "NME 20 October 2012", cover: "cover.jpg", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg", "page-5.jpg", "page-6.jpg"] }],
 
-  ["Q", "2015-07", "The Force Awakens", D, { folder: "Q July 2015", cover: "cover.jpg" }],
+  ["Q", "2015-07", "The Force Awakens", D, { issue: "348", folder: "Q July 2015", cover: "cover.jpg" }],
   ["Q", "2017-01", "Matt Bellamy: Muse's 2016", D, { members: MATT, pageNumbers: "58", folder: "Q January 2017", cover: "cover.jpg", pages: ["page-1.jpg"] }],
 
   // added from the scans folder; the list is put in date order below
@@ -298,7 +298,15 @@ const MAGAZINES = [
   ["DRUM!", "2013-03", "Dominic Howard bridges the acoustic-electric divide", L, { members: DOM, issue: "201", folder: "DRUM March 2013", cover: "cover.jpg" }],
   ["Classic Rock", "2015-07", "Muse feature", D, { issue: "211", front: false, folder: "Classic Rock July 2015", cover: "cover.jpg" }],
   ["Q", "2018-11", "We are living in a simulation!", "Simulation Theory", { front: false, folder: "Q November 2018", cover: "cover.jpg" }],
-  ["Total Guitar", "2022-09", "It's a new dimension for this band", "Will of the People", { members: MATT, issue: "362", folder: "Total Guitar September 2022", cover: "cover.jpg" }]
+  ["Total Guitar", "2022-09", "It's a new dimension for this band", "Will of the People", { members: MATT, issue: "362", folder: "Total Guitar September 2022", cover: "cover.jpg" }],
+  ["NME", "2007-06-23", "Muse at Wembley: live review and free posters", B, { pageNumbers: "8", front: false, folder: "NME 23 June 2007", cover: "cover.jpg", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg"] }],
+  ["NME", "2008-02-02", "Muse feature", B, { front: false, folder: "NME 2 February 2008", cover: "cover.jpg" }],
+  ["NME", "2008-11-01", "How to destroy 140 guitars on one tour", B, { front: false, folder: "NME 1 November 2008", cover: "cover.jpg" }],
+  ["NME", "2009-01-03", "Photo yearbook 2008", B, { front: false, folder: "NME 3 January 2009", cover: "cover.jpg" }],
+  ["NME", "2009-09-26", "Autumn tour special", R, { front: false, folder: "NME 26 September 2009", cover: "cover.jpg" }],
+  ["Q", "2009-12", "The Q Awards 2009: Best Act in the World Today", R, { issue: "281", front: false, folder: "Q December 2009", cover: "cover.jpg" }],
+  ["Q", "2014-01", "Muse's voyage extraordinaire", L, { issue: "330", pageNumbers: "28", front: false, folder: "Q January 2014", cover: "cover.jpg", pages: ["page-1.jpg", "page-2.jpg"] }],
+  ["Q", "2015-05", "Muse come back harder!", D, { issue: "346", front: false, folder: "Q May 2015", cover: "cover.jpg" }]
 ].map(([magazine, date, title, album, extra = {}]) => {
   const picture = file => MAGAZINE_FOLDER + extra.folder + "/" + file;
   const cover = extra.cover ? picture(extra.cover) : "";
