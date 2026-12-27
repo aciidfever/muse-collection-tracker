@@ -7,7 +7,7 @@
   <title>Library | Muse Archive</title>
 
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="library.css?v=7">
+  <link rel="stylesheet" href="library.css?v=8">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -89,7 +89,7 @@
 
   <script src="/library-construction.js?v=1"></script>
   <script src="/library.js?v=3"></script>
-  <script src="/magazines.js?v=9"></script>
+  <script src="/magazines.js?v=10"></script>
   <script>
     function itemCard(item) {
       const image = item.images?.[0]?.image_path;
@@ -112,6 +112,7 @@
 
     async function loadLibrary() {
       let library = [], failed = false;
+      const edits = loadMagazineEdits();
       try {
         const response = await fetch("/api/library");
         if (!response.ok) throw new Error("Unable to load library.");
@@ -120,6 +121,7 @@
         console.error("Library error:", error);
         failed = true;
       }
+      await edits;
       const from = category => library.filter(item => item.category === category);
       const plain = name => section(name, items(from(name).length), from(name).map(itemCard));
 

@@ -7,7 +7,7 @@
   <title>Magazine | Muse Archive</title>
 
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="library.css?v=7">
+  <link rel="stylesheet" href="library.css?v=8">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -96,7 +96,7 @@
 
   <script src="/library-construction.js?v=1"></script>
   <script src="/library.js?v=3"></script>
-  <script src="/magazines.js?v=9"></script>
+  <script src="/magazines.js?v=10"></script>
   <script>
     try {
       const back = sessionStorage.getItem("magazinesBack");
@@ -131,7 +131,7 @@
       image.closest("button").addEventListener("click", () => enlarged.showModal());
       enlarged.addEventListener("click", () => enlarged.close());
       document.addEventListener("keydown", event => {
-        if (event.target.matches("textarea, input")) return;
+        if (event.target.matches("textarea, input, select")) return;
         if (event.key === "ArrowLeft") show(index - 1);
         if (event.key === "ArrowRight") show(index + 1);
       });
@@ -147,6 +147,93 @@
       });
       show(0);
     }
+
+    // DETAILS: the title, date and text at the top. An admin also gets a button to change them
+    const details = (() => {
+      const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      let edits = {}, canEdit = false, editing = false;
+
+      function draw() {
+        const now = magazineDetails(item);
+        document.title = `${item.magazine}, ${item.when} | Muse Archive`;
+        if (!editing) {
+          $("details").innerHTML = `
+            <h1>${escapeHTML(item.magazine)}</h1>
+            <p class="issue">${escapeHTML(magazineIssue(item))}</p>
+            ${item.title ? `<p class="lead">${escapeHTML(item.title)}</p>` : ""}
+            ${now.facts ? `<p class="facts">${escapeHTML(now.facts)}</p>` : ""}
+            <div class="detail-links">
+              ${item.read ? `<a class="read-link" href="${escapeHTML(item.read)}" target="_blank" rel="noopener">Read the Muse article at World Radio History &#8599;</a>` : ""}
+              ${canEdit ? '<button type="button" class="read-link" id="editDetails">Edit details</button>' : ""}
+            </div>`;
+          $("editDetails")?.addEventListener("click", () => { editing = true; draw(); $("details").querySelector("input").focus(); });
+          return;
+        }
+        const [year, month = "", day = ""] = item.date.split("-");
+        $("details").innerHTML = `
+          <form class="details-form">
+            <label>Title<input name="magazine" maxlength="120" required value="${escapeHTML(now.magazine)}"></label>
+            <div class="details-date">
+              <label>Day<input name="day" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" value="${Number(day) || ""}"></label>
+              <label>Month<select name="month"><option value="">None</option>${MONTHS.map((name, i) => `<option value="${i + 1}"${i + 1 === Number(month) ? " selected" : ""}>${name}</option>`).join("")}</select></label>
+              <label>Year<input name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required value="${year}"></label>
+              <label>Issue number<input name="issue" maxlength="30" value="${escapeHTML(now.issue)}"></label>
+            </div>
+            <label class="details-check"><input type="checkbox" name="about"${now.about ? " checked" : ""}> The date is a guess (shows as "Around ${year}")</label>
+            <label>Text below the date<input name="title" maxlength="300" value="${escapeHTML(now.title)}"></label>
+            <label>Small text below that<input name="facts" maxlength="300" value="${escapeHTML(now.facts)}"></label>
+            <p class="page-text-message" role="status"></p>
+            <div class="page-text-buttons"><button type="submit">Save</button><button type="button">Cancel</button></div>
+          </form>`;
+        const form = $("details").querySelector("form");
+        form.addEventListener("submit", save);
+        form.querySelector('.page-text-buttons [type="button"]').addEventListener("click", () => { editing = false; draw(); });
+      }
+
+      async function save(event) {
+        event.preventDefault();
+        const form = event.target;
+        const field = name => form.elements[name].value.trim();
+        const say = message => { form.querySelector(".page-text-message").textContent = message; };
+        if (field("day") && !field("month")) return say("Please pick a month too, or leave the day empty.");
+        const two = value => value.padStart(2, "0");
+        const wanted = {
+          magazine: field("magazine"), issue: field("issue"), title: field("title"), facts: field("facts"), about: form.elements.about.checked,
+          date: [field("year"), field("month") && two(field("month")), field("day") && two(field("day"))].filter(Boolean).join("-")
+        };
+        // only what differs from the original is kept
+        const original = magazineDetails({ ...item, ...item.original, facts: undefined });
+        const changed = Object.fromEntries(Object.entries(wanted).filter(([name, value]) => value !== original[name]));
+        const button = form.querySelector('[type="submit"]');
+        button.disabled = true;
+        try {
+          const saved = await api("/api/magazine-details", { method: "PUT", body: JSON.stringify({ magazine_id: item.id, details: changed }) });
+          edits[item.id] = saved.details;
+          applyMagazineEdits(edits);
+          editing = false;
+          draw();
+        } catch (error) { say(error.message); button.disabled = false; }
+      }
+
+      return {
+        async load() {
+          // wait a moment for any changes, so an old title doesn't flash up first
+          if (!$("details").innerHTML) { draw(); $("details").style.visibility = "hidden"; }
+          const show = () => { $("details").style.visibility = ""; };
+          setTimeout(show, 1500);
+          try {
+            const data = await api("/api/magazine-details");
+            if (!editing) {
+              edits = data.edits;
+              canEdit = data.can_edit;
+              applyMagazineEdits(edits);
+              draw();
+            }
+          } catch (error) { console.error("Magazine details error:", error); }
+          show();
+        }
+      };
+    })();
 
     // PAGE TEXT: the box beside the picture. It only shows for pages that have text; an admin also gets buttons to add or change it
     const pageText = (() => {
@@ -309,6 +396,7 @@
         drawnFor = user;
         drawForm(clerk);
         loadComments();
+        if (user) details.load();
         if (user) pageText.load(); // again once signed in, to find out whether to show the edit buttons
       };
       refresh();
@@ -318,17 +406,10 @@
     if (!item) {
       $("magazine").innerHTML = '<p class="note">This magazine could not be found.</p>';
     } else {
-      const name = `${item.magazine}, ${item.when}`;
-      document.title = `${name} | Muse Archive`;
-      const facts = [item.writer && `Written by ${item.writer}`, item.pageNumbers && `Page${/\D/.test(item.pageNumbers) ? "s" : ""} ${item.pageNumbers}`, item.front && "Muse on the front cover"].filter(Boolean).join(" · ");
-      const label = index => item.cover && index === 0 ? `${name}, cover` : `${name}, Muse page ${index + (item.cover ? 0 : 1)}`;
+      const label = index => `${item.magazine}, ${item.when}, ` + (item.cover && index === 0 ? "cover" : `Muse page ${index + (item.cover ? 0 : 1)}`);
 
       $("magazine").innerHTML = `
-        <h1>${escapeHTML(item.magazine)}</h1>
-        <p class="issue">${escapeHTML(magazineIssue(item))}</p>
-        ${item.title ? `<p class="lead">${escapeHTML(item.title)}</p>` : ""}
-        ${facts ? `<p class="facts">${escapeHTML(facts)}</p>` : ""}
-        ${item.read ? `<a class="read-link" href="${escapeHTML(item.read)}" target="_blank" rel="noopener">Read the Muse article at World Radio History &#8599;</a>` : ""}
+        <div id="details"></div>
         ${item.images.length
           ? `<div class="spread" id="spread">
             <div class="reader"><button type="button" aria-label="Enlarge this page"><img id="pageImage"></button></div>
@@ -341,6 +422,7 @@
           </div>`
           : '<div class="needed">No scans of this one yet.</div>'}`;
 
+      details.load();
       if (item.images.length) { startReader(label); pageText.load(); }
       $("comments").hidden = false;
       startComments();

@@ -15,6 +15,7 @@
    date is "YYYY", "YYYY-MM" or "YYYY-MM-DD". members is only filled in when it is known who the piece is about.
    When the magazine a "Magazine poster" or "Magazine picture" came out of is found, move its picture into that magazine's folder and pages,
    and delete the poster's own entry. If the poster has comments or page text, move those to the magazine too.
+   Titles, dates, issues and text can also be changed on the site. Those changes are in the database (magazine_details) and win over this file.
    Page text (magazine_text in the database) is saved by the picture's file name, so rename it there if a page's file is renamed.
 
    Dates and titles come from MuseWiki's magazine lists. */
@@ -282,13 +283,49 @@ const MAGAZINES = [
     // the address of the magazine's page, like record-collector-1999-12-showbiz-personalities
     id: extra.id || [magazine, date, title].join(" ").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
     magazine, date, title, album,
-    year: date.slice(0, 4),
     members: extra.members || [],
-    writer: extra.writer || "", issue: extra.issue || "", pageNumbers: extra.pageNumbers || "", front: extra.front ?? Boolean(extra.cover), advert: Boolean(extra.advert), about: Boolean(extra.about), read: extra.read || "", when: (extra.about ? "Around " : "") + magazineDate(date),
+    writer: extra.writer || "", issue: extra.issue || "", pageNumbers: extra.pageNumbers || "", front: extra.front ?? Boolean(extra.cover), advert: Boolean(extra.advert), about: Boolean(extra.about), read: extra.read || "",
     cover,
     images: [...(cover ? [cover] : []), ...(extra.pages || []).map(picture)]
   };
-}).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+});
+arrangeMagazines();
+
+/* works out the year and the date to show, and puts the list in date order */
+function arrangeMagazines() {
+  for (const item of MAGAZINES) {
+    item.year = item.date.slice(0, 4);
+    item.when = (item.about ? "Around " : "") + magazineDate(item.date);
+  }
+  MAGAZINES.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+}
+
+/* the parts of a magazine an admin can change on its page */
+const magazineDetails = item => ({ magazine: item.magazine, date: item.date, about: item.about, issue: item.issue, title: item.title, facts: magazineFacts(item) });
+
+/* puts an admin's changes over what is written in this file; item.original keeps what the file says */
+function applyMagazineEdits(edits) {
+  for (const item of MAGAZINES) {
+    if (item.original) Object.assign(item, item.original, { facts: undefined });
+    item.original ||= { magazine: item.magazine, date: item.date, about: item.about, issue: item.issue, title: item.title };
+    Object.assign(item, edits[item.id]);
+  }
+  arrangeMagazines();
+}
+
+/* for pages that list magazines; resolves to true when something was changed */
+async function loadMagazineEdits() {
+  try {
+    const response = await fetch("/api/magazine-details");
+    const { edits } = await response.json();
+    if (!Object.keys(edits).length) return false;
+    applyMagazineEdits(edits);
+    return true;
+  } catch (error) {
+    console.error("Magazine details error:", error);
+    return false;
+  }
+}
 
 /* "1999-12" -> "December 1999" */
 function magazineDate(date) {
@@ -300,8 +337,17 @@ function magazineDate(date) {
 
 /* "Issue 244 · December 1999", or "December 1999 issue" when the number isn't known */
 function magazineIssue(item) {
-  if (item.advert || item.about) return item.when;
-  return item.issue ? `Issue ${item.issue} · ${magazineDate(item.date)}` : `${magazineDate(item.date)} issue`;
+  if (item.issue) return `Issue ${item.issue} · ${item.when}`;
+  return item.advert || item.about ? item.when : `${item.when} issue`;
+}
+
+/* the small line: "Written by Mark Beaumont · Page 24 · Muse on the front cover", unless an admin wrote their own */
+function magazineFacts(item) {
+  return item.facts ?? [
+    item.writer && `Written by ${item.writer}`,
+    item.pageNumbers && `Page${/\D/.test(item.pageNumbers) ? "s" : ""} ${item.pageNumbers}`,
+    item.front && "Muse on the front cover"
+  ].filter(Boolean).join(" · ");
 }
 
 function magazineCard(item) {
