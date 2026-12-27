@@ -264,6 +264,8 @@
     .ed-edit-row > div:has(.ed-panel) { flex: 1 1 100%; }
     .ed-edit-row .ed-details-edit { margin-top: 0; }
     .ed-edit-row .ed-panel { margin-top: 0; }
+    .ed-delete-open:hover, .ed-delete-yes { background: #a3151f; border-color: #e33b48; color: #fff; }
+    .ed-delete-yes:disabled { opacity: .5; cursor: default; }
   </style>
   <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -996,6 +998,78 @@
       });
     }
 
+    /* DELETE THE WHOLE ITEM (admin only): says who has it first, then asks again */
+    function renderDelete() {
+      const area = document.getElementById("ed-delete-area");
+      if (!area) return;
+      area.innerHTML = canEdit ? `<button type="button" class="ed-count ed-delete-open" id="ed-delete-open">Delete item</button>` : "";
+      document.getElementById("ed-delete-open")?.addEventListener("click", askDelete);
+    }
+
+    async function sendDelete(confirm) {
+      const response = await fetch("/api/admin-merchandise-item", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${await getAuthToken()}` },
+        body: JSON.stringify({ merchandise_id: merchandiseId, confirm })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Could not delete the item.");
+      return result;
+    }
+
+    async function askDelete() {
+      const area = document.getElementById("ed-delete-area");
+      area.innerHTML = `
+        <section class="ed-panel" role="alertdialog" aria-labelledby="ed-delete-title" aria-describedby="ed-delete-text">
+          <h2 id="ed-delete-title">Delete this item?</h2>
+          <p id="ed-delete-text"><strong>${escapeHTML(currentItem.name)}</strong> will be removed for good. You can't undo this.</p>
+          <p class="copy-number-status" id="ed-delete-status" role="status">Checking who has it...</p>
+          <div class="ed-track-buttons">
+            <button type="button" class="ed-count" id="ed-delete-no">Keep it</button>
+            <button type="button" class="ed-count ed-delete-yes" id="ed-delete-yes" disabled>Yes, delete it</button>
+          </div>
+        </section>
+      `;
+      const status = document.getElementById("ed-delete-status");
+      const yes = document.getElementById("ed-delete-yes");
+      const fail = error => {
+        console.error("Delete error:", error);
+        status.className = "copy-number-status error";
+        status.textContent = error.message;
+      };
+      document.getElementById("ed-delete-no").addEventListener("click", () => { renderDelete(); document.getElementById("ed-delete-open")?.focus(); });
+      document.getElementById("ed-delete-no").focus();
+
+      yes.addEventListener("click", async () => {
+        yes.disabled = true;
+        document.getElementById("ed-delete-no").disabled = true;
+        status.className = "copy-number-status";
+        status.textContent = "Deleting...";
+        try {
+          await sendDelete(true);
+          // replace, so the back button doesn't return to an item that is gone
+          window.location.replace(document.querySelector("#edition-content a.back-link").href);
+        } catch (error) {
+          fail(error);
+          yes.disabled = false;
+          document.getElementById("ed-delete-no").disabled = false;
+        }
+      });
+
+      try {
+        const { owned, wanted } = await sendDelete(false);
+        if (!status.isConnected) return;
+        const people = number => `${number} ${number === 1 ? "member" : "members"}`;
+        status.className = "copy-number-status" + (owned || wanted ? " error" : "");
+        status.textContent = owned || wanted
+          ? `${[owned && `${people(owned)} marked it as Own`, wanted && `${people(wanted)} marked it as Want`].filter(Boolean).join(" and ")}. It will disappear from their lists too.`
+          : "No members have marked it as Own or Want.";
+        yes.disabled = false;
+      } catch (error) {
+        if (status.isConnected) fail(error);
+      }
+    }
+
     async function loadEditing() {
       canEdit = false;
       if (clerk.isSignedIn) {
@@ -1017,6 +1091,7 @@
       renderPhotoEditor();
       renderDetailsEditor();
       renderTagsEditor();
+      renderDelete();
     }
 
     /* EDIT TAGS (admin only): tap tags to turn them on or off, or make a new one */
@@ -1206,6 +1281,7 @@
             <div class="ed-edit-row">
               <div id="ed-tags-area"></div>
               <div id="ed-details-area"></div>
+              <div id="ed-delete-area"></div>
             </div>
 
             ${item.notes ? `<section class="ed-panel"><h2>Notes</h2><p class="ed-notes">${escapeHTML(item.notes)}</p></section>` : ""}

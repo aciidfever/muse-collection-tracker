@@ -3,6 +3,7 @@ import { cleanMerchImage } from "../../merch-image.js";
 
 // EDIT ONE MERCHANDISE ITEM (admin only): its info and its photos.
 // GET tells the pages whether to show the edit buttons. PUT saves the parts that are sent. POST adds a new item.
+// DELETE removes an item for good; without "confirm" it only says how many members have it.
 
 const cleanText = (value, max) =>
   String(value ?? "").replace(/[ \t]+/g, " ").trim().slice(0, max);
@@ -194,6 +195,32 @@ export async function onRequest({ request, env }) {
     } catch (error) {
       console.error("Merchandise item add error:", error);
       return Response.json({ error: "Could not add the item." }, { status: 500 });
+    }
+  }
+
+  if (request.method === "DELETE") {
+    try {
+      const body = await request.json().catch(() => ({}));
+      const id = String(body.merchandise_id || "").trim();
+      const item = id && await env.DB.prepare("SELECT id, name FROM merchandise WHERE id = ?").bind(id).first();
+      if (!item) return Response.json({ error: "Item not found." }, { status: 404 });
+
+      if (body.confirm !== true) {
+        const count = async table => (await env.DB.prepare(`SELECT COUNT(DISTINCT user_id) AS total FROM ${table} WHERE merchandise_id = ?`).bind(id).first())?.total || 0;
+        return Response.json({ owned: await count("user_merchandise"), wanted: await count("user_wantlist") });
+      }
+
+      // everything that points at the item goes with it, all together or not at all.
+      // The picture files themselves stay in the project.
+      await env.DB.batch([
+        ...["user_profile_showcase", "user_wantlist", "user_merchandise", "merchandise_tag_assignments", "merchandise_images"]
+          .map(table => env.DB.prepare(`DELETE FROM ${table} WHERE merchandise_id = ?`).bind(id)),
+        env.DB.prepare("DELETE FROM merchandise WHERE id = ?").bind(id)
+      ]);
+      return Response.json({ success: true });
+    } catch (error) {
+      console.error("Merchandise item delete error:", error);
+      return Response.json({ error: "Could not delete the item. Nothing was removed." }, { status: 500 });
     }
   }
 
