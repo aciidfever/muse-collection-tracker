@@ -154,9 +154,9 @@ const MAGAZINES = [
   ["Jmag", "2009-06-24", "Viva la Resistance!", R],
   ["Mojo", "2009-07", "Progressive stadium rock three dream up album five", R, { front: false, folder: "Mojo July 2009", cover: "cover.jpg" }],
   ["Q", "2009-07", "Hot New Albums 42: Muse", R, { folder: "Q July 2009", pages: ["page-1.jpg"] }],
-  ["NME", "2009-07-25", "New album preview", R, { front: true, id: "nme-2009-07-22-new-album-preview", folder: "NME 25 July 2009", cover: "cover.jpg", pageNumbers: "22", read: NME_SCANS + "2009/NME-2009-07-25.pdf#page=23" }],
+  ["NME", "2009-07-25", "New album preview", R, { front: true, id: "nme-2009-07-22-new-album-preview", folder: "NME 25 July 2009", cover: "cover.jpg", pageNumbers: "22", read: NME_SCANS + "2009/NME-2009-07-25.pdf#page=23", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg"] }],
   ["Total Guitar", "2009-08", "Making Up 'The Resistance'", R, { folder: "Total Guitar August 2009", pages: ["page-1.jpg"] }],
-  ["Q", "2009-10", "Matt Bellamy is out of control", R, { members: MATT, folder: "Q October 2009", cover: "cover.jpg", issue: "279", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg", "page-5.jpg", "page-6.jpg", "page-7.jpg", "page-8.jpg", "page-9.jpg", "page-10.jpg", "page-11.jpg", "page-12.jpg"] }],
+  ["Q", "2009-10", "Matt Bellamy is out of control", R, { members: MATT, folder: "Q October 2009", cover: "cover.jpg", issue: "279", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg", "page-5.jpg", "page-6.jpg", "page-7.jpg", "page-8.jpg", "page-9.jpg", "page-10.jpg", "page-11.jpg", "page-12.jpg", "page-13.jpg"] }],
   ["NME", "2009-09-19", "Men at work", R, { front: true, members: MAGAZINE_MEMBERS, id: "nme-2009-09-15-men-at-work", folder: "NME 19 September 2009", cover: "cover.jpg", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg"], writer: "Jude Rogers", pageNumbers: "24", read: NME_SCANS + "2009/NME-2009-09-19.pdf#page=25" }],
   ["Rolling Stone", "2009-09-30", "Global Superstars Muse Explode in America", R],
   ["Rolling Stone Indonesia", "2009-09-30", "Konspirasi & Komedi", R, { folder: "Rolling Stone Indonesia September 2009", cover: "cover.jpg", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg", "page-5.jpg", "page-6.jpg", "page-7.jpg"] }],
@@ -166,7 +166,7 @@ const MAGAZINES = [
   ["NME", "2011-03-26", "We're pushing the boundaries of what's possible", R, { front: true, folder: "NME 26 March 2011", cover: "cover.jpg", id: "nme-2011-03-22-were-pushing-the-boundaries-of-whats-possible", pages: ["page-1.jpg", "page-2.jpg"], writer: "Barry Nicolson", pageNumbers: "6", read: NME_SCANS + "2011/NME-2011-03-26.pdf#page=7" }],
   ["Q", "2011-11", "The Music That Changed My Life", R, { folder: "Q November 2011", cover: "cover.jpg" }],
 
-  ["Q", "2012-10", "Q&A: Matt Bellamy on The 2nd Law", L, { members: MATT, folder: "Q October 2012", cover: "cover.jpg", issue: "315", pages: ["page-1.jpg"] }],
+  ["Q", "2012-10", "Q&A: Matt Bellamy on The 2nd Law", L, { members: MATT, folder: "Q October 2012", cover: "cover.jpg", issue: "315", pages: ["page-1.jpg", "page-2.jpg"], writer: "Andrew Perry" }],
   ["NME", "2012-10-20", "It began as a sketch on a napkin...", L, { front: true, members: MAGAZINE_MEMBERS, folder: "NME 20 October 2012", cover: "cover.jpg", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg", "page-5.jpg", "page-6.jpg"] }],
 
   ["Q", "2015-07", "The Force Awakens", D, { folder: "Q July 2015", cover: "cover.jpg" }],
@@ -177,7 +177,7 @@ const MAGAZINES = [
   ["Quip Magazine", "2000", "Live review: On Air East, Tokyo", S, { pageNumbers: "18", folder: "Quip Magazine 2000", pages: ["page-1.jpg"] }],
   ["Select", "2000-05", "In a chickenshit world, a band you can trust", S, { folder: "Select May 2000", cover: "cover.jpg" }],
   ["NME", "2000-09-30", "I can't imagine what it's like to be that pleasant", S, { pageNumbers: "33", folder: "NME 30 September 2000", pages: ["page-1.jpg"], cover: "cover.jpg" }],
-  ["Guitarrista", "2001", "Descubre a un verdadero guitar hero del siglo XXI", O, { members: MATT, issue: "41", folder: "Guitarrista 41", cover: "cover.jpg" }],
+  ["Guitarrista", "2001", "Descubre a un verdadero guitar hero del siglo XXI", O, { members: MATT, issue: "41", folder: "Guitarrista 41", cover: "cover.jpg", pages: ["page-1.jpg"] }],
   ["Guitar Part", "2001-06", "2001 odyssée rock", O, { issue: "87", folder: "Guitar Part June 2001", cover: "cover.jpg" }],
   ["rockin'on", "2001-10", "", O, { members: MATT, folder: "Rockin On October 2001", cover: "cover.jpg", pages: ["page-1.jpg"] }],
   ["NME", "2001-11-10", "Vengeance is ours!", O, { folder: "NME 10 November 2001", cover: "cover.jpg" }],
@@ -192,7 +192,7 @@ const MAGAZINES = [
   ["Rolling Stone (Australia)", "2010-01", "Muse kick off our festival special", R, { issue: "698", folder: "Rolling Stone Australia January 2010", cover: "cover.jpg" }],
   ["Total Guitar", "2010-01", "Matt Bellamy: Guitarist of the decade", R, { members: MATT, folder: "Total Guitar January 2010", cover: "cover.jpg" }],
   ["Kerrang!", "2010", "21st century icon: Matt Bellamy", R, { members: MATT, pageNumbers: "41", folder: "Kerrang Icons 2010", pages: ["page-1.jpg"] }],
-  ["NME Icons", "2010-05", "100-page Muse special", R, { members: MAGAZINE_MEMBERS, folder: "NME Icons May 2010", cover: "cover.jpg", pages: ["page-1.jpg"] }],
+  ["NME Icons", "2010-05", "100-page Muse special", R, { members: MAGAZINE_MEMBERS, folder: "NME Icons May 2010", cover: "cover.jpg", pages: ["page-1.jpg", "page-2.jpg"] }],
   ["Rhythm", "2010-06", "Dom Howard and the unstoppable rise of the UK's biggest rock band", R, { members: DOM, pageNumbers: "33", folder: "Rhythm June 2010", pages: ["page-1.jpg"], id: "rhythm-2010-06", cover: "cover.jpg" }],
   ["NME", "2012-07-28", "We're opening a door into the future!", L, { folder: "NME 28 July 2012", cover: "cover.jpg", writer: "Mark Beaumont", pageNumbers: "24", read: NME_SCANS + "2012/NME-2012-07-28.pdf#page=24" }],
   ["Rolling Stone", "2012", "Muse's Apocalypse Rock", L, { members: MATT, writer: "David Fricke", folder: "Rolling Stone 2012", pages: ["page-1.jpg"] }],
@@ -271,11 +271,17 @@ const MAGAZINES = [
   ["Magazine picture", "2011", "Muse sharing a laugh", R, { advert: true, about: true, folder: "Picture sharing a laugh", pages: ["page-1.jpg"] }],
   ["Magazine picture", "2012", "Matt in the patterned suit", L, { advert: true, members: MATT, about: true, folder: "Picture patterned suit", pages: ["page-1.jpg"] }],
   ["CMJ New Music Monthly", "2004-06", "It's the end of the world as we know it", A, { issue: "124", pageNumbers: "36", front: false, read: "https://www.worldradiohistory.com/Archive-All-Music/CMJ/2004/CMJ-866-2004-06-New-Music.pdf#page=36", folder: "CMJ New Music Monthly June 2004", cover: "cover.jpg" }],
-  ["NME", "2009-09-12", "Muse go home, and The Resistance review", R, { pageNumbers: "8, 53", front: false, read: NME_SCANS + "2009/NME-2009-09-12.pdf#page=9", folder: "NME 12 September 2009", cover: "cover.jpg" }],
+  ["NME", "2009-09-12", "Muse go home, and The Resistance review", R, { pageNumbers: "8, 53", front: false, read: NME_SCANS + "2009/NME-2009-09-12.pdf#page=9", folder: "NME 12 September 2009", cover: "cover.jpg", pages: ["page-1.jpg", "page-2.jpg"] }],
   ["NME", "2011-09-03", "Imperfect symmetry: Muse at Leeds Festival", R, { pageNumbers: "16", front: false, read: NME_SCANS + "2011/NME-2011-09-03.pdf#page=16", folder: "NME 3 September 2011", cover: "cover.jpg" }],
   ["NME", "2012-09-29", "Muse enforce their second law", L, { writer: "Tom Howard", pageNumbers: "6", front: false, read: NME_SCANS + "2012/NME-2012-09-29.pdf#page=6", folder: "NME 29 September 2012", cover: "cover.jpg" }],
   ["NME", "2015-05-30", "Drones review", D, { pageNumbers: "42", front: false, read: NME_SCANS + "2015/NME-2015-05-30.pdf#page=42", folder: "NME 30 May 2015", cover: "cover.jpg" }],
-  ["NME", "2015-06-27", "Muse live at Download Festival", D, { pageNumbers: "54", front: false, read: NME_SCANS + "2015/NME-2015-06-27.pdf#page=54", folder: "NME 27 June 2015", cover: "cover.jpg" }]
+  ["NME", "2015-06-27", "Muse live at Download Festival", D, { pageNumbers: "54", front: false, read: NME_SCANS + "2015/NME-2015-06-27.pdf#page=54", folder: "NME 27 June 2015", cover: "cover.jpg" }],
+  ["Q", "2001-07", "Rock! Muse at the Colosseum", O, { issue: "178", front: false, folder: "Q July 2001", cover: "cover.jpg", pages: ["page-1.jpg"] }],
+  ["Q", "2003-12", "The Q Awards 2003: Innovation in Sound", A, { issue: "209", pageNumbers: "62", front: false, folder: "Q December 2003", cover: "cover.jpg", pages: ["page-1.jpg"] }],
+  ["Rock Mag", "2004", "Muse Story part 1/3: La voix du Devon", A, { about: true, folder: "Rock Mag Muse Story", pages: ["page-1.jpg"] }],
+  ["Magazine advert", "2001-11", "Japan tour: Tokyo, Nagoya and Osaka", O, { advert: true, folder: "Advert Japan tour 2001", pages: ["page-1.jpg"] }],
+  ["Magazine advert", "2003", "Elites bass strings with Chris", A, { advert: true, members: CHRIS, about: true, folder: "Advert Elites bass strings", pages: ["page-1.jpg"] }],
+  ["Magazine poster", "2010", "Все звёзды poster (Russia)", R, { advert: true, about: true, folder: "Poster Vse Zvezdy", pages: ["page-1.jpg"] }]
 ].map(([magazine, date, title, album, extra = {}]) => {
   const picture = file => MAGAZINE_FOLDER + extra.folder + "/" + file;
   const cover = extra.cover ? picture(extra.cover) : "";
