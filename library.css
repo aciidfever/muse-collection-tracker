@@ -79,7 +79,7 @@ footer .footer-credit a:hover { text-decoration: underline; }
 .card p { margin-top: 6px; color: var(--text-secondary); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 
 /* ONE MAGAZINE */
-.page.single { max-width: 1040px; }
+.page.single { max-width: 1180px; }
 .issue { margin-top: 10px; color: var(--red-glow); font-size: 20px; font-weight: 700; }
 .lead { margin-top: 10px; color: var(--text-primary); font-size: 17px; }
 .facts { margin-top: 8px; color: var(--text-secondary); font-size: 14px; }
@@ -94,6 +94,25 @@ footer .footer-credit a:hover { text-decoration: underline; }
 .page-arrow:hover:not(:disabled) { background: var(--red-primary); }
 .page-arrow:disabled { opacity: .3; cursor: default; }
 .page-counter { min-width: 75px; color: var(--text-secondary); font-size: 14px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+/* text for the page showing: beside the picture on a computer, under the arrows on a phone */
+.page-text { margin-top: 24px; }
+.page-text-words { padding: 22px; border: 1px solid var(--border-color); border-radius: 14px; background: linear-gradient(160deg, #181818 0%, #0c0c0c 70%); color: var(--text-primary); font-size: 15px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.page-text-words:focus-visible { outline: 2px solid var(--red-glow); outline-offset: 2px; }
+.page-text textarea { display: block; width: 100%; min-height: 320px; padding: 16px; border: 1px solid var(--border-color); border-radius: 14px; background: #0c0c0c; color: var(--text-primary); font: inherit; font-size: 16px; line-height: 1.6; resize: vertical; }
+.page-text textarea:focus { outline: none; border-color: var(--red-glow); }
+.page-text-message { color: var(--red-glow); font-size: 14px; }
+.page-text-message:not(:empty) { margin-top: 10px; }
+.page-text-buttons { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
+.page-text-buttons button { padding: 9px 18px; border: 1px solid var(--red-glow); border-radius: 999px; background: none; color: var(--text-primary); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.page-text-buttons button:hover:not(:disabled), .page-text-buttons button[type="submit"] { background: var(--red-primary); }
+.page-text-buttons button:disabled { opacity: .5; }
+@media (min-width: 901px) {
+  .spread.has-text { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); column-gap: 32px; }
+  .spread.has-text .page-text { grid-column: 2; grid-row: 1; height: 80vh; min-height: 320px; margin-top: 28px; display: flex; flex-direction: column; justify-content: center; }
+  .spread.has-text .page-text-words { min-height: 0; overflow-y: auto; }
+  .spread.has-text form { display: flex; flex-direction: column; height: 100%; }
+  .spread.has-text textarea { flex: 1; min-height: 0; resize: none; }
+}
 .enlarged { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; padding: 64px 16px 30px; border: 0; background: rgba(5, 5, 5, .96); overflow: auto; }
 .enlarged::backdrop { background: rgba(5, 5, 5, .96); }
 .enlarged img { display: block; width: min(100%, 1100px); margin: auto; }

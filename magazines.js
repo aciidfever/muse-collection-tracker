@@ -14,7 +14,8 @@
 
    date is "YYYY", "YYYY-MM" or "YYYY-MM-DD". members is only filled in when it is known who the piece is about.
    When the magazine a "Magazine poster" or "Magazine picture" came out of is found, move its picture into that magazine's folder and pages,
-   and delete the poster's own entry. If the poster has comments, move those to the magazine too.
+   and delete the poster's own entry. If the poster has comments or page text, move those to the magazine too.
+   Page text (magazine_text in the database) is saved by the picture's file name, so rename it there if a page's file is renamed.
 
    Dates and titles come from MuseWiki's magazine lists. */
 

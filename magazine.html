@@ -7,7 +7,7 @@
   <title>Magazine | Muse Archive</title>
 
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="library.css?v=6">
+  <link rel="stylesheet" href="library.css?v=7">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -122,6 +122,7 @@
         enlarged.querySelector("img").src = image.src;
         enlarged.querySelector("img").alt = image.alt;
         enlarged.scrollTop = 0;
+        pageText.show(item.images[index].split("/").pop());
         if (item.images[index + 1]) new Image().src = encodeURI(item.images[index + 1]);
       }
 
@@ -146,6 +147,73 @@
       });
       show(0);
     }
+
+    // PAGE TEXT: the box beside the picture. It only shows for pages that have text; an admin also gets buttons to add or change it
+    const pageText = (() => {
+      let text = {}, canEdit = false, page = "", editing = false;
+      const drafts = {}; // half-typed text is kept when the page is flipped
+
+      function draw() {
+        const box = $("pageText");
+        if (!box) return;
+        const saved = text[page] || "";
+        $("spread").classList.toggle("has-text", Boolean(saved || editing));
+        box.hidden = !saved && !canEdit;
+        if (editing) {
+          box.innerHTML = `
+            <form>
+              <textarea maxlength="20000" aria-label="Text for this page" placeholder="Type or paste the text for this page..."></textarea>
+              <p class="page-text-message" role="status"></p>
+              <div class="page-text-buttons"><button type="submit">Save</button><button type="button" data-do="cancel">Cancel</button></div>
+            </form>`;
+          const input = box.querySelector("textarea");
+          input.value = drafts[page] ?? saved;
+          input.addEventListener("input", () => { drafts[page] = input.value; });
+          box.querySelector("form").addEventListener("submit", save);
+        } else {
+          box.innerHTML = `${saved ? `<div class="page-text-words" tabindex="0" role="region" aria-label="Text for this page">${escapeHTML(saved)}</div>` : ""}
+            ${canEdit ? `<div class="page-text-buttons"><button type="button" data-do="edit">${saved ? "Edit text" : "Add text to this page"}</button></div>` : ""}`;
+        }
+      }
+
+      async function save(event) {
+        event.preventDefault();
+        const form = event.target;
+        const savingPage = page;
+        const button = form.querySelector('[type="submit"]');
+        button.disabled = true;
+        try {
+          const { content } = await api("/api/magazine-text", { method: "PUT", body: JSON.stringify({ magazine_id: item.id, page: savingPage, content: form.querySelector("textarea").value }) });
+          text[savingPage] = content;
+          delete drafts[savingPage];
+          if (page === savingPage) { editing = false; draw(); }
+        } catch (error) {
+          form.querySelector(".page-text-message").textContent = error.message;
+          button.disabled = false;
+        }
+      }
+
+      document.addEventListener("click", event => {
+        const action = event.target.closest("#pageText [data-do]")?.dataset.do;
+        if (!action) return;
+        editing = action === "edit";
+        if (!editing) delete drafts[page];
+        draw();
+        if (editing) $("pageText").querySelector("textarea").focus();
+      });
+
+      return {
+        show(next) { page = next; editing = false; draw(); },
+        async load() {
+          try {
+            const data = await api(`/api/magazine-text?magazine_id=${encodeURIComponent(item.id)}`);
+            text = data.text;
+            canEdit = data.can_edit;
+            if (!editing) draw();
+          } catch (error) { console.error("Page text error:", error); }
+        }
+      };
+    })();
 
     // COMMENTS
 
@@ -241,6 +309,7 @@
         drawnFor = user;
         drawForm(clerk);
         loadComments();
+        if (user) pageText.load(); // again once signed in, to find out whether to show the edit buttons
       };
       refresh();
       clerk?.addListener(refresh);
@@ -261,15 +330,18 @@
         ${facts ? `<p class="facts">${escapeHTML(facts)}</p>` : ""}
         ${item.read ? `<a class="read-link" href="${escapeHTML(item.read)}" target="_blank" rel="noopener">Read the Muse article at World Radio History &#8599;</a>` : ""}
         ${item.images.length
-          ? `<div class="reader"><button type="button" aria-label="Enlarge this page"><img id="pageImage"></button></div>
+          ? `<div class="spread" id="spread">
+            <div class="reader"><button type="button" aria-label="Enlarge this page"><img id="pageImage"></button></div>
             <div class="page-controls"${item.images.length > 1 ? "" : " hidden"}>
               <button type="button" class="page-arrow" id="previousPage" aria-label="Previous page">&#8592;</button>
               <span class="page-counter" id="pageCounter" aria-live="polite"></span>
               <button type="button" class="page-arrow" id="nextPage" aria-label="Next page">&#8594;</button>
-            </div>`
+            </div>
+            <div class="page-text" id="pageText" hidden></div>
+          </div>`
           : '<div class="needed">No scans of this one yet.</div>'}`;
 
-      if (item.images.length) startReader(label);
+      if (item.images.length) { startReader(label); pageText.load(); }
       $("comments").hidden = false;
       startComments();
     }
