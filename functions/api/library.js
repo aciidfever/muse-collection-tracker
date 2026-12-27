@@ -1,3 +1,30 @@
+// Books added with a site update. Each one is saved to the database the first time the library loads after the update,
+// so it gets comments like every other item.
+const NEW_ITEMS = [
+  {
+    id: "muse-guitar-songbook",
+    name: "Muse: The Guitar Songbook",
+    category: "Books",
+    release_year: 2013,
+    description: "A guitar tab book of Muse's best-known songs, published by Faber Music.",
+    notes: null,
+    image: { image_path: "images/library/muse-guitar-songbook/cover.jpg", caption: "Muse: The Guitar Songbook cover" }
+  }
+];
+
+async function addNewItem(env, item) {
+  try {
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO library_items (id, name, category, release_year, description, is_test) VALUES (?, ?, ?, ?, ?, 0)")
+        .bind(item.id, item.name, item.category, item.release_year, item.description),
+      env.DB.prepare("INSERT INTO library_images (library_item_id, image_path, caption, sort_order, device) VALUES (?, ?, ?, 1, 'desktop')")
+        .bind(item.id, item.image.image_path, item.image.caption)
+    ]);
+  } catch (error) {
+    // the item still shows this time, and saving is tried again on the next load
+    console.error("LIBRARY ADD ITEM ERROR:", error);
+  }
+}
 
 export async function onRequestGet({ env }) {
   try {
@@ -58,6 +85,13 @@ export async function onRequestGet({ env }) {
           device: row.device || "desktop"
         });
       }
+    }
+
+    for (const item of NEW_ITEMS) {
+      if (items[item.id]) continue;
+      await addNewItem(env, item);
+      const { image, ...details } = item;
+      items[item.id] = { ...details, images: [{ ...image, id: 0, sort_order: 1, device: "desktop" }] };
     }
 
     return Response.json({
