@@ -12,6 +12,9 @@
      pages   the file names of the Muse pages, in reading order
 
    date is "YYYY", "YYYY-MM" or "YYYY-MM-DD". members is only filled in when it is known who the piece is about.
+   When the magazine a "Magazine poster" came out of is found, move its picture into that magazine's folder and pages,
+   and delete the poster's own entry. If the poster has comments, move those to the magazine too.
+
    Dates and titles come from MuseWiki's magazine lists. */
 
 const MAGAZINE_FOLDER = "images/merch/Books & Magazines/Magazines/";
