@@ -83,7 +83,8 @@ footer .footer-credit a:hover { text-decoration: underline; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 28px; }
 .chips a { padding: 8px 15px; border: 1px solid #333; border-radius: 999px; font-size: 13px; transition: border-color .2s; }
 .chips a:hover { border-color: var(--red-glow); }
-.lead { margin-top: 8px; color: var(--text-primary); font-size: 17px; }
+.issue { margin-top: 10px; color: var(--red-glow); font-size: 20px; font-weight: 700; }
+.lead { margin-top: 10px; color: var(--text-primary); font-size: 17px; }
 .facts { margin-top: 8px; color: var(--text-secondary); font-size: 14px; }
 .scans { display: grid; gap: 18px; }
 .scans a { display: block; border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden; background: var(--bg-card); }

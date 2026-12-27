@@ -4,6 +4,7 @@
    images/merch/Books & Magazines/Magazines/<magazine and date>/ and fill in:
      folder  the folder name
      cover   the cover picture's file name (leave out if there isn't one)
+     issue   the issue number, when it is known
      pages   the file names of the Muse pages, in reading order
 
    date is "YYYY", "YYYY-MM" or "YYYY-MM-DD". members is only filled in when it is known who the piece is about.
@@ -36,7 +37,7 @@ const MAGAZINES = [
   ["Melody Maker", "1999-12", "The Potholey Bible", S],
   ["NME", "1999-12", "Muse's Millenium", S],
   ["Record Collector", "1999-12", "Showbiz Personalities", S, {
-    members: [...MATT, ...DOM], writer: "Martin O'Gorman", pageNumbers: "132–133",
+    members: [...MATT, ...DOM], issue: "244", writer: "Martin O'Gorman", pageNumbers: "132–133",
     folder: "Record Collector December 1999", pages: ["page-132.jpg", "page-133.jpg"]
   }],
   ["NME", "2000-01", "Interview with Matthew Bellamy", S, { members: MATT }],
@@ -72,7 +73,7 @@ const MAGAZINES = [
   ["Rock Sound", "2003-10", "War all the time", A],
   ["Kerrang!", "2003-12", "Matt answers some questions", A, { members: MATT }],
   ["Sound on Sound", "2003-12", "Rich Costey: Recording Muse's Absolution", A],
-  ["Total Guitar", "2003-12", "Matt Bellamy: The ONLY guitar interview!", A, { members: MATT }],
+  ["Total Guitar", "2003-12", "Matt Bellamy: The ONLY guitar interview!", A, { members: MATT, issue: "117" }],
   ["Kerrang!", "2003-12-13", "How the Gods Kill", A],
   ["Rock Mag", "2004-01", "Muse: Absolulive", A],
   ["Kerrang!", "2004-05", "24 hours with Matthew Bellamy", A, { members: MATT }],
@@ -80,7 +81,7 @@ const MAGAZINES = [
   ["Kerrang!", "2004-10-09", "The agony and the ecstasy", A],
   ["Q", "2004-11", "Elton gave them his phone number", A],
   ["Kerrang!", "2004-12", "The Truth is Out There", A],
-  ["Bass Guitar Magazine", "2005", "Chris Wolstenholme: Teign Town", A, { members: CHRIS, issue: "Issue 18" }],
+  ["Bass Guitar Magazine", "2005", "Chris Wolstenholme: Teign Town", A, { members: CHRIS, issue: "18" }],
   ["Keyboard Magazine", "2005-06", "Innocence and Absolution", A],
 
   ["Kerrang!", "2006-03-04", "The 25 most influential people in rock", B],
@@ -180,6 +181,11 @@ function magazineDate(date) {
   if (!month) return year;
   const name = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][month - 1];
   return [day ? Number(day) : "", name, year].filter(Boolean).join(" ");
+}
+
+/* "Issue 244 · December 1999", or "December 1999 issue" when the number isn't known */
+function magazineIssue(item) {
+  return item.issue ? `Issue ${item.issue} · ${magazineDate(item.date)}` : `${magazineDate(item.date)} issue`;
 }
 
 function magazineCard(item) {
