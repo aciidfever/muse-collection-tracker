@@ -183,6 +183,32 @@
     .to-top:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     @media (max-width: 600px) { .to-top { width: 42px; height: 42px; opacity: .92; right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); } }
     .to-top svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    /* ADD MERCH: admin only */
+    .add-merch-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .add-merch-row[hidden], .add-merch[hidden] { display: none; }
+    .merch-linked { position: absolute; top: 16px; right: 14px; padding: 4px 9px; border-radius: 999px; background: #f5c542; color: #1a1a1a; font-size: 10px; font-weight: 700; }
+    .add-merch { margin-bottom: 26px; padding: 22px; border: 1px solid var(--border-color); border-radius: 14px; background: linear-gradient(160deg, #181818 0%, #0c0c0c 70%); }
+    .add-merch h2 { font-family: "Playfair Display", serif; font-size: 26px; margin: 0 0 6px; }
+    .add-merch p { color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
+    .add-merch-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
+    .add-merch-fields .wide { grid-column: 1 / -1; }
+    .add-merch label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+    .add-merch input, .add-merch select, .add-merch textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #333; border-radius: 9px; background: var(--bg-card); color: var(--text-primary); font: 400 14px "DM Sans", sans-serif; }
+    .add-merch textarea { min-height: 78px; resize: vertical; }
+    .add-merch input:focus, .add-merch select:focus, .add-merch textarea:focus { outline: none; border-color: var(--red-glow); }
+    .add-merch summary { cursor: pointer; font-size: 14px; font-weight: 600; }
+    .add-merch-pictures { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+    .add-merch-pictures:empty { display: none; }
+    .add-merch-pictures figure { width: 130px; margin: 0; }
+    .add-merch-pictures img, .add-merch-pictures .none { display: flex; align-items: center; justify-content: center; width: 130px; height: 130px; border: 1px solid var(--border-color); border-radius: 9px; background: #0a0a0a; object-fit: contain; font-size: 26px; color: var(--red-glow); }
+    .add-merch-pictures figcaption { margin-top: 6px; color: var(--text-secondary); font-size: 11px; line-height: 1.4; }
+    .add-merch-pictures .bad figcaption { color: var(--red-glow); }
+    .add-merch-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .add-merch-buttons [type=submit] { background: var(--red-primary); border-color: var(--red-glow); color: #fff; }
+    .add-merch-buttons button:disabled { opacity: .6; cursor: progress; }
+    .add-merch .error { color: var(--red-glow); }
+    @media (max-width: 800px) { .add-merch-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .add-merch { padding: 16px; } .add-merch-fields { grid-template-columns: 1fr; } .merch-linked { top: 11px; right: 9px; } }
     /* UNDER CONSTRUCTION: set MERCH_CONSTRUCTION_MODE to false in the script at the bottom of this page to reopen the page */
     .merch-construction { display: none; }
     body.under-construction main.album-view, body.under-construction .to-top { display: none; }
@@ -263,6 +289,12 @@
     </div>
 
     <div id="merchandise-association-filter" class="merchandise-association-filter" hidden></div>
+
+    <div class="add-merch-row" id="add-merch-row" hidden>
+      <button type="button" class="album-chip" id="add-merch-open">+ Add merch</button>
+      <button type="button" class="album-chip" id="add-merch-linked" aria-pressed="false" hidden></button>
+    </div>
+    <section class="add-merch" id="add-merch" hidden></section>
 
     <p class="album-note" id="merch-note" aria-live="polite">Loading merchandise...</p>
     <div class="album-editions" id="merchandise-list"></div>
@@ -457,6 +489,8 @@
 
         await updateNavigationAccount();
         clerk.addListener(updateNavigationAccount);
+        window.setupAddMerch?.(clerk);
+        clerk.addListener(() => window.setupAddMerch?.(clerk));
 
         // LOAD USER COLLECTION DATA
 
@@ -807,6 +841,11 @@ document.addEventListener("keydown", event => {
       art.append(image);
     }
 
+    // items whose picture is still a link to another website (only the admin sees the label and the filter)
+    let showLinked = false;
+    let onlyLinked = false;
+    const hasLinkedPicture = item => (item.images || []).some(image => /^https?:/i.test(image.image_path || ""));
+
     // DISPLAY MERCHANDISE ITEMS
 
     function renderMerchandise() {
@@ -825,6 +864,7 @@ document.addEventListener("keydown", event => {
       }
 
       filteredItems = filteredItems.filter(matchesSearch);
+      if (onlyLinked) filteredItems = filteredItems.filter(hasLinkedPicture);
 
       // magazines go in date order, oldest first (the date is part of their id)
       if (selectedSubcategory === "Magazines") {
@@ -841,7 +881,7 @@ document.addEventListener("keydown", event => {
       renderCover();
 
       // a new filter or search starts back on page 1
-      const filterKey = [selectedCategory, selectedSubcategory, selectedAssociation, searchText.trim().toLowerCase()].join("|");
+      const filterKey = [selectedCategory, selectedSubcategory, selectedAssociation, searchText.trim().toLowerCase(), onlyLinked].join("|");
       if (filterKey !== lastFilterKey) {
         lastFilterKey = filterKey;
         currentPage = 1;
@@ -899,7 +939,7 @@ document.addEventListener("keydown", event => {
         categoryButtons.forEach(button => button.classList.toggle("active", button.dataset.category === selectedCategory));
 
         // keep the saved page instead of starting back on page 1
-        lastFilterKey = [selectedCategory, selectedSubcategory, selectedAssociation, searchText.trim().toLowerCase()].join("|");
+        lastFilterKey = [selectedCategory, selectedSubcategory, selectedAssociation, searchText.trim().toLowerCase(), onlyLinked].join("|");
         currentPage = page;
       } catch (error) {
         console.error("Could not restore filters:", error);
@@ -1000,6 +1040,13 @@ document.addEventListener("keydown", event => {
       subtitle.textContent = [item.authenticity || "Official", item.tour_or_album].filter(Boolean).join(" · ");
 
       link.append(tag, art, title, subtitle);
+
+      if (showLinked && hasLinkedPicture(item)) {
+        const linked = document.createElement("span");
+        linked.className = "merch-linked";
+        linked.textContent = "Linked";
+        link.append(linked);
+      }
 
       if (item.tags && item.tags.length) {
         const tags = document.createElement("div");
@@ -1315,6 +1362,7 @@ const merchandiseReady = loadMerchandise()
     }, 500);
   })();
 </script>
+<script src="/merch-add.js?v=1" type="module"></script>
 <script src="/frames.js" defer></script>
 </body>
 </html>

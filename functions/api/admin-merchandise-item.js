@@ -1,7 +1,8 @@
 import { adminFlag } from "./admin-view.js";
+import { cleanMerchImage } from "../../merch-image.js";
 
 // EDIT ONE MERCHANDISE ITEM (admin only): its info and its photos.
-// GET tells the item page whether to show the edit buttons. PUT saves the parts that are sent.
+// GET tells the pages whether to show the edit buttons. PUT saves the parts that are sent. POST adds a new item.
 
 const cleanText = (value, max) =>
   String(value ?? "").replace(/[ \t]+/g, " ").trim().slice(0, max);
@@ -49,18 +50,71 @@ function cleanDetails(input) {
   };
 }
 
+// A list of pictures (links or files in the project), or the first problem found.
+function cleanImages(input, max = 20) {
+  if (!Array.isArray(input)) return { error: "Could not read the pictures." };
+  if (input.length > max) return { error: `Add up to ${max} pictures at a time.` };
+  const paths = [];
+  for (const entry of input) {
+    const image = cleanMerchImage(entry);
+    if (image.error) return image;
+    paths.push(image.path);
+  }
+  return { paths };
+}
+
 // Photos: the ids to keep, in order, and the ids to remove. Together they must be exactly
 // the photos the item has now, so an out-of-date page can't remove anything by accident.
+// "add" is new pictures, placed in the order as "n0", "n1"...; "swap" is { photo id: new picture }.
 function cleanPhotos(input) {
   const order = input?.order;
   const remove = input?.remove;
+  const bad = { error: "Could not read the photos. Refresh the page and try again." };
 
-  if (!Array.isArray(order) || !Array.isArray(remove)) return null;
+  if (!Array.isArray(order) || !Array.isArray(remove)) return bad;
 
-  const ids = [...order, ...remove];
-  if (!ids.length || ids.length > 100 || !ids.every(Number.isInteger) || new Set(ids).size !== ids.length) return null;
+  const added = cleanImages(input.add ?? []);
+  if (added.error) return added;
 
-  return { order, remove, ids };
+  const ids = [...order, ...remove].filter(Number.isInteger);
+  const fresh = order.filter(entry => !Number.isInteger(entry));
+  if (fresh.length !== added.paths.length || !added.paths.every((path, index) => fresh.includes("n" + index))) return bad;
+  if (!remove.every(Number.isInteger) || new Set(ids).size !== ids.length || !(ids.length + fresh.length) || ids.length > 100) return bad;
+
+  const swap = [];
+  for (const [id, value] of Object.entries(input.swap || {})) {
+    if (!order.includes(Number(id))) return bad;
+    const image = cleanMerchImage(value);
+    if (image.error) return image;
+    swap.push([Number(id), image.path]);
+  }
+
+  return { order, remove, ids, add: added.paths, swap };
+}
+
+// ADD A NEW ITEM: its info, its pictures and its tags.
+async function addItem(env, body) {
+  const details = cleanDetails(body.details);
+  if (details.error) return details;
+  const images = cleanImages(body.images ?? []);
+  if (images.error) return images;
+
+  const day = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  const slug = details.values[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80) || "item";
+  let id = `new-${day}-${slug}`;
+  for (let copy = 2; await env.DB.prepare("SELECT id FROM merchandise WHERE id = ?").bind(id).first(); copy++) id = `new-${day}-${slug}-${copy}`;
+
+  await env.DB.batch([
+    env.DB.prepare(`
+      INSERT INTO merchandise (
+        name, category, subcategory, authenticity, release_year, tour_or_album, manufacturer, exclusive_to,
+        limited_quantity, description, notes, photo_credit_username, photo_credit_type, photo_credit_url, id
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).bind(...details.values, id),
+    ...images.paths.map((path, index) =>
+      env.DB.prepare("INSERT INTO merchandise_images (merchandise_id, image_path, caption, sort_order) VALUES (?, ?, NULL, ?)").bind(id, path, index + 1))
+  ]);
+  return { id };
 }
 
 // Tags: the ids to keep on this item, plus brand new tags to create (name and colour).
@@ -132,6 +186,17 @@ export async function onRequest({ request, env }) {
   }
 
   if (!isAdmin) return Response.json({ error: "Unauthorized" }, { status: 403 });
+
+  if (request.method === "POST") {
+    try {
+      const result = await addItem(env, await request.json().catch(() => ({})));
+      return Response.json(result.error ? { error: result.error } : { success: true, id: result.id }, { status: result.error ? 400 : 200 });
+    } catch (error) {
+      console.error("Merchandise item add error:", error);
+      return Response.json({ error: "Could not add the item." }, { status: 500 });
+    }
+  }
+
   if (request.method !== "PUT") return Response.json({ error: "Method not allowed" }, { status: 405 });
 
   try {
@@ -147,9 +212,7 @@ export async function onRequest({ request, env }) {
       return Response.json({ error: "Nothing to save." }, { status: 400 });
     }
     if (details?.error) return Response.json({ error: details.error }, { status: 400 });
-    if (hasPhotos && !photos) {
-      return Response.json({ error: "Could not read the photos. Refresh the page and try again." }, { status: 400 });
-    }
+    if (photos?.error) return Response.json({ error: photos.error }, { status: 400 });
 
     const item = await env.DB.prepare("SELECT id FROM merchandise WHERE id = ?").bind(itemId).first();
     if (!item) return Response.json({ error: "Item not found." }, { status: 404 });
@@ -178,7 +241,14 @@ export async function onRequest({ request, env }) {
       for (const id of photos.remove) {
         changes.push(env.DB.prepare("DELETE FROM merchandise_images WHERE id = ? AND merchandise_id = ?").bind(id, itemId));
       }
+      for (const [id, path] of photos.swap) {
+        changes.push(env.DB.prepare("UPDATE merchandise_images SET image_path = ? WHERE id = ? AND merchandise_id = ?").bind(path, id, itemId));
+      }
       photos.order.forEach((id, index) => {
+        if (!Number.isInteger(id)) {
+          changes.push(env.DB.prepare("INSERT INTO merchandise_images (merchandise_id, image_path, caption, sort_order) VALUES (?, ?, NULL, ?)").bind(itemId, photos.add[Number(id.slice(1))], index + 1));
+          return;
+        }
         changes.push(env.DB.prepare("UPDATE merchandise_images SET sort_order = ? WHERE id = ? AND merchandise_id = ?").bind(index + 1, id, itemId));
       });
     }
