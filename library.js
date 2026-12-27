@@ -5,6 +5,20 @@ function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[c]);
 }
 
+/* sign-in tokens only last about a minute, so ask for a fresh one every time */
+async function api(path, options = {}) {
+  const token = await window.Clerk?.session?.getToken();
+  const headers = { ...(options.body && { "Content-Type": "application/json" }), ...(token && { Authorization: `Bearer ${token}` }) };
+  const response = await fetch(path, { ...options, headers });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+  return data;
+}
+
+/* resolves to the sign-in system, or null when it can't load */
+let clerkIsReady;
+const clerkReady = new Promise(resolve => { clerkIsReady = resolve; });
+
 window.addEventListener("load", async () => {
   const clerk = window.Clerk;
   const account = document.querySelector(".nav-account");
@@ -14,8 +28,10 @@ window.addEventListener("load", async () => {
     await clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
   } catch (error) {
     console.error("Sign-in could not load:", error);
+    clerkIsReady(null);
     return;
   }
+  clerkIsReady(clerk);
   login.addEventListener("click", () => clerk.openSignIn());
   signup.addEventListener("click", () => clerk.openSignUp());
 
@@ -31,8 +47,7 @@ window.addEventListener("load", async () => {
 
     let profile = {};
     try {
-      const token = await clerk.session.getToken();
-      const data = await (await fetch("/api/profile", { headers: { Authorization: `Bearer ${token}` } })).json();
+      const data = await api("/api/profile");
       profile = data.profile || data;
     } catch (error) { console.error("Profile error:", error); }
     if (shownFor !== id) return;

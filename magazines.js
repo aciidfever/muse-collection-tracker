@@ -5,6 +5,7 @@
      folder  the folder name
      cover   the cover picture's file name (leave out if there isn't one)
      issue   the issue number, when it is known
+     id      only needed when the magazine, date or title of an entry changes: put its old address here, so its comments stay with it
      pages   the file names of the Muse pages, in reading order
 
    date is "YYYY", "YYYY-MM" or "YYYY-MM-DD". members is only filled in when it is known who the piece is about.
@@ -206,7 +207,7 @@ const MAGAZINES = [
   const cover = extra.cover ? picture(extra.cover) : "";
   return {
     // the address of the magazine's page, like record-collector-1999-12-showbiz-personalities
-    id: [magazine, date, title].join(" ").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+    id: extra.id || [magazine, date, title].join(" ").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
     magazine, date, title, album,
     year: date.slice(0, 4),
     members: extra.members || [],
