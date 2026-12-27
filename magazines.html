@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Magazines | Muse Archive</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="library.css?v=1">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <script
+    defer
+    crossorigin="anonymous"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+    type="text/javascript">
+  </script>
+
+  <script
+    defer
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+    type="text/javascript">
+  </script>
+
+  <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#050505">
+  <link rel="apple-touch-icon" href="/images/app/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Muse Archive">
+  <script src="/push.js?v=6" defer></script>
+</head>
+
+<body>
+
+  <!-- NAVIGATION -->
+
+  <header class="site-header">
+    <nav class="navbar">
+
+      <a href="index.html" class="logo">
+        <img src="images/muse-archive-logo.png" alt="Muse Archive" class="nav-logo">
+      </a>
+
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="singles-eps.html">Collections</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+
+      <div class="nav-account">
+        <button type="button" class="login-button">Log in</button>
+        <button type="button" class="signup-button">Create account</button>
+      </div>
+
+    </nav>
+  </header>
+
+  <main class="page">
+    <a class="back-link" href="library.html">← Back to Library</a>
+    <h1>Magazines</h1>
+    <p class="page-sub">Muse in print, from the first local write-ups onwards. Issues marked "Scan needed" are still being hunted down.</p>
+
+    <div class="album-bar">
+      <div class="album-chips" id="member-chips"></div>
+      <button type="button" class="album-chip" id="scans" aria-pressed="false">With scans</button>
+      <div class="region-menu" id="magazine-menu">
+        <button type="button" class="album-chip region-button" aria-haspopup="listbox" aria-expanded="false"><span>All magazines</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="region-list" role="listbox" aria-label="All magazines" hidden></div>
+      </div>
+      <div class="region-menu" id="year-menu">
+        <button type="button" class="album-chip region-button" aria-haspopup="listbox" aria-expanded="false"><span>All years</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="region-list" role="listbox" aria-label="All years" hidden></div>
+      </div>
+      <div class="region-menu" id="album-menu">
+        <button type="button" class="album-chip region-button" aria-haspopup="listbox" aria-expanded="false"><span>All albums</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="region-list" role="listbox" aria-label="All albums" hidden></div>
+      </div>
+      <input type="search" class="album-find" id="find" placeholder="Search magazines" aria-label="Search magazines">
+    </div>
+
+    <p class="note" id="note" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+    <nav class="pager" id="pager" aria-label="Pages" hidden></nav>
+  </main>
+
+  <footer>
+    <div class="logo">
+      MUSE<span>ARCHIVE</span>
+    </div>
+
+    <p class="footer-credit">A fan-made project created by <a href="user.html?username=dominichoward">acidfever</a></p>
+
+    <p class="copyright">
+      © 2026 Muse Archive
+    </p>
+  </footer>
+
+  <script src="/library.js?v=1"></script>
+  <script src="/magazines.js?v=1"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const picked = Object.fromEntries(["member", "magazine", "year", "album", "scans"].map(kind => [kind, params.get(kind) || ""]));
+
+    // how many magazines show on one page before they go to the next page
+    const PAGE_SIZE = 24;
+    let currentPage = Math.floor(Number(params.get("page"))) || 1;
+    $("find").value = params.get("q") || "";
+
+    function render() {
+      const words = $("find").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const shown = MAGAZINES.filter(item => {
+        const text = [item.magazine, item.title, magazineDate(item.date), item.album, item.writer, ...item.members].join(" ").toLowerCase();
+        return (!picked.member || item.members.includes(picked.member))
+          && (!picked.magazine || item.magazine === picked.magazine)
+          && (!picked.year || item.year === picked.year)
+          && (!picked.album || item.album === picked.album)
+          && (!picked.scans || item.images.length)
+          && words.every(word => text.includes(word));
+      });
+      const totalPages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+      currentPage = Math.min(Math.max(1, currentPage), totalPages);
+      $("grid").innerHTML = shown.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE).map(magazineCard).join("");
+      $("note").textContent = shown.length ? "" : "No magazines match. Try a different magazine, year, album or member.";
+      drawPager(totalPages);
+      drawFilters();
+
+      // keep the filters and page in the address, so Back returns to the same spot
+      const query = new URLSearchParams(Object.entries({ ...picked, q: $("find").value.trim(), page: currentPage > 1 ? currentPage : "" }).filter(([, value]) => value)).toString();
+      const address = location.pathname + (query ? "?" + query : "");
+      history.replaceState(null, "", address);
+      try { sessionStorage.setItem("magazinesBack", address); } catch (error) {}
+    }
+
+    // a new filter or search starts back on page 1
+    function filterChanged() {
+      currentPage = 1;
+      render();
+    }
+
+    // Prev  1 ... 4 5 6 ... 12  Next
+    function drawPager(totalPages) {
+      $("pager").hidden = totalPages <= 1;
+      const button = (label, page, off) => `<button type="button" class="album-chip" data-page="${page}"${off ? " disabled" : ""}${label === page ? ` aria-label="Page ${page}"` : ""}${label === currentPage ? ' aria-current="page"' : ""}>${label}</button>`;
+      let last = 0;
+      const numbers = [...new Set([1, currentPage - 1, currentPage, currentPage + 1, totalPages])]
+        .filter(n => n >= 1 && n <= totalPages)
+        .map(n => {
+          const gap = n - last > 1 ? '<span class="gap">…</span>' : "";
+          last = n;
+          return gap + button(n, n);
+        });
+      $("pager").innerHTML = button("← Prev", currentPage - 1, currentPage === 1) + numbers.join("") + button("Next →", currentPage + 1, currentPage === totalPages);
+    }
+
+    $("pager").addEventListener("click", event => {
+      const button = event.target.closest("[data-page]");
+      if (!button) return;
+      currentPage = Number(button.dataset.page);
+      render();
+      $("pager").querySelector("[aria-current]")?.focus({ preventScroll: true });
+      document.querySelector(".album-bar").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+
+    function drawFilters() {
+      $("member-chips").innerHTML = ["", ...MAGAZINE_MEMBERS].map(name =>
+        `<button type="button" class="album-chip" data-member="${escapeHTML(name)}" aria-pressed="${picked.member === name}">${escapeHTML(name || "Everyone")}</button>`).join("");
+      $("scans").setAttribute("aria-pressed", String(Boolean(picked.scans)));
+      drawMenu("magazine", "All magazines", [...new Set(MAGAZINES.map(item => item.magazine))].sort());
+      drawMenu("year", "All years", [...new Set(MAGAZINES.map(item => item.year))].sort());
+      drawMenu("album", "All albums", MAGAZINE_ALBUMS);
+    }
+
+    function drawMenu(kind, allLabel, options) {
+      const menu = $(kind + "-menu");
+      const button = menu.querySelector(".region-button");
+      button.querySelector("span").textContent = picked[kind] || allLabel;
+      button.classList.toggle("on", Boolean(picked[kind]));
+      menu.querySelector(".region-list").innerHTML = ["", ...options].map(value =>
+        `<button type="button" role="option" data-value="${escapeHTML(value)}" aria-selected="${picked[kind] === value}">${escapeHTML(value || allLabel)}</button>`).join("");
+    }
+
+    function openMenu(menu, open) {
+      menu.querySelector(".region-list").hidden = !open;
+      menu.querySelector(".region-button").setAttribute("aria-expanded", String(open));
+    }
+    const menus = ["magazine", "year", "album"].map(kind => $(kind + "-menu"));
+
+    $("member-chips").addEventListener("click", event => {
+      const chip = event.target.closest("[data-member]");
+      if (!chip) return;
+      picked.member = chip.dataset.member;
+      filterChanged();
+      $("member-chips").querySelector('[aria-pressed="true"]')?.focus();
+    });
+    document.addEventListener("click", event => {
+      const option = event.target.closest(".region-list [data-value]");
+      const menu = event.target.closest(".region-menu");
+      const wasOpen = menu && !menu.querySelector(".region-list").hidden;
+      menus.forEach(other => openMenu(other, other === menu && !wasOpen));
+      if (option) {
+        picked[menu.id.replace("-menu", "")] = option.dataset.value;
+        filterChanged();
+        menu.querySelector(".region-button").focus();
+      }
+    });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") menus.forEach(menu => openMenu(menu, false)); });
+    $("find").addEventListener("input", filterChanged);
+
+    $("scans").addEventListener("click", () => {
+      picked.scans = picked.scans ? "" : "1";
+      filterChanged();
+    });
+    render();
+  </script>
+  <script src="/frames.js" defer></script>
+</body>
+</html>

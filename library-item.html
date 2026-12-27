@@ -426,6 +426,32 @@
       }
 
     }
+
+    /* DARK COLOURS: same as the rest of the site */
+    body { background: var(--bg-main); color: var(--text-primary); }
+    .back-link { padding: 10px 16px; border: 1px solid var(--red-primary); border-radius: 25px; color: var(--text-primary); font-weight: 400; transition: background .2s; }
+    .back-link:hover { background: var(--red-primary); color: #fff; }
+    .item-year, .item-description, .item-notes, .page-counter, .loading, .error-message { color: var(--text-secondary); }
+    .item-description a, .detail-label { color: var(--red-glow); }
+    .empty-images { background: var(--bg-card); color: var(--text-secondary); }
+    .page-arrow { border-color: var(--red-glow); color: var(--text-primary); }
+    .page-arrow:hover:not(:disabled) { background: var(--red-primary); }
+    .detail-divider { background: var(--border-color); }
+    .comments-section { background: var(--bg-card); border-color: var(--border-color); }
+    .comment-form textarea { background: var(--bg-secondary); color: var(--text-primary); border-color: var(--border-color); }
+    .comment-form textarea:focus { border-color: var(--red-primary); }
+    .comment-character-count, .comment-date, .comments-empty { color: var(--text-secondary); }
+    .comment-submit-button { background: var(--red-primary); }
+    .comment-submit-button:hover { background: var(--red-glow); }
+    .comment-sign-in { background: var(--bg-secondary); color: var(--text-secondary); }
+    .comment-sign-in a, .comment-author, .comments-message { color: var(--red-glow); }
+    .comment-card { background: var(--bg-secondary); border: 1px solid var(--border-color); }
+    .comment-avatar { background: var(--bg-card); }
+    .comment-text { color: var(--text-primary); }
+    .comment-delete-button { background: transparent; color: var(--text-primary); border-color: var(--border-color); }
+    .comment-delete-button:hover { background: var(--bg-card); border-color: var(--red-primary); }
+
+    footer { border-top-color: var(--border-color); color: var(--text-secondary); }
   </style>
 
   <script defer crossorigin="anonymous" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"></script>
