@@ -37,6 +37,7 @@ window.addEventListener("load", async () => {
 
   let shownFor;
   async function update() {
+    updateLibraryCover(clerk);
     const user = clerk.user;
     const id = user?.id || null;
     if (id === shownFor) return;

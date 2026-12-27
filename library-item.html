@@ -452,6 +452,12 @@
     .comment-delete-button:hover { background: var(--bg-card); border-color: var(--red-primary); }
 
     footer { border-top-color: var(--border-color); color: var(--text-secondary); }
+
+    /* UNDER CONSTRUCTION: switched on and off in library-construction.js */
+    .construction { display: none; }
+    body.under-construction main { display: none; }
+    body.under-construction .construction { display: block; padding: 70px 20px; color: var(--text-secondary); text-align: center; }
+    .construction h2 { color: var(--text-primary); font-family: "Playfair Display", serif; }
   </style>
 
   <script defer crossorigin="anonymous" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"></script>
@@ -466,7 +472,7 @@
   <script src="/push.js?v=6" defer></script>
 </head>
 
-<body>
+<body class="under-construction">
 
 <header class="site-header">
   <nav class="navbar">
@@ -490,6 +496,11 @@
   </nav>
 </header>
 
+  <section class="construction">
+    <h2>Under construction</h2>
+    <p>The library is being worked on and will be back soon. Check back later!</p>
+  </section>
+
 <main class="page-container" id="pageContainer">
   <div class="loading">Loading item...</div>
 </main>
@@ -504,6 +515,7 @@
   MUSE ARCHIVE
 </footer>
 
+<script src="/library-construction.js?v=1"></script>
 <script>
   function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -1193,6 +1205,7 @@ async function getClerkInstance() {
       const accountArea = document.querySelector(".nav-account");
 
       async function updateAccount() {
+        updateLibraryCover(clerk);
         if (!clerk.user) {
           accountArea.innerHTML = `
             <button type="button" class="login-button">Log in</button>

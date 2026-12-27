@@ -285,3 +285,9 @@ footer .footer-credit a:hover { text-decoration: underline; }
   .comment-card { padding: 12px; }
   .comment-form textarea { font-size: 16px; }
 }
+
+/* UNDER CONSTRUCTION: switched on and off in library-construction.js */
+.construction { display: none; }
+body.under-construction main { display: none; }
+body.under-construction .construction { display: block; padding: 70px 20px; color: var(--text-secondary); text-align: center; }
+.construction h2 { color: var(--text-primary); font-family: "Playfair Display", serif; }
