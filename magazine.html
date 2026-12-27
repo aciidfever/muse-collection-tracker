@@ -96,7 +96,7 @@
 
   <script src="/library-construction.js?v=1"></script>
   <script src="/library.js?v=3"></script>
-  <script src="/magazines.js?v=6"></script>
+  <script src="/magazines.js?v=7"></script>
   <script>
     try {
       const back = sessionStorage.getItem("magazinesBack");
@@ -249,9 +249,9 @@
     if (!item) {
       $("magazine").innerHTML = '<p class="note">This magazine could not be found.</p>';
     } else {
-      const name = `${item.magazine}, ${magazineDate(item.date)}`;
+      const name = `${item.magazine}, ${item.when}`;
       document.title = `${name} | Muse Archive`;
-      const facts = [item.writer && `Written by ${item.writer}`, item.pageNumbers && `Pages ${item.pageNumbers}`, item.front && "Muse on the front cover"].filter(Boolean).join(" · ");
+      const facts = [item.writer && `Written by ${item.writer}`, item.pageNumbers && `Page${/\D/.test(item.pageNumbers) ? "s" : ""} ${item.pageNumbers}`, item.front && "Muse on the front cover"].filter(Boolean).join(" · ");
       const label = index => item.cover && index === 0 ? `${name}, cover` : `${name}, Muse page ${index + (item.cover ? 0 : 1)}`;
 
       $("magazine").innerHTML = `

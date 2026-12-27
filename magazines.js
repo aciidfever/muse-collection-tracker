@@ -7,6 +7,8 @@
      issue   the issue number, when it is known
      id      only needed when the magazine, date or title of an entry changes: put its old address here, so its comments stay with it
      front   set to false when Muse are not the main story on the cover
+     advert  set to true for an advert or poster out of a magazine, where the exact issue is not known
+     about   set to true when the year is a best guess, so it shows as "Around 2010"
      pages   the file names of the Muse pages, in reading order
 
    date is "YYYY", "YYYY-MM" or "YYYY-MM-DD". members is only filled in when it is known who the piece is about.
@@ -184,14 +186,14 @@ const MAGAZINES = [
   ["Total Guitar", "2010-01", "Matt Bellamy: Guitarist of the decade", R, { members: MATT, folder: "Total Guitar January 2010", cover: "cover.jpg" }],
   ["Kerrang!", "2010", "21st century icon: Matt Bellamy", R, { members: MATT, pageNumbers: "41", folder: "Kerrang Icons 2010", pages: ["page-1.jpg"] }],
   ["NME Icons", "2010-05", "100-page Muse special", R, { members: MAGAZINE_MEMBERS, folder: "NME Icons May 2010", cover: "cover.jpg", pages: ["page-1.jpg"] }],
-  ["Rhythm", "2010-06", "", R, { members: DOM, pageNumbers: "33", folder: "Rhythm June 2010", pages: ["page-1.jpg"] }],
+  ["Rhythm", "2010-06", "Dom Howard and the unstoppable rise of the UK's biggest rock band", R, { members: DOM, pageNumbers: "33", folder: "Rhythm June 2010", pages: ["page-1.jpg"], id: "rhythm-2010-06", cover: "cover.jpg" }],
   ["NME", "2012-07-28", "We're opening a door into the future!", L, { folder: "NME 28 July 2012", cover: "cover.jpg" }],
   ["Rolling Stone", "2012", "Muse's Apocalypse Rock", L, { members: MATT, writer: "David Fricke", folder: "Rolling Stone 2012", pages: ["page-1.jpg"] }],
   ["My Rock", "2012-09", "Jusqu'où ces Anglais iront-ils ?", L, { issue: "10", folder: "My Rock September 2012", cover: "cover.jpg" }],
   ["Kerrang!", "2012-09-29", "The biggest rock band in Britain come up smiling!", L, { folder: "Kerrang September 2012", cover: "cover.jpg", issue: "1434", id: "kerrang-2012-09-the-biggest-rock-band-in-britain-come-up-smiling" }],
   ["Electronic Musician", "2012-10", "The doomsday-meets-dubstep studio sessions", L, { folder: "Electronic Musician October 2012", cover: "cover.jpg" }],
   ["Rockzone", "2012", "Por encima de la ley", L, { issue: "84", folder: "Rockzone 84", cover: "cover.jpg" }],
-  ["Classic Rock", "2013-02", "Meet rock's new royalty", L, { folder: "Classic Rock February 2013", cover: "cover.jpg" }],
+  ["Classic Rock", "2013-02", "Meet rock's new royalty", L, { folder: "Classic Rock February 2013", cover: "cover.jpg", issue: "180", writer: "Chris Roberts", pages: ["page-1.jpg"] }],
   ["Rhythm & Drums", "2013-03", "Dominic Howard", L, { members: DOM, folder: "Rhythm and Drums March 2013", cover: "cover.jpg" }],
   ["NME", "2015-05-23", "This is the sound of us losing our minds", D, { folder: "NME 23 May 2015", cover: "cover.jpg" }],
   ["Total Guitar", "2015-07", "Matt Bellamy: Effects! Kaoss pads! Lasers!", D, { members: MATT, issue: "268", folder: "Total Guitar July 2015", cover: "cover.jpg", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg"] }],
@@ -216,7 +218,7 @@ const MAGAZINES = [
   ["NME", "2004-12-18", "Matt's plan for world domination revealed inside!", A, { members: MATT, folder: "NME 18 December 2004", cover: "cover.jpg" }],
   ["NME", "2005-05-25", "New Muse songs leak", B, { folder: "NME May 2005", pages: ["page-1.jpg"] }],
   ["NME", "2006-05-10", "Rock's 50 Greatest Heroes", B, { front: false, folder: "NME May 2006", cover: "cover.jpg" }],
-  ["Kerrang!", "2006-06-24", "Back to blow our minds!", B, { issue: "1113", folder: "Kerrang 24 June 2006", cover: "cover.jpg" }],
+  ["Kerrang!", "2006-06-24", "Back to blow our minds!", B, { issue: "1113", folder: "Kerrang 24 June 2006", cover: "cover.jpg", writer: "Ben Myers", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg"] }],
   ["NME", "2006-09-02", "Supermassive! The gig of the millennium", B, { folder: "NME 2 September 2006", cover: "cover.jpg" }],
   ["NME", "2007-02-28", "Inside the band's camp for the gigs of the century", B, { folder: "NME February 2007", pages: ["page-1.jpg", "page-2.jpg"] }],
   ["NME", "2007-03-09", "Magic mushrooms and drowning fantasies", B, { members: MATT, folder: "NME March 2007", pages: ["page-1.jpg"] }],
@@ -226,7 +228,25 @@ const MAGAZINES = [
   ["NME", "2008-02-06", "Wembley mega-gigs set for dual live release", B, { folder: "NME February 2008", pages: ["page-1.jpg"] }],
   ["NME", "2009-07-07", "Muse new album: first listen", R, { folder: "NME July 2009", pages: ["page-1.jpg"] }],
   ["Q", "2010-07", "We'll be the first band in space!", R, { folder: "Q July 2010", cover: "cover.jpg" }],
-  ["NME", "2011-08-27", "We're bringing Origin of Symmetry to life", R, { folder: "NME 27 August 2011", cover: "cover.jpg" }]
+  ["NME", "2011-08-27", "We're bringing Origin of Symmetry to life", R, { folder: "NME 27 August 2011", cover: "cover.jpg" }],
+  ["Guitarist", "2004-02", "Inside Matt Bellamy's 21st century guitar odyssey", A, { members: MATT, issue: "246", folder: "Guitarist February 2004", cover: "cover.jpg" }],
+  ["Q", "2004-06", "The men who healed Madrid", A, { issue: "215", pageNumbers: "54", front: false, folder: "Q June 2004", cover: "cover.jpg", pages: ["page-1.jpg"] }],
+  ["Q", "2013-01", "The Q Awards 2012", L, { front: false, folder: "Q January 2013", cover: "cover.jpg" }],
+  ["Magazine advert", "2001-06", "Muse webcast on dotmusic", O, { advert: true, folder: "Advert dotmusic webcast", pages: ["page-1.jpg"] }],
+  ["Magazine advert", "2005-12", "Absolution Tour DVD", A, { advert: true, folder: "Advert Absolution Tour DVD", pages: ["page-1.jpg"] }],
+  ["Magazine advert", "2006-09", "Starlight", B, { advert: true, folder: "Advert Starlight", pages: ["page-1.jpg"] }],
+  ["Magazine advert", "2006-11", "Knights of Cydonia", B, { advert: true, folder: "Advert Knights of Cydonia", pages: ["page-1.jpg"] }],
+  ["Magazine advert", "2010-05", "NME Icons Muse special", R, { advert: true, folder: "Advert NME Icons", pages: ["page-1.jpg"] }],
+  ["Magazine advert", "2013-12", "Live at Rome Olympic Stadium", L, { advert: true, folder: "Advert Live at Rome Olympic Stadium", pages: ["page-1.jpg"] }],
+  ["Magazine advert", "2023", "Will of the People World Tour, UK", "Will of the People", { advert: true, folder: "Advert Will of the People World Tour 2023", pages: ["page-1.jpg"] }],
+  ["Magazine poster", "2001", "Kerrang! poster: Muse by the lake", O, { advert: true, about: true, folder: "Poster Kerrang by the lake", pages: ["page-1.jpg"] }],
+  ["Magazine poster", "2007", "Popcorn poster", B, { advert: true, about: true, folder: "Poster Popcorn", pages: ["page-1.jpg"] }],
+  ["Magazine poster", "2007", "Kerrang! calendar picture", B, { advert: true, about: true, folder: "Poster Kerrang calendar", pages: ["page-1.jpg"] }],
+  ["Magazine poster", "2010", "Kerrang! poster: T in the Park special", R, { advert: true, members: MATT, about: true, folder: "Poster Kerrang T in the Park", pages: ["page-1.jpg"] }],
+  ["Magazine poster", "2010", "Kerrang! poster: Matt on stage", R, { advert: true, members: MATT, about: true, folder: "Poster Kerrang Matt on stage", pages: ["page-1.jpg"] }],
+  ["Magazine poster", "2010", "Kerrang! poster: Muse in sunglasses", R, { advert: true, about: true, folder: "Poster Kerrang sunglasses", pages: ["page-1.jpg"] }],
+  ["Magazine poster", "2010", "Kerrang! poster: Matt in the red coat", R, { advert: true, about: true, folder: "Poster Kerrang red coat", pages: ["page-1.jpg"] }],
+  ["Magazine poster", "2013", "Super Bravo Girl! poster", L, { advert: true, about: true, folder: "Poster Super Bravo Girl", pages: ["page-1.jpg"] }]
 ].map(([magazine, date, title, album, extra = {}]) => {
   const picture = file => MAGAZINE_FOLDER + extra.folder + "/" + file;
   const cover = extra.cover ? picture(extra.cover) : "";
@@ -236,7 +256,7 @@ const MAGAZINES = [
     magazine, date, title, album,
     year: date.slice(0, 4),
     members: extra.members || [],
-    writer: extra.writer || "", issue: extra.issue || "", pageNumbers: extra.pageNumbers || "", front: extra.front ?? Boolean(extra.cover), advert: Boolean(extra.advert),
+    writer: extra.writer || "", issue: extra.issue || "", pageNumbers: extra.pageNumbers || "", front: extra.front ?? Boolean(extra.cover), advert: Boolean(extra.advert), when: (extra.about ? "Around " : "") + magazineDate(date),
     cover,
     images: [...(cover ? [cover] : []), ...(extra.pages || []).map(picture)]
   };
@@ -252,7 +272,7 @@ function magazineDate(date) {
 
 /* "Issue 244 · December 1999", or "December 1999 issue" when the number isn't known */
 function magazineIssue(item) {
-  if (item.advert) return magazineDate(item.date);
+  if (item.advert) return item.when;
   return item.issue ? `Issue ${item.issue} · ${magazineDate(item.date)}` : `${magazineDate(item.date)} issue`;
 }
 
@@ -263,7 +283,7 @@ function magazineCard(item) {
       <span class="cover${image ? "" : " blank"}">${image
         ? `<img src="${escapeHTML(encodeURI(image))}" alt="" loading="lazy">`
         : `<b>${escapeHTML(item.magazine)}</b><small>Scan needed</small>`}</span>
-      <span class="tag">${escapeHTML(magazineDate(item.date))}</span>
+      <span class="tag">${escapeHTML(item.when)}</span>
       <h3>${escapeHTML(item.magazine)}</h3>
       ${item.title ? `<p>${escapeHTML(item.title)}</p>` : ""}
     </a>`;
