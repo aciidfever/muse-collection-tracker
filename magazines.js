@@ -12,7 +12,7 @@
      pages   the file names of the Muse pages, in reading order
 
    date is "YYYY", "YYYY-MM" or "YYYY-MM-DD". members is only filled in when it is known who the piece is about.
-   When the magazine a "Magazine poster" came out of is found, move its picture into that magazine's folder and pages,
+   When the magazine a "Magazine poster" or "Magazine picture" came out of is found, move its picture into that magazine's folder and pages,
    and delete the poster's own entry. If the poster has comments, move those to the magazine too.
 
    Dates and titles come from MuseWiki's magazine lists. */
@@ -80,25 +80,25 @@ const MAGAZINES = [
   ["Rock Sound", "2003-10", "War all the time", A, { issue: "53", folder: "Rock Sound October 2003", cover: "cover.jpg" }],
   ["Kerrang!", "2003-12", "Matt answers some questions", A, { members: MATT }],
   ["Sound on Sound", "2003-12", "Rich Costey: Recording Muse's Absolution", A, { front: false, folder: "Sound on Sound December 2003", cover: "cover.jpg", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg", "page-5.jpg", "page-6.jpg", "page-7.jpg", "page-8.jpg"] }],
-  ["Total Guitar", "2003-12", "Matt Bellamy: The ONLY guitar interview!", A, { members: MATT, issue: "117" }],
+  ["Total Guitar", "2003-12", "Matt Bellamy: The ONLY guitar interview!", A, { members: MATT, issue: "117", folder: "Total Guitar December 2003", cover: "cover.jpg" }],
   ["Kerrang!", "2003-12-13", "How the Gods Kill", A, { folder: "Kerrang 13 December 2003", cover: "cover.jpg", issue: "985" }],
   ["Rock Mag", "2004-01", "Muse: Absolulive", A, { folder: "Rock Mag January 2004", pages: ["page-1.jpg", "page-2.jpg"] }],
   ["Kerrang!", "2004-05", "24 hours with Matthew Bellamy", A, { members: MATT }],
   ["Rip It Up", "2004-10", "Absolute Muse", A, { folder: "Rip It Up October 2004", pages: ["page-1.jpg"] }],
   ["Kerrang!", "2004-10-09", "The agony and the ecstasy", A, { issue: "1026", folder: "Kerrang 9 October 2004", pages: ["page-1.jpg"], cover: "cover.jpg" }],
-  ["Q", "2004-11", "Elton gave them his phone number", A, { folder: "Q November 2004", pages: ["page-1.jpg"] }],
+  ["Q", "2004-12", "Elton gave them his phone number", A, { folder: "Q November 2004", pages: ["page-1.jpg"], issue: "221", front: false, id: "q-2004-11-elton-gave-them-his-phone-number", cover: "cover.jpg" }],
   ["Kerrang!", "2004-12", "The Truth is Out There", A, { members: MAGAZINE_MEMBERS, folder: "Kerrang December 2004", pages: ["page-1.jpg", "page-2.jpg"] }],
   ["Bass Guitar Magazine", "2005", "Chris Wolstenholme: Teign Town", A, { members: CHRIS, issue: "18", folder: "Bass Guitar Magazine 18", cover: "cover.jpg" }],
   ["Keyboard Magazine", "2005-06", "Innocence and Absolution", A],
 
   ["Kerrang!", "2006-03-04", "The 25 most influential people in rock", B],
-  ["Kerrang!", "2006-04-08", "The world according to Matt Bellamy", B, { members: MATT, folder: "Kerrang 8 April 2006", pages: ["page-1.jpg"] }],
-  ["Kerrang!", "2006-04-13", "Soundtrack to the apocalypse", B, { folder: "Kerrang 13 April 2006", pages: ["page-1.jpg", "page-2.jpg"] }],
-  ["Kerrang!", "2006-04-22", "The 100 greatest rock videos ever", B],
+  ["Kerrang!", "2006-04-08", "The world according to Matt Bellamy", B, { members: MATT, folder: "Kerrang 8 April 2006", pages: ["page-1.jpg"], issue: "1102", front: false, cover: "cover.jpg" }],
+  ["Kerrang!", "2006-04-15", "Soundtrack to the apocalypse", B, { folder: "Kerrang 13 April 2006", pages: ["page-1.jpg", "page-2.jpg"], issue: "1103", writer: "Robin Delbourgo", front: false, id: "kerrang-2006-04-13-soundtrack-to-the-apocalypse", cover: "cover.jpg" }],
+  ["Kerrang!", "2006-04-22", "The 100 greatest rock videos ever", B, { issue: "1104", front: false, folder: "Kerrang 22 April 2006", cover: "cover.jpg" }],
   ["Rock Mag", "2006-05", "Discussion in London", B, { folder: "Rock Mag May 2006", pages: ["page-1.jpg"] }],
   ["Kerrang!", "2006-05-24", "Random question generator", B, { members: MATT, folder: "Kerrang 24 May 2006", pages: ["page-1.jpg"] }],
   ["NME", "2006-05-27", "Tune says party, words say die!", B, { folder: "NME 27 May 2006", pages: ["page-1.jpg"] }],
-  ["Rock Sound", "2006-07", "Muse: Space Dementia?", B, { folder: "Rock Sound July 2006", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg"] }],
+  ["Rock Sound", "2006-07", "Muse: Space Dementia?", B, { folder: "Rock Sound July 2006", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg"], issue: "86", front: false, cover: "cover.jpg" }],
   ["Kerrang!", "2006-07-12", "Black Hole Sun", B, { members: MATT, folder: "Kerrang 12 July 2006", pages: ["page-1.jpg", "page-2.jpg"] }],
   ["Kerrang!", "2006-07-22", "The songs that changed my life", B, { members: MATT, folder: "Kerrang 22 July 2006", pages: ["page-1.jpg"] }],
   ["NME", "2006-07-22", "Set the controls for the heart of the charts", B, { front: false, folder: "NME 22 July 2006", cover: "cover.jpg" }],
@@ -106,7 +106,7 @@ const MAGAZINES = [
   ["Kerrang!", "2006-07-29", "20 Things You Didn't Know About Muse", B],
   ["Alternative Press", "2006-08", "The lighter side of Black Holes", B, { front: false, folder: "Alternative Press August 2006", cover: "cover.jpg", pages: ["page-1.jpg"] }],
   ["Kerrang!", "2006-08-05", "Random Question Generator", B, { members: DOM, folder: "Kerrang 5 August 2006", pages: ["page-1.jpg"] }],
-  ["Kerrang!", "2006-08-26", "Super Massive!", B, { issue: "1122", folder: "Kerrang 26 August 2006", cover: "cover.jpg" }],
+  ["Kerrang!", "2006-08-26", "Super Massive!", B, { issue: "1122", folder: "Kerrang 26 August 2006", cover: "cover.jpg", pages: ["page-1.jpg", "page-2.jpg"] }],
   ["Q", "2006-09", "Maybe I'm Borderline Schizophrenic", B, { members: MATT, issue: "242", folder: "Q September 2006", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg", "page-5.jpg"] }],
   ["Kerrang!", "2006-10-11", "We're months away from World War III", B, { members: MATT, folder: "Kerrang 11 October 2006", pages: ["page-1.jpg"] }],
   ["Kerrang!", "2006-10-20", "KROQ's Island Invasion", B],
@@ -138,7 +138,7 @@ const MAGAZINES = [
   ["NME", "2008-01-19", "Interview", B],
   ["Rock Sound", "2008-01-30", "New album revelations", B, { folder: "Rock Sound January 2008", cover: "cover.jpg", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg", "page-5.jpg", "page-6.jpg"] }],
   ["Jmag", "2008-03-03", "", B],
-  ["Kerrang!", "2008-03-15", "Great Expectations", B, { issue: "1201", id: "kerrang-2008-03-12-great-expectations", folder: "Kerrang 15 March 2008", cover: "cover.jpg", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg", "page-5.jpg", "page-6.jpg"] }],
+  ["Kerrang!", "2008-03-15", "Great Expectations", B, { issue: "1201", id: "kerrang-2008-03-12-great-expectations", folder: "Kerrang 15 March 2008", cover: "cover.jpg", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg", "page-5.jpg", "page-6.jpg", "page-7.jpg"] }],
   ["NME", "2008-03-15", "We only want to put out singles and Best Of's from now on", B, { folder: "NME 15 March 2008", cover: "cover.jpg" }],
   ["Kerrang!", "2008-03-29", "Dubai Desert Rock", B],
   ["State", "2008-04-03", "Muse: A Short History of Everything", B],
@@ -166,7 +166,7 @@ const MAGAZINES = [
   ["NME", "2012-10-20", "It began as a sketch on a napkin...", L, { front: true, members: MAGAZINE_MEMBERS, folder: "NME 20 October 2012", cover: "cover.jpg", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg", "page-5.jpg", "page-6.jpg"] }],
 
   ["Q", "2015-07", "The Force Awakens", D, { folder: "Q July 2015", cover: "cover.jpg" }],
-  ["Q", "2017-01", "Matt Bellamy: Muse's 2016", D, { members: MATT }],
+  ["Q", "2017-01", "Matt Bellamy: Muse's 2016", D, { members: MATT, pageNumbers: "58", folder: "Q January 2017", cover: "cover.jpg", pages: ["page-1.jpg"] }],
 
   // added from the scans folder; the list is put in date order below
   ["Rock Sound (France)", "2000-01", "Le monde ne suffit pas", S, { members: MAGAZINE_MEMBERS, folder: "Rock Sound France January 2000", cover: "cover.jpg", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg"] }],
@@ -230,7 +230,7 @@ const MAGAZINES = [
   ["Kerrang!", "2007-11-17", "100 Greatest Gigs Ever!", B, { issue: "1185", folder: "Kerrang 17 November 2007", cover: "cover.jpg", pages: ["page-1.jpg"] }],
   ["NME", "2008-02-06", "Wembley mega-gigs set for dual live release", B, { folder: "NME February 2008", pages: ["page-1.jpg"] }],
   ["NME", "2009-07-07", "Muse new album: first listen", R, { folder: "NME July 2009", pages: ["page-1.jpg"] }],
-  ["Q", "2010-07", "We'll be the first band in space!", R, { folder: "Q July 2010", cover: "cover.jpg" }],
+  ["Q", "2010-07", "We'll be the first band in space!", R, { folder: "Q July 2010", cover: "cover.jpg", pages: ["page-1.jpg"] }],
   ["NME", "2011-08-27", "We're bringing Origin of Symmetry to life", R, { folder: "NME 27 August 2011", cover: "cover.jpg" }],
   ["Guitarist", "2004-02", "Inside Matt Bellamy's 21st century guitar odyssey", A, { members: MATT, issue: "246", folder: "Guitarist February 2004", cover: "cover.jpg" }],
   ["Q", "2004-06", "The men who healed Madrid", A, { issue: "215", pageNumbers: "54", front: false, folder: "Q June 2004", cover: "cover.jpg", pages: ["page-1.jpg"] }],
@@ -249,7 +249,23 @@ const MAGAZINES = [
   ["Magazine poster", "2010", "Kerrang! poster: Matt on stage", R, { advert: true, members: MATT, about: true, folder: "Poster Kerrang Matt on stage", pages: ["page-1.jpg"] }],
   ["Magazine poster", "2010", "Kerrang! poster: Muse in sunglasses", R, { advert: true, about: true, folder: "Poster Kerrang sunglasses", pages: ["page-1.jpg"] }],
   ["Magazine poster", "2010", "Kerrang! poster: Matt in the red coat", R, { advert: true, about: true, folder: "Poster Kerrang red coat", pages: ["page-1.jpg"] }],
-  ["Magazine poster", "2013", "Super Bravo Girl! poster", L, { advert: true, about: true, folder: "Poster Super Bravo Girl", pages: ["page-1.jpg"] }]
+  ["Magazine poster", "2013", "Super Bravo Girl! poster", L, { advert: true, about: true, folder: "Poster Super Bravo Girl", pages: ["page-1.jpg"] }],
+  ["Glastonbury 2000 Live", "2000-06", "Official festival souvenir review", S, { front: false, folder: "Glastonbury 2000 Live", cover: "cover.jpg", pages: ["page-1.jpg"] }],
+  ["Uncut", "2007-05", "An audience with... Matt Bellamy", B, { members: MATT, front: false, folder: "Uncut May 2007", cover: "cover.jpg" }],
+  ["Kerrang!", "2009-09-12", "The Kerrang! verdict on The Resistance", R, { issue: "1278", pageNumbers: "52", front: false, folder: "Kerrang 12 September 2009", cover: "cover.jpg", pages: ["page-1.jpg"] }],
+  ["NME", "2010-09-18", "Muse and Biffy Clyro: inside their Wembley shows", R, { front: false, folder: "NME 18 September 2010", cover: "cover.jpg" }],
+  ["Q", "2011-08", "Your ultimate summer of music", R, { folder: "Q August 2011", cover: "cover.jpg" }],
+  ["Kerrang!", "2012-10-06", "The 2nd Law review", L, { issue: "1435", pageNumbers: "52", front: false, folder: "Kerrang 6 October 2012", cover: "cover.jpg", pages: ["page-1.jpg"] }],
+  ["Q", "2001", "Famous Last Words: Matt Bellamy", O, { members: MATT, pageNumbers: "194", about: true, folder: "Q Famous Last Words", pages: ["page-1.jpg"] }],
+  ["Magazine advert", "2001-11", "Hyper Music / Feeling Good", O, { advert: true, folder: "Advert Hyper Music", pages: ["page-1.jpg"] }],
+  ["Magazine advert", "2007", "Wembley Stadium, 16 and 17 June 2007", B, { advert: true, folder: "Advert Wembley Stadium 2007", pages: ["page-1.jpg"] }],
+  ["Magazine poster", "2013", "Super Bravo Girl! poster: Matt on stage", L, { advert: true, members: MATT, about: true, folder: "Poster Super Bravo Girl Matt", pages: ["page-1.jpg"] }],
+  ["Magazine poster", "2013", "Kerrang! poster: Matt with the red guitar", L, { advert: true, members: MATT, about: true, folder: "Poster Kerrang red guitar", pages: ["page-1.jpg"] }],
+  ["Magazine picture", "2001", "Muse in white suits and hats", O, { advert: true, about: true, folder: "Picture white suits", pages: ["page-1.jpg"] }],
+  ["Magazine picture", "2004", "Rocking for Sudan", A, { advert: true, members: MATT, about: true, folder: "Picture Rocking for Sudan", pages: ["page-1.jpg"] }],
+  ["Magazine picture", "2009", "Muse on the rooftop", R, { advert: true, about: true, folder: "Picture rooftop", pages: ["page-1.jpg"] }],
+  ["Magazine picture", "2011", "Muse sharing a laugh", R, { advert: true, about: true, folder: "Picture sharing a laugh", pages: ["page-1.jpg"] }],
+  ["Magazine picture", "2012", "Matt in the patterned suit", L, { advert: true, members: MATT, about: true, folder: "Picture patterned suit", pages: ["page-1.jpg"] }]
 ].map(([magazine, date, title, album, extra = {}]) => {
   const picture = file => MAGAZINE_FOLDER + extra.folder + "/" + file;
   const cover = extra.cover ? picture(extra.cover) : "";
@@ -259,7 +275,7 @@ const MAGAZINES = [
     magazine, date, title, album,
     year: date.slice(0, 4),
     members: extra.members || [],
-    writer: extra.writer || "", issue: extra.issue || "", pageNumbers: extra.pageNumbers || "", front: extra.front ?? Boolean(extra.cover), advert: Boolean(extra.advert), when: (extra.about ? "Around " : "") + magazineDate(date),
+    writer: extra.writer || "", issue: extra.issue || "", pageNumbers: extra.pageNumbers || "", front: extra.front ?? Boolean(extra.cover), advert: Boolean(extra.advert), about: Boolean(extra.about), when: (extra.about ? "Around " : "") + magazineDate(date),
     cover,
     images: [...(cover ? [cover] : []), ...(extra.pages || []).map(picture)]
   };
@@ -275,7 +291,7 @@ function magazineDate(date) {
 
 /* "Issue 244 · December 1999", or "December 1999 issue" when the number isn't known */
 function magazineIssue(item) {
-  if (item.advert) return item.when;
+  if (item.advert || item.about) return item.when;
   return item.issue ? `Issue ${item.issue} · ${magazineDate(item.date)}` : `${magazineDate(item.date)} issue`;
 }
 
