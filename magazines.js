@@ -62,20 +62,20 @@ const MAGAZINES = [
   ["Q", "2000-11", "Do Not Feed the Band", S],
 
   ["Kerrang!", "2001", "24 Hours", O, { members: MATT }],
-  ["Kerrang!", "2001-03-03", "They have come to rock", O, { folder: "Kerrang 3 March 2001", cover: "cover.jpg" }],
+  ["Kerrang!", "2001-03-03", "They have come to rock", O, { folder: "Kerrang 3 March 2001", cover: "cover.jpg", issue: "842" }],
   ["NME", "2001-03-10", "Are Muse Cracking Up?", O],
   ["NME", "2001-06-16", "The fan-ish inquisition: Muse", O, { writer: "Siobhan Grogan", folder: "NME 16 June 2001", pages: ["page-1.jpg"] }],
   ["Kerrang!", "2001-10-06", "Dom Interview", O, { members: DOM }],
   ["Kerrang!", "2002-04", "New image unveiled", O],
   ["Kerrang!", "2002-06-22", "The dark side of Matt Bellamy", O, { members: MATT, folder: "Kerrang 22 June 2002", cover: "cover.jpg" }],
 
-  ["Kerrang!", "2003-07-05", "Roll over Beethoven", A],
+  ["Kerrang!", "2003-07-05", "Roll over Beethoven", A, { issue: "962" }],
   ["NME", "2003-08-09", "Fans given 'Absolution' by Muse", A],
   ["Rock Sound", "2003-10", "War all the time", A],
   ["Kerrang!", "2003-12", "Matt answers some questions", A, { members: MATT }],
   ["Sound on Sound", "2003-12", "Rich Costey: Recording Muse's Absolution", A],
   ["Total Guitar", "2003-12", "Matt Bellamy: The ONLY guitar interview!", A, { members: MATT, issue: "117" }],
-  ["Kerrang!", "2003-12-13", "How the Gods Kill", A, { folder: "Kerrang 13 December 2003", cover: "cover.jpg" }],
+  ["Kerrang!", "2003-12-13", "How the Gods Kill", A, { folder: "Kerrang 13 December 2003", cover: "cover.jpg", issue: "985" }],
   ["Rock Mag", "2004-01", "Muse: Absolulive", A],
   ["Kerrang!", "2004-05", "24 hours with Matthew Bellamy", A, { members: MATT }],
   ["Rip It Up", "2004-10", "Absolute Muse", A],
@@ -100,7 +100,7 @@ const MAGAZINES = [
   ["Kerrang!", "2006-07-29", "20 Things You Didn't Know About Muse", B],
   ["Alternative Press", "2006-08", "The lighter side of Black Holes", B],
   ["Kerrang!", "2006-08-05", "Random Question Generator", B, { members: DOM, folder: "Kerrang 5 August 2006", pages: ["page-1.jpg"] }],
-  ["Kerrang!", "2006-08-26", "Super Massive!", B],
+  ["Kerrang!", "2006-08-26", "Super Massive!", B, { issue: "1122" }],
   ["Q", "2006-09", "Maybe I'm Borderline Schizophrenic", B, { members: MATT }],
   ["Kerrang!", "2006-10-11", "We're months away from World War III", B],
   ["Kerrang!", "2006-10-20", "KROQ's Island Invasion", B],
@@ -109,7 +109,7 @@ const MAGAZINES = [
   ["NME", "2006-11-11", "First Look at Muse's Bizarre New Stage Show", B],
   ["NME", "2006-11-18", "Let's Burn Down the Houses of Parliament!", B],
   ["Kerrang!", "2006-11-22", "The world according to Matt Bellamy", B, { members: MATT }],
-  ["NME", "2006-11-25", "", B, { front: true }],
+  ["NME", "2006-11-25", "Supermassive freak show!", B, { front: true, folder: "NME 25 November 2006", cover: "cover.jpg", pages: ["page-1.jpg"], id: "nme-2006-11-25" }],
   ["Alternative Press", "2006-12", "Musician of the Month", B],
   ["Kerrang!", "2006-12-13", "My Album of 2006", B, { members: MATT }],
   ["Kerrang!", "2006-12-23", "He can't wait to wear his Santa outfit", B, { members: MATT }],
@@ -146,17 +146,17 @@ const MAGAZINES = [
   ["Q", "2009-07", "Hot New Albums 42: Muse", R],
   ["NME", "2009-07-22", "New album preview", R, { front: true }],
   ["Total Guitar", "2009-08", "Making Up 'The Resistance'", R],
-  ["Q", "2009-10", "Matt Bellamy is out of control", R, { members: MATT, folder: "Q October 2009", cover: "cover.jpg" }],
+  ["Q", "2009-10", "Matt Bellamy is out of control", R, { members: MATT, folder: "Q October 2009", cover: "cover.jpg", issue: "279", pages: ["page-1.jpg"] }],
   ["NME", "2009-09-15", "Men at work", R, { front: true, members: MAGAZINE_MEMBERS }],
   ["Rolling Stone", "2009-09-30", "Global Superstars Muse Explode in America", R],
   ["Rolling Stone Indonesia", "2009-09-30", "Konspirasi & Komedi", R],
   ["FHM The Music Issue", "2009-10", "Muse: The Resistance", R],
   ["Bass Guitar Magazine", "2009-11", "Too Much Is Never Enough", R, { members: CHRIS, pageNumbers: "24–35" }],
   ["Modern Drummer", "2010-01", "Muse's Dominic Howard", R, { members: DOM }],
-  ["NME", "2011-03-22", "We're pushing the boundaries of what's possible", R, { front: true }],
+  ["NME", "2011-03-26", "We're pushing the boundaries of what's possible", R, { front: true, folder: "NME 26 March 2011", cover: "cover.jpg", id: "nme-2011-03-22-were-pushing-the-boundaries-of-whats-possible" }],
   ["Q", "2011-11", "The Music That Changed My Life", R],
 
-  ["Q", "2012-10", "Q&A: Matt Bellamy on The 2nd Law", L, { members: MATT, folder: "Q October 2012", cover: "cover.jpg" }],
+  ["Q", "2012-10", "Q&A: Matt Bellamy on The 2nd Law", L, { members: MATT, folder: "Q October 2012", cover: "cover.jpg", issue: "315", pages: ["page-1.jpg"] }],
   ["NME", "2012-10-20", "It began as a sketch on a napkin...", L, { front: true, members: MAGAZINE_MEMBERS, folder: "NME 20 October 2012", cover: "cover.jpg", pages: ["page-1.jpg"] }],
 
   ["Q", "2015-07", "The Force Awakens", D, { folder: "Q July 2015", cover: "cover.jpg" }],
@@ -177,17 +177,17 @@ const MAGAZINES = [
   ["Tutto", "2002", "Esclusivo: l'unica intervista in Italia", "Hullabaloo", { folder: "Tutto 2002", pages: ["page-1.jpg", "page-2.jpg"] }],
   ["Rock Sound (Spain)", "2002", "En progresión geométrica", "Hullabaloo", { issue: "54", folder: "Rock Sound Spain 54", cover: "cover.jpg" }],
   ["Musikexpress", "2003", "Das ganz große Drama", A, { pageNumbers: "101", folder: "Musikexpress 2003", pages: ["page-1.jpg"] }],
-  ["Kerrang!", "2004", "Special Big Day Out report", A, { folder: "Kerrang Big Day Out 2004", cover: "cover.jpg" }],
+  ["Kerrang!", "2004-02-07", "Special Big Day Out report", A, { folder: "Kerrang 7 February 2004", cover: "cover.jpg", issue: "991", id: "kerrang-2004-special-big-day-out-report" }],
   ["Rock Mag", "2004-09", "Rayonnement cantique", A, { issue: "45", folder: "Rock Mag September 2004", cover: "cover.jpg" }],
   ["Rolling Stone (Australia)", "2010-01", "Muse kick off our festival special", R, { issue: "698", folder: "Rolling Stone Australia January 2010", cover: "cover.jpg" }],
   ["Total Guitar", "2010-01", "Matt Bellamy: Guitarist of the decade", R, { members: MATT, folder: "Total Guitar January 2010", cover: "cover.jpg" }],
   ["Kerrang!", "2010", "21st century icon: Matt Bellamy", R, { members: MATT, pageNumbers: "41", folder: "Kerrang Icons 2010", pages: ["page-1.jpg"] }],
-  ["NME Icons", "2010-05", "100-page Muse special", R, { members: MAGAZINE_MEMBERS, folder: "NME Icons May 2010", cover: "cover.jpg" }],
+  ["NME Icons", "2010-05", "100-page Muse special", R, { members: MAGAZINE_MEMBERS, folder: "NME Icons May 2010", cover: "cover.jpg", pages: ["page-1.jpg"] }],
   ["Rhythm", "2010-06", "", R, { members: DOM, pageNumbers: "33", folder: "Rhythm June 2010", pages: ["page-1.jpg"] }],
   ["NME", "2012-07-28", "We're opening a door into the future!", L, { folder: "NME 28 July 2012", cover: "cover.jpg" }],
   ["Rolling Stone", "2012", "Muse's Apocalypse Rock", L, { members: MATT, writer: "David Fricke", folder: "Rolling Stone 2012", pages: ["page-1.jpg"] }],
   ["My Rock", "2012-09", "Jusqu'où ces Anglais iront-ils ?", L, { issue: "10", folder: "My Rock September 2012", cover: "cover.jpg" }],
-  ["Kerrang!", "2012-09", "The biggest rock band in Britain come up smiling!", L, { folder: "Kerrang September 2012", cover: "cover.jpg" }],
+  ["Kerrang!", "2012-09-29", "The biggest rock band in Britain come up smiling!", L, { folder: "Kerrang September 2012", cover: "cover.jpg", issue: "1434", id: "kerrang-2012-09-the-biggest-rock-band-in-britain-come-up-smiling" }],
   ["Electronic Musician", "2012-10", "The doomsday-meets-dubstep studio sessions", L, { folder: "Electronic Musician October 2012", cover: "cover.jpg" }],
   ["Rockzone", "2012", "Por encima de la ley", L, { issue: "84", folder: "Rockzone 84", cover: "cover.jpg" }],
   ["Classic Rock", "2013-02", "Meet rock's new royalty", L, { folder: "Classic Rock February 2013", cover: "cover.jpg" }],
@@ -201,7 +201,12 @@ const MAGAZINES = [
   ["Q", "2016-04", "Prepare to strike! Inside the greatest show on Earth", D, { folder: "Q April 2016", cover: "cover.jpg" }],
   ["Kerrang!", "2018-11-03", "Matt Bellamy's search for reality", "Simulation Theory", { members: MATT, issue: "1746", folder: "Kerrang 3 November 2018", cover: "cover.jpg" }],
   ["The Big Issue", "2022-05-09", "Why we're backing Big Issue", "Will of the People", { issue: "1512", folder: "The Big Issue 9 May 2022", cover: "cover.jpg" }],
-  ["Rolling Stone (France)", "2026-06", "Écrire des chansons plus brutes", "The Wow! Signal", { members: MATT, issue: "183", folder: "Rolling Stone France June 2026", cover: "cover.jpg" }]
+  ["Rolling Stone (France)", "2026-06", "Écrire des chansons plus brutes", "The Wow! Signal", { members: MATT, issue: "183", folder: "Rolling Stone France June 2026", cover: "cover.jpg" }],
+  ["NME", "2010-07-03", "Glastonbury 2010: Muse recruit U2", R, { folder: "NME 3 July 2010", cover: "cover.jpg" }],
+  ["Kerrang!", "2010-09-25", "All That Glitters...", R, { issue: "1331", folder: "Kerrang 25 September 2010", cover: "cover.jpg", pages: ["page-1.jpg", "page-2.jpg"] }],
+  ["Magazine advert", "2001-06", "Origin of Symmetry and New Born", O, { advert: true, folder: "Advert Origin of Symmetry", pages: ["cover.jpg"] }],
+  ["Magazine advert", "2006-06", "Supermassive Black Hole", B, { advert: true, folder: "Advert Supermassive Black Hole", pages: ["cover.jpg"] }],
+  ["Magazine advert", "2013", "The 2nd Law Tour", L, { advert: true, folder: "Advert The 2nd Law Tour 2013", pages: ["cover.jpg"] }]
 ].map(([magazine, date, title, album, extra = {}]) => {
   const picture = file => MAGAZINE_FOLDER + extra.folder + "/" + file;
   const cover = extra.cover ? picture(extra.cover) : "";
@@ -211,7 +216,7 @@ const MAGAZINES = [
     magazine, date, title, album,
     year: date.slice(0, 4),
     members: extra.members || [],
-    writer: extra.writer || "", issue: extra.issue || "", pageNumbers: extra.pageNumbers || "", front: Boolean(extra.front || extra.cover),
+    writer: extra.writer || "", issue: extra.issue || "", pageNumbers: extra.pageNumbers || "", front: Boolean(extra.front || extra.cover), advert: Boolean(extra.advert),
     cover,
     images: [...(cover ? [cover] : []), ...(extra.pages || []).map(picture)]
   };
@@ -227,6 +232,7 @@ function magazineDate(date) {
 
 /* "Issue 244 · December 1999", or "December 1999 issue" when the number isn't known */
 function magazineIssue(item) {
+  if (item.advert) return magazineDate(item.date);
   return item.issue ? `Issue ${item.issue} · ${magazineDate(item.date)}` : `${magazineDate(item.date)} issue`;
 }
 
