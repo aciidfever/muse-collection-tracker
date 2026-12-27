@@ -7,7 +7,7 @@
   <title>Magazine | Muse Archive</title>
 
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="library.css?v=3">
+  <link rel="stylesheet" href="library.css?v=4">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -246,8 +246,6 @@
       const name = `${item.magazine}, ${magazineDate(item.date)}`;
       document.title = `${name} | Muse Archive`;
       const facts = [item.writer && `Written by ${item.writer}`, item.pageNumbers && `Pages ${item.pageNumbers}`, item.front && "Muse on the front cover"].filter(Boolean).join(" · ");
-      // each chip opens the list with that magazine, year, album or member picked
-      const chip = (kind, value) => `<a href="magazines.html?${kind}=${encodeURIComponent(value)}">${escapeHTML(value)}</a>`;
       const label = index => item.cover && index === 0 ? `${name}, cover` : `${name}, Muse page ${index + (item.cover ? 0 : 1)}`;
 
       $("magazine").innerHTML = `
@@ -255,7 +253,6 @@
         <p class="issue">${escapeHTML(magazineIssue(item))}</p>
         ${item.title ? `<p class="lead">${escapeHTML(item.title)}</p>` : ""}
         ${facts ? `<p class="facts">${escapeHTML(facts)}</p>` : ""}
-        <div class="chips">${[chip("magazine", item.magazine), chip("year", item.year), chip("album", item.album), ...item.members.map(member => chip("member", member))].join("")}</div>
         ${item.images.length
           ? `<div class="reader"><button type="button" aria-label="Enlarge this page"><img id="pageImage"></button></div>
             <div class="page-controls"${item.images.length > 1 ? "" : " hidden"}>
