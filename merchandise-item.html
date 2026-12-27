@@ -28,6 +28,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
+  <link rel="stylesheet" href="admin-tools.css?v=1">
   <style>
     /* EDITION PAGE: same look as the album pages */
     .edition-page { max-width: 1400px; width: 100%; margin: auto; padding: 60px 6%; }
@@ -95,9 +96,6 @@
     .ed-fact dt { color: var(--red-glow); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 5px; }
     .ed-fact dd { margin: 0; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
 
-    .ed-panel { padding: 20px; margin-top: 12px; }
-    .ed-panel h2 { font-family: "Playfair Display", serif; font-size: 20px; margin: 0 0 10px; }
-    .ed-panel p { color: var(--text-secondary); font-size: 14px; line-height: 1.7; }
     .ed-notes { white-space: pre-line; overflow-wrap: anywhere; }
     .ed-tracks { margin: 0; padding: 0; list-style: none; counter-reset: track; }
     .ed-tracks li { display: flex; gap: 14px; padding: 9px 0; border-top: 1px solid var(--border-color); color: var(--text-secondary); font-size: 14px; line-height: 1.5; counter-increment: track; overflow-wrap: anywhere; }
@@ -122,55 +120,9 @@
     .ed-panel textarea:focus { outline: none; border-color: var(--red-glow); }
     .ed-track-remove { border: 1px solid #333; border-radius: 10px; background: transparent; color: var(--text-secondary); font-size: 20px; line-height: 1; cursor: pointer; }
     .ed-track-remove:hover { border-color: var(--red-glow); color: var(--text-primary); }
-    .ed-track-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 8px; }
-    .ed-count.ed-track-save { background: var(--red-primary); border-color: var(--red-glow); }
-    .ed-track-save:disabled { opacity: .6; cursor: progress; }
-    .ed-panel label { display: block; margin-bottom: 8px; font-size: 14px; }
-    .ed-panel input {
-      display: block; width: 100%; max-width: 260px; margin-bottom: 10px; padding: 11px 16px; border: 1px solid #333; border-radius: 10px;
-      background: var(--bg-card); color: var(--text-primary); font: 400 16px "DM Sans", sans-serif;
-    }
-    .ed-panel input:focus { outline: none; border-color: var(--red-glow); }
-    .ed-panel .copy-number-status.error { color: var(--red-glow); }
-    .ed-panel .copy-number-status.success { color: #57c485; }
-
-    /* EDIT PHOTOS: admin only, on a computer */
-    .ed-photo-edit { margin-top: 14px; }
-    .ed-photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0; padding: 0; list-style: none; }
-    .ed-photo-item { position: relative; border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: #0a0a0a; cursor: grab; }
-    .ed-photo-item:hover { border-color: var(--red-glow); }
-    .ed-photo-item.moving { opacity: .35; }
-    .ed-photo-item img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: contain; pointer-events: none; }
-    .ed-photo-item:first-child::before {
-      content: "Cover"; position: absolute; z-index: 1; top: 6px; left: 6px; padding: 3px 8px; border-radius: 999px;
-      background: var(--red-primary); color: #fff; font-size: 11px; font-weight: 700;
-    }
-    .ed-photo-linked { position: absolute; top: 6px; right: 6px; padding: 3px 8px; border-radius: 999px; background: #f5c542; color: #1a1a1a; font-size: 10px; font-weight: 700; pointer-events: none; }
-    .ed-photo-swap { display: block; width: 100%; padding: 8px 0; border: 0; border-top: 1px solid var(--border-color); background: transparent; color: var(--text-primary); font: 600 12px "DM Sans", sans-serif; cursor: pointer; }
-    .ed-photo-swap:hover { background: var(--red-primary); }
-    .ed-photo-swap:focus-visible { outline: 2px solid var(--red-glow); outline-offset: -2px; }
-    .ed-photo-from { margin: 14px 0; padding: 14px; border: 1px solid var(--border-color); border-radius: 10px; }
-    .ed-photo-from[hidden] { display: none; }
-    .ed-photo-from label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
-    .ed-photo-from input#ed-photo-link { width: 100%; max-width: none; box-sizing: border-box; padding: 10px 12px; border: 1px solid #333; border-radius: 9px; background: var(--bg-card); color: var(--text-primary); font: 400 14px "DM Sans", sans-serif; }
-    .ed-photo-from img { display: block; max-width: 100%; max-height: 260px; margin: 12px auto 0; border-radius: 8px; object-fit: contain; }
-    .ed-photo-from img[hidden] { display: none; }
-    .ed-photo-from .ed-track-buttons { margin-top: 12px; }
-    .ed-photo-tools { display: grid; grid-template-columns: 1fr 1fr 1fr; border-top: 1px solid var(--border-color); }
-    .ed-photo-tools button { padding: 8px 0; border: 0; background: transparent; color: var(--text-primary); font-size: 16px; line-height: 1; cursor: pointer; }
-    .ed-photo-tools button:hover:not(:disabled) { background: var(--red-primary); }
-    .ed-photo-tools button:focus-visible { outline: 2px solid var(--red-glow); outline-offset: -2px; }
-    .ed-photo-tools button:disabled { opacity: .3; cursor: default; }
-    @media (max-width: 900px) { #ed-photos-area { display: none; } }
 
     /* OWNED BY AND WANTED BY */
     .ed-counts { display: flex; flex-wrap: wrap; gap: 10px; }
-    .ed-count {
-      padding: 9px 16px; border: 1px solid #333; border-radius: 999px; background: transparent; color: var(--text-primary);
-      font: 500 13px "DM Sans", sans-serif; cursor: pointer; transition: background .2s, border-color .2s;
-    }
-    .ed-count:hover { border-color: var(--red-glow); }
-    .ed-count[aria-expanded="true"] { background: var(--red-primary); border-color: var(--red-glow); }
     .ed-members { margin-top: 16px; max-height: 320px; overflow-y: auto; padding-left: 6px; }
     .ed-member { display: flex; align-items: center; gap: 12px; padding: 10px 0 10px 10px; border-top: 1px solid var(--border-color); color: var(--text-primary); text-decoration: none; }
     .ed-member:hover { color: var(--red-glow); }
@@ -708,211 +660,20 @@
 
     function editPhotos() {
       const area = document.getElementById("ed-photos-area");
-      let list = [...photos];
-      let removed = [];
-      let moving = null;
-
-      area.innerHTML = `
-        <section class="ed-panel">
-          <h2>Edit photos</h2>
-          <p>Drag the photos into the order you want. The first one is the cover. Swap changes where a picture comes from, like a link for your own picture on GitHub.</p>
-          <form id="ed-photos-form">
-            <ul class="ed-photo-grid" id="ed-photo-grid"></ul>
-            <div class="ed-photo-from" id="ed-photo-from" hidden>
-              <label for="ed-photo-link" id="ed-photo-from-title"></label>
-              <input type="text" id="ed-photo-link" placeholder="https://... or images/merch/..." autocomplete="off" spellcheck="false">
-              <p class="copy-number-status" id="ed-photo-from-status" role="status"></p>
-              <img id="ed-photo-preview" alt="Preview of the new picture" hidden>
-              <div class="ed-track-buttons">
-                <button type="button" class="ed-count" id="ed-photo-from-cancel">Not now</button>
-                <button type="button" class="ed-count ed-track-save" id="ed-photo-from-use">Use this picture</button>
-              </div>
-            </div>
-            <p class="copy-number-status" id="ed-photos-status" role="status"></p>
-            <div class="ed-track-buttons">
-              <button type="button" class="ed-count" id="ed-photos-cancel">Cancel</button>
-              <button type="button" class="ed-count" id="ed-photos-add">Add picture</button>
-              <button type="button" class="ed-count" id="ed-photos-undo" hidden>Undo remove</button>
-              <button type="submit" class="ed-count ed-track-save">Save</button>
-            </div>
-          </form>
-        </section>
-      `;
-
-      const grid = document.getElementById("ed-photo-grid");
-      const status = document.getElementById("ed-photos-status");
-      const undo = document.getElementById("ed-photos-undo");
-      const save = area.querySelector(".ed-track-save");
-
-      const draw = () => {
-        grid.innerHTML = list.map((photo, index) => `
-          <li class="ed-photo-item" draggable="true" data-id="${photo.id}">
-            <img src="${escapeHTML(photo.src)}" alt="${escapeHTML(photo.alt)}">
-            ${merchImage.isLinkedImage(photo.src) ? `<span class="ed-photo-linked">Linked</span>` : ""}
-            <div class="ed-photo-tools">
-              <button type="button" data-act="left" aria-label="Move photo ${index + 1} earlier" title="Move earlier" ${index ? "" : "disabled"}>←</button>
-              <button type="button" data-act="remove" aria-label="Remove photo ${index + 1}" title="Remove">×</button>
-              <button type="button" data-act="right" aria-label="Move photo ${index + 1} later" title="Move later" ${index < list.length - 1 ? "" : "disabled"}>→</button>
-            </div>
-            <button type="button" class="ed-photo-swap" data-swap aria-label="Swap photo ${index + 1}">Swap picture</button>
-          </li>
-        `).join("");
-        undo.hidden = !removed.length;
-        status.className = "copy-number-status";
-        const count = (number, what) => number ? `${number} ${number === 1 ? "photo" : "photos"} will be ${what}` : "";
-        const notes = [count(removed.length, "removed"), count(list.filter(photo => photo.fresh).length, "added"), count(list.filter(photo => photo.swapped).length, "swapped")].filter(Boolean);
-        status.textContent = notes.length ? `${notes.join(", ")} when you save.` : "";
-      };
-
-      // ADD OR SWAP: paste a link or a file in the project, check that it shows, then use it
-      const from = document.getElementById("ed-photo-from");
-      const fromInput = document.getElementById("ed-photo-link");
-      const fromStatus = document.getElementById("ed-photo-from-status");
-      const fromPreview = document.getElementById("ed-photo-preview");
-      const fromUse = document.getElementById("ed-photo-from-use");
-      let swapping = null;
-      let freshCount = 0;
-      let checkNumber = 0;
-
-      const fromSay = (text, isError) => {
-        fromStatus.className = "copy-number-status" + (isError ? " error" : "");
-        fromStatus.textContent = text;
-      };
-      const openFrom = photo => {
-        swapping = photo;
-        document.getElementById("ed-photo-from-title").textContent = photo ? `New picture for photo ${list.indexOf(photo) + 1}` : "Picture to add";
-        fromInput.value = "";
-        fromPreview.hidden = true;
-        fromSay("");
-        from.hidden = false;
-        fromInput.focus();
-      };
-      const checkFrom = async () => {
-        const mine = ++checkNumber;
-        const image = merchImage.cleanMerchImage(fromInput.value);
-        fromPreview.hidden = true;
-        if (image.error) { fromSay(fromInput.value.trim() ? image.error : "", true); return null; }
-        fromSay("Checking the picture...");
-        const works = await merchImage.pictureLoads(image.path);
-        if (mine !== checkNumber) return null;
-        if (!works) {
-          fromSay(image.linked ? "That picture won't show here. The other site may block it, or the link may be a page instead of a picture." : "That file isn't on the site yet. If you just uploaded it, wait a few minutes and try again.", true);
-          return null;
-        }
-        fromPreview.src = image.path;
-        fromPreview.hidden = false;
-        fromSay(image.linked ? "Linked picture: it stays on the other site." : "This picture is on your site.");
-        return image;
-      };
-      let checkTimer;
-      fromInput.addEventListener("input", () => { clearTimeout(checkTimer); checkTimer = setTimeout(checkFrom, 500); });
-      const useFrom = async () => {
-        clearTimeout(checkTimer);
-        fromUse.disabled = true;
-        if (!fromInput.value.trim()) fromSay("Paste an image link first.", true);
-        const image = await checkFrom();
-        fromUse.disabled = false;
-        if (!image) return;
-        if (swapping) list = list.map(photo => photo === swapping ? { ...photo, src: image.path, swapped: !photo.fresh } : photo);
-        else list.push({ id: "f" + freshCount++, src: image.path, alt: "New picture", caption: "", fresh: true });
-        from.hidden = true;
-        draw();
-      };
-      fromUse.addEventListener("click", useFrom);
-      fromInput.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); useFrom(); } });
-      document.getElementById("ed-photo-from-cancel").addEventListener("click", () => { checkNumber++; from.hidden = true; });
-      document.getElementById("ed-photos-add").addEventListener("click", () => { if (!save.disabled) openFrom(null); });
-
-      grid.addEventListener("click", event => {
-        const swapButton = event.target.closest("[data-swap]");
-        if (swapButton && !save.disabled) {
-          openFrom(list.find(photo => String(photo.id) === swapButton.closest("li").dataset.id));
-          return;
-        }
-        const button = event.target.closest("[data-act]");
-        if (!button || save.disabled) return;
-        const id = button.closest("li").dataset.id;
-        const from = list.findIndex(photo => String(photo.id) === id);
-        const act = button.dataset.act;
-        const [photo] = list.splice(from, 1);
-        document.getElementById("ed-photo-from").hidden = true;
-
-        if (act === "remove") removed.push({ photo, from });
-        else list.splice(from + (act === "left" ? -1 : 1), 0, photo);
-
-        draw();
-        const item = [...grid.children].find(li => li.dataset.id === id);
-        const next = item && [item.querySelector(`[data-act="${act}"]`), item.querySelector('[data-act="remove"]')].find(el => !el.disabled);
-        (next || undo).focus();
-      });
-
-      undo.addEventListener("click", () => {
-        const { photo, from } = removed.pop();
-        list.splice(Math.min(from, list.length), 0, photo);
-        draw();
-      });
-
-      grid.addEventListener("dragstart", event => {
-        moving = event.target.closest(".ed-photo-item");
-        if (!moving || save.disabled) { event.preventDefault(); moving = null; return; }
-        event.dataTransfer.effectAllowed = "move";
-        event.dataTransfer.setData("text/plain", moving.dataset.id);
-        setTimeout(() => moving?.classList.add("moving"), 0);
-      });
-      grid.addEventListener("dragover", event => {
-        if (!moving) return;
-        event.preventDefault();
-        const over = event.target.closest(".ed-photo-item");
-        if (!over || over === moving) return;
-        const items = [...grid.children];
-        const box = over.getBoundingClientRect();
-        const past = event.clientX > box.left + box.width / 2;
-        const forward = items.indexOf(over) > items.indexOf(moving);
-        const sameRow = over.offsetTop === moving.offsetTop;
-        if (forward && (past || !sameRow)) over.after(moving);
-        else if (!forward && (!past || !sameRow)) over.before(moving);
-      });
-      grid.addEventListener("drop", event => { if (moving) event.preventDefault(); });
-      grid.addEventListener("dragend", () => {
-        if (!moving) return;
-        moving = null;
-        const order = [...grid.children].map(item => item.dataset.id);
-        list.sort((a, b) => order.indexOf(String(a.id)) - order.indexOf(String(b.id)));
-        draw();
-      });
-
-      document.getElementById("ed-photos-cancel").addEventListener("click", () => {
-        area.innerHTML = "";
-        renderPhotoEditor();
-      });
-
-      document.getElementById("ed-photos-form").addEventListener("submit", async event => {
-        event.preventDefault();
-        if (save.disabled) return;
-        save.disabled = true;
-        undo.hidden = true;
-        status.className = "copy-number-status";
-        status.textContent = "Saving...";
-
-        try {
-          const add = list.filter(photo => photo.fresh);
+      openPhotoEditor({
+        area,
+        photos,
+        close() { area.innerHTML = ""; renderPhotoEditor(); },
+        async save({ list, add, removed }) {
           await saveItem({ photos: {
             order: list.map(photo => photo.fresh ? "n" + add.indexOf(photo) : photo.id),
-            remove: removed.filter(({ photo }) => !photo.fresh).map(({ photo }) => photo.id),
+            remove: removed.map(photo => photo.id),
             add: add.map(photo => photo.src),
             swap: Object.fromEntries(list.filter(photo => photo.swapped).map(photo => [photo.id, photo.src]))
           } });
           window.location.reload();
-        } catch (error) {
-          console.error("Photos save error:", error);
-          status.className = "copy-number-status error";
-          status.textContent = error.message;
-          undo.hidden = !removed.length;
-          save.disabled = false;
         }
       });
-
-      draw();
     }
 
     const DETAIL_FIELDS = [
@@ -1384,7 +1145,7 @@
 
   </script>
 
-<script type="module">import * as tools from "/merch-image.js?v=1"; window.merchImage = tools;</script>
+<script type="module" src="/photo-editor.js?v=1"></script>
 <script src="/frames.js" defer></script>
 </body>
 </html>

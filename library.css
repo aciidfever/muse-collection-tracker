@@ -99,6 +99,9 @@ button.read-link:hover { background: var(--red-glow); }
 .details-date { display: grid; grid-template-columns: 1fr 2fr 1.3fr 1.5fr; gap: 12px; }
 .details-form .page-text-buttons { justify-content: flex-start; margin-top: 0; }
 .details-credit { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.details-form fieldset { min-width: 0; padding: 0; border: 0; color: var(--text-secondary); font-size: 13px; font-weight: 600; }
+.details-form legend { margin-bottom: 8px; padding: 0; }
+.details-form fieldset label + label { margin-top: 8px; }
 .details-credit-url { grid-column: 1 / -1; }
 .details-form .details-credit-url[hidden] { display: none; }
 @media (max-width: 700px) { .details-date { grid-template-columns: 1fr 2fr; } .details-credit { grid-template-columns: 1fr; } }

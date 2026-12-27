@@ -37,3 +37,15 @@ export const pictureLoads = path => new Promise(done => {
   image.onerror = () => { clearTimeout(timer); done(false); };
   image.src = path;
 });
+
+// for the add forms: checks every line that was pasted, and says what is wrong with the ones that won't work
+export const checkPictureLines = text => Promise.all([...new Set(text.split(/\n+/).map(line => line.trim()).filter(Boolean))].map(async line => {
+  const image = cleanMerchImage(line);
+  if (image.error) return image;
+  if (await pictureLoads(image.path)) return image;
+  return { error: image.linked ? "Won't show here. The site may block it, or this is a page, not a picture." : "Not on the site yet. After uploading, wait a few minutes." };
+}));
+
+export const pictureFigures = (found, escapeHTML) => found.map((image, index) => image.error
+  ? `<figure class="bad"><div class="none" aria-hidden="true">!</div><figcaption>Line ${index + 1}: ${escapeHTML(image.error)}</figcaption></figure>`
+  : `<figure><img src="${escapeHTML(image.path)}" alt="Picture ${index + 1}"><figcaption>${index ? `Picture ${index + 1}` : "Cover"}, ${image.linked ? "linked" : "on your site"}</figcaption></figure>`).join("");

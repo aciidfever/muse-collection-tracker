@@ -15,7 +15,8 @@
    date is "YYYY", "YYYY-MM" or "YYYY-MM-DD". members is only filled in when it is known who the piece is about.
    When the magazine a "Magazine poster" or "Magazine picture" came out of is found, move its picture into that magazine's folder and pages,
    and delete the poster's own entry. If the poster has comments or page text, move those to the magazine too.
-   Titles, dates, issues and text can also be changed on the site. Those changes are in the database (magazine_details) and win over this file.
+   Titles, dates, issues, text, credits and pictures can also be changed on the site, and magazines can be added there.
+   All of that is in the database (magazine_details) and wins over this file: once a magazine's pictures were changed on the site, new files added here for it don't show.
    Page text (magazine_text in the database) is saved by the picture's file name, so rename it there if a page's file is renamed.
 
    Dates and titles come from MuseWiki's magazine lists. */
@@ -336,14 +337,23 @@ function arrangeMagazines() {
 }
 
 /* the parts of a magazine an admin can change on its page */
-const magazineDetails = item => ({ magazine: item.magazine, date: item.date, about: item.about, issue: item.issue, title: item.title, facts: magazineFacts(item) });
+const magazineDetails = item => ({ magazine: item.magazine, date: item.date, about: item.about, issue: item.issue, title: item.title, album: item.album, members: item.members, facts: magazineFacts(item) });
 
-/* puts an admin's changes over what is written in this file; item.original keeps what the file says */
+/* puts an admin's changes over what is written in this file; item.original keeps what the file says.
+   Magazines that were added on the site join the list here. */
 function applyMagazineEdits(edits) {
+  for (const [id, edit] of Object.entries(edits)) {
+    if (edit.added && !MAGAZINES.some(item => item.id === id)) {
+      MAGAZINES.push({ id, magazine: "", date: "", title: "", album: "", members: [], writer: "", issue: "", pageNumbers: "", front: false, advert: false, about: false, read: "", cover: "", images: [] });
+    }
+  }
   for (const item of MAGAZINES) {
     if (item.original) Object.assign(item, item.original, { facts: undefined });
-    item.original ||= { magazine: item.magazine, date: item.date, about: item.about, issue: item.issue, title: item.title };
-    Object.assign(item, edits[item.id]);
+    item.original ||= { magazine: item.magazine, date: item.date, about: item.about, issue: item.issue, title: item.title, album: item.album, members: item.members, cover: item.cover, images: item.images };
+    const edit = edits[item.id];
+    if (!edit) continue;
+    Object.assign(item, edit);
+    if (edit.images) item.cover = edit.images[0] || "";
   }
   arrangeMagazines();
 }
@@ -385,13 +395,30 @@ function magazineFacts(item) {
   ].filter(Boolean).join(" · ");
 }
 
+/* a picture is a file in the project, or a link to another website, which is already written the way a browser wants it */
+const isLinkedPicture = path => /^https?:/i.test(path);
+const pictureAddress = path => isLinkedPicture(path) ? path : encodeURI(path);
+let showLinkedLabels = false; // turned on for the admin on magazines.html
+
+/* the name a page's text is saved under: the file name for pictures in this file, or a code made from the address for ones added on the site */
+function pageKey(item, path) {
+  if (!item.added && (item.original?.images || item.images).includes(path)) return path.split("/").pop();
+  let a = 0x811c9dc5, b = 0x9e3779b9;
+  for (const letter of path) {
+    a = Math.imul(a ^ letter.codePointAt(0), 16777619);
+    b = Math.imul(b ^ letter.codePointAt(0), 2654435761) ^ (b >>> 13);
+  }
+  return `p-${(a >>> 0).toString(36)}-${(b >>> 0).toString(36)}.jpg`;
+}
+
 function magazineCard(item) {
   const image = item.images[0];
   return `
     <a class="card" href="magazine.html?id=${encodeURIComponent(item.id)}">
       <span class="cover${image ? "" : " blank"}">${image
-        ? `<img src="${escapeHTML(encodeURI(image))}" alt="" loading="lazy">`
+        ? `<img src="${escapeHTML(pictureAddress(image))}" alt="" loading="lazy">`
         : `<b>${escapeHTML(item.magazine)}</b><small>Scan needed</small>`}</span>
+      ${showLinkedLabels && item.images.some(isLinkedPicture) ? '<span class="merch-linked">Linked</span>' : ""}
       <span class="tag">${escapeHTML(item.when)}</span>
       <h3>${escapeHTML(item.magazine)}</h3>
       ${item.title ? `<p>${escapeHTML(item.title)}</p>` : ""}

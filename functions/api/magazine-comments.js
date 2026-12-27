@@ -7,7 +7,7 @@ const signedIn = async request => { try { return await getUserId(request); } cat
 // magazine ids come from /magazines.js and look like record-collector-1999-12-showbiz-personalities
 const magazineId = value => typeof value === "string" && value.length <= 200 && /^[a-z0-9]+(-[a-z0-9]+)+$/.test(value) ? value : null;
 
-const ensureTable = env => env.DB.batch([
+export const ensureTable = env => env.DB.batch([
   env.DB.prepare(`CREATE TABLE IF NOT EXISTS magazine_comments (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     magazine_id TEXT NOT NULL,

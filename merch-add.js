@@ -1,6 +1,6 @@
 /* ADD MERCH (admin only): the form on the merchandise page. It checks each picture in the browser first,
    then the server adds the item. Uses the lists already loaded by merchandise.html. */
-import { cleanMerchImage, pictureLoads } from "/merch-image.js?v=1";
+import { checkPictureLines, pictureFigures } from "/merch-image.js?v=2";
 
 const row = document.getElementById("add-merch-row");
 const panel = document.getElementById("add-merch");
@@ -10,7 +10,6 @@ const FIELDS = ["name", "category", "subcategory", "authenticity", "release_year
 const field = name => document.getElementById("add-" + name);
 let checkedFor = "";
 let checks = 0;
-let pictures = [];
 
 window.setupAddMerch = async account => {
   const user = account.user?.id || "";
@@ -98,7 +97,6 @@ function openForm(keep = {}) {
       </div>
     </form>
   `;
-  pictures = [];
   panel.hidden = false;
 
   const fillSubs = () => {
@@ -118,18 +116,9 @@ function openForm(keep = {}) {
 
 async function checkPictures() {
   const mine = ++checks;
-  const lines = [...new Set(field("links").value.split(/\n+/).map(line => line.trim()).filter(Boolean))];
-  const found = await Promise.all(lines.map(async line => {
-    const image = cleanMerchImage(line);
-    if (image.error) return image;
-    if (await pictureLoads(image.path)) return image;
-    return { error: image.linked ? "Won't show here. The site may block it, or this is a page, not a picture." : "Not on the site yet. After uploading, wait a few minutes." };
-  }));
+  const found = await checkPictureLines(field("links").value);
   if (mine !== checks || panel.hidden) return null;
-  pictures = found;
-  document.getElementById("add-pictures").innerHTML = found.map((image, index) => image.error
-    ? `<figure class="bad"><div class="none" aria-hidden="true">!</div><figcaption>Line ${index + 1}: ${escapeHTML(image.error)}</figcaption></figure>`
-    : `<figure><img src="${escapeHTML(image.path)}" alt="Picture ${index + 1}"><figcaption>${index ? `Picture ${index + 1}` : "Cover"}, ${image.linked ? "linked" : "on your site"}</figcaption></figure>`).join("");
+  document.getElementById("add-pictures").innerHTML = pictureFigures(found, escapeHTML);
   return found;
 }
 

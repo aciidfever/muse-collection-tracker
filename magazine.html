@@ -8,6 +8,7 @@
 
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="library.css?v=9">
+  <link rel="stylesheet" href="admin-tools.css?v=1">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -96,25 +97,27 @@
 
   <script src="/library-construction.js?v=1"></script>
   <script src="/library.js?v=3"></script>
-  <script src="/magazines.js?v=14"></script>
+  <script src="/magazines.js?v=15"></script>
   <script>
     try {
       const back = sessionStorage.getItem("magazinesBack");
       if (/^\/magazines(\.html)?(\?|$)/.test(back || "")) $("back").href = back;
     } catch (error) {}
 
-    const item = MAGAZINES.find(entry => entry.id === new URLSearchParams(location.search).get("id"));
+    const findItem = () => MAGAZINES.find(entry => entry.id === new URLSearchParams(location.search).get("id"));
+    let item = findItem();
 
     // PAGES: the arrows, the arrow keys or a swipe move through the pictures
-    function startReader(label) {
-      const image = $("pageImage");
+    const reader = (() => {
       const enlarged = $("enlarged");
-      let index = 0;
+      let index = 0, drawn = null, startX = null;
+      const label = i => `${item.magazine}, ${item.when}, ` + (item.cover && i === 0 ? "cover" : `Muse page ${i + (item.cover ? 0 : 1)}`);
 
       function show(next) {
         if (next < 0 || next >= item.images.length) return;
         index = next;
-        image.src = encodeURI(item.images[index]);
+        const image = $("pageImage");
+        image.src = pictureAddress(item.images[index]);
         image.alt = label(index);
         $("pageCounter").textContent = `${index + 1} / ${item.images.length}`;
         $("previousPage").disabled = index === 0;
@@ -122,31 +125,112 @@
         enlarged.querySelector("img").src = image.src;
         enlarged.querySelector("img").alt = image.alt;
         enlarged.scrollTop = 0;
-        pageText.show(item.images[index].split("/").pop());
-        if (item.images[index + 1]) new Image().src = encodeURI(item.images[index + 1]);
+        pageText.show(pageKey(item, item.images[index]));
+        if (item.images[index + 1]) new Image().src = pictureAddress(item.images[index + 1]);
       }
 
-      $("previousPage").addEventListener("click", () => show(index - 1));
-      $("nextPage").addEventListener("click", () => show(index + 1));
-      image.closest("button").addEventListener("click", () => enlarged.showModal());
       enlarged.addEventListener("click", () => enlarged.close());
       document.addEventListener("keydown", event => {
-        if (event.target.matches("textarea, input, select")) return;
+        if (!item?.images.length || event.target.matches("textarea, input, select")) return;
         if (event.key === "ArrowLeft") show(index - 1);
         if (event.key === "ArrowRight") show(index + 1);
       });
 
-      let startX = null;
-      const reader = document.querySelector(".reader");
-      reader.addEventListener("touchstart", event => { startX = event.touches.length === 1 ? event.touches[0].clientX : null; }, { passive: true });
-      reader.addEventListener("touchend", event => {
-        if (startX === null) return;
-        const moved = event.changedTouches[0].clientX - startX;
-        if (Math.abs(moved) > 50) show(index + (moved < 0 ? 1 : -1));
-        startX = null;
-      });
-      show(0);
-    }
+      return {
+        // only draws again when the pictures are different, so a half-typed page text isn't lost
+        draw() {
+          const pictures = item.images.join("\n");
+          if (pictures === drawn) return;
+          drawn = pictures;
+          if (!item.images.length) { $("pictures").innerHTML = '<div class="needed">No scans of this one yet.</div>'; return; }
+          $("pictures").innerHTML = `
+            <div class="spread" id="spread">
+              <div class="reader"><button type="button" aria-label="Enlarge this page"><img id="pageImage"></button></div>
+              <div class="page-controls"${item.images.length > 1 ? "" : " hidden"}>
+                <button type="button" class="page-arrow" id="previousPage" aria-label="Previous page">&#8592;</button>
+                <span class="page-counter" id="pageCounter" aria-live="polite"></span>
+                <button type="button" class="page-arrow" id="nextPage" aria-label="Next page">&#8594;</button>
+              </div>
+              <div class="page-text" id="pageText" hidden></div>
+            </div>`;
+          $("previousPage").addEventListener("click", () => show(index - 1));
+          $("nextPage").addEventListener("click", () => show(index + 1));
+          $("pageImage").closest("button").addEventListener("click", () => enlarged.showModal());
+          const box = document.querySelector(".reader");
+          box.addEventListener("touchstart", event => { startX = event.touches.length === 1 ? event.touches[0].clientX : null; }, { passive: true });
+          box.addEventListener("touchend", event => {
+            if (startX === null) return;
+            const moved = event.changedTouches[0].clientX - startX;
+            if (Math.abs(moved) > 50) show(index + (moved < 0 ? 1 : -1));
+            startX = null;
+          });
+          show(0);
+        }
+      };
+    })();
+
+    // EDIT PHOTOS AND DELETE (admin only): the same photo editor as the merchandise pages. Only magazines added on the site can be deleted
+    const tools = (() => {
+      const send = (method, body) => api("/api/magazine-details", { method, body: JSON.stringify({ magazine_id: item.id, ...body }) });
+
+      function editPhotos() {
+        const area = $("ed-photos-area");
+        const was = item.images;
+        openPhotoEditor({
+          area,
+          photos: was.map((src, index) => ({ id: index, src, alt: `Picture ${index + 1}` })),
+          close() { area.innerHTML = ""; tools.draw(true); },
+          async save({ list }) {
+            const now = list.map(photo => photo.src);
+            if (new Set(now).size !== now.length) throw new Error("The same picture is in there twice. Remove one of them first.");
+            const same = !item.added && now.join("\n") === item.original.images.join("\n");
+            // a page's text follows its picture when it is swapped
+            const moved = list.filter(photo => photo.swapped && photo.was !== photo.src).map(photo => [pageKey(item, photo.was), pageKey(item, photo.src)]);
+            await send("PUT", { photos: { was, now: same ? null : now, moved } });
+            location.reload();
+          }
+        });
+      }
+
+      function askDelete() {
+        $("ed-delete-area").innerHTML = `
+          <section class="ed-panel" role="alertdialog" aria-labelledby="ed-delete-title">
+            <h2 id="ed-delete-title">Delete this magazine?</h2>
+            <p><strong>${escapeHTML(item.magazine)}, ${escapeHTML(item.when)}</strong> will be removed for good, with its page text and comments. You can't undo this.</p>
+            <p class="copy-number-status" id="ed-delete-status" role="status"></p>
+            <div class="ed-track-buttons">
+              <button type="button" class="ed-count" id="ed-delete-no">Keep it</button>
+              <button type="button" class="ed-count ed-track-save" id="ed-delete-yes">Yes, delete it</button>
+            </div>
+          </section>`;
+        $("ed-delete-no").addEventListener("click", () => { $("ed-delete-area").innerHTML = ""; tools.draw(true); });
+        $("ed-delete-no").focus();
+        $("ed-delete-yes").addEventListener("click", async () => {
+          $("ed-delete-yes").disabled = true;
+          $("ed-delete-status").textContent = "Deleting...";
+          try {
+            await send("DELETE", {});
+            location.replace($("back").href); // so the back button doesn't return to a page that is gone
+          } catch (error) {
+            $("ed-delete-status").className = "copy-number-status error";
+            $("ed-delete-status").textContent = error.message;
+            $("ed-delete-yes").disabled = false;
+          }
+        });
+      }
+
+      return {
+        draw(canEdit) {
+          const button = (area, id, label, click) => {
+            if (canEdit && $(area).querySelector(".ed-panel")) return; // open right now
+            $(area).innerHTML = canEdit && label ? `<button type="button" class="ed-count ed-photo-edit" id="${id}">${label}</button>` : "";
+            $(id)?.addEventListener("click", click);
+          };
+          button("ed-photos-area", "ed-photos-edit", item.images.length ? "Edit photos" : "Add photos", editPhotos);
+          button("ed-delete-area", "ed-delete-open", item.added ? "Delete magazine" : "", askDelete);
+        }
+      };
+    })();
 
     // DETAILS: the title, date and text at the top. An admin also gets a button to change them
     const details = (() => {
@@ -205,6 +289,10 @@
             <label class="details-check"><input type="checkbox" name="about"${now.about ? " checked" : ""}> The date is a guess (shows as "Around ${year}")</label>
             <label>Text below the date<input name="title" maxlength="300" value="${escapeHTML(now.title)}"></label>
             <label>Small text below that<input name="facts" maxlength="300" value="${escapeHTML(now.facts)}"></label>
+            <div class="details-credit">
+              <label>Album<select name="album">${["", ...MAGAZINE_ALBUMS].map(name => `<option value="${escapeHTML(name)}"${name === now.album ? " selected" : ""}>${escapeHTML(name || "None")}</option>`).join("")}</select></label>
+              <fieldset><legend>About</legend>${MAGAZINE_MEMBERS.map(name => `<label class="details-check"><input type="checkbox" name="members" value="${name}"${now.members.includes(name) ? " checked" : ""}> ${name}</label>`).join("")}</fieldset>
+            </div>
             ${CREDITS.map(creditFields).join("")}
             <p class="page-text-message" role="status"></p>
             <div class="page-text-buttons"><button type="submit">Save</button><button type="button">Cancel</button></div>
@@ -226,11 +314,12 @@
         const two = value => value.padStart(2, "0");
         const wanted = {
           magazine: field("magazine"), issue: field("issue"), title: field("title"), facts: field("facts"), about: form.elements.about.checked,
+          album: field("album"), members: [...form.elements.members].filter(box => box.checked).map(box => box.value),
           date: [field("year"), field("month") && two(field("month")), field("day") && two(field("day"))].filter(Boolean).join("-")
         };
         // only what differs from the original is kept
         const original = magazineDetails({ ...item, ...item.original, facts: undefined });
-        const changed = Object.fromEntries(Object.entries(wanted).filter(([name, value]) => value !== original[name]));
+        const changed = Object.fromEntries(Object.entries(wanted).filter(([name, value]) => String(value) !== String(original[name])));
         for (const [name] of CREDITS) {
           if (field(`${name}_name`)) changed[name] = { name: field(`${name}_name`), type: field(`${name}_type`), url: field(`${name}_url`) };
         }
@@ -247,9 +336,9 @@
 
       return {
         async load() {
-          // wait a moment for any changes, so an old title doesn't flash up first
-          if (!$("details").innerHTML) { draw(); $("details").style.visibility = "hidden"; }
-          const show = () => { $("details").style.visibility = ""; };
+          // wait a moment for any changes, so an old title or picture doesn't flash up first
+          if (!$("details").innerHTML) { draw(); reader.draw(); $("magazine").style.visibility = "hidden"; }
+          const show = () => { $("magazine").style.visibility = ""; };
           setTimeout(show, 1500);
           try {
             const data = await api("/api/magazine-details");
@@ -258,6 +347,8 @@
               canEdit = data.can_edit;
               applyMagazineEdits(edits);
               draw();
+              reader.draw();
+              tools.draw(canEdit);
             }
           } catch (error) { console.error("Magazine details error:", error); }
           show();
@@ -433,31 +524,31 @@
       clerk?.addListener(refresh);
     }
 
-    if (!item) {
-      $("magazine").innerHTML = '<p class="note">This magazine could not be found.</p>';
-    } else {
-      const label = index => `${item.magazine}, ${item.when}, ` + (item.cover && index === 0 ? "cover" : `Muse page ${index + (item.cover ? 0 : 1)}`);
+    (async () => {
+      if (!item) {
+        // a magazine that was added on the site isn't in magazines.js, so look there before giving up
+        $("magazine").innerHTML = '<p class="note">Loading...</p>';
+        await loadMagazineEdits();
+        item = findItem();
+      }
+      if (!item) {
+        $("magazine").innerHTML = '<p class="note">This magazine could not be found.</p>';
+        return;
+      }
 
       $("magazine").innerHTML = `
         <div id="details"></div>
-        ${item.images.length
-          ? `<div class="spread" id="spread">
-            <div class="reader"><button type="button" aria-label="Enlarge this page"><img id="pageImage"></button></div>
-            <div class="page-controls"${item.images.length > 1 ? "" : " hidden"}>
-              <button type="button" class="page-arrow" id="previousPage" aria-label="Previous page">&#8592;</button>
-              <span class="page-counter" id="pageCounter" aria-live="polite"></span>
-              <button type="button" class="page-arrow" id="nextPage" aria-label="Next page">&#8594;</button>
-            </div>
-            <div class="page-text" id="pageText" hidden></div>
-          </div>`
-          : '<div class="needed">No scans of this one yet.</div>'}`;
+        <div id="pictures"></div>
+        <div id="ed-photos-area"></div>
+        <div id="ed-delete-area"></div>`;
 
       details.load();
-      if (item.images.length) { startReader(label); pageText.load(); }
+      pageText.load();
       $("comments").hidden = false;
       startComments();
-    }
+    })();
   </script>
+  <script src="/photo-editor.js?v=1" type="module"></script>
   <script src="/frames.js" defer></script>
 </body>
 </html>

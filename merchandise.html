@@ -27,6 +27,7 @@
     type="text/javascript">
   </script>
 
+  <link rel="stylesheet" href="admin-tools.css?v=1">
   <style>
 
     /* MERCHANDISE PAGE: same look as the album pages */
@@ -183,32 +184,6 @@
     .to-top:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     @media (max-width: 600px) { .to-top { width: 42px; height: 42px; opacity: .92; right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); } }
     .to-top svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-    /* ADD MERCH: admin only */
-    .add-merch-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
-    .add-merch-row[hidden], .add-merch[hidden] { display: none; }
-    .merch-linked { position: absolute; top: 16px; right: 14px; padding: 4px 9px; border-radius: 999px; background: #f5c542; color: #1a1a1a; font-size: 10px; font-weight: 700; }
-    .add-merch { margin-bottom: 26px; padding: 22px; border: 1px solid var(--border-color); border-radius: 14px; background: linear-gradient(160deg, #181818 0%, #0c0c0c 70%); }
-    .add-merch h2 { font-family: "Playfair Display", serif; font-size: 26px; margin: 0 0 6px; }
-    .add-merch p { color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
-    .add-merch-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
-    .add-merch-fields .wide { grid-column: 1 / -1; }
-    .add-merch label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
-    .add-merch input, .add-merch select, .add-merch textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #333; border-radius: 9px; background: var(--bg-card); color: var(--text-primary); font: 400 14px "DM Sans", sans-serif; }
-    .add-merch textarea { min-height: 78px; resize: vertical; }
-    .add-merch input:focus, .add-merch select:focus, .add-merch textarea:focus { outline: none; border-color: var(--red-glow); }
-    .add-merch summary { cursor: pointer; font-size: 14px; font-weight: 600; }
-    .add-merch-pictures { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
-    .add-merch-pictures:empty { display: none; }
-    .add-merch-pictures figure { width: 130px; margin: 0; }
-    .add-merch-pictures img, .add-merch-pictures .none { display: flex; align-items: center; justify-content: center; width: 130px; height: 130px; border: 1px solid var(--border-color); border-radius: 9px; background: #0a0a0a; object-fit: contain; font-size: 26px; color: var(--red-glow); }
-    .add-merch-pictures figcaption { margin-top: 6px; color: var(--text-secondary); font-size: 11px; line-height: 1.4; }
-    .add-merch-pictures .bad figcaption { color: var(--red-glow); }
-    .add-merch-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-    .add-merch-buttons [type=submit] { background: var(--red-primary); border-color: var(--red-glow); color: #fff; }
-    .add-merch-buttons button:disabled { opacity: .6; cursor: progress; }
-    .add-merch .error { color: var(--red-glow); }
-    @media (max-width: 800px) { .add-merch-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 600px) { .add-merch { padding: 16px; } .add-merch-fields { grid-template-columns: 1fr; } .merch-linked { top: 11px; right: 9px; } }
     /* UNDER CONSTRUCTION: set MERCH_CONSTRUCTION_MODE to false in the script at the bottom of this page to reopen the page */
     .merch-construction { display: none; }
     body.under-construction main.album-view, body.under-construction .to-top { display: none; }
@@ -1367,7 +1342,7 @@ const merchandiseReady = loadMerchandise()
     }, 500);
   })();
 </script>
-<script src="/merch-add.js?v=2" type="module"></script>
+<script src="/merch-add.js?v=3" type="module"></script>
 <script src="/frames.js" defer></script>
 </body>
 </html>

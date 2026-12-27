@@ -8,6 +8,7 @@
 
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="library.css?v=9">
+  <link rel="stylesheet" href="admin-tools.css?v=1">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -74,6 +75,12 @@
     <h1>Magazines</h1>
     <p class="page-sub">Muse in print, from the first local write-ups onwards. Issues marked "Scan needed" are still being hunted down.</p>
 
+    <div class="add-merch-row" id="add-row" hidden>
+      <button type="button" class="album-chip" id="add-open">+ Add magazine</button>
+      <button type="button" class="album-chip" id="add-linked" aria-pressed="false" hidden></button>
+    </div>
+    <section class="add-merch" id="add-panel" hidden></section>
+
     <div class="album-bar">
       <div class="album-chips" id="member-chips"></div>
       <button type="button" class="album-chip" id="scans" aria-pressed="false">With scans</button>
@@ -111,13 +118,14 @@
 
   <script src="/library-construction.js?v=1"></script>
   <script src="/library.js?v=3"></script>
-  <script src="/magazines.js?v=14"></script>
+  <script src="/magazines.js?v=15"></script>
   <script>
     const params = new URLSearchParams(location.search);
     const picked = Object.fromEntries(["member", "magazine", "year", "album", "scans"].map(kind => [kind, params.get(kind) || ""]));
 
     // how many magazines show on one page before they go to the next page
     const PAGE_SIZE = 24;
+    let onlyLinked = false; // the admin's "Linked pictures" button
     let currentPage = Math.floor(Number(params.get("page"))) || 1;
     $("find").value = params.get("q") || "";
 
@@ -130,6 +138,7 @@
           && (!picked.year || item.year === picked.year)
           && (!picked.album || item.album === picked.album)
           && (!picked.scans || item.images.length)
+          && (!onlyLinked || item.images.some(isLinkedPicture))
           && words.every(word => text.includes(word));
       });
       const totalPages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
@@ -228,6 +237,7 @@
     render();
     loadMagazineEdits().then(changed => { if (changed) render(); });
   </script>
+  <script src="/magazine-add.js?v=1" type="module"></script>
   <script src="/frames.js" defer></script>
 </body>
 </html>

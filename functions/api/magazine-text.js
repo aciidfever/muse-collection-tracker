@@ -9,7 +9,7 @@ const signedIn = async request => { try { return await getUserId(request); } cat
 const magazineId = value => typeof value === "string" && value.length <= 200 && /^[a-z0-9]+(-[a-z0-9]+)+$/.test(value) ? value : null;
 const pageName = value => typeof value === "string" && /^[\w-]{1,80}\.(jpe?g|png|webp)$/i.test(value) ? value : null;
 
-const ensureTable = env => env.DB.prepare(`CREATE TABLE IF NOT EXISTS magazine_text (
+export const ensureTable = env => env.DB.prepare(`CREATE TABLE IF NOT EXISTS magazine_text (
   magazine_id TEXT NOT NULL,
   page TEXT NOT NULL,
   content TEXT NOT NULL,
