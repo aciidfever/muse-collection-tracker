@@ -32,7 +32,7 @@ const MAGAZINES = [
   // magazine, date, title, album, extras
   ["T.D.B Magazine", "1998", "Good Muse!", S, { folder: "TDB Magazine 1998", pages: ["page-1.jpg"] }],
   ["T.D.B Magazine", "1999", "Some star spangled Muse-ic", S, { folder: "TDB Magazine 1999", pages: ["page-1.jpg", "page-2.jpg"] }],
-  ["NME", "1999-02-20", "NME on Muse", S],
+  ["NME", "1999-02-20", "NME on Muse", S, { front: false, folder: "NME 20 February 1999", cover: "cover.jpg" }],
   ["NME", "1999-03", "Muse at the Bristol University", S],
   ["Kerrang!", "1999-06", "Hot new band you must hear", S],
   ["Melody Maker", "1999-06", "Interview", S],
@@ -184,7 +184,7 @@ const MAGAZINES = [
   ["Drummer", "2001-12", "Interview: Dominic Howard", O, { members: DOM, issue: "5", folder: "Drummer December 2001", cover: "cover.jpg" }],
   ["Guitar Book", "2002-04", "Origin of History", O, { issue: "1", folder: "Guitar Book April 2002", cover: "cover.jpg" }],
   ["The Fly", "2002-06", "Flippin' hell, it's Muse", O, { folder: "The Fly June 2002", cover: "cover.jpg" }],
-  ["Tutto", "2002", "Esclusivo: l'unica intervista in Italia", "Hullabaloo", { folder: "Tutto 2002", pages: ["page-1.jpg", "page-2.jpg"] }],
+  ["Tutto", "2002-08", "Esclusivo: l'unica intervista in Italia", "Hullabaloo", { folder: "Tutto 2002", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg"], cover: "cover.jpg", id: "tutto-2002-esclusivo-lunica-intervista-in-italia" }],
   ["Rock Sound (Spain)", "2002", "En progresión geométrica", "Hullabaloo", { issue: "54", folder: "Rock Sound Spain 54", cover: "cover.jpg" }],
   ["Musikexpress", "2003", "Das ganz große Drama", A, { pageNumbers: "101", folder: "Musikexpress 2003", pages: ["page-1.jpg"] }],
   ["Kerrang!", "2004-02-07", "Special Big Day Out report", A, { folder: "Kerrang 7 February 2004", cover: "cover.jpg", issue: "991", id: "kerrang-2004-special-big-day-out-report" }],
@@ -281,7 +281,24 @@ const MAGAZINES = [
   ["Rock Mag", "2004", "Muse Story part 1/3: La voix du Devon", A, { about: true, folder: "Rock Mag Muse Story", pages: ["page-1.jpg"] }],
   ["Magazine advert", "2001-11", "Japan tour: Tokyo, Nagoya and Osaka", O, { advert: true, folder: "Advert Japan tour 2001", pages: ["page-1.jpg"] }],
   ["Magazine advert", "2003", "Elites bass strings with Chris", A, { advert: true, members: CHRIS, about: true, folder: "Advert Elites bass strings", pages: ["page-1.jpg"] }],
-  ["Magazine poster", "2010", "Все звёзды poster (Russia)", R, { advert: true, about: true, folder: "Poster Vse Zvezdy", pages: ["page-1.jpg"] }]
+  ["Magazine poster", "2010", "Все звёзды poster (Russia)", R, { advert: true, about: true, folder: "Poster Vse Zvezdy", pages: ["page-1.jpg"] }],
+  ["Il Mucchio Selvaggio", "1999-11-30", "Muse: è nata una stella", S, { issue: "375", folder: "Il Mucchio Selvaggio 375", cover: "cover.jpg" }],
+  ["Classic Rock", "2002-07", "Muse feature", "Hullabaloo", { issue: "42", pageNumbers: "92", front: false, folder: "Classic Rock July 2002", cover: "cover.jpg" }],
+  ["NME", "2004-07-17", "Triumph over tragedy: Muse blast back!", A, { folder: "NME 17 July 2004", cover: "cover.jpg" }],
+  ["NME", "2006-05-20", "Muse live comeback: the fans' verdict", B, { front: false, folder: "NME 20 May 2006", cover: "cover.jpg" }],
+  ["NME", "2006-07-08", "New Muse album: It's a big explosion of noise", B, { pageNumbers: "6", front: false, folder: "NME 8 July 2006", cover: "cover.jpg", pages: ["page-1.jpg"] }],
+  ["Zero Magazine", "2006-09", "Art equals reality", B, { writer: "Jason Pope", pageNumbers: "22", front: false, folder: "Zero Magazine September 2006", cover: "cover.jpg", pages: ["page-1.jpg"] }],
+  ["Guitar Techniques", "2007-07", "Muse: learn to play Stockholm Syndrome", A, { members: MATT, folder: "Guitar Techniques July 2007", cover: "cover.jpg" }],
+  ["NME", "2008-02-16", "I was sick before going onstage at Wembley", B, { front: false, folder: "NME 16 February 2008", cover: "cover.jpg" }],
+  ["NME", "2009-02-21", "Muse poster", B, { front: false, folder: "NME 21 February 2009", cover: "cover.jpg", pages: ["page-1.jpg"] }],
+  ["Spin", "2009-09", "Under the radar. Over the top.", R, { writer: "David Marchese", folder: "Spin September 2009", cover: "cover.jpg" }],
+  ["NME", "2009-11-14", "Muse UK tour photo special", R, { front: false, folder: "NME 14 November 2009", cover: "cover.jpg", pages: ["page-1.jpg"] }],
+  ["Guitar Player", "2010-07", "Muse's sonic alchemist: Matt Bellamy on shaping the future of guitar tone", R, { members: MATT, writer: "Michael Molenda", folder: "Guitar Player July 2010", cover: "cover.jpg", pages: ["page-1.jpg"] }],
+  ["Guitar World", "2010-08", "Knights of Cydonia: guitar and bass parts", B, { front: false, folder: "Guitar World August 2010", cover: "cover.jpg" }],
+  ["DRUM!", "2013-03", "Dominic Howard bridges the acoustic-electric divide", L, { members: DOM, issue: "201", folder: "DRUM March 2013", cover: "cover.jpg" }],
+  ["Classic Rock", "2015-07", "Muse feature", D, { issue: "211", front: false, folder: "Classic Rock July 2015", cover: "cover.jpg" }],
+  ["Q", "2018-11", "We are living in a simulation!", "Simulation Theory", { front: false, folder: "Q November 2018", cover: "cover.jpg" }],
+  ["Total Guitar", "2022-09", "It's a new dimension for this band", "Will of the People", { members: MATT, issue: "362", folder: "Total Guitar September 2022", cover: "cover.jpg" }]
 ].map(([magazine, date, title, album, extra = {}]) => {
   const picture = file => MAGAZINE_FOLDER + extra.folder + "/" + file;
   const cover = extra.cover ? picture(extra.cover) : "";
