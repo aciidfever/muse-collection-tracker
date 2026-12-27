@@ -1,4 +1,5 @@
 import { adminFlag } from "./admin-view.js";
+import { cleanPhotos, photoChanges } from "../lib/photo-edit.js";
 
 // EDIT AN EDITION (admin only): its details, its Additional Info, its songs and times, and its photos.
 // GET tells the edition page whether to show the edit buttons. PUT saves the parts that are sent.
@@ -45,20 +46,6 @@ function cleanDetails(input) {
   };
 }
 
-// Photos: the ids to keep, in order, and the ids to remove. Together they must be exactly
-// the photos the edition has now, so an out-of-date page can't remove anything by accident.
-function cleanPhotos(input) {
-  const order = input?.order;
-  const remove = input?.remove;
-
-  if (!Array.isArray(order) || !Array.isArray(remove)) return null;
-
-  const ids = [...order, ...remove];
-  if (!ids.length || ids.length > 100 || !ids.every(Number.isInteger) || new Set(ids).size !== ids.length) return null;
-
-  return { order, remove, ids };
-}
-
 export async function onRequest({ request, env }) {
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204 });
@@ -99,8 +86,8 @@ export async function onRequest({ request, env }) {
       return Response.json({ error: details.error }, { status: 400 });
     }
 
-    if (hasPhotos && !photos) {
-      return Response.json({ error: "Could not read the photos. Refresh the page and try again." }, { status: 400 });
+    if (photos?.error) {
+      return Response.json({ error: photos.error }, { status: 400 });
     }
 
     if (info.length > 5000) {
@@ -154,19 +141,9 @@ export async function onRequest({ request, env }) {
     }
 
     if (photos) {
-      const current = (await env.DB.prepare("SELECT id FROM edition_images WHERE edition_id = ?").bind(editionId).all()).results || [];
-
-      if (current.length !== photos.ids.length || !current.every(image => photos.ids.includes(image.id))) {
-        return Response.json({ error: "The photos changed since you opened this page. Refresh it and try again." }, { status: 409 });
-      }
-
-      // only the link to the photo goes; the file itself stays in the image library
-      for (const id of photos.remove) {
-        changes.push(env.DB.prepare("DELETE FROM edition_images WHERE id = ? AND edition_id = ?").bind(id, editionId));
-      }
-      photos.order.forEach((id, index) => {
-        changes.push(env.DB.prepare("UPDATE edition_images SET sort_order = ? WHERE id = ? AND edition_id = ?").bind(index + 1, id, editionId));
-      });
+      const result = await photoChanges(env, "edition_images", "edition_id", editionId, photos);
+      if (result.error) return Response.json({ error: result.error }, { status: 409 });
+      changes.push(...result.changes);
     }
 
     // all or nothing, so a tracklist can't get lost halfway

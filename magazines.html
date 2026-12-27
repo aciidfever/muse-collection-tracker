@@ -96,7 +96,7 @@
         <button type="button" class="album-chip region-button" aria-haspopup="listbox" aria-expanded="false"><span>All albums</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="region-list" role="listbox" aria-label="All albums" hidden></div>
       </div>
-      <input type="search" class="album-find" id="find" placeholder="Search magazines" aria-label="Search magazines">
+      <input type="search" class="album-find" id="find" placeholder="Search by name, issue or barcode" aria-label="Search magazines">
     </div>
 
     <p class="note" id="note" aria-live="polite"></p>
@@ -130,16 +130,20 @@
     $("find").value = params.get("q") || "";
 
     function render() {
-      const words = $("find").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const find = $("find").value.trim().toLowerCase();
+      const words = find.replace(/#(?=\d)/g, "").split(/\s+/).filter(Boolean);
+      // six or more digits is a barcode, found with or without its spaces
+      const code = find.replace(/[ -]/g, "");
+      const isCode = /^\d{6,}$/.test(code);
       const shown = MAGAZINES.filter(item => {
-        const text = [item.magazine, item.title, magazineDate(item.date), item.album, item.writer, ...item.members].join(" ").toLowerCase();
+        const text = [item.magazine, item.title, magazineDate(item.date), item.issue && `issue ${item.issue}`, item.album, item.writer, ...item.members].join(" ").toLowerCase();
         return (!picked.member || item.members.includes(picked.member))
           && (!picked.magazine || item.magazine === picked.magazine)
           && (!picked.year || item.year === picked.year)
           && (!picked.album || item.album === picked.album)
           && (!picked.scans || item.images.length)
           && (!onlyLinked || item.images.some(isLinkedPicture))
-          && words.every(word => text.includes(word));
+          && (words.every(word => text.includes(word)) || isCode && item.barcode.replace(/[ -]/g, "").includes(code));
       });
       const totalPages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
       currentPage = Math.min(Math.max(1, currentPage), totalPages);

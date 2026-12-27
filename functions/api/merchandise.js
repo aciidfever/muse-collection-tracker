@@ -1,5 +1,6 @@
 import { readyMerchColumns } from "../lib/merch-columns.js";
 import { addMagazineMerch } from "../lib/magazine-merch.js";
+import { addMagazineBarcodes } from "../lib/magazine-barcodes.js";
 
 
 export async function onRequestGet({ request, env }) {
@@ -10,6 +11,7 @@ export async function onRequestGet({ request, env }) {
     let barcode = true;
     try {
       await readyMerchColumns(env);
+      await addMagazineBarcodes(env);
     } catch (error) {
       barcode = false; // the page still loads, just without barcodes
       console.error("Could not add the barcode column:", error);

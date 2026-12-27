@@ -268,6 +268,7 @@
             <p class="issue">${escapeHTML(magazineIssue(item))}</p>
             ${item.title ? `<p class="lead">${escapeHTML(item.title)}</p>` : ""}
             ${now.facts ? `<p class="facts">${escapeHTML(now.facts)}</p>` : ""}
+            ${item.barcode ? `<p class="facts">Barcode: ${escapeHTML(item.barcode)}</p>` : ""}
             ${CREDITS.map(creditLine).join("")}
             <div class="detail-links">
               ${item.read ? `<a class="read-link" href="${escapeHTML(item.read)}" target="_blank" rel="noopener">Read the Muse article at World Radio History &#8599;</a>` : ""}
@@ -289,6 +290,7 @@
             <label class="details-check"><input type="checkbox" name="about"${now.about ? " checked" : ""}> The date is a guess (shows as "Around ${year}")</label>
             <label>Text below the date<input name="title" maxlength="300" value="${escapeHTML(now.title)}"></label>
             <label>Small text below that<input name="facts" maxlength="300" value="${escapeHTML(now.facts)}"></label>
+            <label>Barcode<input name="barcode" maxlength="40" autocomplete="off" placeholder="9 770028 636161 29" value="${escapeHTML(now.barcode)}"></label>
             <div class="details-credit">
               <label>Album<select name="album">${["", ...MAGAZINE_ALBUMS].map(name => `<option value="${escapeHTML(name)}"${name === now.album ? " selected" : ""}>${escapeHTML(name || "None")}</option>`).join("")}</select></label>
               <fieldset><legend>About</legend>${MAGAZINE_MEMBERS.map(name => `<label class="details-check"><input type="checkbox" name="members" value="${name}"${now.members.includes(name) ? " checked" : ""}> ${name}</label>`).join("")}</fieldset>
@@ -313,7 +315,7 @@
         if (field("day") && !field("month")) return say("Please pick a month too, or leave the day empty.");
         const two = value => value.padStart(2, "0");
         const wanted = {
-          magazine: field("magazine"), issue: field("issue"), title: field("title"), facts: field("facts"), about: form.elements.about.checked,
+          magazine: field("magazine"), issue: field("issue"), barcode: field("barcode"), title: field("title"), facts: field("facts"), about: form.elements.about.checked,
           album: field("album"), members: [...form.elements.members].filter(box => box.checked).map(box => box.value),
           date: [field("year"), field("month") && two(field("month")), field("day") && two(field("day"))].filter(Boolean).join("-")
         };

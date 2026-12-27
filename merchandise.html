@@ -786,6 +786,7 @@ document.addEventListener("keydown", event => {
 
       return [
         item.name, item.category, item.subcategory, item.tour_or_album, item.authenticity,
+        item.subcategory === "Magazines" && item.description, // so "issue 1185" is found
         ...(item.tags || []).map(tag => tag.name)
       ].filter(Boolean).join(" ").toLowerCase().includes(q);
     }

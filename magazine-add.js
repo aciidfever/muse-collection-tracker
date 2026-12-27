@@ -79,14 +79,15 @@ function openForm() {
         <div class="wide checks"><label><input type="checkbox" id="add-about"> The date is a guess</label><label><input type="checkbox" id="add-front"> Muse on the front cover</label></div>
         <div class="wide"><label for="add-title">Text below the date</label><input type="text" id="add-title" maxlength="300" autocomplete="off" placeholder="Muse on their new album"></div>
         ${text("issue", "Issue number", "1274", 'maxlength="30"')}
+        ${text("barcode", "Barcode", "9 770028 636161 29", 'maxlength="40"')}
         <div><label for="add-album">Album</label><select id="add-album"><option value="">None</option>${MAGAZINE_ALBUMS.map(name => `<option>${escapeHTML(name)}</option>`).join("")}</select></div>
-        ${text("pageNumbers", "Page number", "24-27", 'maxlength="60"')}
       </div>
       <details>
         <summary>More details</summary>
         <div class="add-merch-fields">
           <div class="wide"><label>Only about</label><div class="checks">${MAGAZINE_MEMBERS.map(name => `<label><input type="checkbox" name="members" value="${name}"> ${name}</label>`).join("")}</div></div>
           <div class="wide"><label for="add-writer">Written by</label><input type="text" id="add-writer" maxlength="120" autocomplete="off"></div>
+          <div class="wide"><label for="add-pageNumbers">Page number</label><input type="text" id="add-pageNumbers" maxlength="60" autocomplete="off" placeholder="24-27"></div>
           ${credit("photo_credit", "Photo credit")}
           ${credit("transcript_credit", "Transcript credit")}
         </div>
@@ -141,7 +142,7 @@ async function save() {
       method: "POST",
       body: JSON.stringify({
         details: {
-          ...Object.fromEntries(["magazine", "title", "issue", "album", "pageNumbers", "writer"].map(name => [name, value(name)])),
+          ...Object.fromEntries(["magazine", "title", "issue", "barcode", "album", "pageNumbers", "writer"].map(name => [name, value(name)])),
           date: [value("year"), value("month") && two(value("month")), value("day") && two(value("day"))].filter(Boolean).join("-"),
           about: field("about").checked, front: field("front").checked,
           members: [...panel.querySelectorAll("[name=members]:checked")].map(box => box.value),

@@ -4,6 +4,7 @@
 // (all of it is kept here, marked "added") and DELETE removes one that was added.
 import { getUserId } from "../lib/clerk.js";
 import { ALBUMS, isAdmin } from "../lib/interviews.js";
+import { cleanBarcode } from "../lib/barcode.js";
 import { cleanMerchImage } from "../../merch-image.js";
 import { ensureTable as ensureTextTable } from "./magazine-text.js";
 import { ensureTable as ensureCommentTable } from "./magazine-comments.js";
@@ -53,6 +54,11 @@ function cleanDetails(sent, limits = LIMITS) {
     details.date = sent.date;
   }
   if (sent.about !== undefined) details.about = Boolean(sent.about);
+  if (sent.barcode !== undefined) {
+    const { barcode, error } = cleanBarcode(sent.barcode);
+    if (error) return { error };
+    details.barcode = barcode;
+  }
   if (sent.album !== undefined) {
     if (sent.album !== "" && !ALBUMS.includes(sent.album)) return { error: "Pick an album from the list." };
     details.album = sent.album;

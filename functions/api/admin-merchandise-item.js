@@ -1,6 +1,7 @@
 import { adminFlag } from "./admin-view.js";
 import { readyMerchColumns } from "../lib/merch-columns.js";
-import { cleanMerchImage } from "../../merch-image.js";
+import { cleanBarcode } from "../lib/barcode.js";
+import { cleanImages, cleanPhotos, photoChanges } from "../lib/photo-edit.js";
 
 // EDIT ONE MERCHANDISE ITEM (admin only): its info and its photos.
 // GET tells the pages whether to show the edit buttons. PUT saves the parts that are sent. POST adds a new item.
@@ -12,8 +13,7 @@ const cleanText = (value, max) =>
 function cleanDetails(input) {
   const line = (key, max = 200) => cleanText(input?.[key], max).replace(/\s*\n+\s*/g, " ");
   const year = String(input?.release_year ?? "").trim();
-  // a barcode is kept as typed, like "9 770028 636161 29"
-  const barcode = line("barcode", 60);
+  const { barcode, error: barcodeError } = cleanBarcode(input?.barcode);
   const limited = String(input?.limited_quantity ?? "").replace(/[,\s]/g, "");
 
   if (!line("name")) return { error: "Name can't be empty." };
@@ -21,9 +21,7 @@ function cleanDetails(input) {
   if (year && !/^(19|20)\d{2}$/.test(year)) return { error: "Release Year should look like 2009." };
   if (limited && !/^[1-9]\d{0,8}$/.test(limited)) return { error: "Limited to should be a number, like 500." };
 
-  if (barcode && (!/^[0-9A-Za-z][0-9A-Za-z -]*$/.test(barcode) || barcode.replace(/[ -]/g, "").length < 6 || barcode.length > 40)) {
-    return { error: "Barcode should be the numbers under the bars, like 9 770028 636161 29." };
-  }
+  if (barcodeError) return { error: barcodeError };
 
   // photo credit: nothing typed means no credit line on the page
   const creditName = line("photo_credit_username", 100).replace(/^@/, "");
@@ -57,48 +55,6 @@ function cleanDetails(input) {
       barcode || null
     ]
   };
-}
-
-// A list of pictures (links or files in the project), or the first problem found.
-function cleanImages(input, max = 20) {
-  if (!Array.isArray(input)) return { error: "Could not read the pictures." };
-  if (input.length > max) return { error: `Add up to ${max} pictures at a time.` };
-  const paths = [];
-  for (const entry of input) {
-    const image = cleanMerchImage(entry);
-    if (image.error) return image;
-    paths.push(image.path);
-  }
-  return { paths };
-}
-
-// Photos: the ids to keep, in order, and the ids to remove. Together they must be exactly
-// the photos the item has now, so an out-of-date page can't remove anything by accident.
-// "add" is new pictures, placed in the order as "n0", "n1"...; "swap" is { photo id: new picture }.
-function cleanPhotos(input) {
-  const order = input?.order;
-  const remove = input?.remove;
-  const bad = { error: "Could not read the photos. Refresh the page and try again." };
-
-  if (!Array.isArray(order) || !Array.isArray(remove)) return bad;
-
-  const added = cleanImages(input.add ?? []);
-  if (added.error) return added;
-
-  const ids = [...order, ...remove].filter(Number.isInteger);
-  const fresh = order.filter(entry => !Number.isInteger(entry));
-  if (fresh.length !== added.paths.length || !added.paths.every((path, index) => fresh.includes("n" + index))) return bad;
-  if (!remove.every(Number.isInteger) || new Set(ids).size !== ids.length || !(ids.length + fresh.length) || ids.length > 100) return bad;
-
-  const swap = [];
-  for (const [id, value] of Object.entries(input.swap || {})) {
-    if (!order.includes(Number(id))) return bad;
-    const image = cleanMerchImage(value);
-    if (image.error) return image;
-    swap.push([Number(id), image.path]);
-  }
-
-  return { order, remove, ids, add: added.paths, swap };
 }
 
 // ADD A NEW ITEM: its info, its pictures and its tags.
@@ -268,26 +224,9 @@ export async function onRequest({ request, env }) {
     }
 
     if (photos) {
-      const current = (await env.DB.prepare("SELECT id FROM merchandise_images WHERE merchandise_id = ?").bind(itemId).all()).results || [];
-
-      if (current.length !== photos.ids.length || !current.every(image => photos.ids.includes(image.id))) {
-        return Response.json({ error: "The photos changed since you opened this page. Refresh it and try again." }, { status: 409 });
-      }
-
-      // only the link to the photo goes; the file itself stays in the image library
-      for (const id of photos.remove) {
-        changes.push(env.DB.prepare("DELETE FROM merchandise_images WHERE id = ? AND merchandise_id = ?").bind(id, itemId));
-      }
-      for (const [id, path] of photos.swap) {
-        changes.push(env.DB.prepare("UPDATE merchandise_images SET image_path = ? WHERE id = ? AND merchandise_id = ?").bind(path, id, itemId));
-      }
-      photos.order.forEach((id, index) => {
-        if (!Number.isInteger(id)) {
-          changes.push(env.DB.prepare("INSERT INTO merchandise_images (merchandise_id, image_path, caption, sort_order) VALUES (?, ?, NULL, ?)").bind(itemId, photos.add[Number(id.slice(1))], index + 1));
-          return;
-        }
-        changes.push(env.DB.prepare("UPDATE merchandise_images SET sort_order = ? WHERE id = ? AND merchandise_id = ?").bind(index + 1, id, itemId));
-      });
+      const result = await photoChanges(env, "merchandise_images", "merchandise_id", itemId, photos);
+      if (result.error) return Response.json({ error: result.error }, { status: 409 });
+      changes.push(...result.changes);
     }
 
     if (changes.length) await env.DB.batch(changes);
