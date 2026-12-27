@@ -83,6 +83,8 @@ footer .footer-credit a:hover { text-decoration: underline; }
 .issue { margin-top: 10px; color: var(--red-glow); font-size: 20px; font-weight: 700; }
 .lead { margin-top: 10px; color: var(--text-primary); font-size: 17px; }
 .facts { margin-top: 8px; color: var(--text-secondary); font-size: 14px; }
+.credit { margin-top: 8px; color: var(--text-secondary); font-size: 13px; }
+.credit a { color: var(--red-glow); }
 .read-link { display: inline-block; margin-top: 14px; padding: 10px 18px; border: 1px solid var(--red-glow); border-radius: 999px; color: var(--text-primary); font-size: 14px; font-weight: 700; text-decoration: none; }
 .read-link:hover, .read-link:focus-visible { background: var(--red-glow); }
 button.read-link { background: none; font-family: inherit; cursor: pointer; }
@@ -96,7 +98,10 @@ button.read-link:hover { background: var(--red-glow); }
 .details-check input { width: 18px; height: 18px; accent-color: var(--red-primary); }
 .details-date { display: grid; grid-template-columns: 1fr 2fr 1.3fr 1.5fr; gap: 12px; }
 .details-form .page-text-buttons { justify-content: flex-start; margin-top: 0; }
-@media (max-width: 700px) { .details-date { grid-template-columns: 1fr 2fr; } }
+.details-credit { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.details-credit-url { grid-column: 1 / -1; }
+.details-form .details-credit-url[hidden] { display: none; }
+@media (max-width: 700px) { .details-date { grid-template-columns: 1fr 2fr; } .details-credit { grid-template-columns: 1fr; } }
 /* arrows and page number: same as the book pages */
 .reader { margin-top: 28px; height: 80vh; min-height: 320px; display: flex; align-items: center; justify-content: center; touch-action: pan-y pinch-zoom; }
 .reader button { display: flex; max-width: 100%; max-height: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }

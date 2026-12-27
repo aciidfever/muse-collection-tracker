@@ -1,4 +1,4 @@
-// Changes an admin makes to a magazine's title, date, issue and text on magazine.html.
+// Changes an admin makes to a magazine's title, date, issue, text and credits on magazine.html.
 // The originals stay in /magazines.js; only the parts that were changed are kept here.
 import { getUserId } from "../lib/clerk.js";
 import { isAdmin } from "../lib/interviews.js";
@@ -17,6 +17,18 @@ function realDate(value) {
 }
 
 const LIMITS = { magazine: 120, issue: 30, title: 300, facts: 300 };
+
+// who to thank: { name, type: "none" | "profile" | "social", url }. No name means no credit
+function cleanCredit(sent) {
+  const name = String(sent?.name ?? "").trim().replace(/^@/, "");
+  if (!name) return {};
+  if (name.length > 100) return { error: "That credit is too long (100 characters at most)." };
+  const type = ["profile", "social"].includes(sent.type) ? sent.type : "none";
+  if (type !== "social") return { credit: { name, type } };
+  const url = String(sent.url ?? "").trim();
+  if (!/^https:\/\/\S+$/i.test(url) || url.length > 300) return { error: "The credit link should start with https://" };
+  return { credit: { name, type, url } };
+}
 
 const ensureTable = env => env.DB.prepare(`CREATE TABLE IF NOT EXISTS magazine_details (
   magazine_id TEXT PRIMARY KEY,
@@ -63,6 +75,12 @@ export async function onRequestPut({ request, env }) {
       details.date = sent.date;
     }
     if (sent.about !== undefined) details.about = Boolean(sent.about);
+
+    for (const field of ["photo_credit", "transcript_credit"]) {
+      const { credit, error } = cleanCredit(sent[field]);
+      if (error) return bad(error);
+      if (credit) details[field] = credit;
+    }
 
     await ensureTable(env);
     await (Object.keys(details).length

@@ -7,7 +7,7 @@
   <title>Magazine | Muse Archive</title>
 
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="library.css?v=8">
+  <link rel="stylesheet" href="library.css?v=9">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -151,7 +151,29 @@
     // DETAILS: the title, date and text at the top. An admin also gets a button to change them
     const details = (() => {
       const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const CREDITS = [["photo_credit", "Photo credit"], ["transcript_credit", "Transcript credit"]];
       let edits = {}, canEdit = false, editing = false;
+
+      // "Photo credit: name", linked to their profile or a social page
+      function creditLine([field, label]) {
+        const credit = edits[item.id]?.[field];
+        if (!credit?.name) return "";
+        const name = escapeHTML(credit.name);
+        const url = credit.type === "profile" ? `user.html?username=${encodeURIComponent(credit.name)}`
+          : credit.type === "social" && /^https:\/\/\S+$/i.test(credit.url || "") ? credit.url : "";
+        return `<p class="credit">${label}: ${url ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${name}</a>` : name}</p>`;
+      }
+
+      function creditFields([field, label]) {
+        const credit = edits[item.id]?.[field] || {};
+        const choices = [["profile", "Their Muse Archive profile"], ["social", "A social link"], ["none", "Nothing, just the name"]];
+        return `
+            <div class="details-credit">
+              <label>${label}<input name="${field}_name" maxlength="100" autocomplete="off" placeholder="Leave empty for no credit" value="${escapeHTML(credit.name || "")}"></label>
+              <label>Credit links to<select name="${field}_type">${choices.map(([value, text]) => `<option value="${value}"${value === (credit.type || "profile") ? " selected" : ""}>${text}</option>`).join("")}</select></label>
+              <label class="details-credit-url"${credit.type === "social" ? "" : " hidden"}>Social link<input name="${field}_url" maxlength="300" autocomplete="off" placeholder="https://instagram.com/name" value="${escapeHTML(credit.url || "")}"></label>
+            </div>`;
+      }
 
       function draw() {
         const now = magazineDetails(item);
@@ -162,6 +184,7 @@
             <p class="issue">${escapeHTML(magazineIssue(item))}</p>
             ${item.title ? `<p class="lead">${escapeHTML(item.title)}</p>` : ""}
             ${now.facts ? `<p class="facts">${escapeHTML(now.facts)}</p>` : ""}
+            ${CREDITS.map(creditLine).join("")}
             <div class="detail-links">
               ${item.read ? `<a class="read-link" href="${escapeHTML(item.read)}" target="_blank" rel="noopener">Read the Muse article at World Radio History &#8599;</a>` : ""}
               ${canEdit ? '<button type="button" class="read-link" id="editDetails">Edit details</button>' : ""}
@@ -182,11 +205,15 @@
             <label class="details-check"><input type="checkbox" name="about"${now.about ? " checked" : ""}> The date is a guess (shows as "Around ${year}")</label>
             <label>Text below the date<input name="title" maxlength="300" value="${escapeHTML(now.title)}"></label>
             <label>Small text below that<input name="facts" maxlength="300" value="${escapeHTML(now.facts)}"></label>
+            ${CREDITS.map(creditFields).join("")}
             <p class="page-text-message" role="status"></p>
             <div class="page-text-buttons"><button type="submit">Save</button><button type="button">Cancel</button></div>
           </form>`;
         const form = $("details").querySelector("form");
         form.addEventListener("submit", save);
+        form.addEventListener("change", event => {
+          if (event.target.name?.endsWith("_credit_type")) event.target.closest(".details-credit").querySelector(".details-credit-url").hidden = event.target.value !== "social";
+        });
         form.querySelector('.page-text-buttons [type="button"]').addEventListener("click", () => { editing = false; draw(); });
       }
 
@@ -204,6 +231,9 @@
         // only what differs from the original is kept
         const original = magazineDetails({ ...item, ...item.original, facts: undefined });
         const changed = Object.fromEntries(Object.entries(wanted).filter(([name, value]) => value !== original[name]));
+        for (const [name] of CREDITS) {
+          if (field(`${name}_name`)) changed[name] = { name: field(`${name}_name`), type: field(`${name}_type`), url: field(`${name}_url`) };
+        }
         const button = form.querySelector('[type="submit"]');
         button.disabled = true;
         try {
