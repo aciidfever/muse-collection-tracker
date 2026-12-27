@@ -925,6 +925,7 @@
       ["manufacturer", "Manufacturer", "Giant"],
       ["exclusive_to", "Exclusive to", "Japan"],
       ["limited_quantity", "Limited to", "500"],
+      ["barcode", "Barcode", "9 770028 636161 29"],
       ["description", "Description", "", "area"],
       ["notes", "Notes", "", "area"],
       ["photo_credit_username", "Photo credit", "Leave empty for no credit"],
@@ -1223,7 +1224,8 @@
         ["Album / Tour", item.tour_or_album],
         ["Manufacturer", item.manufacturer],
         ["Exclusive to", item.exclusive_to],
-        ["Limited to", item.limited_quantity ? `${Number(item.limited_quantity).toLocaleString("en-US")} copies` : ""]
+        ["Limited to", item.limited_quantity ? `${Number(item.limited_quantity).toLocaleString("en-US")} copies` : ""],
+        ["Barcode", item.barcode]
       ].filter(([, value]) => value !== null && value !== undefined && value !== "");
 
       const creditName = item.photo_credit_username;

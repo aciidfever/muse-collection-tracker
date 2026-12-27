@@ -1,3 +1,4 @@
+import { readyMerchColumns } from "../lib/merch-columns.js";
 import { addMagazineMerch } from "../lib/magazine-merch.js";
 
 
@@ -6,6 +7,13 @@ export async function onRequestGet({ request, env }) {
     const url = new URL(request.url);
 
     await addMagazineMerch(env);
+    let barcode = true;
+    try {
+      await readyMerchColumns(env);
+    } catch (error) {
+      barcode = false; // the page still loads, just without barcodes
+      console.error("Could not add the barcode column:", error);
+    }
 
     const category = url.searchParams.get("category");
     const subcategory = url.searchParams.get("subcategory");
@@ -49,6 +57,7 @@ export async function onRequestGet({ request, env }) {
         exclusive_to,
         limited_quantity,
         notes,
+        ${barcode ? "barcode," : ""}
         photo_credit_username,
         photo_credit_type,
         photo_credit_url

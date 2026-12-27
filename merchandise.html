@@ -804,6 +804,11 @@ document.addEventListener("keydown", event => {
       const q = searchText.trim().toLowerCase();
       if (!q) return true;
 
+      // a barcode is found with or without its spaces
+      const code = String(item.barcode || "").replace(/[ -]/g, "").toLowerCase();
+      const typed = q.replace(/[ -]/g, "");
+      if (code && typed.length >= 4 && /\d{4}/.test(typed) && code.includes(typed)) return true;
+
       return [
         item.name, item.category, item.subcategory, item.tour_or_album, item.authenticity,
         ...(item.tags || []).map(tag => tag.name)
@@ -1362,7 +1367,7 @@ const merchandiseReady = loadMerchandise()
     }, 500);
   })();
 </script>
-<script src="/merch-add.js?v=1" type="module"></script>
+<script src="/merch-add.js?v=2" type="module"></script>
 <script src="/frames.js" defer></script>
 </body>
 </html>

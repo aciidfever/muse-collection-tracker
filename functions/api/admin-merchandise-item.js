@@ -1,4 +1,5 @@
 import { adminFlag } from "./admin-view.js";
+import { readyMerchColumns } from "../lib/merch-columns.js";
 import { cleanMerchImage } from "../../merch-image.js";
 
 // EDIT ONE MERCHANDISE ITEM (admin only): its info and its photos.
@@ -11,12 +12,18 @@ const cleanText = (value, max) =>
 function cleanDetails(input) {
   const line = (key, max = 200) => cleanText(input?.[key], max).replace(/\s*\n+\s*/g, " ");
   const year = String(input?.release_year ?? "").trim();
+  // a barcode is kept as typed, like "9 770028 636161 29"
+  const barcode = line("barcode", 60);
   const limited = String(input?.limited_quantity ?? "").replace(/[,\s]/g, "");
 
   if (!line("name")) return { error: "Name can't be empty." };
   if (!line("category")) return { error: "Category can't be empty." };
   if (year && !/^(19|20)\d{2}$/.test(year)) return { error: "Release Year should look like 2009." };
   if (limited && !/^[1-9]\d{0,8}$/.test(limited)) return { error: "Limited to should be a number, like 500." };
+
+  if (barcode && (!/^[0-9A-Za-z][0-9A-Za-z -]*$/.test(barcode) || barcode.replace(/[ -]/g, "").length < 6 || barcode.length > 40)) {
+    return { error: "Barcode should be the numbers under the bars, like 9 770028 636161 29." };
+  }
 
   // photo credit: nothing typed means no credit line on the page
   const creditName = line("photo_credit_username", 100).replace(/^@/, "");
@@ -46,7 +53,8 @@ function cleanDetails(input) {
       cleanText(input?.notes, 3000) || null,
       creditName || null,
       creditType,
-      creditUrl
+      creditUrl,
+      barcode || null
     ]
   };
 }
@@ -99,6 +107,7 @@ async function addItem(env, body) {
   if (details.error) return details;
   const images = cleanImages(body.images ?? []);
   if (images.error) return images;
+  await readyMerchColumns(env);
 
   const day = new Date().toISOString().slice(0, 10).replace(/-/g, "");
   const slug = details.values[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80) || "item";
@@ -109,8 +118,8 @@ async function addItem(env, body) {
     env.DB.prepare(`
       INSERT INTO merchandise (
         name, category, subcategory, authenticity, release_year, tour_or_album, manufacturer, exclusive_to,
-        limited_quantity, description, notes, photo_credit_username, photo_credit_type, photo_credit_url, id
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        limited_quantity, description, notes, photo_credit_username, photo_credit_type, photo_credit_url, barcode, id
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).bind(...details.values, id),
     ...images.paths.map((path, index) =>
       env.DB.prepare("INSERT INTO merchandise_images (merchandise_id, image_path, caption, sort_order) VALUES (?, ?, NULL, ?)").bind(id, path, index + 1))
@@ -247,12 +256,13 @@ export async function onRequest({ request, env }) {
     const changes = [];
 
     if (details) {
+      await readyMerchColumns(env);
       changes.push(env.DB.prepare(`
         UPDATE merchandise SET
           name = ?, category = ?, subcategory = ?, authenticity = ?, release_year = ?,
           tour_or_album = ?, manufacturer = ?, exclusive_to = ?, limited_quantity = ?,
           description = ?, notes = ?,
-          photo_credit_username = ?, photo_credit_type = ?, photo_credit_url = ?
+          photo_credit_username = ?, photo_credit_type = ?, photo_credit_url = ?, barcode = ?
         WHERE id = ?
       `).bind(...details.values, itemId));
     }

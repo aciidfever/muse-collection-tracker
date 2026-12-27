@@ -6,7 +6,7 @@ const row = document.getElementById("add-merch-row");
 const panel = document.getElementById("add-merch");
 const linkedButton = document.getElementById("add-merch-linked");
 const FIELDS = ["name", "category", "subcategory", "authenticity", "release_year", "tour_or_album", "description", "manufacturer",
-  "exclusive_to", "limited_quantity", "notes", "photo_credit_username", "photo_credit_type", "photo_credit_url"];
+  "exclusive_to", "limited_quantity", "barcode", "notes", "photo_credit_username", "photo_credit_type", "photo_credit_url"];
 const field = name => document.getElementById("add-" + name);
 let checkedFor = "";
 let checks = 0;
@@ -84,6 +84,7 @@ function openForm(keep = {}) {
           ${text("manufacturer", "Manufacturer", "Giant")}
           ${text("exclusive_to", "Exclusive to", "Japan")}
           ${text("limited_quantity", "Limited to", "500", 'inputmode="numeric"')}
+          ${text("barcode", "Barcode", "9 770028 636161 29")}
           ${text("photo_credit_username", "Photo credit", "Leave empty for no credit")}
           <div><label for="add-photo_credit_type">Credit links to</label><select id="add-photo_credit_type"><option value="none">Nothing, just the name</option><option value="profile">Their Muse Archive profile</option><option value="social">A social link</option></select></div>
           ${text("photo_credit_url", "Social link", "https://instagram.com/name")}
