@@ -7,7 +7,7 @@
   <title>Magazine | Muse Archive</title>
 
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="library.css?v=5">
+  <link rel="stylesheet" href="library.css?v=6">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -96,7 +96,7 @@
 
   <script src="/library-construction.js?v=1"></script>
   <script src="/library.js?v=3"></script>
-  <script src="/magazines.js?v=8"></script>
+  <script src="/magazines.js?v=9"></script>
   <script>
     try {
       const back = sessionStorage.getItem("magazinesBack");
@@ -259,6 +259,7 @@
         <p class="issue">${escapeHTML(magazineIssue(item))}</p>
         ${item.title ? `<p class="lead">${escapeHTML(item.title)}</p>` : ""}
         ${facts ? `<p class="facts">${escapeHTML(facts)}</p>` : ""}
+        ${item.read ? `<a class="read-link" href="${escapeHTML(item.read)}" target="_blank" rel="noopener">Read the Muse article at World Radio History &#8599;</a>` : ""}
         ${item.images.length
           ? `<div class="reader"><button type="button" aria-label="Enlarge this page"><img id="pageImage"></button></div>
             <div class="page-controls"${item.images.length > 1 ? "" : " hidden"}>
