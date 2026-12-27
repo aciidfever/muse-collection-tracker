@@ -83,7 +83,7 @@
   </footer>
 
   <script src="/library.js?v=1"></script>
-  <script src="/magazines.js?v=2"></script>
+  <script src="/magazines.js?v=3"></script>
   <script>
     function itemCard(item) {
       const image = item.images?.[0]?.image_path;
@@ -117,9 +117,9 @@
       const from = category => library.filter(item => item.category === category);
       const plain = name => section(name, items(from(name).length), from(name).map(itemCard));
 
-      // magazines with scans come first; the rest are on the magazines page
+      // magazines with covers come first; the rest are on the magazines page
       const added = from("Magazines").map(itemCard);
-      const picks = [...MAGAZINES].sort((a, b) => Boolean(b.images.length) - Boolean(a.images.length)).map(magazineCard);
+      const picks = [...MAGAZINES].sort((a, b) => Boolean(b.cover) - Boolean(a.cover)).map(magazineCard);
       const magazines = section("Magazines", `${MAGAZINES.length + added.length} articles`, [...added, ...picks].slice(0, 4), '<a href="magazines.html">View all magazines</a>');
 
       $("sections").innerHTML = failed
