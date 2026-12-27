@@ -826,6 +826,11 @@ document.addEventListener("keydown", event => {
 
       filteredItems = filteredItems.filter(matchesSearch);
 
+      // magazines go in date order, oldest first (the date is part of their id)
+      if (selectedSubcategory === "Magazines") {
+        filteredItems = [...filteredItems].sort((a, b) => String(a.id).localeCompare(String(b.id)));
+      }
+
       // "All" shows the newest items first; a category is A to Z
       if (selectedCategory === "All" && filteredItems.some(item => item.added_order !== undefined)) {
         filteredItems = [...filteredItems].sort((a, b) => (b.added_order || 0) - (a.added_order || 0));

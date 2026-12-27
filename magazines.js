@@ -161,7 +161,7 @@ const MAGAZINES = [
   ["Rolling Stone", "2009-09-30", "Global Superstars Muse Explode in America", R],
   ["Rolling Stone Indonesia", "2009-09-30", "Konspirasi & Komedi", R, { folder: "Rolling Stone Indonesia September 2009", cover: "cover.jpg", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg", "page-5.jpg", "page-6.jpg", "page-7.jpg"] }],
   ["FHM The Music Issue", "2009-10", "Muse: The Resistance", R],
-  ["Bass Guitar Magazine", "2009-11", "Too Much Is Never Enough", R, { members: CHRIS, pageNumbers: "24–35", folder: "Bass Guitar Magazine November 2009", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg", "page-5.jpg", "page-6.jpg", "page-7.jpg", "page-8.jpg"] }],
+  ["Bass Player", "2009-11", "Too Much Is Never Enough", R, { id: "bass-guitar-magazine-2009-11-too-much-is-never-enough", cover: "cover.jpg", writer: "Bryan Beller", members: CHRIS, pageNumbers: "24–35", folder: "Bass Guitar Magazine November 2009", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg", "page-5.jpg", "page-6.jpg", "page-7.jpg", "page-8.jpg"] }],
   ["Modern Drummer", "2010-01", "Muse's Dominic Howard", R, { members: DOM, folder: "Modern Drummer January 2010", cover: "cover.jpg", pages: ["page-1.jpg", "page-2.jpg", "page-3.jpg", "page-4.jpg", "page-5.jpg", "page-6.jpg", "page-7.jpg", "page-8.jpg", "page-9.jpg", "page-10.jpg"] }],
   ["NME", "2011-03-26", "We're pushing the boundaries of what's possible", R, { front: true, folder: "NME 26 March 2011", cover: "cover.jpg", id: "nme-2011-03-22-were-pushing-the-boundaries-of-whats-possible", pages: ["page-1.jpg", "page-2.jpg"], writer: "Barry Nicolson", pageNumbers: "6", read: NME_SCANS + "2011/NME-2011-03-26.pdf#page=7" }],
   ["Q", "2011-11", "The Music That Changed My Life", R, { folder: "Q November 2011", cover: "cover.jpg" }],
@@ -306,7 +306,11 @@ const MAGAZINES = [
   ["NME", "2009-09-26", "Autumn tour special", R, { front: false, folder: "NME 26 September 2009", cover: "cover.jpg" }],
   ["Q", "2009-12", "The Q Awards 2009: Best Act in the World Today", R, { issue: "281", front: false, folder: "Q December 2009", cover: "cover.jpg" }],
   ["Q", "2014-01", "Muse's voyage extraordinaire", L, { issue: "330", pageNumbers: "28", front: false, folder: "Q January 2014", cover: "cover.jpg", pages: ["page-1.jpg", "page-2.jpg"] }],
-  ["Q", "2015-05", "Muse come back harder!", D, { issue: "346", front: false, folder: "Q May 2015", cover: "cover.jpg" }]
+  ["Q", "2015-05", "Muse come back harder!", D, { issue: "346", front: false, folder: "Q May 2015", cover: "cover.jpg" }],
+  ["NME", "2006-07-01", "To infinity and beyond! Black Holes and Revelations review", B, { front: false, folder: "NME 1 July 2006", cover: "cover.jpg", pages: ["page-1.jpg", "page-2.jpg"] }],
+  ["NME", "2007-06-09", "Muse feature", B, { front: false, folder: "NME 9 June 2007", cover: "cover.jpg" }],
+  ["Modern Drummer", "2008-01", "10 hot licks from Muse's Dominic Howard", B, { members: DOM, pageNumbers: "114", writer: "Ed Breckenfeld", front: false, folder: "Modern Drummer January 2008", cover: "cover.jpg" }],
+  ["Kerrang!", "2012-10-13", "Muse feature", L, { issue: "1436", front: false, folder: "Kerrang 13 October 2012", cover: "cover.jpg" }]
 ].map(([magazine, date, title, album, extra = {}]) => {
   const picture = file => MAGAZINE_FOLDER + extra.folder + "/" + file;
   const cover = extra.cover ? picture(extra.cover) : "";
