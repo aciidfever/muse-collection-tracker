@@ -1,7 +1,11 @@
+import { addMagazineMerch } from "../lib/magazine-merch.js";
+
 
 export async function onRequestGet({ request, env }) {
   try {
     const url = new URL(request.url);
+
+    await addMagazineMerch(env);
 
     const category = url.searchParams.get("category");
     const subcategory = url.searchParams.get("subcategory");
