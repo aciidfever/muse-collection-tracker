@@ -361,24 +361,43 @@
     // PAGE TEXT: the box beside the picture. It only shows for pages that have text; an admin also gets buttons to add or change it
     const pageText = (() => {
       let text = {}, canEdit = false, page = "", editing = false;
-      // words between two stars show in bold: **like this**
-      const withBold = words => escapeHTML(words).replace(/\*\*(?=\S)([^\n]*?\S)\*\*/g, "<strong>$1</strong>");
+      // **bold**, //italic// and __underline__ in the saved text (the // in a web address doesn't count)
+      const STYLES = {
+        italic: { mark: "//", tag: "em", find: /(?<!:)\/\/(?=\S)([^\n]*?\S)(?:(?<!:)\/\/|(?<=:)\/\/(?!\w))/g },
+        bold: { mark: "**", tag: "strong", find: /\*\*(?=\S)([^\n]*?\S)\*\*/g },
+        underline: { mark: "__", tag: "u", find: /__(?=\S)([^\n]*?\S)__/g }
+      };
+      const MARKS = Object.values(STYLES).map(style => style.mark);
+      const withStyles = words => Object.values(STYLES).reduce((text, { tag, find }) => text.replace(find, `<${tag}>$1</${tag}>`), escapeHTML(words));
 
-      // puts the stars around the chosen words, line by line, or takes them off again
-      function toggleBold(input) {
-        const { value, selectionStart: start, selectionEnd: end } = input;
-        let from = start, to = end;
-        const chosen = value.slice(start, end);
-        const lead = chosen.match(/^\s*/)[0].length;
+      // puts the marks around the chosen words, line by line, or takes them off again
+      function toggleStyle(input, { mark, find }) {
+        const { value, selectionStart, selectionEnd } = input;
+        const chosen = value.slice(selectionStart, selectionEnd);
         const words = chosen.trim();
-        let next;
-        if (!words) next = "****";
-        else {
-          from = start + lead;
-          to = from + words.length;
-          if (value.slice(from - 2, from) === "**" && value.slice(to, to + 2) === "**") { from -= 2; to += 2; next = words; }
-          else if (words.split("\n").every(line => !line.trim() || /^\*\*.+\*\*$/.test(line.trim()))) next = words.replace(/\*\*/g, "");
-          else next = words.split("\n").map(line => line.trim() ? line.replace(/\*\*/g, "").replace(/^(\s*)(.*?)(\s*)$/, "$1**$2**$3") : line).join("\n");
+        let from = selectionStart + (words ? chosen.match(/^\s*/)[0].length : 0);
+        let to = words ? from + words.length : selectionEnd;
+        let next = mark + mark;
+        if (words) {
+          // marks just outside the chosen words belong to them
+          while (MARKS.some(m => value.slice(from - 2, from) === m && value.slice(to, to + 2) === m)) { from -= 2; to += 2; }
+          const lines = value.slice(from, to).split("\n").map(line => {
+            const [, before, text, after] = line.match(/^(\s*)(.*?)(\s*)$/);
+            const around = [];
+            let inside = text;
+            for (let m; (m = MARKS.find(m => inside.length > 4 && inside.startsWith(m) && inside.endsWith(m)));) {
+              around.push(m);
+              inside = inside.slice(2, -2);
+            }
+            return { before, inside, after, around };
+          });
+          const on = lines.every(line => !line.inside || line.around.includes(mark));
+          next = lines.map(({ before, inside, after, around }) => {
+            if (!inside) return before + after;
+            const marks = on ? around.filter(m => m !== mark) : [...around.filter(m => m !== mark), mark];
+            const text = on ? inside : inside.replace(find, "$1");
+            return before + marks.join("") + text + [...marks].reverse().join("") + after;
+          }).join("\n");
         }
         input.focus();
         input.setSelectionRange(from, to);
@@ -400,7 +419,7 @@
         if (editing) {
           box.innerHTML = `
             <form>
-              <div class="page-text-tools"><button type="button" data-do="bold"><b>B</b> Bold</button><span>Select some words, then press Bold</span></div>
+              <div class="page-text-tools"><button type="button" data-do="bold"><b>Bold</b></button><button type="button" data-do="italic"><i>Italic</i></button><button type="button" data-do="underline"><u>Underline</u></button><span>Select some words first</span></div>
               <textarea maxlength="20000" aria-label="Text for this page" placeholder="Type or paste the text for this page..."></textarea>
               <p class="page-text-message" role="status"></p>
               <div class="page-text-buttons"><button type="submit">Save</button><button type="button" data-do="cancel">Cancel</button></div>
@@ -409,11 +428,12 @@
           input.value = drafts[page] ?? saved;
           input.addEventListener("input", () => { drafts[page] = input.value; });
           input.addEventListener("keydown", event => {
-            if (event.key.toLowerCase() === "b" && (event.ctrlKey || event.metaKey) && !event.altKey) { event.preventDefault(); toggleBold(input); }
+            const style = { b: "bold", i: "italic", u: "underline" }[event.key.toLowerCase()];
+            if (style && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey) { event.preventDefault(); toggleStyle(input, STYLES[style]); }
           });
           box.querySelector("form").addEventListener("submit", save);
         } else {
-          box.innerHTML = `${saved ? `<div class="page-text-words" tabindex="0" role="region" aria-label="Text for this page">${withBold(saved)}</div>` : ""}
+          box.innerHTML = `${saved ? `<div class="page-text-words" tabindex="0" role="region" aria-label="Text for this page">${withStyles(saved)}</div>` : ""}
             ${canEdit ? `<div class="page-text-buttons"><button type="button" data-do="edit">${saved ? "Edit text" : "Add text to this page"}</button></div>` : ""}`;
         }
       }
@@ -438,7 +458,7 @@
       document.addEventListener("click", event => {
         const action = event.target.closest("#pageText [data-do]")?.dataset.do;
         if (!action) return;
-        if (action === "bold") return toggleBold($("pageText").querySelector("textarea"));
+        if (STYLES[action]) return toggleStyle($("pageText").querySelector("textarea"), STYLES[action]);
         editing = action === "edit";
         if (!editing) delete drafts[page];
         draw();
