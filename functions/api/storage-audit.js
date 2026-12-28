@@ -1,6 +1,7 @@
+import { isAdmin } from "../lib/admins.js";
+
 const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
 const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
-const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
 
 function decodeBase64Url(value) {
   const base64 = value
@@ -36,7 +37,7 @@ async function verifyAdmin(request) {
 
     if (header.alg !== "RS256" || !header.kid) return false;
     if (payload.iss !== CLERK_ISSUER) return false;
-    if (payload.sub !== ADMIN_USER_ID) return false;
+    if (!isAdmin(payload.sub)) return false;
     if (!payload.exp || payload.exp <= Date.now() / 1000) return false;
     if (payload.nbf && payload.nbf > Date.now() / 1000) return false;
 

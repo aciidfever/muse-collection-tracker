@@ -1,6 +1,7 @@
 // The website side of the Discord bot: connection codes for members, and the one-time setup for the admin.
 import { getUserId } from "../lib/clerk.js";
-import { discordApi, ensureTables, getSetting, setSetting, COMMANDS, ADMIN_USER_ID, mayUse } from "../lib/discord.js";
+import { discordApi, ensureTables, getSetting, setSetting, COMMANDS, mayUse } from "../lib/discord.js";
+import { isAdmin } from "../lib/admins.js";
 
 const CODE_MINUTES = 10;
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // 32 letters, without the ones that look alike
@@ -16,7 +17,7 @@ export async function onRequestGet({ request, env }) {
     if (!request.headers.get("Authorization")) return json({ ready: !!invite && mayUse(null), open: mayUse(null) });
     const userId = await getUserId(request);
     if (!mayUse(userId)) return json({ ready: false, open: false });
-    const admin = userId === ADMIN_USER_ID;
+    const admin = isAdmin(userId);
     const linked = invite ? await env.DB.prepare("SELECT discord_name FROM discord_links WHERE user_id = ?").bind(userId).first() : null;
     return json({ ready: !!invite, open: true, linked: linked ? { name: linked.discord_name } : null, ...(admin ? { admin, hasToken: !!env.DISCORD_BOT_TOKEN, invite } : {}) });
   } catch (e) { return fail(e); }
@@ -45,7 +46,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (action === "setup") {
-      if (userId !== ADMIN_USER_ID) return json({ error: "Admins only." }, 403);
+      if (!isAdmin(userId)) return json({ error: "Admins only." }, 403);
       const token = String(env.DISCORD_BOT_TOKEN || "").trim();
       if (!token) return json({ error: "Add DISCORD_BOT_TOKEN in Cloudflare first, then redeploy the site." }, 400);
       await ensureTables(env);

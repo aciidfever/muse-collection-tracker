@@ -419,7 +419,8 @@
     </div>
   </main>
 
-  <script>
+  <script src="/site-admin.js?v=1"></script>
+<script>
     let navClerk = null;
 
     async function updateNavigationAccount() {
@@ -840,7 +841,7 @@
 
           <!-- ADMIN PANEL -->
 
-          ${clerk.user.id === "user_3MzsFe86YaSXpB6clbILTEBWz7l" ? `
+          ${await checkAdmin(clerk) ? `
             <a href="admin.html" class="dash-admin">
               <span><b>Admin Panel</b> &middot; manage site announcements and administration</span>
               <span class="dashboard-link">OPEN &rarr;</span>

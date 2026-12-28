@@ -1,7 +1,8 @@
+import { isAdmin } from "../lib/admins.js";
+
 const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
 const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
 
-const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
 
 function decodeBase64Url(value) {
   const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
@@ -66,7 +67,7 @@ async function requireAdmin(request) {
   if (!token) return null;
 
   const userId = await verifyToken(token, request);
-  return userId === ADMIN_USER_ID ? userId : null;
+  return isAdmin(userId) ? userId : null;
 }
 
 // RESERVED USERNAMES (admin only): list, reserve and unreserve

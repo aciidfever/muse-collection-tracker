@@ -1168,6 +1168,7 @@
     });
   </script>
 
+<script src="/site-admin.js?v=1"></script>
 <script>
   /* Lets the site owner and allowed members see the real gallery while it is under construction. */
   (function () {
@@ -1189,6 +1190,8 @@
         const name = String(c.user.username || "").toLowerCase();
         if (c.user.id === ADMIN_USER_ID || ALLOWED_USERNAMES.includes(name)) {
           document.body.classList.remove("under-construction");
+        } else {
+          checkAdmin(c).then(admin => { if (admin) document.body.classList.remove("under-construction"); });
         }
       } else if (tries > 40) {
         clearInterval(timer);

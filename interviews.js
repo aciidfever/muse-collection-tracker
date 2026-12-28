@@ -3,7 +3,6 @@
 /* UNDER CONSTRUCTION: set this to false to open both interview pages to everyone */
 const INTERVIEWS_CONSTRUCTION_MODE = true;
 
-const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
 const ALLOWED_USERNAMES = ["domhoward", "matthewbellamy", "chriswolstenholme"];
 /* Members who can see the interview pages early. Checked against both their login name and their profile name (all lowercase). */
 const INTERVIEW_GUESTS = ["nightshiftsuperstar"];
@@ -89,8 +88,6 @@ const clerkReady = new Promise(resolve => {
   else window.addEventListener("load", start, { once: true });
 });
 
-const isSiteAdmin = clerk => clerk?.user?.id === ADMIN_USER_ID;
-
 clerkReady.then(clerk => {
   if (!clerk) return;
   const account = document.querySelector(".nav-account");
@@ -106,9 +103,11 @@ clerkReady.then(clerk => {
     if (id === shownFor) return;
     shownFor = id;
 
-    const allowed = user && (isSiteAdmin(clerk) || [...ALLOWED_USERNAMES, ...INTERVIEW_GUESTS].includes(String(user.username || "").toLowerCase()));
+    const admin = await checkAdmin(clerk);
+    if (shownFor !== id) return;
+    const allowed = user && (admin || [...ALLOWED_USERNAMES, ...INTERVIEW_GUESTS].includes(String(user.username || "").toLowerCase()));
     document.body.classList.toggle("under-construction", INTERVIEWS_CONSTRUCTION_MODE && !allowed);
-    document.body.classList.toggle("is-admin", isSiteAdmin(clerk));
+    document.body.classList.toggle("is-admin", admin);
 
     $("nav-profile-link")?.remove();
     login.style.display = signup.style.display = user ? "none" : "";

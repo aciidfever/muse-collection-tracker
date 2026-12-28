@@ -355,6 +355,7 @@
   <p>Checking administrator access...</p>
 </main>
 
+<script src="/site-admin.js?v=1"></script>
 <script>
 let navClerk = null;
 
@@ -430,7 +431,6 @@ async function updateNavigationAccount() {
 window.addEventListener("load", async () => {
   const container = document.getElementById("admin-container");
 
-  const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
 
   function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -464,7 +464,7 @@ window.addEventListener("load", async () => {
       throw new Error("Please sign in to continue.");
     }
 
-    if (clerk.user.id !== ADMIN_USER_ID) {
+    if (!await checkAdmin(clerk)) {
       container.innerHTML = `
         <div class="admin-heading">
           <h1>Access Denied</h1>

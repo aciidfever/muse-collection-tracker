@@ -1,3 +1,4 @@
+import { isAdmin } from "../lib/admins.js";
 import { adminFlag } from "./admin-view.js";
 
 const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
@@ -386,9 +387,9 @@ for (const field of SOCIAL_FIELDS) {
       );
     }
 
-    // Reserved usernames: only the admin can claim one, and only when changing to it.
+    // Reserved usernames: only an admin can claim one, and only when changing to it.
     try {
-      if (userId !== "user_3MzsFe86YaSXpB6clbILTEBWz7l") {
+      if (!isAdmin(userId)) {
         const current = await env.DB.prepare(`
           SELECT username FROM user_profiles WHERE user_id = ?
         `).bind(userId).first();

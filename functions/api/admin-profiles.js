@@ -1,7 +1,8 @@
+import { isAdmin, isOwner, OWNER_ID } from "../lib/admins.js";
+
 const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
 const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
 
-const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
 
 function decodeBase64Url(value) {
   const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
@@ -66,7 +67,7 @@ async function requireAdmin(request) {
   if (!token) return null;
 
   const userId = await verifyToken(token, request);
-  return userId === ADMIN_USER_ID ? userId : null;
+  return isAdmin(userId) ? userId : null;
 }
 
 function avatarKeyFrom(urlValue, requestUrl) {
@@ -102,7 +103,9 @@ export async function onRequest({ request, env }) {
     return new Response(null, { status: 204 });
   }
 
-  if (!(await requireAdmin(request))) {
+  const adminId = await requireAdmin(request);
+
+  if (!adminId) {
     return Response.json({ error: "Unauthorized" }, { status: 403 });
   }
 
@@ -126,7 +129,7 @@ export async function onRequest({ request, env }) {
           AND NOT EXISTS (SELECT 1 FROM user_profile_showcase WHERE user_id = p.user_id)
           ORDER BY p.updated_at ASC
           LIMIT 200
-        `).bind(ADMIN_USER_ID).all();
+        `).bind(OWNER_ID).all();
 
         return Response.json({ success: true, profiles: result.results || [] });
       }
@@ -178,8 +181,12 @@ export async function onRequest({ request, env }) {
         return Response.json({ error: "A member is required." }, { status: 400 });
       }
 
-      if (userId === ADMIN_USER_ID) {
+      if (userId === adminId) {
         return Response.json({ error: "You can't delete your own profile here." }, { status: 400 });
+      }
+
+      if (isAdmin(userId) && !isOwner(adminId)) {
+        return Response.json({ error: "Only the site owner can delete an admin's profile." }, { status: 403 });
       }
 
       const member = await env.DB.prepare(`

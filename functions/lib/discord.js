@@ -1,11 +1,12 @@
 // Shared pieces for the Discord bot: talking to Discord, and the tables that connect a Discord account to a member.
 // The bot needs one secret in Cloudflare: DISCORD_BOT_TOKEN.
 
-// While this is true only the admin can see the Discord page, connect an account or use the bot.
+import { isAdmin } from "./admins.js";
+
+// While this is true only admins can see the Discord page, connect an account or use the bot.
 // Set it to false to open the bot to every member.
 const ADMIN_ONLY = true;
-export const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
-export const mayUse = userId => !ADMIN_ONLY || userId === ADMIN_USER_ID;
+export const mayUse = userId => !ADMIN_ONLY || isAdmin(userId);
 
 const API = "https://discord.com/api/v10";
 const AGENT = "DiscordBot (https://muse-collection-tracker.pages.dev, 1.0)";

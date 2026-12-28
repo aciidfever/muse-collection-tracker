@@ -95,7 +95,8 @@
     </p>
   </footer>
 
-  <script src="/library-construction.js?v=1"></script>
+  <script src="/site-admin.js?v=1"></script>
+  <script src="/library-construction.js?v=2"></script>
   <script src="/library.js?v=3"></script>
   <script src="/magazines.js?v=15"></script>
   <script src="/magazine-credits.js?v=1"></script>
@@ -180,7 +181,7 @@
         openPhotoEditor({
           area,
           photos: was.map((src, index) => ({ id: index, src, alt: `Picture ${index + 1}` })),
-          close() { area.innerHTML = ""; tools.draw(true); },
+          close() { area.innerHTML = ""; details.load(); },
           async save({ list }) {
             const now = list.map(photo => photo.src);
             if (new Set(now).size !== now.length) throw new Error("The same picture is in there twice. Remove one of them first.");
@@ -204,7 +205,7 @@
               <button type="button" class="ed-count ed-track-save" id="ed-delete-yes">Yes, delete it</button>
             </div>
           </section>`;
-        $("ed-delete-no").addEventListener("click", () => { $("ed-delete-area").innerHTML = ""; tools.draw(true); });
+        $("ed-delete-no").addEventListener("click", () => { $("ed-delete-area").innerHTML = ""; details.load(); });
         $("ed-delete-no").focus();
         $("ed-delete-yes").addEventListener("click", async () => {
           $("ed-delete-yes").disabled = true;
@@ -221,14 +222,14 @@
       }
 
       return {
-        draw(canEdit) {
+        draw(canEdit, canDelete) {
           const button = (area, id, label, click) => {
             if (canEdit && $(area).querySelector(".ed-panel")) return; // open right now
             $(area).innerHTML = canEdit && label ? `<button type="button" class="ed-count ed-photo-edit" id="${id}">${label}</button>` : "";
             $(id)?.addEventListener("click", click);
           };
           button("ed-photos-area", "ed-photos-edit", item.images.length ? "Edit photos" : "Add photos", editPhotos);
-          button("ed-delete-area", "ed-delete-open", item.added ? "Delete magazine" : "", askDelete);
+          button("ed-delete-area", "ed-delete-open", item.added && canDelete ? "Delete magazine" : "", askDelete);
         }
       };
     })();
@@ -236,7 +237,7 @@
     // DETAILS: the title, date and text at the top. An admin also gets a button to change them
     const details = (() => {
       const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-      let edits = {}, canEdit = false, editing = false;
+      let edits = {}, canEdit = false, canDelete = false, editing = false;
 
       function draw() {
         const now = magazineDetails(item);
@@ -321,10 +322,11 @@
             if (!editing) {
               edits = data.edits;
               canEdit = data.can_edit;
+              canDelete = data.can_delete;
               applyMagazineEdits(edits);
               draw();
               reader.draw();
-              tools.draw(canEdit);
+              tools.draw(canEdit, canDelete);
             }
           } catch (error) { console.error("Magazine details error:", error); }
           show();

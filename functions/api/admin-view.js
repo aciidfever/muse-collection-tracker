@@ -1,6 +1,7 @@
+import { isAdmin } from "../lib/admins.js";
+
 const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
 const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
-const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
 
 function decodeBase64Url(value) {
   const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
@@ -109,7 +110,7 @@ async function verifyClerkToken(token, expectedOrigin) {
 }
 
 
-// 1 when the request comes from the signed-in admin, otherwise 0.
+// 1 when the request comes from a signed-in admin, otherwise 0.
 // Never throws: a missing or bad token simply means "not admin".
 export async function adminFlag(request) {
   try {
@@ -121,7 +122,7 @@ export async function adminFlag(request) {
     if (!token) return 0;
 
     const userId = await verifyClerkToken(token, new URL(request.url).origin);
-    return userId === ADMIN_USER_ID ? 1 : 0;
+    return isAdmin(userId) ? 1 : 0;
   } catch {
     return 0;
   }

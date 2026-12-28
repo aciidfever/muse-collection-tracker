@@ -1,3 +1,5 @@
+import { isAdmin } from "../lib/admins.js";
+
 
 const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
 const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
@@ -130,14 +132,6 @@ async function libraryItemExists(env, itemId) {
   return !!item;
 }
 
-function isAdmin(env, userId) {
-  return Boolean(
-    userId &&
-    env.ADMIN_USER_ID &&
-    userId === env.ADMIN_USER_ID
-  );
-}
-
 // GET COMMENTS FOR A LIBRARY ITEM
 export async function onRequestGet({ request, env }) {
   try {
@@ -159,7 +153,7 @@ export async function onRequestGet({ request, env }) {
     }
 
     const viewerUserId = await getOptionalUserId(request);
-    const viewerIsAdmin = isAdmin(env, viewerUserId);
+    const viewerIsAdmin = isAdmin(viewerUserId);
 
     const result = await env.DB.prepare(`
       SELECT
@@ -376,7 +370,7 @@ export async function onRequestDelete({ request, env }) {
 
     if (
       comment.user_id !== userId &&
-      !isAdmin(env, userId)
+      !isAdmin(userId)
     ) {
       return Response.json(
         { error: "You cannot delete this comment." },

@@ -279,6 +279,7 @@
 
     let clerk = null;
     let canEdit = false;
+    let canDelete = false;
     let accountReady = false;
     let owned = null;          // { quantity, notes } once the member owns it
     let isWanted = false;
@@ -764,7 +765,7 @@
     function renderDelete() {
       const area = document.getElementById("ed-delete-area");
       if (!area) return;
-      area.innerHTML = canEdit ? `<button type="button" class="ed-count ed-delete-open" id="ed-delete-open">Delete item</button>` : "";
+      area.innerHTML = canEdit && canDelete ? `<button type="button" class="ed-count ed-delete-open" id="ed-delete-open">Delete item</button>` : "";
       document.getElementById("ed-delete-open")?.addEventListener("click", askDelete);
     }
 
@@ -841,6 +842,7 @@
           });
           const result = response.ok ? await response.json() : {};
           canEdit = result.admin === true;
+          canDelete = result.can_delete === true; // only the site owner
           allTags = result.tags || [];
         } catch (error) {
           console.error("Admin check error:", error);

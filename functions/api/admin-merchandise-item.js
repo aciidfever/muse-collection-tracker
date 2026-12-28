@@ -1,11 +1,13 @@
 import { adminFlag } from "./admin-view.js";
 import { readyMerchColumns } from "../lib/merch-columns.js";
+import { getUserId } from "../lib/clerk.js";
+import { isOwner } from "../lib/admins.js";
 import { cleanBarcode } from "../lib/barcode.js";
 import { cleanImages, cleanPhotos, photoChanges } from "../lib/photo-edit.js";
 
 // EDIT ONE MERCHANDISE ITEM (admin only): its info and its photos.
 // GET tells the pages whether to show the edit buttons. PUT saves the parts that are sent. POST adds a new item.
-// DELETE removes an item for good; without "confirm" it only says how many members have it.
+// DELETE (site owner only) removes an item for good; without "confirm" it only says how many members have it.
 
 const cleanText = (value, max) =>
   String(value ?? "").replace(/[ \t]+/g, " ").trim().slice(0, max);
@@ -138,6 +140,7 @@ export async function onRequest({ request, env }) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204 });
 
   const isAdmin = await adminFlag(request);
+  const owner = isAdmin && isOwner(await getUserId(request).catch(() => null));
 
   if (request.method === "GET") {
     let tags = [];
@@ -148,7 +151,7 @@ export async function onRequest({ request, env }) {
         console.error("Could not load tags:", error);
       }
     }
-    return Response.json({ admin: Boolean(isAdmin), tags }, { headers: { "Cache-Control": "no-store" } });
+    return Response.json({ admin: Boolean(isAdmin), can_delete: Boolean(owner), tags }, { headers: { "Cache-Control": "no-store" } });
   }
 
   if (!isAdmin) return Response.json({ error: "Unauthorized" }, { status: 403 });
@@ -164,6 +167,7 @@ export async function onRequest({ request, env }) {
   }
 
   if (request.method === "DELETE") {
+    if (!owner) return Response.json({ error: "Only the site owner can delete an item." }, { status: 403 });
     try {
       const body = await request.json().catch(() => ({}));
       const id = String(body.merchandise_id || "").trim();

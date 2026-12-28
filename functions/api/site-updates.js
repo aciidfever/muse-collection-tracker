@@ -1,10 +1,10 @@
+import { isAdmin } from "../lib/admins.js";
 
 const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
 const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
 
 // Replace this with the same admin Clerk user ID
 // already used in your admin-tags.js file.
-const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
 
 function decodeBase64Url(value) {
   const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
@@ -82,7 +82,7 @@ async function requireAdmin(request) {
     new URL(request.url).origin
   );
 
-  if (userId !== ADMIN_USER_ID) {
+  if (!isAdmin(userId)) {
     throw new Error("You are not authorized.");
   }
 

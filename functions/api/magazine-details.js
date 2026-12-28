@@ -1,9 +1,10 @@
 // Changes an admin makes to a magazine's title, date, issue, text and credits on magazine.html.
 // The originals stay in /magazines.js; only the parts that were changed are kept here.
 // PUT with "details" saves the words, PUT with "photos" the pictures and their order. POST adds a new magazine
-// (all of it is kept here, marked "added") and DELETE removes one that was added.
+// (all of it is kept here, marked "added") and DELETE (site owner only) removes one that was added.
 import { getUserId } from "../lib/clerk.js";
 import { ALBUMS, isAdmin } from "../lib/interviews.js";
+import { isOwner } from "../lib/admins.js";
 import { cleanBarcode } from "../lib/barcode.js";
 import { cleanMerchImage } from "../../merch-image.js";
 import { ensureTable as ensureTextTable } from "./magazine-text.js";
@@ -145,7 +146,8 @@ export async function onRequestGet({ request, env }) {
     const { results } = await env.DB.prepare("SELECT magazine_id, details FROM magazine_details").all();
     return Response.json({
       edits: Object.fromEntries((results || []).map(row => [row.magazine_id, JSON.parse(row.details)])),
-      can_edit: Boolean(viewer) && isAdmin(viewer)
+      can_edit: Boolean(viewer) && isAdmin(viewer),
+      can_delete: isOwner(viewer)
     });
   } catch (error) {
     console.error("MAGAZINE DETAILS GET ERROR:", error);
@@ -160,7 +162,7 @@ async function adminRequest(request) {
   if (!isAdmin(userId)) return { refuse: bad("Only an admin can change this.", 403) };
   try {
     const body = await request.json();
-    if (body && typeof body === "object") return { body };
+    if (body && typeof body === "object") return { body, userId };
   } catch {}
   return { refuse: bad("Invalid request body.") };
 }
@@ -221,8 +223,9 @@ export async function onRequestPost({ request, env }) {
 
 export async function onRequestDelete({ request, env }) {
   try {
-    const { refuse, body } = await adminRequest(request);
+    const { refuse, body, userId } = await adminRequest(request);
     if (refuse) return refuse;
+    if (!isOwner(userId)) return bad("Only the site owner can delete a magazine.", 403);
     const id = magazineId(body.magazine_id);
     await ensureTable(env);
     if (!id || !(await readRow(env, id)).added) return bad("Only magazines that were added on the site can be deleted here.", 404);

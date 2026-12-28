@@ -1,7 +1,7 @@
+import { isAdmin } from "../lib/admins.js";
 
 const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
 const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
-const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
 
 function decodeBase64Url(value) {
   const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
@@ -75,7 +75,7 @@ export async function onRequestGet({ request, env }) {
   try {
     const userId = await getUserId(request);
 
-    if (userId !== ADMIN_USER_ID) {
+    if (!isAdmin(userId)) {
       return new Response("Forbidden.", { status: 403 });
     }
 
