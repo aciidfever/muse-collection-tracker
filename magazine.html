@@ -7,7 +7,7 @@
   <title>Magazine | Muse Archive</title>
 
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="library.css?v=10">
+  <link rel="stylesheet" href="library.css?v=11">
   <link rel="stylesheet" href="admin-tools.css?v=1">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -98,6 +98,7 @@
   <script src="/library-construction.js?v=1"></script>
   <script src="/library.js?v=3"></script>
   <script src="/magazines.js?v=15"></script>
+  <script src="/magazine-credits.js?v=1"></script>
   <script>
     try {
       const back = sessionStorage.getItem("magazinesBack");
@@ -235,29 +236,7 @@
     // DETAILS: the title, date and text at the top. An admin also gets a button to change them
     const details = (() => {
       const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-      const CREDITS = [["photo_credit", "Photo credit"], ["transcript_credit", "Transcript credit"]];
       let edits = {}, canEdit = false, editing = false;
-
-      // "Photo credit: name", linked to their profile or a social page
-      function creditLine([field, label]) {
-        const credit = edits[item.id]?.[field];
-        if (!credit?.name) return "";
-        const name = escapeHTML(credit.name);
-        const url = credit.type === "profile" ? `user.html?username=${encodeURIComponent(credit.name)}`
-          : credit.type === "social" && /^https:\/\/\S+$/i.test(credit.url || "") ? credit.url : "";
-        return `<p class="credit">${label}: ${url ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${name}</a>` : name}</p>`;
-      }
-
-      function creditFields([field, label]) {
-        const credit = edits[item.id]?.[field] || {};
-        const choices = [["profile", "Their Muse Archive profile"], ["social", "A social link"], ["none", "Nothing, just the name"]];
-        return `
-            <div class="details-credit">
-              <label>${label}<input name="${field}_name" maxlength="100" autocomplete="off" placeholder="Leave empty for no credit" value="${escapeHTML(credit.name || "")}"></label>
-              <label>Credit links to<select name="${field}_type">${choices.map(([value, text]) => `<option value="${value}"${value === (credit.type || "profile") ? " selected" : ""}>${text}</option>`).join("")}</select></label>
-              <label class="details-credit-url"${credit.type === "social" ? "" : " hidden"}>Social link<input name="${field}_url" maxlength="300" autocomplete="off" placeholder="https://instagram.com/name" value="${escapeHTML(credit.url || "")}"></label>
-            </div>`;
-      }
 
       function draw() {
         const now = magazineDetails(item);
@@ -269,7 +248,7 @@
             ${item.title ? `<p class="lead">${escapeHTML(item.title)}</p>` : ""}
             ${now.facts ? `<p class="facts">${escapeHTML(now.facts)}</p>` : ""}
             ${item.barcode ? `<p class="facts">Barcode: ${escapeHTML(item.barcode)}</p>` : ""}
-            ${CREDITS.map(creditLine).join("")}
+            ${CREDITS.map(([field, label]) => creditLine(label, edits[item.id]?.[field])).join("")}
             <div class="detail-links">
               ${item.read ? `<a class="read-link" href="${escapeHTML(item.read)}" target="_blank" rel="noopener">Read the Muse article at World Radio History &#8599;</a>` : ""}
               ${canEdit ? '<button type="button" class="read-link" id="editDetails">Edit details</button>' : ""}
@@ -295,15 +274,12 @@
               <label>Album<select name="album">${["", ...MAGAZINE_ALBUMS].map(name => `<option value="${escapeHTML(name)}"${name === now.album ? " selected" : ""}>${escapeHTML(name || "None")}</option>`).join("")}</select></label>
               <fieldset><legend>About</legend>${MAGAZINE_MEMBERS.map(name => `<label class="details-check"><input type="checkbox" name="members" value="${name}"${now.members.includes(name) ? " checked" : ""}> ${name}</label>`).join("")}</fieldset>
             </div>
-            ${CREDITS.map(creditFields).join("")}
+            ${CREDITS.map(([field, label]) => creditFields(field, label, edits[item.id]?.[field])).join("")}
             <p class="page-text-message" role="status"></p>
             <div class="page-text-buttons"><button type="submit">Save</button><button type="button">Cancel</button></div>
           </form>`;
         const form = $("details").querySelector("form");
         form.addEventListener("submit", save);
-        form.addEventListener("change", event => {
-          if (event.target.name?.endsWith("_credit_type")) event.target.closest(".details-credit").querySelector(".details-credit-url").hidden = event.target.value !== "social";
-        });
         form.querySelector('.page-text-buttons [type="button"]').addEventListener("click", () => { editing = false; draw(); });
       }
 
@@ -322,9 +298,7 @@
         // only what differs from the original is kept
         const original = magazineDetails({ ...item, ...item.original, facts: undefined });
         const changed = Object.fromEntries(Object.entries(wanted).filter(([name, value]) => String(value) !== String(original[name])));
-        for (const [name] of CREDITS) {
-          if (field(`${name}_name`)) changed[name] = { name: field(`${name}_name`), type: field(`${name}_type`), url: field(`${name}_url`) };
-        }
+        Object.assign(changed, readCredits(form));
         const button = form.querySelector('[type="submit"]');
         button.disabled = true;
         try {

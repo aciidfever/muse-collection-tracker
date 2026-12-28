@@ -98,12 +98,24 @@ button.read-link:hover { background: var(--red-glow); }
 .details-check input { width: 18px; height: 18px; accent-color: var(--red-primary); }
 .details-date { display: grid; grid-template-columns: 1fr 2fr 1.3fr 1.5fr; gap: 12px; }
 .details-form .page-text-buttons { justify-content: flex-start; margin-top: 0; }
-.details-credit { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.details-credit { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 12px; }
 .details-form fieldset { min-width: 0; padding: 0; border: 0; color: var(--text-secondary); font-size: 13px; font-weight: 600; }
 .details-form legend { margin-bottom: 8px; padding: 0; }
 .details-form fieldset label + label { margin-top: 8px; }
-.details-credit-url { grid-column: 1 / -1; }
-.details-form .details-credit-url[hidden] { display: none; }
+/* one row for each person credited */
+.credits { display: grid; gap: 14px; }
+.credit-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 46px; align-items: end; gap: 10px 12px; }
+.credits .credit-row label { display: grid; gap: 6px; min-width: 0; margin: 0; }
+.credits .credit-row label[hidden] { display: none; }
+.credit-row .credit-url { grid-column: 1 / -1; }
+.credit-remove { height: 46px; padding: 0; border: 1px solid var(--border-color); border-radius: 10px; background: none; color: var(--text-secondary); font-size: 22px; line-height: 1; cursor: pointer; }
+.credit-add { justify-self: start; padding: 7px 16px; border: 1px solid var(--border-color); border-radius: 999px; background: none; color: var(--text-primary); font: 600 13px "DM Sans", sans-serif; cursor: pointer; }
+.credit-remove:hover, .credit-add:hover { border-color: var(--red-glow); color: var(--text-primary); }
+.add-merch .credit-remove { height: 40px; }
+@media (max-width: 700px) {
+  .credit-row { grid-template-columns: minmax(0, 1fr) 46px; }
+  .credit-row label:has(select) { grid-column: 1 / -1; grid-row: 2; }
+}
 @media (max-width: 700px) { .details-date { grid-template-columns: 1fr 2fr; } .details-credit { grid-template-columns: 1fr; } }
 /* arrows and page number: same as the book pages */
 .reader { margin-top: 28px; height: 80vh; min-height: 320px; display: flex; align-items: center; justify-content: center; touch-action: pan-y pinch-zoom; }

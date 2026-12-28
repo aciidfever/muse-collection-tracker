@@ -24,7 +24,7 @@ function realDate(value) {
 
 const LIMITS = { magazine: 120, issue: 30, title: 300, facts: 300 };
 
-// who to thank: { name, type: "none" | "profile" | "social", url }. No name means no credit
+// who to thank, a list for the photos and one for the transcript. Each is { name, type: "none" | "profile" | "social", url }. No name means no credit
 function cleanCredit(sent) {
   const name = String(sent?.name ?? "").trim().replace(/^@/, "");
   if (!name) return {};
@@ -68,9 +68,13 @@ function cleanDetails(sent, limits = LIMITS) {
     details.members = MEMBERS.filter(name => sent.members.includes(name));
   }
   for (const field of ["photo_credit", "transcript_credit"]) {
-    const { credit, error } = cleanCredit(sent[field]);
-    if (error) return { error };
-    if (credit) details[field] = credit;
+    const people = [sent[field] ?? []].flat();
+    if (people.length > 20) return { error: "Credit up to 20 people." };
+    const credits = people.map(cleanCredit);
+    const problem = credits.find(({ error }) => error);
+    if (problem) return problem;
+    const named = credits.map(({ credit }) => credit).filter(Boolean);
+    if (named.length) details[field] = named;
   }
   return { details };
 }

@@ -56,10 +56,6 @@ function closeForm() {
 
 function openForm() {
   const text = (name, label, hint = "", extra = "") => `<div><label for="add-${name}">${label}</label><input type="text" id="add-${name}" placeholder="${escapeHTML(hint)}" autocomplete="off" ${extra}></div>`;
-  const credit = (name, label) => `
-          ${text(name + "_name", label, "Leave empty for no credit", 'maxlength="100"')}
-          <div><label for="add-${name}_type">Credit links to</label><select id="add-${name}_type"><option value="none">Nothing, just the name</option><option value="profile">Their Muse Archive profile</option><option value="social">A social link</option></select></div>
-          ${text(name + "_url", "Social link", "https://instagram.com/name", 'maxlength="300"')}`;
 
   panel.innerHTML = `
     <h2>Add magazine</h2>
@@ -88,8 +84,7 @@ function openForm() {
           <div class="wide"><label>Only about</label><div class="checks">${MAGAZINE_MEMBERS.map(name => `<label><input type="checkbox" name="members" value="${name}"> ${name}</label>`).join("")}</div></div>
           <div class="wide"><label for="add-writer">Written by</label><input type="text" id="add-writer" maxlength="120" autocomplete="off"></div>
           <div class="wide"><label for="add-pageNumbers">Page number</label><input type="text" id="add-pageNumbers" maxlength="60" autocomplete="off" placeholder="24-27"></div>
-          ${credit("photo_credit", "Photo credit")}
-          ${credit("transcript_credit", "Transcript credit")}
+          ${CREDITS.map(([name, label]) => `<div class="wide">${creditFields(name, label)}</div>`).join("")}
         </div>
       </details>
       <p id="add-status" role="status"></p>
@@ -137,7 +132,6 @@ async function save() {
 
     say("Adding...");
     const two = text => text.padStart(2, "0");
-    const credit = name => ({ name: value(name + "_name"), type: value(name + "_type"), url: value(name + "_url") });
     const { id } = await api("/api/magazine-details", {
       method: "POST",
       body: JSON.stringify({
@@ -146,7 +140,7 @@ async function save() {
           date: [value("year"), value("month") && two(value("month")), value("day") && two(value("day"))].filter(Boolean).join("-"),
           about: field("about").checked, front: field("front").checked,
           members: [...panel.querySelectorAll("[name=members]:checked")].map(box => box.value),
-          photo_credit: credit("photo_credit"), transcript_credit: credit("transcript_credit")
+          ...readCredits(panel)
         },
         images: found.map(image => image.path)
       })

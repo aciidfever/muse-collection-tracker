@@ -7,7 +7,7 @@
   <title>Magazines | Muse Archive</title>
 
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="library.css?v=10">
+  <link rel="stylesheet" href="library.css?v=11">
   <link rel="stylesheet" href="admin-tools.css?v=1">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -119,6 +119,7 @@
   <script src="/library-construction.js?v=1"></script>
   <script src="/library.js?v=3"></script>
   <script src="/magazines.js?v=15"></script>
+  <script src="/magazine-credits.js?v=1"></script>
   <script>
     const params = new URLSearchParams(location.search);
     const picked = Object.fromEntries(["member", "magazine", "year", "album", "scans"].map(kind => [kind, params.get(kind) || ""]));
@@ -241,7 +242,7 @@
     render();
     loadMagazineEdits().then(changed => { if (changed) render(); });
   </script>
-  <script src="/magazine-add.js?v=1" type="module"></script>
+  <script src="/magazine-add.js?v=2" type="module"></script>
   <script src="/frames.js" defer></script>
 </body>
 </html>
