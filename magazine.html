@@ -7,7 +7,7 @@
   <title>Magazine | Muse Archive</title>
 
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="library.css?v=9">
+  <link rel="stylesheet" href="library.css?v=10">
   <link rel="stylesheet" href="admin-tools.css?v=1">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -361,6 +361,34 @@
     // PAGE TEXT: the box beside the picture. It only shows for pages that have text; an admin also gets buttons to add or change it
     const pageText = (() => {
       let text = {}, canEdit = false, page = "", editing = false;
+      // words between two stars show in bold: **like this**
+      const withBold = words => escapeHTML(words).replace(/\*\*(?=\S)([^\n]*?\S)\*\*/g, "<strong>$1</strong>");
+
+      // puts the stars around the chosen words, line by line, or takes them off again
+      function toggleBold(input) {
+        const { value, selectionStart: start, selectionEnd: end } = input;
+        let from = start, to = end;
+        const chosen = value.slice(start, end);
+        const lead = chosen.match(/^\s*/)[0].length;
+        const words = chosen.trim();
+        let next;
+        if (!words) next = "****";
+        else {
+          from = start + lead;
+          to = from + words.length;
+          if (value.slice(from - 2, from) === "**" && value.slice(to, to + 2) === "**") { from -= 2; to += 2; next = words; }
+          else if (words.split("\n").every(line => !line.trim() || /^\*\*.+\*\*$/.test(line.trim()))) next = words.replace(/\*\*/g, "");
+          else next = words.split("\n").map(line => line.trim() ? line.replace(/\*\*/g, "").replace(/^(\s*)(.*?)(\s*)$/, "$1**$2**$3") : line).join("\n");
+        }
+        input.focus();
+        input.setSelectionRange(from, to);
+        // this way Ctrl+Z still works
+        if (!document.execCommand("insertText", false, next)) input.setRangeText(next, from, to);
+        if (words) input.setSelectionRange(from, from + next.length);
+        else input.setSelectionRange(from + 2, from + 2);
+        input.dispatchEvent(new Event("input"));
+      }
+
       const drafts = {}; // half-typed text is kept when the page is flipped
 
       function draw() {
@@ -372,6 +400,7 @@
         if (editing) {
           box.innerHTML = `
             <form>
+              <div class="page-text-tools"><button type="button" data-do="bold"><b>B</b> Bold</button><span>Select some words, then press Bold</span></div>
               <textarea maxlength="20000" aria-label="Text for this page" placeholder="Type or paste the text for this page..."></textarea>
               <p class="page-text-message" role="status"></p>
               <div class="page-text-buttons"><button type="submit">Save</button><button type="button" data-do="cancel">Cancel</button></div>
@@ -379,9 +408,12 @@
           const input = box.querySelector("textarea");
           input.value = drafts[page] ?? saved;
           input.addEventListener("input", () => { drafts[page] = input.value; });
+          input.addEventListener("keydown", event => {
+            if (event.key.toLowerCase() === "b" && (event.ctrlKey || event.metaKey) && !event.altKey) { event.preventDefault(); toggleBold(input); }
+          });
           box.querySelector("form").addEventListener("submit", save);
         } else {
-          box.innerHTML = `${saved ? `<div class="page-text-words" tabindex="0" role="region" aria-label="Text for this page">${escapeHTML(saved)}</div>` : ""}
+          box.innerHTML = `${saved ? `<div class="page-text-words" tabindex="0" role="region" aria-label="Text for this page">${withBold(saved)}</div>` : ""}
             ${canEdit ? `<div class="page-text-buttons"><button type="button" data-do="edit">${saved ? "Edit text" : "Add text to this page"}</button></div>` : ""}`;
         }
       }
@@ -406,6 +438,7 @@
       document.addEventListener("click", event => {
         const action = event.target.closest("#pageText [data-do]")?.dataset.do;
         if (!action) return;
+        if (action === "bold") return toggleBold($("pageText").querySelector("textarea"));
         editing = action === "edit";
         if (!editing) delete drafts[page];
         draw();

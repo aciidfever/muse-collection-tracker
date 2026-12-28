@@ -118,6 +118,10 @@ button.read-link:hover { background: var(--red-glow); }
 .page-text { margin-top: 24px; }
 .page-text-words { padding: 22px; border: 1px solid var(--border-color); border-radius: 14px; background: linear-gradient(160deg, #181818 0%, #0c0c0c 70%); color: var(--text-primary); font-size: 15px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .page-text-words:focus-visible { outline: 2px solid var(--red-glow); outline-offset: 2px; }
+.page-text-words strong { font-weight: 700; }
+.page-text-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 10px; color: var(--text-secondary); font-size: 13px; }
+.page-text-tools button { padding: 7px 16px; border: 1px solid var(--border-color); border-radius: 999px; background: none; color: var(--text-primary); font: inherit; font-weight: 600; cursor: pointer; }
+.page-text-tools button:hover { border-color: var(--red-glow); }
 .page-text textarea { display: block; width: 100%; min-height: 320px; padding: 16px; border: 1px solid var(--border-color); border-radius: 14px; background: #0c0c0c; color: var(--text-primary); font: inherit; font-size: 16px; line-height: 1.6; resize: vertical; }
 .page-text textarea:focus { outline: none; border-color: var(--red-glow); }
 .page-text-message { color: var(--red-glow); font-size: 14px; }
