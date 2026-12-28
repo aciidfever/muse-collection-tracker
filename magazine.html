@@ -7,7 +7,7 @@
   <title>Magazine | Muse Archive</title>
 
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="library.css?v=11">
+  <link rel="stylesheet" href="library.css?v=12">
   <link rel="stylesheet" href="admin-tools.css?v=1">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -108,6 +108,7 @@
 
     const findItem = () => MAGAZINES.find(entry => entry.id === new URLSearchParams(location.search).get("id"));
     let item = findItem();
+    const NO_PICTURE = "no-picture.jpg"; // the name text is saved under when a magazine has no pictures
 
     // PAGES: the arrows, the arrow keys or a swipe move through the pictures
     const reader = (() => {
@@ -127,7 +128,7 @@
         enlarged.querySelector("img").src = image.src;
         enlarged.querySelector("img").alt = image.alt;
         enlarged.scrollTop = 0;
-        pageText.show(pageKey(item, item.images[index]));
+        pageText.show(pageKey(item, item.images[index]), index === 0);
         if (item.images[index + 1]) new Image().src = pictureAddress(item.images[index + 1]);
       }
 
@@ -144,7 +145,11 @@
           const pictures = item.images.join("\n");
           if (pictures === drawn) return;
           drawn = pictures;
-          if (!item.images.length) { $("pictures").innerHTML = '<div class="needed">No scans of this one yet.</div>'; return; }
+          if (!item.images.length) { 
+            $("pictures").innerHTML = '<div class="needed">No scans of this one yet.</div><div class="page-text alone" id="pageText" hidden></div>';
+            pageText.show(NO_PICTURE);
+            return;
+          }
           $("pictures").innerHTML = `
             <div class="spread" id="spread">
               <div class="reader"><button type="button" aria-label="Enlarge this page"><img id="pageImage"></button></div>
@@ -188,6 +193,9 @@
             const same = !item.added && now.join("\n") === item.original.images.join("\n");
             // a page's text follows its picture when it is swapped
             const moved = list.filter(photo => photo.swapped && photo.was !== photo.src).map(photo => [pageKey(item, photo.was), pageKey(item, photo.src)]);
+            // text from before there were pictures stays with the first picture it was shown with
+            const holder = list.find(photo => photo.id === 0 && !photo.fresh) || list[0];
+            if (holder && pageText.has(NO_PICTURE) && !pageText.has(pageKey(item, holder.was ?? holder.src))) moved.push([NO_PICTURE, pageKey(item, holder.src)]);
             await send("PUT", { photos: { was, now: same ? null : now, moved } });
             location.reload();
           }
@@ -334,9 +342,11 @@
       };
     })();
 
-    // PAGE TEXT: the box beside the picture. It only shows for pages that have text; an admin also gets buttons to add or change it
+    // PAGE TEXT: the box beside the picture. It only shows for pages that have text; an admin also gets buttons to add or change it.
+    // A magazine without pictures can have text too. Once it gets pictures, that text shows with the first one
     const pageText = (() => {
-      let text = {}, canEdit = false, page = "", editing = false;
+      let text = {}, canEdit = false, page = "", isFirst = false, editing = false;
+      const key = () => isFirst && !text[page] && text[NO_PICTURE] ? NO_PICTURE : page; // what the shown text is saved under
       // **bold**, //italic// and __underline__ in the saved text (the // in a web address doesn't count)
       const STYLES = {
         italic: { mark: "//", tag: "em", find: /(?<!:)\/\/(?=\S)([^\n]*?\S)(?:(?<!:)\/\/|(?<=:)\/\/(?!\w))/g },
@@ -389,8 +399,8 @@
       function draw() {
         const box = $("pageText");
         if (!box) return;
-        const saved = text[page] || "";
-        $("spread").classList.toggle("has-text", Boolean(saved || editing));
+        const saved = text[key()] || "";
+        $("spread")?.classList.toggle("has-text", Boolean(saved || editing));
         box.hidden = !saved && !canEdit;
         if (editing) {
           box.innerHTML = `
@@ -401,8 +411,8 @@
               <div class="page-text-buttons"><button type="submit">Save</button><button type="button" data-do="cancel">Cancel</button></div>
             </form>`;
           const input = box.querySelector("textarea");
-          input.value = drafts[page] ?? saved;
-          input.addEventListener("input", () => { drafts[page] = input.value; });
+          input.value = drafts[key()] ?? saved;
+          input.addEventListener("input", () => { drafts[key()] = input.value; });
           input.addEventListener("keydown", event => {
             const style = { b: "bold", i: "italic", u: "underline" }[event.key.toLowerCase()];
             if (style && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey) { event.preventDefault(); toggleStyle(input, STYLES[style]); }
@@ -410,21 +420,21 @@
           box.querySelector("form").addEventListener("submit", save);
         } else {
           box.innerHTML = `${saved ? `<div class="page-text-words" tabindex="0" role="region" aria-label="Text for this page">${withStyles(saved)}</div>` : ""}
-            ${canEdit ? `<div class="page-text-buttons"><button type="button" data-do="edit">${saved ? "Edit text" : "Add text to this page"}</button></div>` : ""}`;
+            ${canEdit ? `<div class="page-text-buttons"><button type="button" data-do="edit">${saved ? "Edit text" : page === NO_PICTURE ? "Add text" : "Add text to this page"}</button></div>` : ""}`;
         }
       }
 
       async function save(event) {
         event.preventDefault();
         const form = event.target;
-        const savingPage = page;
+        const shown = page, savingPage = key();
         const button = form.querySelector('[type="submit"]');
         button.disabled = true;
         try {
           const { content } = await api("/api/magazine-text", { method: "PUT", body: JSON.stringify({ magazine_id: item.id, page: savingPage, content: form.querySelector("textarea").value }) });
           text[savingPage] = content;
           delete drafts[savingPage];
-          if (page === savingPage) { editing = false; draw(); }
+          if (page === shown) { editing = false; draw(); }
         } catch (error) {
           form.querySelector(".page-text-message").textContent = error.message;
           button.disabled = false;
@@ -436,13 +446,14 @@
         if (!action) return;
         if (STYLES[action]) return toggleStyle($("pageText").querySelector("textarea"), STYLES[action]);
         editing = action === "edit";
-        if (!editing) delete drafts[page];
+        if (!editing) delete drafts[key()];
         draw();
         if (editing) $("pageText").querySelector("textarea").focus();
       });
 
       return {
-        show(next) { page = next; editing = false; draw(); },
+        show(next, first = false) { page = next; isFirst = first; editing = false; draw(); },
+        has: name => Boolean(text[name]),
         async load() {
           try {
             const data = await api(`/api/magazine-text?magazine_id=${encodeURIComponent(item.id)}`);
