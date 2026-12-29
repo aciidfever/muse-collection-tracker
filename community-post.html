@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Post | Muse Archive</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <script
+    defer
+    crossorigin="anonymous"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+    type="text/javascript">
+  </script>
+
+  <script
+    defer
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+    type="text/javascript">
+  </script>
+
+  <link rel="stylesheet" href="admin-tools.css?v=1">
+  <link rel="stylesheet" href="community.css?v=1">
+
+  <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#050505">
+  <link rel="apple-touch-icon" href="/images/app/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Muse Archive">
+  <script src="/push.js?v=6" defer></script>
+</head>
+
+<body class="under-construction">
+
+  <!-- NAVIGATION -->
+
+  <header class="site-header">
+    <nav class="navbar">
+
+      <a href="index.html" class="logo">
+        <img src="images/muse-archive-logo.png" alt="Muse Archive" class="nav-logo">
+      </a>
+
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="singles-eps.html">Collections</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+
+      <div class="nav-account">
+        <button type="button" class="login-button">Log in</button>
+        <button type="button" class="signup-button">Create account</button>
+      </div>
+
+    </nav>
+  </header>
+
+  <section class="cm-construction">
+    <h2>Under construction</h2>
+    <p>The community is being worked on and will open soon. Check back later!</p>
+  </section>
+
+  <main class="cm-page" style="max-width: 760px;">
+    <p class="cm-error" id="cm-error" hidden></p>
+    <a class="cm-back" id="cm-back" href="community.html">← Back to Community</a>
+
+    <div id="cm-post"><p class="cm-loading">Loading post...</p></div>
+
+    <h2 class="cm-section-title" id="cm-replies-title" hidden>Replies</h2>
+    <div id="cm-composer" class="cm-composer-wrap" hidden></div>
+    <div id="cm-replies" class="cm-posts"></div>
+  </main>
+
+  <footer>
+    <div class="logo">
+      MUSE<span>ARCHIVE</span>
+    </div>
+
+    <p class="footer-credit">A fan-made project created by <a href="user.html?username=dominichoward">acidfever</a></p>
+
+    <p class="copyright">
+      © 2026 Muse Archive
+    </p>
+  </footer>
+
+  <script src="/community-common.js?v=1"></script>
+  <script>
+    const COMMUNITY_CONSTRUCTION_MODE = true;
+    Community.constructionGate(COMMUNITY_CONSTRUCTION_MODE);
+
+    const $ = id => document.getElementById(id);
+    const postId = Math.floor(Number(new URLSearchParams(location.search).get("id")));
+
+    // Back goes to the feed, thread or tab the member came from
+    let backAddress = "community.html";
+    try {
+      const saved = sessionStorage.getItem("communityBack") || "";
+      if (/^\/?community\.html(\?[^#\s]*)?$/.test(saved)) backAddress = saved;
+    } catch (error) {}
+    $("cm-back").href = backAddress;
+
+    let composerStarted = false;
+
+    function drawReplies(replies) {
+      const list = $("cm-replies");
+      list.innerHTML = "";
+      for (const reply of replies) {
+        list.appendChild(Community.postElement(reply, {
+          onDeleted: (post, element) => { element.remove(); }
+        }));
+      }
+      $("cm-replies-title").hidden = false;
+      $("cm-replies-title").textContent = replies.length ? `${replies.length} ${replies.length === 1 ? "reply" : "replies"}` : "Replies";
+      if (!replies.length) list.innerHTML = `<p class="cm-empty">No replies yet. Start the conversation!</p>`;
+    }
+
+    async function load() {
+      if (!(postId > 0)) { $("cm-post").innerHTML = `<p class="cm-empty">That post could not be found.</p>`; return; }
+
+      try {
+        const result = await Community.api(`?post=${postId}`);
+        const post = result.post;
+        document.title = `${post.display_name}'s post | Muse Archive`;
+
+        $("cm-post").innerHTML = "";
+        $("cm-post").appendChild(Community.postElement(post, {
+          detail: true,
+          onDeleted: () => { location.href = backAddress; }
+        }));
+        drawReplies(result.replies);
+
+        const box = $("cm-composer");
+        box.hidden = false;
+        if (!composerStarted) {
+          composerStarted = true;
+          if (!Community.isSignedIn()) {
+            box.innerHTML = `<p class="cm-hint">Log in to reply.</p>`;
+          } else {
+            Community.composer(box, {
+              placeholder: `Reply to ${post.display_name}...`,
+              button: "Reply",
+              onSubmit: async text => {
+                await Community.api("", { method: "POST", body: { action: "post", body: text, parent_id: post.id } });
+                Community.toast("Reply posted.");
+                const fresh = await Community.api(`?post=${postId}`);
+                drawReplies(fresh.replies);
+              }
+            });
+          }
+        }
+      } catch (error) {
+        $("cm-post").innerHTML = `<p class="cm-empty">${Community.esc(error.status === 404 ? "That post could not be found. It may have been deleted." : error.message)}</p>`;
+      }
+    }
+
+    Community.start(load);
+  </script>
+  <script src="/frames.js" defer></script>
+</body>
+</html>

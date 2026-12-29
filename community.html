@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Community | Muse Archive</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <script
+    defer
+    crossorigin="anonymous"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+    type="text/javascript">
+  </script>
+
+  <script
+    defer
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+    type="text/javascript">
+  </script>
+
+  <link rel="stylesheet" href="admin-tools.css?v=1">
+  <link rel="stylesheet" href="community.css?v=1">
+
+  <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#050505">
+  <link rel="apple-touch-icon" href="/images/app/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Muse Archive">
+  <script src="/push.js?v=6" defer></script>
+</head>
+
+<body class="under-construction">
+
+  <!-- NAVIGATION -->
+
+  <header class="site-header">
+    <nav class="navbar">
+
+      <a href="index.html" class="logo">
+        <img src="images/muse-archive-logo.png" alt="Muse Archive" class="nav-logo">
+      </a>
+
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="singles-eps.html">Collections</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+
+      <div class="nav-account">
+        <button type="button" class="login-button">Log in</button>
+        <button type="button" class="signup-button">Create account</button>
+      </div>
+
+    </nav>
+  </header>
+
+  <section class="cm-construction">
+    <h2>Under construction</h2>
+    <p>The community is being worked on and will open soon. Check back later!</p>
+  </section>
+
+  <main class="cm-page">
+    <p class="cm-error" id="cm-error" hidden></p>
+
+    <div class="cm-tabs" role="tablist" aria-label="Community">
+      <button type="button" class="cm-tab" role="tab" id="tab-feed" data-tab="feed" aria-selected="true">Feed</button>
+      <button type="button" class="cm-tab" role="tab" id="tab-following" data-tab="following" aria-selected="false">Following</button>
+      <button type="button" class="cm-tab threads-tab" role="tab" id="tab-threads" data-tab="threads" aria-selected="false">Threads</button>
+    </div>
+
+    <div class="cm-layout" id="cm-layout">
+      <aside class="cm-threads" id="cm-threads" aria-label="Threads">
+        <div class="cm-threads-head">
+          <h2>Threads</h2>
+          <button type="button" class="cm-btn small" id="cm-new-thread">+ New</button>
+        </div>
+        <div id="cm-thread-list"><p class="cm-thread-empty">Loading...</p></div>
+      </aside>
+
+      <section class="cm-column" id="cm-column" aria-live="polite">
+        <div id="cm-context" class="cm-context" hidden></div>
+        <div id="cm-composer" class="cm-composer-wrap"></div>
+        <div id="cm-posts" class="cm-posts"><p class="cm-loading">Loading...</p></div>
+        <button type="button" class="cm-btn ghost cm-more" id="cm-more" hidden>Load more</button>
+      </section>
+    </div>
+  </main>
+
+  <div class="cm-modal" id="cm-thread-modal" hidden>
+    <form class="cm-modal-panel" id="cm-thread-form" role="dialog" aria-modal="true" aria-labelledby="cm-thread-title">
+      <h2 id="cm-thread-title">New thread</h2>
+      <label class="cm-field"><span>Thread name</span><input type="text" id="cm-thread-name" maxlength="60" placeholder="Rare vinyl pressings" autocomplete="off" required></label>
+      <label class="cm-field"><span>What is it about? (optional)</span><textarea id="cm-thread-desc" maxlength="200" placeholder="A short description"></textarea></label>
+      <p class="cm-modal-status" id="cm-thread-status" role="status"></p>
+      <div class="cm-modal-buttons">
+        <button type="button" class="cm-btn ghost" id="cm-thread-cancel">Cancel</button>
+        <button type="submit" class="cm-btn">Create thread</button>
+      </div>
+    </form>
+  </div>
+
+  <footer>
+    <div class="logo">
+      MUSE<span>ARCHIVE</span>
+    </div>
+
+    <p class="footer-credit">A fan-made project created by <a href="user.html?username=dominichoward">acidfever</a></p>
+
+    <p class="copyright">
+      © 2026 Muse Archive
+    </p>
+  </footer>
+
+  <script src="/community-common.js?v=1"></script>
+  <script>
+    const COMMUNITY_CONSTRUCTION_MODE = true;
+    Community.constructionGate(COMMUNITY_CONSTRUCTION_MODE);
+
+    const $ = id => document.getElementById(id);
+    const mobile = window.matchMedia("(max-width: 860px)");
+
+    // view: "feed", "following" or "thread"
+    let view = "feed";
+    let threadId = null;
+    let threads = [];
+    let isAdminUser = false;
+    let nextCursor = null;
+    let loadToken = 0;
+
+    function readAddress() {
+      const params = new URLSearchParams(location.search);
+      const thread = Math.floor(Number(params.get("thread")));
+      if (thread > 0) { view = "thread"; threadId = thread; }
+      else if (params.get("tab") === "following") { view = "following"; threadId = null; }
+      else if (params.get("tab") === "threads" && mobile.matches) { view = "threads"; threadId = null; }
+      else { view = "feed"; threadId = null; }
+    }
+
+    function writeAddress(push) {
+      const params = new URLSearchParams();
+      if (view === "thread") params.set("thread", threadId);
+      else if (view === "following") params.set("tab", "following");
+      else if (view === "threads") params.set("tab", "threads");
+      const address = location.pathname + (params.toString() ? "?" + params : "");
+      if (address !== location.pathname + location.search) history[push ? "pushState" : "replaceState"](null, "", address);
+      // the post pages use this for their back link
+      try { sessionStorage.setItem("communityBack", address); } catch (error) {}
+    }
+
+    function go(next, id) {
+      view = next;
+      threadId = id || null;
+      writeAddress(true);
+      show();
+    }
+
+    function drawTabs() {
+      const active = view === "following" ? "following" : view === "threads" || view === "thread" ? (mobile.matches ? "threads" : "feed") : "feed";
+      for (const tab of document.querySelectorAll(".cm-tab")) tab.setAttribute("aria-selected", String(tab.dataset.tab === active));
+      // on phones the thread list is its own screen, until a thread is opened
+      $("cm-layout").classList.toggle("show-threads", view === "threads");
+    }
+
+    function drawThreads() {
+      const list = $("cm-thread-list");
+      const own = (id, title, note, current) => `<button type="button" class="cm-thread" data-id="${id}" ${current ? 'aria-current="true"' : ""}>${Community.esc(title)}<small>${Community.esc(note)}</small></button>`;
+      list.innerHTML = own("", "Main feed", "Everyone's posts", view === "feed" || view === "following" || view === "threads")
+        + (threads.length ? threads.map(t => own(t.id, t.title, `${t.post_count} ${t.post_count === 1 ? "post" : "posts"}`, view === "thread" && t.id === threadId)).join("") : `<p class="cm-thread-empty">No threads yet.</p>`);
+    }
+
+    function drawContext() {
+      const box = $("cm-context");
+      if (view !== "thread") { box.hidden = true; return; }
+      const thread = threads.find(t => t.id === threadId);
+      box.hidden = false;
+      box.innerHTML = `
+        <div class="cm-context-row">
+          <button type="button" class="cm-link-button" id="cm-leave">← ${mobile.matches ? "Threads" : "Main feed"}</button>
+          ${isAdminUser && thread ? `<button type="button" class="cm-link-button danger" id="cm-del-thread">Delete thread</button>` : ""}
+        </div>
+        <h1>${Community.esc(thread ? thread.title : "Thread")}</h1>
+        ${thread && thread.description ? `<p>${Community.esc(thread.description)}</p>` : ""}
+      `;
+      $("cm-leave").addEventListener("click", () => go(mobile.matches ? "threads" : "feed"));
+
+      const del = $("cm-del-thread");
+      if (del) {
+        let armed = null;
+        del.addEventListener("click", async () => {
+          if (!armed) {
+            del.textContent = "Tap again: this deletes every post in it";
+            armed = setTimeout(() => { armed = null; del.textContent = "Delete thread"; }, 4000);
+            return;
+          }
+          clearTimeout(armed);
+          try {
+            await Community.api(`?thread=${threadId}`, { method: "DELETE" });
+            Community.toast("Thread deleted.");
+            await loadThreads();
+            go(mobile.matches ? "threads" : "feed");
+          } catch (error) { Community.toast(error.message, true); }
+        });
+      }
+    }
+
+    let composerReady = null;
+    function drawComposer() {
+      const box = $("cm-composer");
+      if (view === "following" || view === "threads") { box.hidden = true; box.innerHTML = ""; composerReady = null; return; }
+      box.hidden = false;
+      const key = view + ":" + threadId;
+      if (composerReady === key) return;
+      composerReady = key;
+
+      if (!Community.isSignedIn()) {
+        box.innerHTML = `<p class="cm-hint">Log in to write a post.</p>`;
+        return;
+      }
+      Community.composer(box, {
+        placeholder: view === "thread" ? "Start a conversation in this thread..." : "Share something with the community...",
+        onSubmit: async text => {
+          await Community.api("", { method: "POST", body: { action: "post", body: text, thread_id: view === "thread" ? threadId : undefined } });
+          Community.toast("Posted.");
+          await loadPosts(true);
+          loadThreads();
+        }
+      });
+    }
+
+    function postRemoved(post, element) {
+      element.remove();
+      if (!$("cm-posts").children.length) $("cm-posts").innerHTML = emptyMessage();
+      loadThreads();
+    }
+
+    function emptyMessage() {
+      if (view === "following") {
+        return Community.isSignedIn()
+          ? `<p class="cm-empty">Nothing here yet. Posts from people you follow show up here. <a href="members.html">Find members to follow</a>.</p>`
+          : `<p class="cm-empty">Log in to see posts from people you follow.</p>`;
+      }
+      return `<p class="cm-empty">No posts yet. Be the first to write one!</p>`;
+    }
+
+    async function loadPosts(reset) {
+      if (view === "threads") return;
+      const token = ++loadToken;
+      const list = $("cm-posts");
+      const more = $("cm-more");
+
+      if (view === "following" && !Community.isSignedIn()) {
+        list.innerHTML = emptyMessage();
+        more.hidden = true;
+        return;
+      }
+
+      if (reset) { list.innerHTML = `<p class="cm-loading">Loading...</p>`; nextCursor = null; more.hidden = true; }
+
+      const query = view === "thread" ? `?thread=${threadId}` : view === "following" ? "?view=following" : "?view=feed";
+      try {
+        const result = await Community.api(query + (nextCursor && !reset ? `&before=${nextCursor}` : ""));
+        if (token !== loadToken) return;
+        if (reset) list.innerHTML = "";
+        for (const post of result.posts) list.appendChild(Community.postElement(post, { onDeleted: postRemoved }));
+        if (!list.children.length) list.innerHTML = emptyMessage();
+        nextCursor = result.next;
+        more.hidden = !result.next;
+      } catch (error) {
+        if (token !== loadToken) return;
+        list.innerHTML = `<p class="cm-empty">${Community.esc(error.status === 404 ? "That thread could not be found." : error.message)}</p>`;
+        more.hidden = true;
+      }
+    }
+
+    async function loadThreads() {
+      try {
+        const result = await Community.api("?threads=1");
+        threads = result.threads || [];
+        isAdminUser = Boolean(result.admin);
+      } catch (error) {
+        console.error("Could not load threads:", error);
+      }
+      drawThreads();
+      drawContext();
+    }
+
+    function show() {
+      drawTabs();
+      drawThreads();
+      drawContext();
+      drawComposer();
+      if (view !== "threads") loadPosts(true);
+      window.scrollTo({ top: 0 });
+    }
+
+    // tabs
+    document.querySelector(".cm-tabs").addEventListener("click", event => {
+      const tab = event.target.closest(".cm-tab");
+      if (tab) go(tab.dataset.tab === "threads" ? "threads" : tab.dataset.tab);
+    });
+    $("cm-thread-list").addEventListener("click", event => {
+      const row = event.target.closest(".cm-thread");
+      if (row) go(row.dataset.id ? "thread" : "feed", Number(row.dataset.id) || null);
+    });
+    $("cm-more").addEventListener("click", () => loadPosts(false));
+    window.addEventListener("popstate", () => { readAddress(); show(); });
+    mobile.addEventListener?.("change", () => { if (view === "threads" && !mobile.matches) { view = "feed"; } show(); });
+
+    // new thread
+    const modal = $("cm-thread-modal");
+    $("cm-new-thread").addEventListener("click", () => {
+      if (!Community.requireSignIn()) return;
+      $("cm-thread-status").textContent = "";
+      modal.hidden = false;
+      $("cm-thread-name").focus();
+    });
+    $("cm-thread-cancel").addEventListener("click", () => { modal.hidden = true; });
+    modal.addEventListener("click", event => { if (event.target === modal) modal.hidden = true; });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") modal.hidden = true; });
+    $("cm-thread-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const status = $("cm-thread-status");
+      const submit = event.target.querySelector('[type="submit"]');
+      submit.disabled = true;
+      status.textContent = "";
+      try {
+        const result = await Community.api("", { method: "POST", body: { action: "thread", title: $("cm-thread-name").value, description: $("cm-thread-desc").value } });
+        modal.hidden = true;
+        $("cm-thread-name").value = "";
+        $("cm-thread-desc").value = "";
+        await loadThreads();
+        go("thread", result.id);
+      } catch (error) {
+        status.textContent = error.message;
+        if (error.status === 409) {
+          const existing = threads.find(t => t.title.toLowerCase() === $("cm-thread-name").value.trim().toLowerCase());
+          if (existing) { modal.hidden = true; go("thread", existing.id); }
+        }
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    readAddress();
+    Community.start(async () => {
+      await loadThreads();
+      composerReady = null;
+      show();
+      writeAddress(false);
+    });
+  </script>
+  <script src="/frames.js" defer></script>
+</body>
+</html>
