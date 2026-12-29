@@ -602,6 +602,18 @@
       });
     }
 
+    // a top-level collection titled "Photoshoots" is not shown as a box itself:
+    // the albums inside it make up the Photoshoots section
+    function isShootRoot(collection) {
+      return (collection.parent_id === null || collection.parent_id === undefined) &&
+        String(collection.title || "").trim().toLowerCase() === "photoshoots";
+    }
+
+    function shootAlbums() {
+      const root = allCollections.find(isShootRoot);
+      return root ? getChildCollections(root.id) : [];
+    }
+
     // the year a collection belongs to: its own title if that is a year, otherwise its parent's, and so on
     function yearOf(collection) {
       let node = collection, guard = 0;
@@ -725,7 +737,8 @@
     function renderCollections(parentId = null) {
       collectionGrid.innerHTML = "";
 
-      const collections = getChildCollections(parentId);
+      const collections = getChildCollections(parentId)
+        .filter(collection => !isShootRoot(collection));
 
       if (!collections.length) {
         showMessage(
@@ -988,9 +1001,18 @@
           photo.collection_id === undefined
         );
 
-        renderPhotos(unassignedGrid, unassignedPhotos);
+        const shoots = shootAlbums();
 
-        if (!unassignedPhotos.length) {
+        if (shoots.length) {
+          unassignedGrid.replaceChildren(
+            ...shoots.map(createCollectionCard),
+            ...unassignedPhotos.map(createShootCard)
+          );
+        } else {
+          renderPhotos(unassignedGrid, unassignedPhotos);
+        }
+
+        if (!shoots.length && !unassignedPhotos.length) {
           unassignedSection.hidden = true;
         }
 
@@ -1010,7 +1032,7 @@
             );
           }
 
-          chain.forEach(openCollection);
+          chain.filter(c => !isShootRoot(c)).forEach(openCollection);
         }
 
       } catch (error) {
