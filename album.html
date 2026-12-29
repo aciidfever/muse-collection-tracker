@@ -265,6 +265,9 @@
 
     const albumId = new URLSearchParams(window.location.search).get("id");
 
+    // album.html?id=unofficials lists the unofficial editions of every release
+    const isUnofficials = albumId === "unofficials";
+
     // drawn as a shape, because phones turn the heart character into an emoji
     const HEART = '<svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
 
@@ -322,14 +325,20 @@
 
     // name, format, type and so on for one edition (see edition-info.js)
     function infoOf(edition) {
-      if (!edition.info) edition.info = EditionInfo.describe(edition, album);
+      if (!edition.info) edition.info = EditionInfo.describe(edition, isUnofficials ? {
+        title: edition.album_title,
+        release_date: edition.album_release_date,
+        category: edition.release_category,
+        subcategory: edition.release_type
+      } : album);
       return edition.info;
     }
 
     // e.g. "UK · Limited, Numbered, Clear"
     function getEditionSubtitle(edition) {
       const info = infoOf(edition);
-      const extras = [...info.edition, ...info.details.filter(item => item !== "LP")];
+      const extras = [...info.edition, ...info.details.filter(item => item !== "LP")]
+        .filter(item => !isUnofficials || item !== "Unofficial");
       return [info.region, extras.join(", ")].filter(Boolean).join(" · ");
     }
 
@@ -612,7 +621,7 @@
 
       const link = document.createElement("a");
       link.className = "ed-link";
-      link.href = `edition.html?id=${encodeURIComponent(edition.id)}`;
+      link.href = `edition.html?id=${encodeURIComponent(edition.id)}${isUnofficials ? "&from=unofficials" : ""}`;
 
       const tag = document.createElement("span");
       tag.className = "ed-tag";
@@ -688,7 +697,30 @@
       renderEditions();
     }
 
+    async function loadUnofficials() {
+      document.title = "Unofficials | Muse Archive";
+      $("album-title").textContent = "Unofficials";
+      $("album-art").remove();
+      $("album-back").remove();
+
+      try {
+        const response = await fetch("/api/unofficials");
+        if (!response.ok) throw new Error("Could not load the unofficials.");
+
+        allEditions = (await response.json()).editions || [];
+        $("album-meta").textContent = `Bootlegs, fakes and fan-made releases · ${allEditions.length} ${allEditions.length === 1 ? "edition" : "editions"}`;
+
+        if (allEditions.length) renderAll();
+        else $("album-note").textContent = "No unofficials have been added yet.";
+      } catch (error) {
+        console.error(error);
+        $("album-note").textContent = "The unofficials couldn't be loaded. Please try again.";
+      }
+    }
+
     async function loadAlbum() {
+      if (isUnofficials) return loadUnofficials();
+
       if (!albumId) {
         $("album-title").textContent = "Album not found";
         $("album-note").textContent = "No album was selected.";
@@ -703,6 +735,10 @@
         const title = data.album?.title || "Album";
 
         album = data.album || null;
+        if (album?.category === "Unofficials") {
+          $("album-back").href = "album.html?id=unofficials";
+          $("album-back").textContent = "← Back to Unofficials";
+        }
         loadRating();
         allEditions = data.editions || [];
 
@@ -956,6 +992,8 @@
 
     // singles and EPs go back to their own list
     async function setBackLink() {
+      if (isUnofficials) return;
+
       try {
         const response = await fetch("/api/releases?category=Singles%20and%20EPs");
         const singles = response.ok ? await response.json() : [];

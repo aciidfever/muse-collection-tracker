@@ -358,6 +358,9 @@
       }
     }
 
+    // opened from the Unofficials page, so Back goes there and not to the release
+    const fromUnofficials = new URLSearchParams(window.location.search).get("from") === "unofficials";
+
     function showMessage(message, backHref = "studio-albums.html", backText = "← Back to Studio Albums") {
       content.innerHTML = `
         <a href="${escapeHTML(backHref)}" class="back-link">${escapeHTML(backText)}</a>
@@ -459,7 +462,9 @@
           </section>
 
           <div class="ed-info">
-            <a href="album.html?id=${encodeURIComponent(edition.release_id)}" class="back-link">← Back to ${escapeHTML(album)}</a>
+            ${fromUnofficials
+              ? `<a href="album.html?id=unofficials" class="back-link">← Back to Unofficials</a>`
+              : `<a href="album.html?id=${encodeURIComponent(edition.release_id)}" class="back-link">← Back to ${escapeHTML(album)}</a>`}
             <div class="ed-taghold"><span class="ed-tag">${escapeHTML(info.format || "Edition")}</span></div>
             <h1>${escapeHTML(name)}</h1>
             <p class="ed-sub">${escapeHTML(info.region)}</p>
