@@ -315,7 +315,17 @@
     .member-tab:hover { color: var(--text-primary); }
     .member-tab.active { color: var(--red-glow); border-bottom-color: var(--red-glow); }
     .admin-page[data-tab="general"] [data-group="merch"],
-    .admin-page[data-tab="merch"] .admin-section:not([data-group="merch"]) { display: none !important; }
+    .admin-page[data-tab="general"] [data-group="community"],
+    .admin-page[data-tab="merch"] [data-group="community"],
+    .admin-page[data-tab="community"] [data-group="merch"],
+    .admin-page[data-tab="merch"] .admin-section:not([data-group="merch"]),
+    .admin-page[data-tab="community"] .admin-section:not([data-group="community"]) { display: none !important; }
+    .cm-admin-row { padding: 12px 0; border-top: 1px solid var(--border-color); }
+    .cm-admin-row:first-of-type { border-top: 0; }
+    .cm-admin-meta { color: var(--text-secondary); font-size: 13px; margin-bottom: 6px; line-height: 1.5; }
+    .cm-admin-meta b { color: var(--text-primary); }
+    .cm-admin-body { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 8px; color: var(--text-primary); }
+    .cm-admin-tag { display: inline-block; padding: 1px 9px; border-radius: 999px; background: rgba(165, 29, 41, .25); color: #ff9aa2; font-size: 12px; font-weight: 600; margin-right: 6px; }
   </style>
   <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -487,6 +497,7 @@ window.addEventListener("load", async () => {
       <div class="member-tabs admin-tabs" id="admin-tabs">
         <button type="button" class="member-tab active" data-tab="general">General</button>
         <button type="button" class="member-tab" data-tab="merch">Merchandise</button>
+        <button type="button" class="member-tab" data-tab="community">Community</button>
       </div>
 
       <section class="admin-section">
@@ -647,6 +658,18 @@ window.addEventListener("load", async () => {
 
         <div class="admin-message" id="delete-profiles-message" style="color:var(--text-secondary)"></div>
         <div id="delete-profiles-result" style="color:var(--text-primary)"></div>
+      </section>
+
+      <section class="admin-section" id="community-deleted-section" data-group="community">
+        <h2>Deleted posts and replies</h2>
+        <p style="color:var(--text-secondary)">Everything members or admins delete from the community is kept here. Restore brings it back (a post comes back with the replies that were deleted along with it).</p>
+        <div id="community-deleted" style="color:var(--text-primary)"><p style="color:var(--text-secondary)">Loading...</p></div>
+      </section>
+
+      <section class="admin-section" id="community-threads-section" data-group="community">
+        <h2>Deleted threads</h2>
+        <p style="color:var(--text-secondary)">Threads an admin deleted are archived here with all their posts. Restore puts the thread back.</p>
+        <div id="community-threads" style="color:var(--text-primary)"><p style="color:var(--text-secondary)">Loading...</p></div>
       </section>
 
       <section class="admin-section" id="reserved-usernames-section">
@@ -1684,6 +1707,62 @@ deleteStorageFilesButton.addEventListener("click", async () => {
     });
 
     loadReservedNames();
+
+    // COMMUNITY: DELETED POSTS AND ARCHIVED THREADS
+    async function loadCommunityAdmin() {
+      const deletedBox = document.getElementById("community-deleted");
+      const threadsBox = document.getElementById("community-threads");
+      const when = value => escapeHTML(new Date(value.includes("T") ? value : value.replace(" ", "T") + "Z").toLocaleString());
+      try {
+        const data = await adminTagsRequest("/api/admin-community");
+
+        deletedBox.innerHTML = data.deleted.length ? data.deleted.map(item => `
+          <div class="cm-admin-row">
+            <div class="cm-admin-meta">
+              <span class="cm-admin-tag">${item.kind === "reply" ? "Reply" : "Post"}</span>
+              <b>${escapeHTML(item.author_name)}</b> (@${escapeHTML(item.author)})
+              ${item.thread_title ? ` in <b>${escapeHTML(item.thread_title)}</b>` : ""}
+              &middot; written ${when(item.created_at)}<br>
+              Deleted ${when(item.deleted_at)} by ${item.deleted_by_self ? "the author" : `<b>${escapeHTML(item.remover_name)}</b> (admin)`}
+              ${item.replies_deleted_with ? ` &middot; ${item.replies_deleted_with} ${item.replies_deleted_with === 1 ? "reply" : "replies"} went with it` : ""}
+              ${item.has_cards ? " &middot; had cards attached" : ""}
+            </div>
+            ${item.body ? `<div class="cm-admin-body">${escapeHTML(item.body)}</div>` : ""}
+            ${item.parent_deleted ? `<div class="cm-admin-meta">The post this belongs to is deleted too. Restore that post first.</div>` : `<button type="button" class="admin-button" data-restore="${item.id}">Restore</button>`}
+          </div>`).join("") : `<p style="color:var(--text-secondary)">Nothing deleted yet.</p>`;
+
+        threadsBox.innerHTML = data.threads.length ? data.threads.map(thread => `
+          <div class="cm-admin-row">
+            <div class="cm-admin-meta"><b>${escapeHTML(thread.title)}</b> &middot; ${thread.post_count} ${thread.post_count === 1 ? "post" : "posts"} saved<br>
+              Deleted ${when(thread.archived_at)}${thread.remover ? ` by <b>${escapeHTML(thread.remover_name || thread.remover)}</b>` : ""}</div>
+            ${thread.description ? `<div class="cm-admin-body">${escapeHTML(thread.description)}</div>` : ""}
+            <button type="button" class="admin-button" data-restore-thread="${thread.id}">Restore thread</button>
+          </div>`).join("") : `<p style="color:var(--text-secondary)">No deleted threads.</p>`;
+      } catch (error) {
+        deletedBox.innerHTML = threadsBox.innerHTML = `<p style="color:#ff9aa2">${escapeHTML(error.message)}</p>`;
+      }
+    }
+
+    document.getElementById("community-deleted-section").addEventListener("click", async event => {
+      const button = event.target.closest("[data-restore]");
+      if (!button) return;
+      button.disabled = true;
+      try {
+        await adminTagsRequest("/api/admin-community", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "restore", id: Number(button.dataset.restore) }) });
+        await loadCommunityAdmin();
+      } catch (error) { alert(error.message); button.disabled = false; }
+    });
+    document.getElementById("community-threads-section").addEventListener("click", async event => {
+      const button = event.target.closest("[data-restore-thread]");
+      if (!button) return;
+      button.disabled = true;
+      try {
+        await adminTagsRequest("/api/admin-community", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "restorethread", id: Number(button.dataset.restoreThread) }) });
+        await loadCommunityAdmin();
+      } catch (error) { alert(error.message); button.disabled = false; }
+    });
+
+    loadCommunityAdmin();
 
     // COMMUNITY MERCHANDISE SUBMISSIONS
 

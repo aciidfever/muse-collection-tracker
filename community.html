@@ -71,7 +71,7 @@
     <p>The community is being worked on and will open soon. Check back later!</p>
   </section>
 
-  <main class="cm-page">
+  <main class="cm-page wide">
     <p class="cm-error" id="cm-error" hidden></p>
 
     <div class="cm-tabs" role="tablist" aria-label="Community">
@@ -90,11 +90,18 @@
       </aside>
 
       <section class="cm-column" id="cm-column" aria-live="polite">
+        <div id="cm-topbar" class="cm-topbar" hidden></div>
         <div id="cm-context" class="cm-context" hidden></div>
         <div id="cm-composer" class="cm-composer-wrap"></div>
         <div id="cm-posts" class="cm-posts"><p class="cm-loading">Loading...</p></div>
         <button type="button" class="cm-btn ghost cm-more" id="cm-more" hidden>Load more</button>
       </section>
+
+      <aside class="cm-members" id="cm-members" aria-label="Archive members">
+        <div class="cm-members-head"><h2>Members</h2><small id="cm-members-count"></small></div>
+        <input type="search" class="cm-members-search" id="cm-members-search" placeholder="Find a member" aria-label="Find a member" autocomplete="off">
+        <div id="cm-members-list"><p class="cm-thread-empty">Loading...</p></div>
+      </aside>
     </div>
   </main>
 
@@ -106,7 +113,7 @@
       <p class="cm-modal-status" id="cm-thread-status" role="status"></p>
       <div class="cm-modal-buttons">
         <button type="button" class="cm-btn ghost" id="cm-thread-cancel">Cancel</button>
-        <button type="submit" class="cm-btn">Create thread</button>
+        <button type="submit" class="cm-btn" id="cm-thread-save">Create thread</button>
       </div>
     </form>
   </div>
@@ -181,33 +188,43 @@
     }
 
     function drawContext() {
+      const bar = $("cm-topbar");
       const box = $("cm-context");
-      if (view !== "thread") { box.hidden = true; return; }
+      if (view !== "thread") { bar.hidden = true; box.hidden = true; return; }
       const thread = threads.find(t => t.id === threadId);
+
+      // buttons sit above the box
+      bar.hidden = false;
+      bar.innerHTML = `
+        <button type="button" class="cm-back-btn" id="cm-leave">← ${mobile.matches ? "Threads" : "Main feed"}</button>
+        <span class="spacer"></span>
+        ${isAdminUser && thread ? `<button type="button" class="cm-admin-btn" id="cm-edit-thread">Edit thread</button><button type="button" class="cm-admin-btn danger" id="cm-del-thread">Delete thread</button>` : ""}
+      `;
+      $("cm-leave").addEventListener("click", () => go(mobile.matches ? "threads" : "feed"));
+
       box.hidden = false;
       box.innerHTML = `
-        <div class="cm-context-row">
-          <button type="button" class="cm-link-button" id="cm-leave">← ${mobile.matches ? "Threads" : "Main feed"}</button>
-          ${isAdminUser && thread ? `<button type="button" class="cm-link-button danger" id="cm-del-thread">Delete thread</button>` : ""}
-        </div>
         <h1>${Community.esc(thread ? thread.title : "Thread")}</h1>
         ${thread && thread.description ? `<p>${Community.esc(thread.description)}</p>` : ""}
       `;
-      $("cm-leave").addEventListener("click", () => go(mobile.matches ? "threads" : "feed"));
+
+      const edit = $("cm-edit-thread");
+      if (edit) edit.addEventListener("click", () => openThreadForm(thread));
 
       const del = $("cm-del-thread");
       if (del) {
         let armed = null;
         del.addEventListener("click", async () => {
           if (!armed) {
-            del.textContent = "Tap again: this deletes every post in it";
-            armed = setTimeout(() => { armed = null; del.textContent = "Delete thread"; }, 4000);
+            del.textContent = "Tap again to delete";
+            del.classList.add("armed");
+            armed = setTimeout(() => { armed = null; del.textContent = "Delete thread"; del.classList.remove("armed"); }, 4000);
             return;
           }
           clearTimeout(armed);
           try {
             await Community.api(`?thread=${threadId}`, { method: "DELETE" });
-            Community.toast("Thread deleted.");
+            Community.toast("Thread deleted. You can restore it in the admin panel.");
             await loadThreads();
             go(mobile.matches ? "threads" : "feed");
           } catch (error) { Community.toast(error.message, true); }
@@ -228,10 +245,13 @@
         box.innerHTML = `<p class="cm-hint">Log in to write a post.</p>`;
         return;
       }
+      const current = view === "thread" ? threads.find(t => t.id === threadId) : null;
+      const cardThread = Boolean(current && current.kind === "cards");
       Community.composer(box, {
-        placeholder: view === "thread" ? "Start a conversation in this thread..." : "Share something with the community...",
-        onSubmit: async text => {
-          await Community.api("", { method: "POST", body: { action: "post", body: text, thread_id: view === "thread" ? threadId : undefined } });
+        cards: cardThread,
+        placeholder: cardThread ? "Say which cards you're looking for or can trade..." : view === "thread" ? "Start a conversation in this thread..." : "Share something with the community...",
+        onSubmit: async (text, cards) => {
+          await Community.api("", { method: "POST", body: { action: "post", body: text, cards: cards && cards.length ? cards : undefined, thread_id: view === "thread" ? threadId : undefined } });
           Community.toast("Posted.");
           await loadPosts(true);
           loadThreads();
@@ -294,6 +314,8 @@
       }
       drawThreads();
       drawContext();
+      composerReady = null;
+      drawComposer();
     }
 
     function show() {
@@ -318,13 +340,24 @@
     window.addEventListener("popstate", () => { readAddress(); show(); });
     mobile.addEventListener?.("change", () => { if (view === "threads" && !mobile.matches) { view = "feed"; } show(); });
 
-    // new thread
+    // new thread / edit thread (admins) use the same pop-up
     const modal = $("cm-thread-modal");
-    $("cm-new-thread").addEventListener("click", () => {
-      if (!Community.requireSignIn()) return;
+    let editing = null;
+
+    function openThreadForm(thread) {
+      editing = thread || null;
+      $("cm-thread-title").textContent = editing ? "Edit thread" : "New thread";
+      $("cm-thread-save").textContent = editing ? "Save changes" : "Create thread";
+      $("cm-thread-name").value = editing ? editing.title : "";
+      $("cm-thread-desc").value = editing ? (editing.description || "") : "";
       $("cm-thread-status").textContent = "";
       modal.hidden = false;
       $("cm-thread-name").focus();
+    }
+
+    $("cm-new-thread").addEventListener("click", () => {
+      if (!Community.requireSignIn()) return;
+      openThreadForm(null);
     });
     $("cm-thread-cancel").addEventListener("click", () => { modal.hidden = true; });
     modal.addEventListener("click", event => { if (event.target === modal) modal.hidden = true; });
@@ -336,15 +369,22 @@
       submit.disabled = true;
       status.textContent = "";
       try {
-        const result = await Community.api("", { method: "POST", body: { action: "thread", title: $("cm-thread-name").value, description: $("cm-thread-desc").value } });
-        modal.hidden = true;
-        $("cm-thread-name").value = "";
-        $("cm-thread-desc").value = "";
-        await loadThreads();
-        go("thread", result.id);
+        if (editing) {
+          await Community.api("", { method: "POST", body: { action: "editthread", id: editing.id, title: $("cm-thread-name").value, description: $("cm-thread-desc").value } });
+          modal.hidden = true;
+          Community.toast("Thread updated.");
+          await loadThreads();
+        } else {
+          const result = await Community.api("", { method: "POST", body: { action: "thread", title: $("cm-thread-name").value, description: $("cm-thread-desc").value } });
+          modal.hidden = true;
+          $("cm-thread-name").value = "";
+          $("cm-thread-desc").value = "";
+          await loadThreads();
+          go("thread", result.id);
+        }
       } catch (error) {
         status.textContent = error.message;
-        if (error.status === 409) {
+        if (error.status === 409 && !editing) {
           const existing = threads.find(t => t.title.toLowerCase() === $("cm-thread-name").value.trim().toLowerCase());
           if (existing) { modal.hidden = true; go("thread", existing.id); }
         }
@@ -353,12 +393,38 @@
       }
     });
 
+    // member list (desktop only)
+    let members = [];
+    function drawMembers() {
+      const q = $("cm-members-search").value.trim().toLowerCase();
+      const shown = members.filter(m => !q || m.username.toLowerCase().includes(q) || (m.display_name || "").toLowerCase().includes(q));
+      $("cm-members-list").innerHTML = shown.length ? shown.map(m => `
+        <a class="cm-member" href="user.html?username=${encodeURIComponent(m.username)}">
+          ${m.avatar_url ? `<img data-frame-user="${Community.esc(m.username)}" src="${Community.esc(m.avatar_url)}" alt="" loading="lazy">` : `<span class="cm-initial">${Community.esc((m.display_name || m.username).charAt(0).toUpperCase())}</span>`}
+          <span class="cm-member-text"><b>${Community.esc(m.display_name || m.username)}</b><small>@${Community.esc(m.username)}${m.group ? ` <i class="cm-role ${m.group}">${m.group === "admin" ? "Admin" : "Beta tester"}</i>` : ""}</small></span>
+        </a>`).join("") : `<p class="cm-thread-empty">${members.length ? "No one found." : "No members yet."}</p>`;
+    }
+    async function loadMembers() {
+      if (!window.matchMedia("(min-width: 1160px)").matches) return;
+      try {
+        members = (await Community.api("?members=1")).members || [];
+        $("cm-members-count").textContent = `${members.length} ${members.length === 1 ? "member" : "members"}`;
+        drawMembers();
+        if (window.FramesRefresh) window.FramesRefresh();
+      } catch (error) {
+        $("cm-members-list").innerHTML = `<p class="cm-thread-empty">Could not load members.</p>`;
+      }
+    }
+    let memberTimer = null;
+    $("cm-members-search").addEventListener("input", () => { clearTimeout(memberTimer); memberTimer = setTimeout(drawMembers, 100); });
+
     readAddress();
     Community.start(async () => {
       await loadThreads();
       composerReady = null;
       show();
       writeAddress(false);
+      loadMembers();
     });
   </script>
   <script src="/frames.js" defer></script>

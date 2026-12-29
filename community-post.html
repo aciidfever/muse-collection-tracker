@@ -73,7 +73,7 @@
 
   <main class="cm-page" style="max-width: 760px;">
     <p class="cm-error" id="cm-error" hidden></p>
-    <a class="cm-back" id="cm-back" href="community.html">← Back to Community</a>
+    <div class="cm-topbar"><a class="cm-back-btn" id="cm-back" href="community.html">← Back</a></div>
 
     <div id="cm-post"><p class="cm-loading">Loading post...</p></div>
 
@@ -150,8 +150,9 @@
             Community.composer(box, {
               placeholder: `Reply to ${post.display_name}...`,
               button: "Reply",
-              onSubmit: async text => {
-                await Community.api("", { method: "POST", body: { action: "post", body: text, parent_id: post.id } });
+              cards: result.thread_kind === "cards",
+              onSubmit: async (text, cards) => {
+                await Community.api("", { method: "POST", body: { action: "post", body: text, cards: cards && cards.length ? cards : undefined, parent_id: post.id } });
                 Community.toast("Reply posted.");
                 const fresh = await Community.api(`?post=${postId}`);
                 drawReplies(fresh.replies);
