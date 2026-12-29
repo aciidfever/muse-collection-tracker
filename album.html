@@ -92,6 +92,7 @@
       display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 22px; padding: 16px 0;
       border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);
     }
+    .album-bar[hidden] { display: none; }
     .album-chips { display: contents; }
     .album-chip {
       padding: 9px 17px; border: 1px solid #333; border-radius: 999px; background: transparent; color: var(--text-primary);
@@ -124,6 +125,18 @@
     .album-note:not(:empty) { margin-bottom: 18px; }
 
     .album-editions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+
+    /* UNOFFICIALS: one box for each format */
+    .kind-card {
+      position: relative; display: block; padding: 14px; border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden;
+      background: linear-gradient(160deg, #181818 0%, #0c0c0c 70%); color: var(--text-primary); text-decoration: none; transition: transform .25s, border-color .25s, box-shadow .25s;
+    }
+    .kind-card:focus-visible { outline: 2px solid var(--red-glow); outline-offset: 2px; }
+    .kind-art { display: grid; grid-template-columns: 1fr; aspect-ratio: 1 / 1; margin-bottom: 14px; gap: 4px; border-radius: 10px; overflow: hidden; background: #0a0a0a; }
+    .kind-art.four { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+    .kind-art img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; }
+    .kind-card h2 { margin: 0 0 4px; font: 700 22px/1.25 "Playfair Display", serif; }
+    .kind-card p { color: var(--text-secondary); font-size: 13px; }
 
     .ed-card {
       position: relative; display: flex; flex-direction: column; padding: 14px; border: 1px solid var(--border-color); border-radius: 14px;
@@ -161,7 +174,7 @@
     .back-link:focus-visible, .album-chip:focus-visible, .ed-link:focus-visible, .ed-actions button:focus-visible { outline: 2px solid var(--red-glow); outline-offset: 2px; }
 
     @media (hover: hover) {
-      .ed-card:hover { transform: translateY(-4px); border-color: var(--red-glow); box-shadow: 0 14px 36px rgba(227, 59, 72, .18); }
+      .ed-card:hover, .kind-card:hover { transform: translateY(-4px); border-color: var(--red-glow); box-shadow: 0 14px 36px rgba(227, 59, 72, .18); }
     }
     @media (max-width: 1000px) { .album-editions { grid-template-columns: repeat(3, minmax(0, 1fr)); } .album-art { width: 220px; } }
     /* on phones and small tablets: one member per row, four at a time */
@@ -267,6 +280,24 @@
 
     // album.html?id=unofficials lists the unofficial editions of every release
     const isUnofficials = albumId === "unofficials";
+
+    // the Unofficials page has a box for each of these; a CD and DVD set is in both
+    const UNOFFICIAL_KINDS = [
+      ["cd", "CDs", /\bcdr?\b/i],
+      ["vinyl", "Vinyl", /vinyl|\blp\b/i],
+      ["cassette", "Cassettes", /cassette/i],
+      ["dvd", "DVDs", /\bdvdr?\b|blu-?ray/i],
+      ["vhs", "VHS", /\bvhs\b/i],
+      ["digital", "Digital", /digital/i]
+    ];
+    const kindsOf = edition => {
+      const kinds = UNOFFICIAL_KINDS.filter(([, , pattern]) => pattern.test(edition.format || "")).map(([key]) => key);
+      return kinds.length ? kinds : ["other"];
+    };
+    const kindName = key => (UNOFFICIAL_KINDS.find(kind => kind[0] === key) || [])[1] || "Other";
+
+    // album.html?id=unofficials&format=dvd shows one of the boxes
+    const shownKind = isUnofficials ? new URLSearchParams(window.location.search).get("format") : null;
 
     // drawn as a shape, because phones turn the heart character into an emoji
     const HEART = '<svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
@@ -476,16 +507,16 @@
     function renderChips() {
       const filters = [
         "All",
-        ...new Set(allEditions.map(edition => getFormatCategory(edition.format)))
+        ...new Set(isUnofficials ? [] : allEditions.map(edition => getFormatCategory(edition.format)))
       ].filter(filter => filter !== "Other" && filter !== "Digital");
 
       // after the formats you can hold
-      if (allEditions.some(edition => getFormatCategory(edition.format) === "Digital")) filters.push("Digital");
+      if (!isUnofficials && allEditions.some(edition => getFormatCategory(edition.format) === "Digital")) filters.push("Digital");
 
       if (allEditions.some(isPromoEdition)) filters.push("Promo");
 
       // VHS and anything else unusual goes last, right before Owned
-      if (allEditions.some(edition => getFormatCategory(edition.format) === "Other")) filters.push("Other");
+      if (!isUnofficials && allEditions.some(edition => getFormatCategory(edition.format) === "Other")) filters.push("Other");
       if (accountReady) filters.push("Owned", "Missing");
 
       $("album-chips").replaceChildren(...filters.map(filter => {
@@ -621,13 +652,14 @@
 
       const link = document.createElement("a");
       link.className = "ed-link";
-      link.href = `edition.html?id=${encodeURIComponent(edition.id)}${isUnofficials ? "&from=unofficials" : ""}`;
+      link.href = `edition.html?id=${encodeURIComponent(edition.id)}${isUnofficials ? `&from=unofficials${shownKind ? `&format=${encodeURIComponent(shownKind)}` : ""}` : ""}`;
 
       const tag = document.createElement("span");
       tag.className = "ed-tag";
       // the box says what it really is, e.g. "VHS" instead of "Other"
       const category = getFormatCategory(edition.format);
       tag.textContent = category === "Other" ? edition.format || category : category;
+      if (isUnofficials) tag.textContent = edition.format || category;
 
       const art = document.createElement("div");
       art.className = "ed-art";
@@ -689,9 +721,49 @@
       $("album-note").textContent = visible.length ? "" : "No editions found.";
     }
 
+    function renderKinds() {
+      // searching here looks through every box at once
+      $("album-bar").hidden = false;
+      $("album-find").placeholder = "Search all unofficials";
+      if ($("album-find").value.trim()) return renderEditions();
+      $("album-note").textContent = "";
+
+      const keys = [...UNOFFICIAL_KINDS.map(([key]) => key), "other"];
+
+      $("album-editions").replaceChildren(...keys.flatMap(key => {
+        const editions = allEditions.filter(edition => kindsOf(edition).includes(key));
+        if (!editions.length) return [];
+
+        const card = document.createElement("a");
+        card.className = "kind-card";
+        card.href = `album.html?id=unofficials&format=${key}`;
+
+        // four covers when there are enough, otherwise one
+        const covers = editions.map(edition => edition.images?.[0]?.image_path).filter(Boolean);
+        const art = document.createElement("div");
+        art.className = covers.length > 3 ? "kind-art four" : "kind-art";
+        art.append(...covers.slice(0, covers.length > 3 ? 4 : 1).map(path => {
+          const image = document.createElement("img");
+          image.src = path;
+          image.alt = "";
+          image.loading = "lazy";
+          return image;
+        }));
+
+        const title = document.createElement("h2");
+        title.textContent = kindName(key);
+        const count = document.createElement("p");
+        count.textContent = `${editions.length} ${editions.length === 1 ? "edition" : "editions"}`;
+
+        card.append(art, title, count);
+        return [card];
+      }));
+    }
+
     function renderAll() {
       if (!allEditions.length) return;
       renderOwned();
+      if (isUnofficials && !shownKind) return renderKinds();
       renderChips();
       renderRegions();
       renderEditions();
@@ -701,7 +773,11 @@
     function coverUnofficials() {
       document.title = "Unofficials | Muse Archive";
       $("album-art")?.remove();
-      $("album-back")?.remove();
+      if (!shownKind) $("album-back")?.remove();
+      else {
+        $("album-back").href = "album.html?id=unofficials";
+        $("album-back").textContent = "← Back to Unofficials";
+      }
       allEditions = [];
       $("album-title").textContent = "Under construction";
       $("album-meta").textContent = "The Unofficials page is being worked on and will be back soon. Check back later!";
@@ -720,7 +796,9 @@
         if (!response.ok) throw new Error("Could not load the unofficials.");
 
         allEditions = (await response.json()).editions || [];
-        $("album-title").textContent = "Unofficials";
+        if (shownKind) allEditions = allEditions.filter(edition => kindsOf(edition).includes(shownKind));
+        $("album-title").textContent = shownKind ? `Unofficial ${kindName(shownKind)}` : "Unofficials";
+        document.title = `${$("album-title").textContent} | Muse Archive`;
         $("album-meta").textContent = `Bootlegs, fakes and fan-made releases · ${allEditions.length} ${allEditions.length === 1 ? "edition" : "editions"}`;
 
         if (allEditions.length) renderAll();
@@ -1142,7 +1220,7 @@
       loadRating();
     }
 
-    $("album-find").addEventListener("input", renderEditions);
+    $("album-find").addEventListener("input", () => isUnofficials && !shownKind ? renderKinds() : renderEditions());
     loadAlbum();
     setBackLink();
 
