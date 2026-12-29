@@ -2,6 +2,11 @@
 // Nothing is copied: fakes and bootlegs of real releases are the same edition as on that
 // release's own page, so Own, Want, photos and details always match in both places.
 // Releases that only exist as unofficials have the category "Unofficials".
+import { adminFlag } from "./admin-view.js";
+
+// set to false to open the page to everyone
+const ADMIN_ONLY = true;
+
 const IS_UNOFFICIAL = `(
   releases.category = 'Unofficials'
   OR editions.subcategory LIKE '%unofficial%'
@@ -9,8 +14,12 @@ const IS_UNOFFICIAL = `(
   OR editions.edition_description LIKE '%unofficial%'
 )`;
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
   try {
+    if (ADMIN_ONLY && !(await adminFlag(request))) {
+      return Response.json({ error: "This page is not open yet." }, { status: 403 });
+    }
+
     const [editions, images] = await Promise.all([
       env.DB.prepare(`
         SELECT
@@ -50,7 +59,7 @@ export async function onRequestGet({ env }) {
         ...edition,
         images: (images.results || []).filter(image => image.edition_id === edition.id)
       }))
-    });
+    }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Could not load unofficials:", error);
 

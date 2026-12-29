@@ -697,29 +697,44 @@
       renderEditions();
     }
 
-    async function loadUnofficials() {
+    // what everyone sees until the server says this member may open the page
+    function coverUnofficials() {
       document.title = "Unofficials | Muse Archive";
-      $("album-title").textContent = "Unofficials";
-      $("album-art").remove();
-      $("album-back").remove();
+      $("album-art")?.remove();
+      $("album-back")?.remove();
+      allEditions = [];
+      $("album-title").textContent = "Under construction";
+      $("album-meta").textContent = "The Unofficials page is being worked on and will be back soon. Check back later!";
+      $("album-owned").replaceChildren();
+      $("album-bar").hidden = true;
+      $("album-editions").replaceChildren();
+      $("album-note").textContent = "";
+    }
 
+    // runs again whenever someone logs in or out
+    async function loadUnofficials() {
       try {
-        const response = await fetch("/api/unofficials");
+        const token = await getAuthToken();
+        const response = await fetch("/api/unofficials", { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+        if (response.status === 403) return coverUnofficials();
         if (!response.ok) throw new Error("Could not load the unofficials.");
 
         allEditions = (await response.json()).editions || [];
+        $("album-title").textContent = "Unofficials";
         $("album-meta").textContent = `Bootlegs, fakes and fan-made releases · ${allEditions.length} ${allEditions.length === 1 ? "edition" : "editions"}`;
 
         if (allEditions.length) renderAll();
         else $("album-note").textContent = "No unofficials have been added yet.";
       } catch (error) {
         console.error(error);
-        $("album-note").textContent = "The unofficials couldn't be loaded. Please try again.";
+        coverUnofficials();
+        $("album-title").textContent = "Unofficials";
+        $("album-meta").textContent = "The unofficials couldn't be loaded. Please try again.";
       }
     }
 
     async function loadAlbum() {
-      if (isUnofficials) return loadUnofficials();
+      if (isUnofficials) return coverUnofficials();
 
       if (!albumId) {
         $("album-title").textContent = "Album not found";
@@ -1122,6 +1137,7 @@
         console.error("Account loading error:", error);
       }
 
+      if (isUnofficials) await loadUnofficials();
       renderAll();
       loadRating();
     }
