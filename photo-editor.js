@@ -1,9 +1,10 @@
 /* EDIT PHOTOS (admin only): put pictures in order, remove, add or swap them. Used by merchandise-item.html and magazine.html.
    photos is a list of { id, src, alt }. save gets { list, add, removed }: the pictures in their new order, and which are new or gone.
+   extra is more fields for the form, shown under the pictures (the photo credit on edition.html).
    A swapped picture has swapped: true and "was", where it came from before. */
 import { cleanMerchImage, isLinkedImage, pictureLoads } from "/merch-image.js?v=2";
 
-window.openPhotoEditor = ({ area, photos, close, save }) => {
+window.openPhotoEditor = ({ area, photos, extra = "", close, save }) => {
   let list = [...photos];
   let removed = [];
   let moving = null;
@@ -24,6 +25,7 @@ window.openPhotoEditor = ({ area, photos, close, save }) => {
             <button type="button" class="ed-count ed-track-save" id="ed-photo-from-use">Use this picture</button>
           </div>
         </div>
+        ${extra}
         <p class="copy-number-status" id="ed-photos-status" role="status"></p>
         <div class="ed-track-buttons">
           <button type="button" class="ed-count" id="ed-photos-cancel">Cancel</button>

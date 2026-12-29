@@ -51,6 +51,21 @@
     .ed-main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
     .ed-caption { color: var(--text-secondary); font-size: 13px; margin-top: 10px; }
     .ed-caption:empty { display: none; }
+    .ed-photos .credit { margin-top: 12px; color: var(--text-secondary); font-size: 13px; overflow-wrap: anywhere; }
+    .ed-photos .credit a { color: var(--red-glow); }
+    /* who took the photos, in the Edit photos form: one row for each person */
+    .credits { display: grid; gap: 14px; }
+    .credit-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 46px; align-items: end; gap: 10px 12px; }
+    .credits .credit-row label { display: grid; gap: 6px; min-width: 0; margin: 0; }
+    .credits .credit-row label[hidden] { display: none; }
+    .credit-row .credit-url { grid-column: 1 / -1; }
+    .credit-remove { height: 46px; padding: 0; border: 1px solid var(--border-color); border-radius: 10px; background: none; color: var(--text-secondary); font-size: 22px; line-height: 1; cursor: pointer; }
+    .credit-add { justify-self: start; padding: 7px 16px; border: 1px solid var(--border-color); border-radius: 999px; background: none; color: var(--text-primary); font: 600 13px "DM Sans", sans-serif; cursor: pointer; }
+    .credit-remove:hover, .credit-add:hover { border-color: var(--red-glow); color: var(--text-primary); }
+    .ed-panel .credits { margin: 0 0 16px; }
+    .ed-panel .credits label { color: var(--text-secondary); font-size: 13px; }
+    .ed-panel .credits input, .ed-panel .credits select { width: 100%; max-width: none; height: 46px; margin: 0; padding: 0 12px; border: 1px solid #333; border-radius: 10px; background: #0c0c0c; color: var(--text-primary); font: 400 14px "DM Sans", sans-serif; }
+    .ed-panel .credits input:focus, .ed-panel .credits select:focus { outline: none; border-color: var(--red-glow); }
 
     /* four fit at a time; any more scroll sideways */
     .ed-thumbs { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 30px) / 4); gap: 10px; margin-top: 12px; }
@@ -258,6 +273,7 @@
     <button type="button" class="photo-arrow photo-next" id="photo-next" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
 
+  <script src="/magazine-credits.js?v=1"></script>
   <script src="edition-info.js"></script>
   <script>
     const content = document.getElementById("edition-content");
@@ -460,6 +476,7 @@
               <div class="ed-main" aria-hidden="true">♪</div>
               <p class="ed-caption">No photographs have been added to this edition yet.</p>
             `}
+            ${creditLine("Photo credit", edition.photo_credit)}
             <div id="ed-photos-area"></div>
           </section>
 
@@ -518,6 +535,7 @@
       renderInfo();
       renderTracklist();
 
+      photoCredit = edition.photo_credit;
       photos = images.map((image, index) => ({
         id: image.id,
         src: image.image_path,
@@ -617,6 +635,7 @@
     }
 
     /* PHOTO POP-UP */
+    let photoCredit = [];   // who took the photos
     let photos = [];
     let photoIndex = 0;
     let showPhoto = () => {};
@@ -980,14 +999,17 @@
       openPhotoEditor({
         area,
         photos,
+        extra: creditFields("photo_credit", "Photo credit", photoCredit),
         close() { area.innerHTML = ""; renderPhotoEditor(); },
         async save({ list, add, removed }) {
-          await saveEdition({ photos: {
+          const changes = readCredits(document.getElementById("ed-photos-form"));
+          if (photos.length || add.length) changes.photos = {
             order: list.map(photo => photo.fresh ? "n" + add.indexOf(photo) : photo.id),
             remove: removed.map(photo => photo.id),
             add: add.map(photo => photo.src),
             swap: Object.fromEntries(list.filter(photo => photo.swapped).map(photo => [photo.id, photo.src]))
-          } });
+          };
+          await saveEdition(changes);
           window.location.reload();
         }
       });
@@ -1366,6 +1388,6 @@
   </script>
 
 <script src="/frames.js" defer></script>
-<script type="module" src="/photo-editor.js?v=1"></script>
+<script type="module" src="/photo-editor.js?v=2"></script>
 </body>
 </html>

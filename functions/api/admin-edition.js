@@ -1,7 +1,8 @@
 import { adminFlag } from "./admin-view.js";
 import { cleanPhotos, photoChanges } from "../lib/photo-edit.js";
+import { cleanCredits } from "../lib/credits.js";
 
-// EDIT AN EDITION (admin only): its details, its Additional Info, its songs and times, and its photos.
+// EDIT AN EDITION (admin only): its details, its Additional Info, its songs and times, its photos and who took them.
 // GET tells the edition page whether to show the edit buttons. PUT saves the parts that are sent.
 const TIME = /^\d{1,3}:[0-5]\d(:[0-5]\d)?$/;
 
@@ -78,7 +79,9 @@ export async function onRequest({ request, env }) {
     const hasPhotos = body.photos !== undefined;
     const photos = hasPhotos ? cleanPhotos(body.photos) : null;
 
-    if (!editionId || (!hasTracks && !hasInfo && !details && !hasPhotos)) {
+    const credit = body.photo_credit !== undefined ? cleanCredits(body.photo_credit) : null;
+
+    if (!editionId || (!hasTracks && !hasInfo && !details && !hasPhotos && !credit)) {
       return Response.json({ error: "Nothing to save." }, { status: 400 });
     }
 
@@ -88,6 +91,10 @@ export async function onRequest({ request, env }) {
 
     if (photos?.error) {
       return Response.json({ error: photos.error }, { status: 400 });
+    }
+
+    if (credit?.error) {
+      return Response.json({ error: credit.error }, { status: 400 });
     }
 
     if (info.length > 5000) {
@@ -144,6 +151,26 @@ export async function onRequest({ request, env }) {
       const result = await photoChanges(env, "edition_images", "edition_id", editionId, photos);
       if (result.error) return Response.json({ error: result.error }, { status: 409 });
       changes.push(...result.changes);
+    }
+
+    if (credit) {
+      await env.DB.prepare(`
+        CREATE TABLE IF NOT EXISTS edition_photo_credits (
+          edition_id TEXT PRIMARY KEY,
+          credits TEXT NOT NULL,
+          updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+      `).run();
+
+      changes.push(credit.credits.length
+        ? env.DB.prepare(`
+            INSERT INTO edition_photo_credits (edition_id, credits)
+            VALUES (?, ?)
+            ON CONFLICT(edition_id) DO UPDATE SET
+              credits = excluded.credits,
+              updated_at = CURRENT_TIMESTAMP
+          `).bind(editionId, JSON.stringify(credit.credits))
+        : env.DB.prepare("DELETE FROM edition_photo_credits WHERE edition_id = ?").bind(editionId));
     }
 
     // all or nothing, so a tracklist can't get lost halfway

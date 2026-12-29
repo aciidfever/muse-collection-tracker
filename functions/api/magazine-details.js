@@ -6,6 +6,7 @@ import { getUserId } from "../lib/clerk.js";
 import { ALBUMS, isAdmin } from "../lib/interviews.js";
 import { isOwner } from "../lib/admins.js";
 import { cleanBarcode } from "../lib/barcode.js";
+import { cleanCredits } from "../lib/credits.js";
 import { cleanMerchImage } from "../../merch-image.js";
 import { ensureTable as ensureTextTable } from "./magazine-text.js";
 import { ensureTable as ensureCommentTable } from "./magazine-comments.js";
@@ -24,18 +25,6 @@ function realDate(value) {
 }
 
 const LIMITS = { magazine: 120, issue: 30, title: 300, facts: 300 };
-
-// who to thank, a list for the photos and one for the transcript. Each is { name, type: "none" | "profile" | "social", url }. No name means no credit
-function cleanCredit(sent) {
-  const name = String(sent?.name ?? "").trim().replace(/^@/, "");
-  if (!name) return {};
-  if (name.length > 100) return { error: "That credit is too long (100 characters at most)." };
-  const type = ["profile", "social"].includes(sent.type) ? sent.type : "none";
-  if (type !== "social") return { credit: { name, type } };
-  const url = String(sent.url ?? "").trim();
-  if (!/^https:\/\/\S+$/i.test(url) || url.length > 300) return { error: "The credit link should start with https://" };
-  return { credit: { name, type, url } };
-}
 
 const MEMBERS = ["Matt Bellamy", "Dom Howard", "Chris Wolstenholme"];
 const pageName = value => typeof value === "string" && /^[\w-]{1,80}\.(jpe?g|png|webp)$/i.test(value);
@@ -69,12 +58,8 @@ function cleanDetails(sent, limits = LIMITS) {
     details.members = MEMBERS.filter(name => sent.members.includes(name));
   }
   for (const field of ["photo_credit", "transcript_credit"]) {
-    const people = [sent[field] ?? []].flat();
-    if (people.length > 20) return { error: "Credit up to 20 people." };
-    const credits = people.map(cleanCredit);
-    const problem = credits.find(({ error }) => error);
-    if (problem) return problem;
-    const named = credits.map(({ credit }) => credit).filter(Boolean);
+    const { credits: named, error } = cleanCredits(sent[field]);
+    if (error) return { error };
     if (named.length) details[field] = named;
   }
   return { details };

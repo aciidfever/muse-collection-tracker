@@ -52,6 +52,20 @@ export async function onRequestGet({ request, env }) {
       }
     }
 
+    // Who to thank for the photos
+    async function getPhotoCredit(id) {
+      try {
+        const row = await env.DB.prepare(
+          "SELECT credits FROM edition_photo_credits WHERE edition_id = ?"
+        ).bind(id).first();
+
+        const credits = row ? JSON.parse(row.credits) : [];
+        return Array.isArray(credits) ? credits : [];
+      } catch {
+        return []; // no credits have been saved yet
+      }
+    }
+
     // Load one specific edition
     if (editionId) {
       const edition = await env.DB.prepare(`
@@ -92,6 +106,7 @@ export async function onRequestGet({ request, env }) {
         await getEditionSubcategories(editionId);
 
       edition.tracks = await getEditionTracks(editionId);
+      edition.photo_credit = await getPhotoCredit(editionId);
 
       const images = await getEditionImages(editionId);
 
