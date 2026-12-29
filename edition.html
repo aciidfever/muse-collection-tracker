@@ -462,7 +462,7 @@
           </section>
 
           <div class="ed-info">
-            ${fromUnofficials
+            ${fromUnofficials || edition.release_category === "Unofficials"
               ? `<a href="album.html?id=unofficials" class="back-link">← Back to Unofficials</a>`
               : `<a href="album.html?id=${encodeURIComponent(edition.release_id)}" class="back-link">← Back to ${escapeHTML(album)}</a>`}
             <div class="ed-taghold"><span class="ed-tag">${escapeHTML(info.format || "Edition")}</span></div>
