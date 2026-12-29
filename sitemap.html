@@ -50,7 +50,7 @@
 
       <div class="nav-links">
         <a href="index.html">Home</a>
-        <a href="singles-eps.html">Collections</a>
+        <a href="sitemap.html">Site Map</a>
         <a href="gallery.html">Gallery</a>
         <a href="dashboard.html">Dashboard</a>
       </div>
@@ -165,7 +165,9 @@
         <section class="sm-group">
           <h2>${esc(section.title)}</h2>
           <div class="sm-grid">
-            ${section.items.map(item => `<a class="sm-link" href="${esc(safeHref(item.url))}"><b>${esc(item.title)}${item.soon ? " <i>Coming soon</i>" : ""}</b><span>${esc(item.description)}</span>${ARROW}</a>`).join("")}
+            ${section.items.map(item => item.soon
+              ? `<div class="sm-link soon" aria-disabled="true"><b>${esc(item.title)} <i>Coming soon</i></b><span>${esc(item.description)}</span>${ARROW}</div>`
+              : `<a class="sm-link" href="${esc(safeHref(item.url))}"><b>${esc(item.title)}</b><span>${esc(item.description)}</span>${ARROW}</a>`).join("")}
           </div>
         </section>`).join("") || `<p class="sm-loading">Nothing here yet.</p>`;
     }
