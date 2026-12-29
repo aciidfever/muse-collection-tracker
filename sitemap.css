@@ -13,6 +13,36 @@
 footer .footer-credit a { color: var(--red-glow); text-decoration: none; font-weight: 600; }
 footer .footer-credit a:hover { text-decoration: underline; }
 @media (max-width: 600px) { .sm-page { padding: 24px 16px 50px; } .sm-page h1 { font-size: 28px; } }
-.sm-arrow { position: absolute; right: 14px; top: 14px; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: #fff; background: rgba(227, 59, 72, .12); transition: background .25s, color .25s, transform .25s; }
-.sm-arrow svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sm-link .sm-arrow { position: absolute; display: flex !important; line-height: 0; font-size: 0; right: 14px; top: 14px; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: #fff; background: rgba(227, 59, 72, .12); transition: background .25s, color .25s, transform .25s; }
+.sm-link .sm-arrow svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (hover: hover) { .sm-link:hover .sm-arrow { background: var(--red-glow); transform: rotate(45deg); } }
+
+/* editing (desktop only) */
+.sm-titlebar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.sm-editbar[hidden], .sm-editing[hidden] { display: none; }
+.sm-loading { color: var(--text-secondary); padding: 30px 0; }
+.sm-btn { padding: 10px 20px; border: 0; border-radius: 999px; background: var(--red-primary); color: #fff; font: 700 14px "DM Sans", sans-serif; cursor: pointer; }
+.sm-btn:hover:not(:disabled) { background: var(--red-glow); }
+.sm-btn:disabled { opacity: .5; cursor: default; }
+.sm-btn.ghost { background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); }
+.sm-btn.ghost:hover:not(:disabled) { background: #262626; }
+.sm-editing { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; padding: 12px 16px; border: 1px solid var(--red-primary); border-radius: 14px; background: #1a0b0d; color: var(--text-primary); font-size: 14px; }
+.sm-editing-buttons { display: flex; gap: 8px; flex: none; }
+.sm-section-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.sm-input { width: 100%; min-width: 0; padding: 9px 11px; border: 1px solid var(--border-color); border-radius: 10px; background: #0d0d0d; color: var(--text-primary); font: 14px "DM Sans", sans-serif; }
+.sm-input:focus { outline: none; border-color: var(--red-glow); }
+.sm-input.title { flex: 1; font-weight: 700; font-size: 16px; }
+.sm-icon { padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary); color: var(--text-primary); font: 600 13px "DM Sans", sans-serif; cursor: pointer; white-space: nowrap; }
+.sm-icon:hover:not(:disabled) { border-color: #666; }
+.sm-icon:disabled { opacity: .35; cursor: default; }
+.sm-icon.danger:hover:not(:disabled) { color: #ff7b85; border-color: #a5313a; }
+.sm-grid.edit { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.sm-edit-card { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-card); }
+.sm-edit-card label { display: block; color: var(--text-secondary); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; }
+.sm-edit-card label .sm-input { margin-top: 4px; text-transform: none; letter-spacing: 0; font-weight: 500; }
+.sm-edit-card label.sm-check { display: flex; align-items: center; gap: 8px; text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.sm-card-buttons { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.sm-move { flex: 1; min-width: 0; padding: 8px 8px; border: 1px solid var(--border-color); border-radius: 10px; background: #0d0d0d; color: var(--text-primary); font: 13px "DM Sans", sans-serif; }
+.sm-add-card, .sm-add-section { min-height: 90px; border: 1px dashed #555; border-radius: 14px; background: transparent; color: var(--text-secondary); font: 700 14px "DM Sans", sans-serif; cursor: pointer; }
+.sm-add-card:hover, .sm-add-section:hover { border-color: var(--red-glow); color: var(--text-primary); }
+.sm-add-section { display: block; width: 100%; margin-top: 8px; min-height: 56px; }
