@@ -391,7 +391,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=59"></script>
+<script src="/packs/packs-common.js?v=60"></script>
 <script>
 /* =====================================================
    SETTINGS
@@ -439,6 +439,7 @@ function esc(s) {
 
 // build a safe URL for a file inside a pack folder (handles spaces, # and !)
 function fileUrl(p, rel) {
+  if (p.webp) rel = rel.replace(/\.gif$/i, ".webp");   // same animation, much smaller file (the .gif stays for Discord)
   return "/packs/" + [p.id, ...rel.split("/")].map(encodeURIComponent).join("/");
 }
 

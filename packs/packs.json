@@ -2851,7 +2851,8 @@
         "Legendary/Card GIF 13.gif": "XIII",
         "Legendary/Card GIF 14.gif": "XIV",
         "Legendary/Card GIF 15.gif": "XV"
-      }
+      },
+      "webp": true
     },
     {
       "id": "Lyrics Pack",

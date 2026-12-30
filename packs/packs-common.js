@@ -7,7 +7,7 @@ const PM = (() => {
   // a framed copy of a rare/legendary card is its own extra version; its back picture is the pack's first back
   const FRAME = "frame:candy";
   const FRAME_NAME = "Christmas 2026";   // what players see for the framed version
-  const fileUrl = (p, rel) => { if (rel === FRAME) rel = (p.backs && p.backs[0]) || rel; return "/packs/" + [p.id, ...rel.split("/")].map(encodeURIComponent).join("/"); };
+  const fileUrl = (p, rel) => { if (rel === FRAME) rel = (p.backs && p.backs[0]) || rel; if (p.webp) rel = rel.replace(/\.gif$/i, ".webp"); return "/packs/" + [p.id, ...rel.split("/")].map(encodeURIComponent).join("/"); };
   const cardName = (rel, p) => (p && p.names && p.names[rel]) || rel.split("/").pop().replace(/\.[^.]+$/, "").replace(/ front$/i, "");
   const rarityOf = rel => { const r = rel.split("/")[0].toLowerCase(); return r === "stickers" ? "sticker" : r; };
   const allCards = p => ["common", "rare", "legendary", "sticker", "lyrics"].flatMap(r => (p.cards[r] || []));
