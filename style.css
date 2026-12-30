@@ -484,6 +484,16 @@ footer .copyright {
   color: #777777;
 }
 
+footer .footer-credit a {
+  color: var(--red-glow);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+footer .footer-credit a:hover {
+  text-decoration: underline;
+}
+
 /* ALBUM FORMAT FILTERS */
 .format-filters {
   display: flex;

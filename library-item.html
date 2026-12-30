@@ -402,13 +402,6 @@
       text-align: center;
     }
 
-    footer {
-      padding: 25px;
-      border-top: 1px solid #e8e2dc;
-      color: #938985;
-      font-size: 11px;
-      text-align: center;
-    }
 
     @media (max-width: 600px) {
 
@@ -451,7 +444,6 @@
     .comment-delete-button { background: transparent; color: var(--text-primary); border-color: var(--border-color); }
     .comment-delete-button:hover { background: var(--bg-card); border-color: var(--red-primary); }
 
-    footer { border-top-color: var(--border-color); color: var(--text-secondary); }
 
     /* UNDER CONSTRUCTION: switched on and off in library-construction.js */
     .construction { display: none; }
@@ -512,8 +504,16 @@
 </div>
 
 <footer>
-  MUSE ARCHIVE
-</footer>
+    <div class="logo">
+      MUSE<span>ARCHIVE</span>
+    </div>
+
+    <p class="footer-credit">A fan-made project created by <a href="user.html?username=dominichoward">acidfever</a></p>
+
+    <p class="copyright">
+      © 2026 Muse Archive
+    </p>
+  </footer>
 
 <script src="/site-admin.js?v=1"></script>
 <script src="/library-construction.js?v=2"></script>
