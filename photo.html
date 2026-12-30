@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Photo | Muse Archive</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <script
+  defer
+  crossorigin="anonymous"
+  src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+></script>
+
+<script
+  defer
+  crossorigin="anonymous"
+  data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
+  src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+></script>
+
+  <style>
+    html { scrollbar-color: var(--red-primary) #1a1a1a; }
+    [hidden] { display: none !important; }
+    .photo-page{max-width:1440px;margin:0 auto;padding:28px 28px 90px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:36px;align-items:start}
+    .album-side{position:sticky;top:20px;max-height:calc(100vh - 40px);display:flex;flex-direction:column;background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;overflow:hidden}
+    .album-head{padding:18px 18px 14px;border-bottom:1px solid var(--border-color)}
+    
+    .back-link {
+      display: inline-block; color: var(--text-primary); text-decoration: none; border: 1px solid var(--red-primary);
+      border-radius: 25px; padding: 10px 16px; font-size: 13px; white-space: nowrap; transition: background .2s;
+    }
+        .back-link:hover { background: var(--red-primary); }
+    .album-head .back-link{margin:0 0 16px}
+    .album-head h2{font-family:"Playfair Display",serif;font-size:20px;line-height:1.25;text-wrap:balance}
+    .album-head p{color:var(--text-secondary);font-size:13px;margin-top:6px}
+    .album-thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px;overflow-y:auto;scrollbar-color:var(--red-primary) #1a1a1a;scrollbar-width:thin;grid-auto-rows:max-content}
+    .album-thumbs button{position:relative;border:0;padding:0;background:var(--bg-secondary);border-radius:6px;overflow:hidden;aspect-ratio:1;cursor:pointer;opacity:.62;transition:opacity .15s}
+    .album-thumbs button:hover{opacity:1}.album-thumbs button.on{opacity:1;box-shadow:0 0 0 2px var(--bg-card),0 0 0 4px var(--red-glow)}
+    .album-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+    button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid var(--red-glow);outline-offset:3px}
+    .stage{position:relative;background:#0b0b0b;border-radius:12px;display:flex;align-items:center;justify-content:center;height:min(68vh,760px);overflow:hidden}
+    .stage>img{max-width:100%;max-height:100%;display:block}
+    .step{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;display:grid;place-items:center}
+    .step:hover{background:var(--red-primary)}.step svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+    .prev{left:14px}.next{right:14px}
+    .photo-info{display:flex;justify-content:space-between;gap:20px;padding:18px 2px 0;align-items:baseline}
+    .photo-info h1{font-size:20px;font-weight:600;line-height:1.35}.photo-info p{color:var(--text-secondary);font-size:14px;margin-top:4px}.photo-info span{color:var(--text-secondary);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .photo-info .photo-by { margin-top: 2px; }
+    .photo-message { max-width: 700px; margin: 60px auto; padding: 0 20px; text-align: center; color: var(--text-secondary); }
+    .photo-message .back-link { margin-top: 20px; }
+
+    /* COMMENTS (matches the library item pages) */
+    .comments-section { max-width: 850px; margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--border-color); }
+    .comments-section h2 { font-family: "Playfair Display", serif; font-size: 24px; margin-bottom: 16px; }
+    .comment-form { margin-bottom: 25px; }
+    .comment-form textarea { width: 100%; min-height: 88px; padding: 13px; background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 8px; font: inherit; resize: vertical; }
+    .comment-form textarea:focus { outline: none; border-color: var(--red-primary); }
+    .comment-form-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+    .comment-character-count, .comment-date { color: var(--text-secondary); font-size: 12px; }
+    .comment-submit-button { background: var(--red-primary); color: #fff; border: 0; border-radius: 7px; padding: 11px 19px; font: inherit; font-weight: 600; cursor: pointer; }
+    .comment-submit-button:hover { background: var(--red-glow); }
+    .comment-submit-button:disabled { opacity: .5; cursor: not-allowed; }
+    .comment-sign-in { background: var(--bg-secondary); padding: 16px; border-radius: 8px; color: var(--text-secondary); margin-bottom: 22px; }
+    .comment-sign-in button { background: none; border: 0; padding: 0; color: var(--red-glow); font: inherit; font-weight: 600; cursor: pointer; }
+    .comment-list { display: flex; flex-direction: column; gap: 16px; }
+    .comment-card { display: flex; gap: 13px; padding: 16px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 9px; }
+    .comment-avatar { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; background: var(--bg-card); flex-shrink: 0; }
+    .comment-main { flex: 1; min-width: 0; }
+    .comment-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .comment-author { color: var(--red-glow); font-weight: 700; }
+    a.comment-author:hover { text-decoration: underline; }
+    .comment-text { line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .comment-delete-button { margin-top: 10px; padding: 5px 10px; background: transparent; color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 5px; font-family: inherit; font-size: 12px; cursor: pointer; }
+    .comment-delete-button:hover { background: var(--bg-card); border-color: var(--red-primary); }
+    .comments-empty { color: var(--text-secondary); padding: 8px 0; }
+    .comments-message { font-size: 13px; color: var(--red-glow); margin-bottom: 10px; }
+
+    /* PHONES AND TABLETS: photo first, the album becomes a strip you swipe */
+    @media(max-width:900px){.photo-page{display:flex;flex-direction:column;align-items:stretch;padding:14px 14px 60px;gap:20px}.album-side{display:contents}.album-head{order:0;padding:0;border:0}.album-head h2{font-size:18px}.photo-main{order:1;display:contents}
+.stage{order:1;height:auto;min-height:200px;margin:0 -14px;border-radius:0}.stage>img{max-height:70vh}.photo-info{order:2;padding:0;margin-top:-6px}
+.album-thumbs{order:3;display:flex;overflow-x:auto;padding:5px 5px 10px;gap:10px;margin:0 -5px}.album-thumbs button{flex:0 0 72px;width:72px}.comments-section{order:4;margin-top:0}}
+
+    /* UNDER CONSTRUCTION: follows the switch at the bottom of this page (change it together with gallery.html) */
+    .gallery-construction { display: none; }
+    body.under-construction .photo-page, body.under-construction .photo-message { display: none; }
+    body.under-construction .gallery-construction { display: block; text-align: center; padding: 70px 20px; color: var(--text-secondary); }
+    .gallery-construction h2 { font-family: "Playfair Display", serif; color: var(--text-primary); }
+  </style>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#050505">
+  <link rel="apple-touch-icon" href="/images/app/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Muse Archive">
+  <script src="/push.js?v=6" defer></script>
+  <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
+</head>
+
+<body class="under-construction">
+
+  <!-- NAVIGATION -->
+<header class="site-header">
+  <nav class="navbar">
+
+    <a href="index.html" class="logo">
+      <img src="images/muse-archive-logo.png" alt="Muse Archive" class="nav-logo">
+    </a>
+
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="sitemap.html">Site Map</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="dashboard.html">Dashboard</a>
+    </div>
+
+    <div class="nav-account" id="navAccount">
+      <button type="button" class="login-button">Log in</button>
+      <button type="button" class="signup-button">Create account</button>
+    </div>
+
+  </nav>
+</header>
+  
+  <section class="gallery-construction">
+    <h2>Under construction</h2>
+    <p>The gallery is being worked on and will be back soon. Check back later!</p>
+  </section>
+
+  <div class="photo-message" id="photoMessage"><p id="photoMessageText">Loading photo...</p><a class="back-link" id="messageBack" href="gallery.html" hidden>← Back to Gallery</a></div>
+
+  <main class="photo-page" id="photoPage" hidden>
+    <aside class="album-side">
+      <div class="album-head">
+        <a class="back-link" id="albumBack" href="gallery.html">← Back to album</a>
+        <h2 id="albumTitle"></h2>
+        <p id="albumCount"></p>
+      </div>
+      <div class="album-thumbs" id="albumThumbs"></div>
+    </aside>
+
+    <div class="photo-main">
+      <div class="stage">
+        <img id="photoImage" alt="">
+        <button type="button" class="step prev" id="prevPhoto" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="step next" id="nextPhoto" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+
+      <div class="photo-info">
+        <div>
+          <h1 id="photoCaption"></h1>
+          <p id="photoLocation"></p>
+          <p class="photo-by" id="photoBy"></p>
+        </div>
+        <span id="photoPosition"></span>
+      </div>
+
+      <section class="comments-section">
+        <h2 id="commentsTitle">Comments</h2>
+        <div id="commentFormArea"></div>
+        <div id="commentsMessage" class="comments-message" role="status"></div>
+        <div id="commentsList" class="comment-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+
+  <footer>
+    <div class="logo">
+      MUSE<span>ARCHIVE</span>
+    </div>
+
+    <p>A fan-made collection tracker.</p>
+
+    <p class="copyright">© 2026 Muse Archive</p>
+  </footer>
+
+  <!-- PHOTO PAGE -->
+
+  <script>
+    const $ = id => document.getElementById(id);
+    let photos = [];
+    let current = 0;
+    let clerk = null;
+    let commentsRequest = 0;
+
+    const clean = value => String(value || "").trim();
+
+    function setLine(element, text) {
+      element.textContent = text;
+      element.hidden = !text;
+    }
+
+    function showPhoto(index) {
+      current = (index + photos.length) % photos.length;
+      const photo = photos[current];
+      const caption = clean(photo.caption);
+
+      $("photoImage").src = photo.image_url;
+      $("photoImage").alt = caption || "Muse photograph";
+      setLine($("photoCaption"), caption);
+      setLine($("photoLocation"), clean(photo.location));
+      setLine($("photoBy"), clean(photo.photographer) ? `Photographer: ${clean(photo.photographer)}` : "");
+      $("photoPosition").textContent = `${current + 1} of ${photos.length}`;
+      document.title = `${caption || $("albumTitle").textContent || "Photo"} | Muse Archive`;
+
+      // the address follows the photo so it can be shared, without filling up the back button
+      history.replaceState(null, "", `photo.html?id=${Number(photo.id)}`);
+
+      const strip = $("albumThumbs");
+      [...strip.children].forEach((button, i) => {
+        button.classList.toggle("on", i === current);
+        if (i === current) button.setAttribute("aria-current", "true");
+        else button.removeAttribute("aria-current");
+      });
+      centerThumb();
+
+      $("commentsMessage").textContent = "";
+      const input = $("commentInput");
+      if (input) { input.value = ""; input.dispatchEvent(new Event("input")); }
+      loadComments();
+    }
+
+    // scroll the album list to the photo that is showing
+    function centerThumb() {
+      const strip = $("albumThumbs"), thumb = strip.children[current];
+      if (!thumb || !strip.clientWidth) return;
+      const box = strip.getBoundingClientRect(), at = thumb.getBoundingClientRect();
+      strip.scrollBy({
+        top: at.top - box.top - (box.height - at.height) / 2,
+        left: at.left - box.left - (box.width - at.width) / 2
+      });
+    }
+
+    // the list only gets a size once the page is showing
+    new ResizeObserver(centerThumb).observe($("albumThumbs"));
+
+    function drawAlbum() {
+      photos.forEach((photo, i) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.setAttribute("aria-label", `Photo ${i + 1}${clean(photo.caption) ? ": " + clean(photo.caption) : ""}`);
+        const image = document.createElement("img");
+        image.loading = "lazy";
+        image.decoding = "async";
+        image.alt = "";
+        image.src = photo.image_url;
+        button.appendChild(image);
+        button.addEventListener("click", () => showPhoto(i));
+        $("albumThumbs").appendChild(button);
+      });
+    }
+
+    function showMessage(text) {
+      $("photoPage").hidden = true;
+      $("photoMessage").hidden = false;
+      $("photoMessageText").textContent = text;
+      $("messageBack").hidden = false;
+    }
+
+    async function loadPhoto() {
+      const id = Number(new URLSearchParams(location.search).get("id"));
+
+      try {
+        const response = await fetch(`/api/gallery?photo_id=${id}`);
+        const data = await response.json();
+        if (!response.ok) {
+          showMessage(response.status === 404 ? "That photo could not be found." : "The photo could not be loaded. Please try again.");
+          return;
+        }
+
+        photos = data.photos;
+        const album = data.collection;
+        $("albumTitle").textContent = album ? album.title : "Muse photo";
+        $("albumCount").textContent = photos.length + (photos.length === 1 ? " photo" : " photos");
+        if (album) $("albumBack").href = `gallery.html?collection=${Number(album.id)}`;
+        else $("albumBack").textContent = "← Back to Gallery";
+        $("prevPhoto").hidden = $("nextPhoto").hidden = photos.length < 2;
+
+        $("photoMessage").hidden = true;
+        $("photoPage").hidden = false;
+        drawAlbum();
+        showPhoto(Math.max(0, photos.findIndex(photo => Number(photo.id) === id)));
+      } catch (error) {
+        console.error("Could not load photo:", error);
+        showMessage("The photo could not be loaded. Please try again.");
+      }
+    }
+
+    $("prevPhoto").addEventListener("click", () => showPhoto(current - 1));
+    $("nextPhoto").addEventListener("click", () => showPhoto(current + 1));
+    document.addEventListener("keydown", event => {
+      if (!photos.length || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
+      if (event.key === "ArrowLeft") showPhoto(current - 1);
+      if (event.key === "ArrowRight") showPhoto(current + 1);
+    });
+
+    // COMMENTS
+
+    async function authHeaders() {
+      const token = clerk && clerk.session ? await clerk.session.getToken() : "";
+      return token ? { Authorization: `Bearer ${token}` } : {};
+    }
+
+    function commentCard(comment) {
+      const card = document.createElement("article");
+      card.className = "comment-card";
+
+      const avatar = document.createElement("img");
+      avatar.className = "comment-avatar";
+      avatar.alt = "";
+      if (comment.username) avatar.dataset.frameUser = comment.username;
+      avatar.src = /^(https?:\/\/|\/)/i.test(comment.avatar_url || "") ? comment.avatar_url : "/images/muse-archive-icon.png";
+
+      const main = document.createElement("div");
+      main.className = "comment-main";
+      const header = document.createElement("div");
+      header.className = "comment-header";
+      const author = document.createElement(comment.username ? "a" : "span");
+      author.className = "comment-author";
+      author.textContent = comment.display_name || comment.username || "Member";
+      if (comment.username) author.href = `user.html?username=${encodeURIComponent(comment.username)}`;
+      const date = document.createElement("span");
+      date.className = "comment-date";
+      const when = new Date(String(comment.created_at).replace(" ", "T") + (/Z$/.test(comment.created_at) ? "" : "Z"));
+      date.textContent = Number.isNaN(when.getTime()) ? "" : when.toLocaleDateString();
+      header.append(author, date);
+      const text = document.createElement("div");
+      text.className = "comment-text";
+      text.textContent = comment.content;
+      main.append(header, text);
+
+      if (comment.can_delete) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "comment-delete-button";
+        button.textContent = "Delete comment";
+        button.addEventListener("click", async () => {
+          if (!confirm("Delete this comment?")) return;
+          button.disabled = true;
+          try {
+            const response = await fetch(`/api/photo-comments?id=${Number(comment.id)}`, { method: "DELETE", headers: await authHeaders() });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error);
+            loadComments();
+          } catch (error) {
+            button.disabled = false;
+            $("commentsMessage").textContent = error.message || "Could not delete comment.";
+          }
+        });
+        main.append(button);
+      }
+
+      card.append(avatar, main);
+      return card;
+    }
+
+    async function loadComments() {
+      if (!photos.length) return;
+      const request = ++commentsRequest;   // ignore a slow answer for a photo that is no longer showing
+      const list = $("commentsList");
+      const empty = text => {
+        const p = document.createElement("p");
+        p.className = "comments-empty";
+        p.textContent = text;
+        list.replaceChildren(p);
+      };
+      $("commentsTitle").textContent = "Comments";
+      empty("Loading comments...");
+
+      try {
+        const response = await fetch(`/api/photo-comments?photo_id=${Number(photos[current].id)}`, { headers: await authHeaders() });
+        const data = await response.json();
+        if (request !== commentsRequest) return;
+        if (!response.ok) throw new Error(data.error || "Could not load comments.");
+        if (!data.comments.length) { empty("No comments yet. Be the first to leave one!"); return; }
+        $("commentsTitle").textContent = `Comments (${data.comments.length})`;
+        list.replaceChildren(...data.comments.map(commentCard));
+      } catch (error) {
+        if (request === commentsRequest) empty(error.message || "Could not load comments.");
+      }
+    }
+
+    let formFor = null;
+
+    function drawCommentForm() {
+      const who = clerk && clerk.user ? clerk.user.id : "";
+      if (formFor === who) return;   // keep what someone is typing
+      formFor = who;
+      const area = $("commentFormArea");
+
+      if (!who) {
+        area.innerHTML = '<div class="comment-sign-in">Please <button type="button">log in</button> to leave a comment.</div>';
+        area.querySelector("button").addEventListener("click", () => clerk && clerk.openSignIn());
+        return;
+      }
+
+      area.innerHTML = `
+        <form class="comment-form">
+          <textarea id="commentInput" maxlength="500" placeholder="Write a comment about this photo..." aria-label="Write a comment" required></textarea>
+          <div class="comment-form-footer"><span class="comment-character-count">0 / 500</span><button class="comment-submit-button" type="submit" disabled>Post comment</button></div>
+        </form>`;
+      const form = area.querySelector("form"), input = $("commentInput"), button = form.querySelector("button");
+      input.addEventListener("input", () => {
+        form.querySelector(".comment-character-count").textContent = `${input.value.length} / 500`;
+        button.disabled = !input.value.trim();
+      });
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const content = input.value.trim(), photoId = Number(photos[current].id);
+        if (!content) return;
+        button.disabled = true;
+        $("commentsMessage").textContent = "";
+        try {
+          const response = await fetch("/api/photo-comments", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+            body: JSON.stringify({ photo_id: photoId, content })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error);
+          if (Number(photos[current].id) === photoId) {
+            input.value = "";
+            input.dispatchEvent(new Event("input"));
+            loadComments();
+          }
+        } catch (error) {
+          button.disabled = false;
+          $("commentsMessage").textContent = error.message || "Could not post your comment.";
+        }
+      });
+    }
+
+    // the account script below loads the login; wait for it
+    let waited = 0;
+    const waitForLogin = setInterval(() => {
+      if (window.Clerk && window.Clerk.loaded) {
+        clearInterval(waitForLogin);
+        clerk = window.Clerk;
+        let last = clerk.user ? clerk.user.id : "";
+        drawCommentForm();
+        if (last) loadComments();
+        clerk.addListener(() => {
+          const now = clerk.user ? clerk.user.id : "";
+          if (now === last) return;
+          last = now;
+          drawCommentForm();
+          loadComments();
+        });
+      } else if (++waited > 60) {
+        clearInterval(waitForLogin);
+      }
+    }, 250);
+
+    loadPhoto();
+  </script>
+
+  <!-- CLERK ACCOUNT NAVIGATION -->
+
+  <script>
+    window.addEventListener("load", async () => {
+      const clerk = window.Clerk;
+
+      if (!clerk) {
+        console.error("Clerk failed to load.");
+        return;
+      }
+
+      const accountArea = document.getElementById("navAccount");
+
+      const loginButton = document.querySelector(".login-button");
+      const signupButton = document.querySelector(".signup-button");
+
+      if (!accountArea) return;
+
+      try {
+        await clerk.load({
+          ui: {
+            ClerkUI: window.__internal_ClerkUICtor
+          }
+        });
+
+        if (loginButton) {
+          loginButton.addEventListener("click", event => {
+            event.preventDefault();
+            clerk.openSignIn();
+          });
+        }
+
+        if (signupButton) {
+          signupButton.addEventListener("click", event => {
+            event.preventDefault();
+            clerk.openSignUp();
+          });
+        }
+
+        async function updateAccount() {
+          const existingAvatar =
+            document.getElementById("nav-profile-link");
+
+          if (existingAvatar) {
+            existingAvatar.remove();
+          }
+
+          if (!clerk.isSignedIn || !clerk.user || !clerk.session) {
+            if (loginButton) loginButton.style.display = "";
+            if (signupButton) signupButton.style.display = "";
+            return;
+          }
+
+          if (loginButton) loginButton.style.display = "none";
+          if (signupButton) signupButton.style.display = "none";
+
+          let username = clerk.user.username || "";
+          let avatarURL = "";
+
+          try {
+            const token = await clerk.session.getToken();
+
+            const response = await fetch("/api/profile", {
+              headers: {
+                Authorization: `Bearer ${token}`
+              }
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.profile) {
+              username = data.profile.username || username;
+              avatarURL = data.profile.avatar_url || "";
+            }
+          } catch (error) {
+            console.error("Could not load profile avatar:", error);
+          }
+
+          if (!username) {
+            username = clerk.user.username || "";
+          }
+
+          const profileLink = document.createElement("a");
+          profileLink.id = "nav-profile-link";
+          profileLink.className = "nav-profile-link";
+          profileLink.href = username
+            ? `user.html?username=${encodeURIComponent(username)}`
+            : "profile.html";
+
+          profileLink.setAttribute("aria-label", "View your profile");
+          profileLink.title = "View your profile";
+
+          if (avatarURL) {
+            try {
+              const safeURL = new URL(avatarURL, window.location.origin);
+
+              if (
+                safeURL.protocol === "https:" ||
+                safeURL.protocol === "http:"
+              ) {
+                const image = document.createElement("img");
+                image.src = safeURL.href;
+                image.alt = "Your profile avatar";
+
+                image.onerror = () => {
+                  image.remove();
+
+                  const fallback = document.createElement("span");
+                  fallback.className = "nav-profile-fallback";
+                  fallback.textContent =
+                    (username || clerk.user.username || "M").charAt(0);
+
+                  profileLink.appendChild(fallback);
+                };
+
+                profileLink.appendChild(image);
+              }
+            } catch (error) {
+              console.error("Invalid profile avatar URL:", error);
+            }
+          }
+
+          if (!profileLink.hasChildNodes()) {
+            const fallback = document.createElement("span");
+            fallback.className = "nav-profile-fallback";
+            fallback.textContent =
+              (username || clerk.user.username || "M").charAt(0);
+
+            profileLink.appendChild(fallback);
+          }
+
+          accountArea.appendChild(profileLink);
+        }
+
+        await updateAccount();
+
+        clerk.addListener(updateAccount);
+
+      } catch (error) {
+        console.error("Clerk initialization error:", error);
+      }
+    });
+  </script>
+
+<script src="/site-admin.js?v=1"></script>
+<script>
+  /* Lets the site owner and allowed members see the real gallery while it is under construction. */
+  (function () {
+    const GALLERY_CONSTRUCTION_MODE = true;
+    const ADMIN_USER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
+    const ALLOWED_USERNAMES = ["domhoward", "matthewbellamy", "chriswolstenholme"];
+
+    if (!GALLERY_CONSTRUCTION_MODE) {
+      document.body.classList.remove("under-construction");
+      return;
+    }
+
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries++;
+      const c = window.Clerk;
+      if (c && c.loaded && c.user) {
+        clearInterval(timer);
+        const name = String(c.user.username || "").toLowerCase();
+        if (c.user.id === ADMIN_USER_ID || ALLOWED_USERNAMES.includes(name)) {
+          document.body.classList.remove("under-construction");
+        } else {
+          checkAdmin(c).then(admin => { if (admin) document.body.classList.remove("under-construction"); });
+        }
+      } else if (tries > 40) {
+        clearInterval(timer);
+      }
+    }, 500);
+  })();
+</script>
+<script src="/frames.js" defer></script>
+</body>
+</html>

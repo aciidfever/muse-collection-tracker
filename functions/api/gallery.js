@@ -5,6 +5,33 @@ export async function onRequestGet({ request, env }) {
     const category = url.searchParams.get("category");
     const collectionId = url.searchParams.get("collection_id");
 
+    // photo.html: one photo and the rest of its album
+    const photoId = Number(url.searchParams.get("photo_id"));
+
+    if (url.searchParams.has("photo_id")) {
+      const photo = Number.isSafeInteger(photoId) && photoId > 0
+        ? await env.DB.prepare("SELECT * FROM gallery_photos WHERE id = ?").bind(photoId).first()
+        : null;
+
+      if (!photo) {
+        return Response.json({ error: "Photo not found." }, { status: 404 });
+      }
+
+      if (!photo.collection_id) {
+        return Response.json({ collection: null, photos: [photo] });
+      }
+
+      const collection = await env.DB.prepare(
+        "SELECT id, title, parent_id FROM gallery_collections WHERE id = ?"
+      ).bind(photo.collection_id).first();
+
+      const album = await env.DB.prepare(
+        "SELECT * FROM gallery_photos WHERE collection_id = ? ORDER BY photo_date ASC, sort_order ASC, id ASC"
+      ).bind(photo.collection_id).all();
+
+      return Response.json({ collection, photos: album.results || [] });
+    }
+
     // Load all collections, including their parent IDs
     const collectionsResult = await env.DB.prepare(`
       SELECT

@@ -414,13 +414,6 @@
   <meta name="apple-mobile-web-app-title" content="Muse Archive">
   <script src="/push.js?v=6" defer></script>
   <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#050505">
-  <link rel="apple-touch-icon" href="/images/app/apple-touch-icon.png">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Muse Archive">
-  <script src="/push.js?v=6" defer></script>
 </head>
 
 <body class="under-construction">
@@ -511,25 +504,6 @@
 
   </main>
 
-  <!-- IMAGE VIEWER -->
-
-  <div class="gallery-modal" id="galleryModal" role="dialog" aria-modal="true" aria-label="Photo viewer">
-    <div class="gallery-modal-content">
-
-      <button class="gallery-modal-close" id="closeGalleryModal" aria-label="Close photo">
-        &times;
-      </button>
-
-      <img id="modalImage" src="" alt="">
-
-      <div class="gallery-modal-caption">
-        <h3 id="modalCaption"></h3>
-        <p id="modalDate"></p>
-      </div>
-
-    </div>
-  </div>
-
   <!-- FOOTER -->
 
   <footer>
@@ -558,11 +532,6 @@
     const collectionHeading = document.getElementById("collectionHeading");
     const collectionDescription = document.getElementById("collectionDescription");
     const collectionEyebrow = document.getElementById("collectionEyebrow");
-
-    const galleryModal = document.getElementById("galleryModal");
-    const modalImage = document.getElementById("modalImage");
-    const modalCaption = document.getElementById("modalCaption");
-    const modalDate = document.getElementById("modalDate");
 
     let allCollections = [];
     let allPhotos = [];
@@ -949,37 +918,16 @@
       });
     }
 
+    // every photo has its own page, with comments and the rest of its album
     function openPhoto(photo) {
-      modalImage.src = photo.image_url;
-      modalImage.alt = captionText(photo) || "Muse photograph";
-
-      modalCaption.textContent = captionText(photo);
-      modalDate.textContent = "";
-
-      galleryModal.classList.add("open");
-      document.body.style.overflow = "hidden";
-
-      document.getElementById("closeGalleryModal").focus();
-    }
-
-    function closePhoto() {
-      galleryModal.classList.remove("open");
-      document.body.style.overflow = "";
-      modalImage.src = "";
+      // so the browser's back button returns to this album
+      if (photo.collection_id) {
+        history.replaceState(null, "", `gallery.html?collection=${Number(photo.collection_id)}`);
+      }
+      location.href = `photo.html?id=${Number(photo.id)}`;
     }
 
     backButton.addEventListener("click", goBack);
-
-    document.getElementById("closeGalleryModal")
-      .addEventListener("click", closePhoto);
-
-    galleryModal.addEventListener("click", event => {
-      if (event.target === galleryModal) closePhoto();
-    });
-
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape") closePhoto();
-    });
 
     async function loadGallery() {
       try {
