@@ -495,7 +495,6 @@
       <div class="gallery-section-heading">
         <p class="eyebrow">PHOTO COLLECTION</p>
         <h2 id="selectedCollectionTitle"></h2>
-        <p id="selectedCollectionDescription"></p>
       </div>
 
       <div class="gallery-grid" id="collectionPhotoGrid"></div>
@@ -735,8 +734,7 @@
       backButton.hidden = false;
 
       collectionHeading.textContent = collection.title;
-      collectionDescription.textContent =
-        collection.description || "Browse this photo collection.";
+      collectionDescription.hidden = true;   // only the main gallery page has a line of text under the heading
 
       collectionEyebrow.textContent =
         collectionHistory.length === 1
@@ -754,9 +752,6 @@
 
         document.getElementById("selectedCollectionTitle").textContent =
           collection.title;
-
-        document.getElementById("selectedCollectionDescription").textContent =
-          collection.description || "";
 
         const photos = allPhotos.filter(photo =>
           Number(photo.collection_id) === Number(collection.id)
@@ -778,8 +773,7 @@
 
       if (currentCollection === null) {
         collectionHeading.textContent = "Replica Muse.mu Gallery";
-        collectionDescription.textContent =
-          "Go through a replica of the old gallery that was on the muse.mu website.";
+        collectionDescription.hidden = false;
         collectionEyebrow.textContent = "";
         collectionEyebrow.hidden = true;
 
@@ -788,8 +782,7 @@
         unassignedSection.hidden = false;
       } else {
         collectionHeading.textContent = currentCollection.title;
-        collectionDescription.textContent =
-          currentCollection.description || "Browse this photo collection.";
+        collectionDescription.hidden = true;
 
         collectionEyebrow.textContent = "PHOTO COLLECTION";
 
@@ -803,9 +796,6 @@
 
           document.getElementById("selectedCollectionTitle").textContent =
             currentCollection.title;
-
-          document.getElementById("selectedCollectionDescription").textContent =
-            currentCollection.description || "";
 
           const photos = allPhotos.filter(photo =>
             Number(photo.collection_id) === Number(currentCollection.id)
