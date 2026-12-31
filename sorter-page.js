@@ -1,5 +1,6 @@
 import { RELEASES, SONGS as songs, art, esc, rankingHTML } from "/sorter-songs.js?v=1";
 import { Sorter, shuffle } from "/sorter-engine.js?v=1";
+import { playerFor, youtubeFor } from "/sorter-previews.js?v=1";
 import { call } from "/setlist-songs.js?v=3";
 import { openShare } from "/game-share.js?v=1";
 import { rankingShare } from "/sorter-share.js?v=1";
@@ -40,6 +41,7 @@ function load() {
 
 function show(next) {
   view = next;
+  if (view !== "rank") hear("");
   for (const name of ["choose", "rank", "results"]) $(name).hidden = name !== view;
   ({ choose: drawChoose, rank: drawRound, results: drawResults })[view]();
   save();
@@ -64,8 +66,11 @@ function drawChoose() {
   $("lists").innerHTML = (albums ? `<h2>Albums</h2><div class="releases">${albums}</div>` : "") + (others ? `<h2>Singles, B-Sides and live</h2><div class="releases">${others}</div>` : "") || `<p class="ms-note" style="padding:30px 0">No song or album by that name.</p>`;
   document.querySelectorAll("[data-some]").forEach(box => { box.indeterminate = true; });
 
-  const kind = key => everyone.filter(song => song[key]);
-  for (const key of ["live", "remix"]) $(`with-${key}`).setAttribute("aria-pressed", String(kind(key).every(song => chosen.has(song.id))));
+  // the button that matches the songs right now is lit
+  document.querySelectorAll("[data-kind]").forEach(button => {
+    const on = button.dataset.on === "1";
+    button.setAttribute("aria-pressed", String(everyone.filter(song => song[button.dataset.kind]).every(song => chosen.has(song.id) === on)));
+  });
   document.querySelectorAll("[data-length]").forEach(button => button.setAttribute("aria-pressed", String(Number(button.dataset.length) === length)));
   const few = chosen.size < 3;
   $("go").disabled = few;
@@ -87,7 +92,7 @@ $("choose").addEventListener("click", event => {
   if (r) { open.has(Number(r)) ? open.delete(Number(r)) : open.add(Number(r)); }
   else if (size) length = Number(size);
   else if (all) chosen = new Set(all === "1" ? songs.keys() : []);
-  else if (kind) { const on = button.getAttribute("aria-pressed") !== "true"; everyone.filter(s => s[kind]).forEach(s => on ? chosen.add(s.id) : chosen.delete(s.id)); }
+  else if (kind) everyone.filter(s => s[kind]).forEach(s => button.dataset.on === "1" ? chosen.add(s.id) : chosen.delete(s.id));
   else return;
   drawChoose();
   save();
@@ -106,18 +111,26 @@ $("go").addEventListener("click", () => {
 /* ---------- the rounds ---------- */
 
 function drawRound() {
+  hear("");
   const picks = game.log.length, left = game.left();
   $("round").textContent = `Round ${picks + 1}`;
   $("remaining").textContent = `About ${plural(Math.max(1, left), "pick")} left`;
   $("fill").style.width = `${Math.round(picks / Math.max(1, picks + left) * 100)}%`;
   const cards = game.round.map(node => songs.get(node.id));
   $("choices").className = `choices${cards.length === 2 ? " two" : ""}`;
-  $("choices").innerHTML = cards.map(song => `<div class="choice"><button type="button" class="pick" data-pick="${esc(song.id)}">${art(song.release)}<b>${esc(song.title)}</b><small>${esc(song.release.name)}</small></button><button type="button" class="skip" data-skip="${esc(song.id)}" aria-label="I don't know ${esc(song.title)}">Don't know it</button></div>`).join("");
+  $("choices").innerHTML = cards.map(song => `<div class="choice"><button type="button" class="pick" data-pick="${esc(song.id)}">${art(song.release)}<b>${esc(song.title)}</b><small>${esc(song.release.name)}</small></button><div class="choice-tools">${playerFor(song.id) ? `<button type="button" class="hear" data-hear="${esc(song.id)}" aria-pressed="false" aria-label="Preview ${esc(song.title)}">▶ Preview</button>` : `<a class="hear" href="${youtubeFor(song.title)}" target="_blank" rel="noopener noreferrer" aria-label="Find ${esc(song.title)} on YouTube">Find on YouTube</a>`}<button type="button" class="skip" data-skip="${esc(song.id)}" aria-label="I don't know ${esc(song.title)}">Don't know it</button></div></div>`).join("");
   $("undo").disabled = !picks;
   $("stop").hidden = !game.ranked.length;
   $("stop").textContent = `Stop here with my top ${game.ranked.length}`;
   $("placed").hidden = !game.ranked.length;
   $("placed-list").innerHTML = game.ranked.map((id, i) => `<li><b>${i + 1}</b>${esc(songs.get(id).title)}</li>`).join("");
+}
+
+// Apple Music's own player, one song at a time; it goes away with the round
+function hear(id) {
+  $("player").hidden = !id;
+  $("player").innerHTML = id ? `<iframe title="Preview of ${esc(songs.get(id).title)}" src="${esc(playerFor(id))}" allow="autoplay *; encrypted-media *" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"></iframe><button type="button" id="quiet" aria-label="Close the preview">✕</button>` : "";
+  $("choices").querySelectorAll("[data-hear]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.hear === id)));
 }
 
 function step(move, button) {
@@ -131,10 +144,12 @@ function step(move, button) {
   }, button ? 160 : 0);
 }
 $("choices").addEventListener("click", event => {
-  const pick = event.target.closest("[data-pick]"), skip = event.target.closest("[data-skip]");
+  const pick = event.target.closest("[data-pick]"), skip = event.target.closest("[data-skip]"), play = event.target.closest("[data-hear]");
+  if (play) hear(play.getAttribute("aria-pressed") === "true" ? "" : play.dataset.hear);
   if (pick) step({ pick: pick.dataset.pick }, pick);
   if (skip) step({ skip: skip.dataset.skip });
 });
+$("player").addEventListener("click", event => { if (event.target.id === "quiet") hear(""); });
 document.addEventListener("keydown", event => {
   if (view !== "rank" || event.ctrlKey || event.metaKey || event.altKey) return;
   const button = $("choices").querySelectorAll(".pick")[Number(event.key) - 1];

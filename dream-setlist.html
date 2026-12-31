@@ -6,6 +6,17 @@
 
   <title>Dream Setlist | Muse Archive</title>
 
+  <meta name="description" content="If you got to pick the show's setlist, what would they play? Build your dream Muse setlist.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Muse Archive">
+  <meta property="og:title" content="Dream Setlist: build your dream Muse show">
+  <meta property="og:description" content="If you got to pick the show's setlist, what would they play?">
+  <meta property="og:url" content="https://muse-collection-tracker.pages.dev/dream-setlist">
+  <meta property="og:image" content="https://muse-collection-tracker.pages.dev/images/share/dream-setlist.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
   <link rel="stylesheet" href="style.css">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -181,7 +192,6 @@
   <script type="module">
     import { current, ALBUMS, SONGS, MODES, problem, verdict, breakdownHTML, esc, call } from "/setlist-songs.js?v=3";
 
-    import { canShareOut } from "/game-feed.js?v=1";
     import { openShare, setlistPicture } from "/game-share.js?v=1";
 
     const $ = id => document.getElementById(id);
@@ -362,11 +372,11 @@
       $("result").innerHTML = `
         <div class="ds-cols"><div>
           <h2>${esc(title)}</h2><p>${esc(text)}</p><p>Opens with ${esc(all[0])}, closes with ${esc(all[all.length - 1])}.</p>
-          <div class="ds-row"><button type="button" class="ds-go" data-save="1">${shared ? "Save changes" : "Share with members"}</button><button type="button" class="ds-pill" data-save="0">${shared ? "Stop sharing" : "Save just for me"}</button>${canShareOut("Dream Setlist", clerk) ? `<button type="button" class="ds-pill" id="share-out">Share to other apps</button>` : ""}</div>
+          <div class="ds-row"><button type="button" class="ds-go" data-save="1">${shared ? "Save changes" : "Share with members"}</button><button type="button" class="ds-pill" data-save="0">${shared ? "Stop sharing" : "Save just for me"}</button><button type="button" class="ds-pill" id="share-out">Share to other apps</button></div>
           <div class="ds-note" id="save-note" role="status"></div>
         </div><div>${breakdownHTML(counts)}</div></div>`;
       $("result").hidden = false;
-      $("share-out")?.addEventListener("click", () => openShare({
+      $("share-out").addEventListener("click", () => openShare({
         text: `My dream Muse setlist opens with ${all[0]} and closes with ${all[all.length - 1]}. What would yours be?`, path: "dream-setlist.html", file: "my-dream-muse-setlist.png", picture: () => setlistPicture(list) }));
       $("result").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       $("result").querySelectorAll("[data-save]").forEach(button => button.addEventListener("click", () => save(button.dataset.save === "1")));

@@ -3,11 +3,6 @@
 import { esc, call } from "/setlist-songs.js?v=3";
 import { openShare } from "/game-share.js?v=1";
 
-// games whose "Share to other apps" button only the site owner can see for now. Take a game out of the list to show it to everyone
-const SHARE_PREVIEW = ["Dream Setlist"];
-const OWNER = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
-export const canShareOut = (title, clerk) => !SHARE_PREVIEW.includes(title) || Boolean(clerk && clerk.user && clerk.user.id === OWNER);
-
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const id = Math.floor(Number(query.get("id"))) || 0;
@@ -71,7 +66,7 @@ async function showOne() {
         ${right}
         ${item.shared ? `<div class="reactions" id="reactions"></div>` : `<p class="ds-note" style="margin-top:20px">Only you can see this one.</p>`}
         <div class="ds-row owner-tools">
-          ${item.mine && canShareOut(game.title, clerk) ? `<button type="button" class="ds-go" id="share-out">Share to other apps</button>` : ""}
+          ${item.mine ? `<button type="button" class="ds-go" id="share-out">Share to other apps</button>` : ""}
           ${item.mine ? game.change(item) : ""}
           ${item.can_delete ? `<button type="button" class="ds-pill" id="delete">Delete</button>` : ""}
         </div>

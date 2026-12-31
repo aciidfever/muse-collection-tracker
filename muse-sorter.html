@@ -42,7 +42,7 @@
   <link rel="stylesheet" href="community.css?v=1">
 
   <link rel="stylesheet" href="game-feed.css?v=1">
-  <link rel="stylesheet" href="sorter.css?v=1">
+  <link rel="stylesheet" href="sorter.css?v=2">
   <style>html { scrollbar-color: var(--red-primary) #1a1a1a; }</style>
 
   <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
@@ -96,7 +96,8 @@
       <input id="find" type="search" placeholder="Search for a song or album" aria-label="Search for a song or album">
       <div class="ms-row">
         <button type="button" class="ms-pill" data-all="1">Select all</button><button type="button" class="ms-pill" data-all="0">Deselect all</button>
-        <button type="button" class="ms-pill" id="with-live" data-kind="live">Live versions</button><button type="button" class="ms-pill" id="with-remix" data-kind="remix">Remixes and edits</button>
+        <button type="button" class="ms-pill" data-kind="live" data-on="1">Live versions</button><button type="button" class="ms-pill" data-kind="live" data-on="0">No live versions</button>
+        <button type="button" class="ms-pill" data-kind="remix" data-on="1">Remixes &amp; edits</button><button type="button" class="ms-pill" data-kind="remix" data-on="0">No remixes &amp; edits</button>
       </div>
       <div id="lists"></div>
       <div class="start">
@@ -110,6 +111,7 @@
       <div class="status" style="margin-top:30px"><h2>Which do you prefer?</h2><span class="ms-note"><span id="round"></span> · <span id="remaining"></span></span></div>
       <div class="bar"><i id="fill"></i></div>
       <div id="choices"></div>
+      <div class="player" id="player" hidden></div>
       <div class="ms-row mid tools"><button type="button" class="ms-pill" id="undo">Undo last round</button><button type="button" class="ms-pill" id="back">Change songs</button><button type="button" class="ms-go" id="stop" hidden></button></div>
       <div class="placed" id="placed" hidden><span class="ms-note">Your list so far</span><ol id="placed-list"></ol></div>
     </section>
@@ -131,6 +133,6 @@
 
   <script src="/community-common.js?v=2"></script>
   <script src="/frames.js" defer></script>
-  <script type="module" src="/sorter-page.js?v=1"></script>
+  <script type="module" src="/sorter-page.js?v=2"></script>
 </body>
 </html>
