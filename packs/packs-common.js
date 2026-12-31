@@ -8,7 +8,7 @@ const PM = (() => {
   // to add a frame: add it here (id -> name, and the packs it belongs to), add its pictures to frameCss below, and add it to rollFrame
   const FRAMES = {
     "frame:candy": { name: "Christmas 2026", cls: "f-candy" },
-    "frame:wow": { name: "Wow! Signal frame", cls: "f-wow", packs: ["The Wow! Signal"] }   // embers on legendary cards, plain on rares
+    "frame:wow": { name: "Wow! Signal", cls: "f-wow", packs: ["The Wow! Signal"] }   // embers on legendary cards, plain on rares
   };
   const FRAME_IDS = Object.keys(FRAMES);
   const isFrame = back => String(back || "").startsWith("frame:");
