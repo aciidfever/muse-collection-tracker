@@ -2,7 +2,7 @@
 import { isOwner } from "./admins.js";
 
 // true: only the site owner can use the game (not the other admins). Set it to false to open it to everyone.
-export const OWNER_ONLY = true;
+export const OWNER_ONLY = false;
 
 let ready = false;
 export const RANKINGS = {
