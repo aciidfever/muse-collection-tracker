@@ -41,7 +41,7 @@ export const RELEASES = [
   {"name": "Live at the 53rd Annual Grammy Awards", "date": "13.02.2011", "cover": "uprising-grammys", "album": false, "live": true, "songs": ["Uprising"]},
   {"name": "1 Love", "date": "28.10.2002", "cover": "1-love", "album": false, "songs": ["House of the Rising Sun"]},
   {"name": "The Supermassive Selection", "date": "13.06.2007", "cover": "supermassive-selection", "album": false, "songs": ["Man of Mystery"]},
-  {"name": "New Kind of Kick", "date": "28.10.2016", "cover": "", "album": false, "songs": ["New Kind of Kick"]}
+  {"name": "New Kind of Kick", "date": "28.10.2016", "cover": "new-kind-of-kick", "album": false, "songs": ["New Kind of Kick"]}
 ];
 
 // every song by its id ("release|title"). Saved rankings use these ids, so when you rename a release or song, add the old id to MOVED
