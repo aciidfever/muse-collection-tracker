@@ -1,6 +1,6 @@
 // Song previews for Muse Sorter: Apple's own clips, played from Apple's servers (never saved here).
 // Apple's rules for these clips: credit iTunes and link to the song next to them, so keep both on the page.
-// release -> { song: its number on Apple Music }. Songs that aren't there are left out, and get a YouTube search instead.
+// release -> { song: its number on Apple Music }. Songs that aren't there are in YOUTUBE below.
 const APPLE = {
   "Showbiz": {"Sunburn": 991516211, "Muscle Museum": 991516212, "Fillip": 991516213, "Falling Down": 991516214, "Cave": 991516215, "Showbiz": 991516216, "Unintended": 991516217, "Uno": 991516218, "Sober": 991516219, "Escape": 991516220, "Overdue": 991516221, "Hate This and I'll Love You": 991516222, "Spiral Static": 991516223},
   "Origin of Symmetry": {"New Born": 992088659, "Bliss": 992088660, "Space Dementia": 992088661, "Hyper Music": 992088662, "Plug in Baby": 992088663, "Citizen Erased": 992088664, "Micro Cuts": 992089115, "Feeling Good": 992089118, "Screenager": 992089116, "Darkshines": 992089117, "Megalomania": 992089119},
@@ -22,11 +22,12 @@ const APPLE = {
   "Bliss": {"Screenager - Live": 319621423, "New Born - Live": 319621442},
   "Feeling Good/Hyper Music": {"Hyper Music - Live": 319621238, "Feeling Good - Live": 319621244, "Shine": 319621245, "Please, Please, Please, Let Me Get What I Want": 319621250},
   "Dead Star/In Your World": {"Dead Star": 319620675, "In Your World": 319620684, "Futurism": 319620927, "Can't Take My Eyes Off You": 319620942},
-  "Hullabaloo": {"Forced In": 138265370, "Recess": 138265593, "Yes Please": 138265721, "Map of Your Head": 138265822, "Shine - Acoustic": 138266112, "Ashamed": 138266358, "The Gallery": 138266484, "Hyper Chondriac Music": 138266652, "Micro Cuts - Live from Le Zenith": 138267098, "Citizen Erased - Live from Le Zenith": 138267296, "Showbiz - Live from Le Zenith": 138267701, "Megalomania - Live from Le Zenith": 138267941, "Darkshines - Live from Le Zenith": 138268197, "Screenager - Live from Le Zenith": 138268497, "Space Dementia - Live from Le Zenith": 138268966, "In Your World - Live from Le Zenith": 138269457, "Muscle Museum - Live from Le Zenith": 138269673, "Agitated - Live from Le Zenith": 138269979},
+  "1 Love": {"House of the Rising Sun": 1582843515},
+  "Hullabaloo": {"Dead Star - Live from Le Zenith": 138266869, "Forced In": 138265370, "Recess": 138265593, "Yes Please": 138265721, "Map of Your Head": 138265822, "Shine - Acoustic": 138266112, "Ashamed": 138266358, "The Gallery": 138266484, "Hyper Chondriac Music": 138266652, "Micro Cuts - Live from Le Zenith": 138267098, "Citizen Erased - Live from Le Zenith": 138267296, "Showbiz - Live from Le Zenith": 138267701, "Megalomania - Live from Le Zenith": 138267941, "Darkshines - Live from Le Zenith": 138268197, "Screenager - Live from Le Zenith": 138268497, "Space Dementia - Live from Le Zenith": 138268966, "In Your World - Live from Le Zenith": 138269457, "Muscle Museum - Live from Le Zenith": 138269673, "Agitated - Live from Le Zenith": 138269979},
   "Time is Running Out": {"The Groove": 317961146},
   "Hysteria": {"Eternally Missed": 317961373},
   "Sing for Absolution": {"Sing for Absolution - Full Length US Remix": 317961323},
-  "Butterflies & Hurricanes": {"Butterflies & Hurricanes - Live at Glastonbury 2004": 317960930, "Butterflies & Hurricanes - Additional Guitars Remix; Full Length Version": 317960928},
+  "Butterflies & Hurricanes": {"Sing for Absolution - Acoustic Radio 2 Performance": 317960931, "Butterflies & Hurricanes - Live at Glastonbury 2004": 317960930, "Butterflies & Hurricanes - Additional Guitars Remix; Full Length Version": 317960928},
   "Knights of Cydonia": {"Knights of Cydonia - AOL Session": 317961421, "Supermassive Black Hole - Live from Lisbon": 317961422, "Assassin - Grand Omega Bosses Edit": 317961423, "Knights of Cydonia - Live from Madrid": 539724383},
   "Crying Shame": {"Crying Shame": 317961310},
   "Starlight": {"Starlight - AOL Session": 317961448, "Easily": 317961453, "Supermassive Black Hole - Phones Control Voltage Remix; 7\" Edit": 317961449, "Starlight - Live T4 Performance": 299065867},
@@ -42,10 +43,20 @@ const APPLE = {
   "Live at the 53rd Annual Grammy Awards": {"Uprising": 421081254}
 };
 
+// songs Apple Music doesn't have -> their YouTube video, played in YouTube's own player
+const YOUTUBE = {
+  "Simulation Theory|Break It to Me (Sam de Jong Remix)": "tDkYyAA-TXg",
+  "Simulation Theory|The Void (Acoustic)": "vJweivkpKW8",
+  "Muscle Museum|Pink Ego Box": "QE5-AhPsKAI",
+  "Uprising|Who Knows Who": "3PIH6FVFfE4",
+  "Resistance|Popcorn": "b6oc9o8I6Hw",
+  "The Supermassive Selection|Man of Mystery": "8ivndOrxQ5E"
+};
+
 const numberOf = id => { const [release, title] = id.split("|"); return (APPLE[release] || {})[title] || 0; };
 export const hasPreview = id => Boolean(numberOf(id));
 export const appleMusicFor = id => `https://music.apple.com/us/song/${numberOf(id)}`;
-export const youtubeFor = title => `https://www.youtube.com/results?search_query=${encodeURIComponent(`Muse ${title}`)}`;
+export const videoFor = id => YOUTUBE[id] || "";
 
 const clips = new Map();   // song number -> address of its clip
 let asking = null;

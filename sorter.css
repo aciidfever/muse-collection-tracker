@@ -53,6 +53,7 @@ body.under-construction .ms { display: none; }
 .sign svg { width: 30px; height: 30px; fill: currentColor; } .stop-sign, .going .go-sign { display: none; } .going .stop-sign { display: block; }
 .cover:hover .sign, .cover.on .sign { background: var(--red-primary); }
 .done { position: absolute; left: 0; bottom: 0; height: 5px; width: 0; background: var(--red-glow); }
+.video iframe { width: 100%; height: 100%; border: 0; display: block; background: #000; }
 .pick { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; background: none; border: 0; padding: 16px 14px 18px; }
 .pick b { font-size: 19px; font-weight: 700; line-height: 1.25; margin-bottom: 4px; overflow-wrap: anywhere; }
 .pick small { color: var(--text-secondary); font-size: 14px; }
@@ -86,6 +87,7 @@ body.under-construction .ms { display: none; }
   .choices, .choices.two { gap: 12px; } .choice { position: relative; }
   .card { flex-direction: row; } .cover { width: 116px; flex: none; aspect-ratio: auto; min-height: 116px; } .sign { width: 48px; height: 48px; }
   .pick { align-items: flex-start; text-align: left; padding: 12px 12px 38px 14px; } .pick b { font-size: 17px; margin-bottom: 2px; } .pick small { margin: 0; } .choose { display: none; }
+  .card.watching { flex-direction: column; } .watching .video { width: 100%; aspect-ratio: 16 / 9; min-height: 200px; } .choice:has(.watching) .choice-tools { left: 6px; }
   .choice-tools { position: absolute; left: 122px; right: 4px; bottom: 0; padding: 0; } .skip, .hear { min-height: 38px; }
   .status { flex-direction: column; gap: 4px; } .bar { margin-bottom: 18px; }
   .start { gap: 10px; padding: 12px; } .start > :nth-child(2) { order: 3; flex: 1 1 100%; flex-wrap: nowrap; } .start > :nth-child(2) button { flex: 1; padding: 8px; } #resume { padding: 10px 12px; }

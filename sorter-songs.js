@@ -25,7 +25,7 @@ export const RELEASES = [
   {"name": "Time is Running Out", "date": "08.09.2003", "cover": "running-out", "album": false, "songs": ["The Groove"]},
   {"name": "Hysteria", "date": "01.12.2003", "cover": "hysteria", "album": false, "songs": ["Eternally Missed"]},
   {"name": "Sing for Absolution", "date": "17.05.2004", "cover": "sing-for-absolution", "album": false, "songs": ["Sing for Absolution - Full Length US Remix"]},
-  {"name": "Butterflies & Hurricanes", "date": "20.09.2004", "cover": "butterflies", "album": false, "songs": ["Butterflies & Hurricanes - Additional Guitars Remix; Full Length Version", "Butterflies & Hurricanes - Live at Glastonbury 2004", "Butterflies & Hurricanes - Acoustic Radio 2 Performance"]},
+  {"name": "Butterflies & Hurricanes", "date": "20.09.2004", "cover": "butterflies", "album": false, "songs": ["Butterflies & Hurricanes - Additional Guitars Remix; Full Length Version", "Butterflies & Hurricanes - Live at Glastonbury 2004", "Sing for Absolution - Acoustic Radio 2 Performance"]},
   {"name": "Knights of Cydonia", "date": "13.06.2006", "cover": "knights-of-cydonia", "album": false, "songs": ["Knights of Cydonia - AOL Session", "Knights of Cydonia - Live from Madrid", "Supermassive Black Hole - Live from Lisbon", "Assassin - Grand Omega Bosses Edit"]},
   {"name": "Crying Shame", "date": "19.06.2006", "cover": "crying-shame", "album": false, "songs": ["Crying Shame"]},
   {"name": "Starlight", "date": "04.09.2006", "cover": "starlight", "album": false, "songs": ["Starlight - AOL Session", "Supermassive Black Hole - Phones Control Voltage Remix; 7\" Edit", "Easily", "Starlight - Live T4 Performance"]},
@@ -39,16 +39,25 @@ export const RELEASES = [
   {"name": "Resistance", "date": "22.02.2010", "cover": "resistance-single", "album": false, "songs": ["Resistance - Radio Edit", "Resistance - Tiësto Remix", "Popcorn", "Prague"]},
   {"name": "Neutron Star Collision [Love Is Forever]", "date": "17.05.2010", "cover": "neutron-star", "album": false, "songs": ["Neutron Star Collision (Love Is Forever)"]},
   {"name": "Live at the 53rd Annual Grammy Awards", "date": "13.02.2011", "cover": "uprising-grammys", "album": false, "live": true, "songs": ["Uprising"]},
-  {"name": "Other songs", "date": "", "cover": "", "album": false, "songs": ["House of the Rising Sun", "Man of Mystery"]}
+  {"name": "1 Love", "date": "28.10.2002", "cover": "1-love", "album": false, "songs": ["House of the Rising Sun"]},
+  {"name": "The Supermassive Selection", "date": "13.06.2007", "cover": "supermassive-selection", "album": false, "songs": ["Man of Mystery"]}
 ];
 
-// every song by its id ("release|title"). Saved rankings use these ids, so don't rename a release or song without keeping the old name working
+// every song by its id ("release|title"). Saved rankings use these ids, so when you rename a release or song, add the old id to MOVED
 export const SONGS = new Map();
 RELEASES.forEach((release, r) => release.songs.forEach(title => {
   const id = `${release.name}|${title}`;
   const live = Boolean(release.live) || /\blive\b|\bacoustic\b|\baol session\b/i.test(title);
   SONGS.set(id, { id, title: release.live ? `${title} (Live)` : title, release, r, live, remix: !live && /\bremix\b|\bedit\b|\bversion\b/i.test(title) });
 }));
+
+// old id -> new id
+const MOVED = {
+  "Other songs|House of the Rising Sun": "1 Love|House of the Rising Sun",
+  "Other songs|Man of Mystery": "The Supermassive Selection|Man of Mystery",
+  "Butterflies & Hurricanes|Butterflies & Hurricanes - Acoustic Radio 2 Performance": "Butterflies & Hurricanes|Sing for Absolution - Acoustic Radio 2 Performance"
+};
+export const currentId = id => Object.hasOwn(MOVED, id) ? MOVED[id] : id;
 
 export const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
 export const art = release => release.cover ? `<img src="/images/sorter/covers/${release.cover}.webp" alt="" width="420" height="420">` : `<span class="ms-blank">?</span>`;

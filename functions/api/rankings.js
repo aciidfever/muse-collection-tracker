@@ -11,7 +11,7 @@
 import { isAdmin } from "../lib/admins.js";
 import { answer, cleanId, cleanText, fail, hasProfile, viewer } from "../lib/game-social.js";
 import { RANKINGS } from "../lib/rankings.js";
-import { SONGS } from "../../sorter-songs.js";
+import { currentId, SONGS } from "../../sorter-songs.js";
 
 const PAGE = 18;
 const MAX_PER_MEMBER = 30;
@@ -25,7 +25,7 @@ const COLUMNS = `
   FROM song_rankings s LEFT JOIN user_profiles up ON up.user_id = s.user_id`;
 
 const shape = (row, userId) => ({
-  id: row.id, songs: JSON.parse(row.songs).filter(id => SONGS.has(id)), shared: Boolean(row.is_shared), shared_at: row.shared_at, reactions: row.reactions, comments: row.comments,
+  id: row.id, songs: JSON.parse(row.songs).map(currentId).filter(id => SONGS.has(id)), shared: Boolean(row.is_shared), shared_at: row.shared_at, reactions: row.reactions, comments: row.comments,
   username: row.username || "", display_name: row.display_name || row.username || "Member", avatar_url: row.avatar_url || "",
   mine: Boolean(userId) && row.user_id === userId, can_delete: Boolean(userId) && (row.user_id === userId || isAdmin(userId))
 });
@@ -60,7 +60,7 @@ export async function onRequestGet({ request, env }) {
         SELECT j.value AS song, SUM(10 - j.key) AS points, COUNT(*) AS members FROM song_rankings s, json_each(s.songs) j
         WHERE s.is_shared = 1 AND j.key < 10 AND s.id = (SELECT MAX(x.id) FROM song_rankings x WHERE x.user_id = s.user_id AND x.is_shared = 1)
         GROUP BY j.value ORDER BY points DESC, members DESC, song LIMIT 10`).all();
-      data.top = (top.results || []).filter(row => SONGS.has(row.song));
+      data.top = (top.results || []).map(row => ({ ...row, song: currentId(row.song) })).filter(row => SONGS.has(row.song));
     }
     return answer(data);
   } catch (error) {

@@ -32,7 +32,7 @@
 
   <link rel="stylesheet" href="setlist.css?v=1">
   <link rel="stylesheet" href="game-feed.css?v=1">
-  <link rel="stylesheet" href="sorter.css?v=3">
+  <link rel="stylesheet" href="sorter.css?v=4">
 
   <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -95,9 +95,9 @@
   <script src="/community-common.js?v=2"></script>
   <script src="/frames.js" defer></script>
   <script type="module">
-    import { SONGS, art, esc, rankingHTML } from "/sorter-songs.js?v=1";
+    import { SONGS, art, esc, rankingHTML } from "/sorter-songs.js?v=2";
     import { startFeed } from "/game-feed.js?v=3";
-    import { rankingShare } from "/sorter-share.js?v=2";
+    import { rankingShare } from "/sorter-share.js?v=3";
 
     const first = ranking => SONGS.get(ranking.songs[0]);
     startFeed({
@@ -105,7 +105,7 @@
       heading: "Members' Rankings", lead: "The Muse songs Muse Archive members love most.",
       name: ranking => `${first(ranking).title} at number one`,
       card: ranking => `<div class="rank-card">${rankingHTML(ranking.songs, { short: 5 })}</div>`,
-      top: rows => `<h2>Members' top ${rows.length}</h2><p class="ds-note">From everyone's top 10. First place is worth 10 points and tenth is worth 1.</p><ol class="ranking">${rows.map((row, i) => { const song = SONGS.get(row.song); return `<li><i>${i + 1}</i>${art(song.release)}<span><b>${esc(song.title)}</b><small>${row.points} point${row.points === 1 ? "" : "s"}</small></span></li>`; }).join("")}</ol>`,
+      top: rows => `<h2>Members' Top ${rows.length}</h2><p class="ds-note">Archive members' top 10.</p><ol class="ranking">${rows.map((row, i) => { const song = SONGS.get(row.song); return `<li><i>${i + 1}</i>${art(song.release)}<span><b>${esc(song.title)}</b><small>${row.points} point${row.points === 1 ? "" : "s"}</small></span></li>`; }).join("")}</ol>`,
       detail(ranking) {
         const song = first(ranking);
         return {

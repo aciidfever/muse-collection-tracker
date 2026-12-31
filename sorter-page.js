@@ -1,9 +1,9 @@
-import { RELEASES, SONGS as songs, art, esc, rankingHTML } from "/sorter-songs.js?v=1";
+import { RELEASES, SONGS as songs, currentId, art, esc, rankingHTML } from "/sorter-songs.js?v=2";
 import { Sorter, shuffle } from "/sorter-engine.js?v=1";
-import { appleMusicFor, clipFor, hasPreview, loadPreviews, youtubeFor } from "/sorter-previews.js?v=2";
+import { appleMusicFor, clipFor, hasPreview, loadPreviews, videoFor } from "/sorter-previews.js?v=3";
 import { call } from "/setlist-songs.js?v=3";
 import { openShare, SHARE_OUT } from "/game-share.js?v=2";
-import { rankingShare } from "/sorter-share.js?v=2";
+import { rankingShare } from "/sorter-share.js?v=3";
 
 const $ = id => document.getElementById(id);
 const SAVE = "museSorter";
@@ -28,8 +28,12 @@ function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(SAVE) || "null");
     if (!saved) return;
-    if (Array.isArray(saved.chosen)) chosen = new Set(saved.chosen.filter(id => songs.has(id)));
+    if (Array.isArray(saved.chosen)) chosen = new Set(saved.chosen.map(currentId).filter(id => songs.has(id)));
     if ([10, 25, EVERYTHING].includes(saved.length)) length = saved.length;
+    if (saved.game) {
+      saved.game.order = saved.game.order.map(currentId);
+      saved.game.log = saved.game.log.map(step => step.pick === undefined ? { skip: currentId(step.skip) } : { pick: currentId(step.pick) });
+    }
     if (saved.game && saved.game.order.every(id => songs.has(id))) {
       game = new Sorter(saved.game.order, saved.game.limit, saved.game.log);
       began = saved.began || game.left();
@@ -119,11 +123,11 @@ function drawRound() {
   const cards = game.round.map(node => songs.get(node.id));
   $("choices").className = `choices${cards.length === 2 ? " two" : ""}`;
   $("choices").innerHTML = cards.map(song => {
-    const id = esc(song.id), title = esc(song.title), clip = hasPreview(song.id);
+    const id = esc(song.id), title = esc(song.title), clip = hasPreview(song.id), video = videoFor(song.id);
     return `<div class="choice"><div class="card">
-      ${clip ? `<button type="button" class="cover" data-hear="${id}">${art(song.release)}<span class="sign" aria-hidden="true"><svg class="go-sign" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg><svg class="stop-sign" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></span><i class="done"></i></button>` : `<div class="cover">${art(song.release)}</div>`}
+      ${clip || video ? `<button type="button" class="cover" data-hear="${id}">${art(song.release)}<span class="sign" aria-hidden="true"><svg class="go-sign" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg><svg class="stop-sign" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></span><i class="done"></i></button>` : `<div class="cover">${art(song.release)}</div>`}
       <button type="button" class="pick" data-pick="${id}"><b>${title}</b><small>${esc(song.release.name)}</small><span class="choose">Pick this song</span></button></div>
-      <div class="choice-tools"><a class="hear" href="${clip ? appleMusicFor(song.id) : youtubeFor(song.title)}" target="_blank" rel="noopener noreferrer" aria-label="${title} on ${clip ? "Apple Music" : "YouTube"}">${clip ? "Apple Music" : "YouTube"} ↗</a><button type="button" class="skip" data-skip="${id}" aria-label="I don't know ${title}">Don't know it</button></div></div>`;
+      <div class="choice-tools"><a class="hear" href="${clip ? appleMusicFor(song.id) : `https://www.youtube.com/watch?v=${video}`}" target="_blank" rel="noopener noreferrer" aria-label="${title} on ${clip ? "Apple Music" : "YouTube"}">${clip ? "Apple Music" : "YouTube"} ↗</a><button type="button" class="skip" data-skip="${id}" aria-label="I don't know ${title}">Don't know it</button></div></div>`;
   }).join("");
   showPlaying();
   loadPreviews(game.order);
@@ -150,7 +154,23 @@ function showPlaying() {
     cover.querySelector(".done").style.width = on ? `${Math.min(100, player.currentTime / CLIP * 100)}%` : "0";
   });
 }
+// for songs only YouTube has: its player takes the cover's place, and stops by itself after the clip
+let swapped = null;
+function showVideo(cover) {
+  hush();
+  const box = document.createElement("div");
+  box.className = "cover video";
+  box.innerHTML = `<iframe title="${esc(songs.get(cover.dataset.hear).title)}" src="https://www.youtube-nocookie.com/embed/${videoFor(cover.dataset.hear)}?autoplay=1&end=${CLIP}&playsinline=1&rel=0" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  swapped = { box, cover };
+  cover.closest(".card").classList.add("watching");
+  cover.replaceWith(box);
+}
 function hush() {
+  if (swapped) {
+    swapped.box.closest(".card")?.classList.remove("watching");
+    swapped.box.replaceWith(swapped.cover);
+    swapped = null;
+  }
   player.pause();
   player.removeAttribute("src");
   playing = "";
@@ -159,6 +179,7 @@ function hush() {
 async function hear(id) {
   $("clip-note").textContent = "";
   if (playing === id && !player.paused) { player.pause(); return; }
+  if (swapped) hush();
   if (playing !== id) {
     if (!clipFor(id)) await loadPreviews([id]);
     if (!game || !game.round.some(node => node.id === id)) return;   // the round moved on while it loaded
@@ -188,7 +209,7 @@ function step(move, button) {
 }
 $("choices").addEventListener("click", event => {
   const pick = event.target.closest("[data-pick]"), skip = event.target.closest("[data-skip]"), play = event.target.closest("[data-hear]");
-  if (play) hear(play.dataset.hear);
+  if (play) hasPreview(play.dataset.hear) ? hear(play.dataset.hear) : showVideo(play);
   if (pick) step({ pick: pick.dataset.pick }, pick);
   if (skip) step({ skip: skip.dataset.skip });
 });
