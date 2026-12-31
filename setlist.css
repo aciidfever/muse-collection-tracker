@@ -1,0 +1,64 @@
+/* Dream Setlist: dream-setlist.html, setlists.html and the section on user.html */
+.ds-page { max-width: 1300px; margin: 0 auto; padding: 34px max(4vw, 16px) 80px; }
+body.under-construction .ds-page { display: none; }
+.ds-page [hidden] { display: none !important; }
+.ds-page button, .ds-page input { font-family: inherit; }
+.ds-page :focus-visible { outline: 2px solid var(--red-glow); outline-offset: 2px; }
+.ds-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+.ds-page h1 { font: 700 clamp(32px, 5vw, 46px)/1.1 "Playfair Display", serif; }
+.ds-page h2 { font: 700 24px/1.2 "Playfair Display", serif; }
+.ds-lead { color: var(--text-secondary); margin: 8px 0 22px; max-width: 60ch; line-height: 1.5; }
+.ds-pill, .ds-go { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 18px; border-radius: 25px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); font-size: 14px; cursor: pointer; }
+.ds-pill:hover { border-color: var(--red-glow); }
+.ds-pill[aria-pressed=true] { background: var(--red-primary); border-color: var(--red-primary); color: #fff; }
+.ds-go { background: var(--red-primary); border-color: var(--red-primary); color: #fff; font-weight: 600; padding: 11px 24px; }
+.ds-go:hover:not(:disabled) { background: var(--red-glow); }
+.ds-go:disabled { opacity: .45; cursor: not-allowed; }
+.ds-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.ds-note { color: var(--text-secondary); font-size: 14px; }
+.ds-back { display: inline-block; border: 1px solid var(--red-primary); border-radius: 25px; padding: 10px 16px; font-size: 13px; margin-bottom: 40px; }
+.ds-back:hover { background: var(--red-primary); }
+.ds-cols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 40px; align-items: start; }
+
+/* the paper setlist, taped to the stage */
+.ds-paper { position: relative; background: #f3f1ec; color: #111; padding: 38px 26px 26px; font-family: Oswald, "Arial Narrow", sans-serif; box-shadow: 0 18px 50px #000; }
+.ds-paper::before, .ds-paper::after { content: ""; position: absolute; top: -11px; width: 92px; height: 27px; background: #2b2b2d; pointer-events: none; }
+.ds-paper::before { left: -22px; transform: rotate(-24deg); }
+.ds-paper::after { right: -22px; transform: rotate(24deg); }
+.ds-paper h3 { font-size: 30px; font-weight: 700; line-height: 1.2; text-transform: uppercase; overflow-wrap: anywhere; }
+.ds-paper p { font-size: 16px; color: #444; text-transform: uppercase; overflow-wrap: anywhere; }
+.ds-paper ol { list-style: none; padding-top: 6px; }
+.ds-paper h3 ~ ol { margin-top: 10px; }
+.ds-paper li { display: flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 600; line-height: 1.2; text-transform: uppercase; }
+.ds-paper li span { flex: 1; min-width: 0; padding: 5px 0; overflow-wrap: anywhere; }
+.ds-sec { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #111; margin-top: 18px; font-weight: 700; font-size: 15px; min-height: 30px; }
+.ds-more { color: #55524c; font-size: 15px; font-weight: 500; padding-top: 6px; }
+.ds-paper.small { padding: 26px 18px 18px; box-shadow: none; }
+.ds-paper.small::before, .ds-paper.small::after { width: 54px; height: 17px; top: -6px; }
+.ds-paper.small::before { left: -10px; } .ds-paper.small::after { right: -10px; }
+.ds-paper.small h3 { font-size: 20px; } .ds-paper.small p { font-size: 13px; } .ds-paper.small li { font-size: 15px; } .ds-paper.small li span { padding: 2px 0; }
+
+/* how many songs from each album */
+.ds-bar { display: grid; grid-template-columns: 44px 170px 1fr 24px; gap: 12px; align-items: center; margin-bottom: 8px; font-size: 15px; }
+.ds-bar img, .ds-bar em { width: 44px; height: 44px; object-fit: cover; border-radius: 4px; background: var(--bg-secondary); display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 11px; }
+.ds-bar u { display: block; height: 14px; background: var(--red-glow); }
+
+/* setlists in a grid */
+.ds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 34px 28px; margin-top: 26px; }
+.ds-item { display: flex; flex-direction: column; min-width: 0; }
+.ds-item > a { display: block; flex: 1; transition: transform .15s; }
+.ds-item > a .ds-paper { height: 100%; }
+.ds-item > a:hover { transform: translateY(-4px); }
+.ds-by { display: flex; align-items: center; gap: 9px; margin-top: 12px; font-size: 14px; color: var(--text-secondary); }
+.ds-by img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: var(--bg-card); flex: none; }
+.ds-by strong { color: var(--text-primary); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-by a:hover strong { color: var(--red-glow); }
+.ds-by .ds-count { margin-left: auto; white-space: nowrap; }
+
+@media (max-width: 860px) {
+  .ds-cols { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  .ds-top { gap: 0; margin-bottom: 20px; }
+  .ds-paper::before { left: -12px; } .ds-paper::after { right: -12px; }
+  .ds-bar { grid-template-columns: 44px 120px 1fr 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .ds-item > a { transition: none; } }

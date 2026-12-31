@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Dream Setlist | Muse Archive</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <script
+    defer
+    crossorigin="anonymous"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+    type="text/javascript">
+  </script>
+
+  <script
+    defer
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+    type="text/javascript">
+  </script>
+
+  <link rel="stylesheet" href="admin-tools.css?v=1">
+  <link rel="stylesheet" href="community.css?v=1">
+
+  <link rel="stylesheet" href="setlist.css?v=1">
+  <style>
+    html { scrollbar-color: var(--red-primary) #1a1a1a; }
+    #q { width: 100%; background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 25px; padding: 12px 18px; font-size: 16px; }
+    .modes { margin-bottom: 26px; }
+    .albums { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 8px; margin: 14px 0 18px; }
+    .albums button { padding: 0; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-card); color: var(--text-primary); aspect-ratio: 1; overflow: hidden; opacity: .6; display: grid; place-items: center; font-size: 12px; font-weight: 700; line-height: 1.15; cursor: pointer; }
+    .albums button:hover { opacity: 1; }
+    .albums [aria-pressed=true] { opacity: 1; box-shadow: 0 0 0 2px var(--bg-main), 0 0 0 4px var(--red-glow); }
+    .albums img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .album-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+    .album-head span { color: var(--text-secondary); font-size: 14px; white-space: nowrap; }
+    #songs { list-style: none; max-height: 640px; overflow-y: auto; border-top: 1px solid var(--border-color); scrollbar-color: var(--red-primary) #1a1a1a; }
+    #songs button { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--border-color); padding: 10px 8px; min-height: 48px; color: var(--text-primary); font-size: 16px; cursor: pointer; }
+    #songs button:hover:not(:disabled) { background: var(--bg-card); }
+    #songs button:disabled { opacity: .35; cursor: not-allowed; }
+    #songs button:focus-visible { outline-offset: -2px; }
+    #songs small { color: var(--text-secondary); margin-left: auto; text-align: right; font-size: 13px; }
+    #songs i { font-style: normal; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--red-primary); display: grid; place-items: center; color: var(--red-glow); line-height: 1; }
+    #songs .in i { background: var(--red-primary); color: #fff; }
+    #songs b { font-weight: 500; } #songs .in b { color: var(--text-secondary); }
+    .none { color: var(--text-secondary); padding: 20px 8px; }
+    .sheet { position: sticky; top: 20px; scroll-margin-top: 20px; }
+    .ds-paper input { width: 100%; background: none; border: 0; border-bottom: 1px dashed transparent; border-radius: 0; color: #111; font-family: inherit; text-transform: uppercase; }
+    .ds-paper input:hover, .ds-paper input:focus { border-bottom-color: #999; outline: 0; }
+    .ds-paper input::placeholder { color: #77746d; }
+    #show { font-size: 30px; font-weight: 700; line-height: 1.2; } #place { font-size: 16px; color: #444; }
+    .ds-sec button { background: none; border: 0; min-height: 36px; padding: 0 6px; font: 400 13px "DM Sans", sans-serif; color: #555; cursor: pointer; }
+    .ds-sec [aria-pressed=true] { color: var(--red-primary); font-weight: 700; }
+    .ds-paper ol { min-height: 46px; }
+    .ds-paper li.drag { background: #e90029; color: #fff; }
+    .ds-paper li button { flex: none; width: 32px; height: 34px; border: 0; background: none; color: #77746d; font-size: 17px; line-height: 1; cursor: pointer; }
+    .ds-paper li button:hover { color: var(--red-primary); }
+    .ds-paper .grip { cursor: grab; touch-action: none; }
+    .ds-paper li.empty { font-size: 16px; color: #77746d; font-weight: 500; text-transform: none; padding: 8px 0; }
+    .acts { margin-top: 22px; } .acts .ds-go { flex: 1; }
+    #msg { margin-top: 10px; min-height: 28px; }
+    #msg button { background: none; border: 0; color: var(--red-glow); font-weight: 600; padding: 4px; cursor: pointer; }
+    #result { border-top: 1px solid var(--border-color); margin-top: 46px; padding-top: 34px; scroll-margin-top: 10px; }
+    #result h2 { font-size: clamp(28px, 4vw, 40px); } #result p { color: var(--text-secondary); margin: 8px 0 18px; max-width: 52ch; line-height: 1.5; }
+    #save-note { margin-top: 12px; color: var(--red-glow); }
+    #dock { display: none; }
+    @media (max-width: 860px) {
+      .sheet { position: static; } #songs { max-height: 52vh; } .albums { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      body:not(.under-construction) #dock { display: flex; position: sticky; bottom: 0; z-index: 5; justify-content: space-between; align-items: center; background: var(--bg-card); border-top: 1px solid var(--red-primary); padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }
+      #dock a { color: var(--red-glow); font-weight: 600; padding: 8px; }
+    }
+  </style>
+
+  <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#050505">
+  <link rel="apple-touch-icon" href="/images/app/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Muse Archive">
+  <script src="/push.js?v=6" defer></script>
+</head>
+
+<body class="under-construction">
+
+  <!-- NAVIGATION -->
+
+  <header class="site-header">
+    <nav class="navbar">
+
+      <a href="index.html" class="logo">
+        <img src="images/muse-archive-logo.png" alt="Muse Archive" class="nav-logo">
+      </a>
+
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="sitemap.html">Site Map</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+
+      <div class="nav-account">
+        <button type="button" class="login-button">Log in</button>
+        <button type="button" class="signup-button">Create account</button>
+      </div>
+
+    </nav>
+  </header>
+
+  <section class="cm-construction">
+    <h2>Under construction</h2>
+    <p>Dream Setlist is being worked on and will open soon. Check back later!</p>
+  </section>
+
+  <main class="ds-page">
+    <p class="cm-error" id="cm-error" hidden></p>
+    <div class="ds-top">
+      <div>
+        <h1>Dream Setlist</h1>
+        <p class="ds-lead">You're running the show tonight. Pick up to 20 songs for the main set and 3 for the encore.</p>
+      </div>
+      <div class="ds-row"><a class="ds-pill" href="setlists.html?view=mine">My setlists</a><a class="ds-pill" href="setlists.html">Members' setlists</a></div>
+    </div>
+
+    <div class="ds-row modes" id="modes"></div>
+
+    <div class="ds-cols">
+      <section aria-label="Songs">
+        <input id="q" type="search" placeholder="Search every song" aria-label="Search every song">
+        <div class="albums" id="albums"></div>
+        <div class="album-head"><h2 id="album-name"></h2><span id="album-note"></span></div>
+        <ul id="songs"></ul>
+      </section>
+
+      <section class="sheet" id="sheet" aria-label="Your setlist">
+        <div class="ds-paper">
+          <input id="show" maxlength="40" aria-label="Setlist name" placeholder="Name your show">
+          <input id="place" maxlength="60" aria-label="Venue and city" placeholder="Venue, city">
+          <div class="ds-sec">Main set<button type="button" id="to-main" data-to="main"></button></div>
+          <ol id="main" data-list></ol>
+          <div class="ds-sec">Encore<button type="button" id="to-encore" data-to="encore"></button></div>
+          <ol id="encore" data-list></ol>
+        </div>
+        <div class="ds-row acts">
+          <button type="button" class="ds-pill" id="shuffle">Surprise me</button>
+          <button type="button" class="ds-pill" id="clear">Clear</button>
+          <button type="button" class="ds-go" id="finish">Finish setlist</button>
+        </div>
+        <div class="ds-note" id="msg" role="status"></div>
+      </section>
+    </div>
+
+    <section id="result" hidden></section>
+  </main>
+
+  <div id="dock"><span id="dock-count"></span><a href="#sheet">See setlist</a></div>
+
+  <footer>
+    <div class="logo">
+      MUSE<span>ARCHIVE</span>
+    </div>
+
+    <p class="footer-credit">A fan-made project created by <a href="user.html?username=dominichoward">acidfever</a></p>
+
+    <p class="copyright">
+      © 2026 Muse Archive
+    </p>
+  </footer>
+
+  <script src="/community-common.js?v=2"></script>
+  <script type="module">
+    import { ALBUMS, SONGS, MODES, problem, verdict, breakdownHTML, esc, call } from "/setlist-songs.js?v=1";
+
+    const $ = id => document.getElementById(id);
+    const LISTS = ["main", "encore"];
+    const REST = ALBUMS.length - 1;
+    const editId = Math.floor(Number(new URLSearchParams(location.search).get("id"))) || 0;
+    const DRAFT = "dreamSetlistDraft";
+
+    let clerk = null;
+    let shared = false;   // the one being changed is already shared
+    let list = { mode: "free", main: [], encore: [], name: "Muse", place: "" };
+    let addTo = "main", album = 0, before = null;
+
+    // a setlist that isn't saved yet stays in this browser
+    function keepDraft() {
+      if (editId) return;
+      try { localStorage.setItem(DRAFT, JSON.stringify(list)); } catch (error) {}
+    }
+    function readDraft() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(DRAFT) || "null");
+        if (!saved || !Object.hasOwn(MODES, saved.mode)) return;
+        const known = songs => (Array.isArray(songs) ? songs : []).filter(song => SONGS.has(song));
+        list = { mode: saved.mode, main: known(saved.main), encore: known(saved.encore), name: String(saved.name ?? "Muse"), place: String(saved.place ?? "") };
+      } catch (error) {}
+    }
+
+    const max = which => MODES[list.mode][which];
+    const remember = () => { before = structuredClone(list); };
+
+    function say(text, undo) {
+      $("msg").textContent = text;
+      if (!undo) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "Undo";
+      button.addEventListener("click", () => { list = before; draw(); say(""); });
+      $("msg").append(" ", button);
+    }
+
+    function toggle(song) {
+      for (const which of LISTS) {
+        const at = list[which].indexOf(song);
+        if (at >= 0) { list[which].splice(at, 1); say(""); draw(); return; }
+      }
+      let which = addTo;
+      if (list[which].length >= max(which)) which = which === "main" ? "encore" : "main";
+      if (list[which].length >= max(which)) { say("The setlist is full. Take a song off to make room."); return; }
+      list[which].push(song);
+      say(which === addTo ? "" : which === "encore" ? "The main set is full, so that went in the encore." : "The encore is full, so that went in the main set.");
+      draw();
+    }
+
+    function draw() {
+      const picked = [...list.main, ...list.encore];
+      const search = $("q").value.trim().toLowerCase().replace(/’/g, "'");
+
+      $("modes").innerHTML = Object.entries(MODES).map(([id, mode]) => `<button type="button" class="ds-pill" data-mode="${id}" aria-pressed="${id === list.mode}">${esc(mode.name)}</button>`).join("");
+      $("albums").innerHTML = ALBUMS.map((a, i) => `<button type="button" data-album="${i}" aria-pressed="${!search && i === album}" aria-label="${esc(a.name)}" title="${esc(a.name)}">${a.cover ? `<img src="${a.cover}" alt="">` : "B-<br>sides"}</button>`).join("");
+
+      const songs = [...SONGS.values()].filter(song => search ? `${song.title} ${ALBUMS[song.album].name}`.toLowerCase().includes(search) : song.album === album);
+      const count = `${songs.length} ${songs.length === 1 ? "song" : "songs"}`;
+      $("album-name").textContent = search ? "Search results" : ALBUMS[album].name;
+      $("album-note").textContent = search ? count : ALBUMS[album].year || count;
+      $("songs").innerHTML = songs.map(song => {
+        const on = picked.includes(song.title), blocked = list.mode === "deep" && song.single && !on;
+        return `<li><button type="button" data-song="${esc(song.title)}" class="${on ? "in" : ""}" aria-pressed="${on}" ${blocked ? "disabled" : ""}><i aria-hidden="true">${on ? "✓" : "+"}</i><b>${esc(song.title)}</b><small>${blocked ? "Single" : search ? esc(ALBUMS[song.album].name) : ""}</small></button></li>`;
+      }).join("") || `<li class="none">No song by that name. Try part of the title.</li>`;
+
+      for (const which of LISTS) {
+        $(which).innerHTML = list[which].map((song, i) => `<li data-at="${i}"><button type="button" class="grip" aria-label="Move ${esc(song)}. Drag it, or use the up and down arrow keys">≡</button><span>${esc(song)}</span><button type="button" data-song="${esc(song)}" aria-label="Take off ${esc(song)}">✕</button></li>`).join("")
+          || `<li class="empty">${!max(which) ? "No encore in a festival slot." : which === "encore" ? "What do they come back out for?" : "Add a song to open the show."}</li>`;
+        const button = $(`to-${which}`);
+        button.textContent = `${addTo === which ? "Adding here · " : "Add here · "}${list[which].length} of ${max(which)}`;
+        button.setAttribute("aria-pressed", String(addTo === which));
+      }
+
+      if (document.activeElement !== $("show")) $("show").value = list.name;
+      if (document.activeElement !== $("place")) $("place").value = list.place;
+      $("finish").disabled = !picked.length;
+      $("dock-count").textContent = `${picked.length} ${picked.length === 1 ? "song" : "songs"} picked`;
+      $("result").hidden = true;
+      keepDraft();
+    }
+
+    document.querySelector(".ds-page").addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      const { album: a, song, to, mode } = button.dataset;
+      if (a) { album = Number(a); $("q").value = ""; draw(); }
+      else if (song) toggle(song);
+      else if (to && max(to)) { addTo = to; draw(); }
+      else if (mode && mode !== list.mode) {
+        remember();
+        const had = list.main.length + list.encore.length;
+        list.mode = mode;
+        if (mode === "deep") for (const which of LISTS) list[which] = list[which].filter(title => !SONGS.get(title).single);
+        if (mode === "short") { addTo = "main"; list.main = [...list.main, ...list.encore].slice(0, 10); list.encore = []; }
+        const gone = had - list.main.length - list.encore.length;
+        draw();
+        say(gone ? `${gone} ${gone === 1 ? "song" : "songs"} came off to fit this challenge.` : "", gone > 0);
+      }
+    });
+
+    $("q").addEventListener("input", draw);
+    $("show").addEventListener("input", () => { list.name = $("show").value; keepDraft(); });
+    $("place").addEventListener("input", () => { list.place = $("place").value; keepDraft(); });
+    $("clear").addEventListener("click", () => {
+      if (!list.main.length && !list.encore.length) return;
+      remember();
+      list.main = []; list.encore = [];
+      draw();
+      say("Setlist cleared.", true);
+    });
+
+    $("shuffle").addEventListener("click", () => {
+      remember();
+      const mix = items => { for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; } return items; };
+      const pool = mix([...SONGS.values()].filter(song => list.mode !== "deep" || !song.single));
+      const room = max("main") + max("encore");
+      let show = pool.slice(0, room);
+      if (list.mode === "all") {
+        const one = ALBUMS.slice(0, REST).map((a, i) => pool.find(song => song.album === i));
+        show = mix([...one, ...pool.filter(song => !one.includes(song)).slice(0, room - one.length)]);
+      }
+      const titles = show.map(song => song.title);
+      list.main = titles.slice(0, max("main"));
+      list.encore = titles.slice(max("main"));
+      draw();
+      say("Shuffled a new show.", true);
+    });
+
+    // reorder: drag the handle, or use the arrow keys on it
+    document.addEventListener("pointerdown", event => {
+      const grip = event.target.closest(".grip");
+      if (!grip || event.button) return;
+      event.preventDefault();
+      const row = grip.closest("li");
+      let which = row.parentNode.id, at = Number(row.dataset.at);
+      row.classList.add("drag");
+      $("sheet").setPointerCapture(event.pointerId);   // the rows are redrawn while dragging, this stays
+      const move = e => {
+        const under = document.elementFromPoint(e.clientX, e.clientY);
+        const target = under && under.closest("[data-list]");
+        if (!target) return;
+        const over = under.closest("li[data-at]"), to = target.id;
+        if (to === which ? !over || Number(over.dataset.at) === at : list[to].length >= max(to)) return;
+        const next = over ? Number(over.dataset.at) : list[to].length;
+        const [song] = list[which].splice(at, 1);
+        list[to].splice(next, 0, song);
+        which = to; at = next;
+        draw();
+        $(which).children[at].classList.add("drag");
+      };
+      const end = () => {
+        for (const [type, run] of [["pointermove", move], ["pointerup", end], ["pointercancel", end]]) window.removeEventListener(type, run);
+        document.querySelectorAll(".drag").forEach(el => el.classList.remove("drag"));
+      };
+      for (const [type, run] of [["pointermove", move], ["pointerup", end], ["pointercancel", end]]) window.addEventListener(type, run);
+    });
+    document.addEventListener("keydown", event => {
+      const grip = event.target.closest(".grip");
+      if (!grip || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
+      event.preventDefault();
+      const row = grip.closest("li"), which = row.parentNode.id, at = Number(row.dataset.at), next = at + (event.key === "ArrowUp" ? -1 : 1);
+      if (next < 0 || next >= list[which].length) return;
+      [list[which][at], list[which][next]] = [list[which][next], list[which][at]];
+      draw();
+      $(which).children[next].querySelector(".grip").focus();
+    });
+
+    $("finish").addEventListener("click", () => {
+      const wrong = problem(list);
+      if (wrong) { say(wrong); return; }
+      say("");
+      const { title, text, counts } = verdict(list.main, list.encore);
+      const all = [...list.main, ...list.encore];
+      $("result").innerHTML = `
+        <div class="ds-cols"><div>
+          <h2>${esc(title)}</h2><p>${esc(text)}</p><p>Opens with ${esc(all[0])}, closes with ${esc(all[all.length - 1])}.</p>
+          <div class="ds-row"><button type="button" class="ds-go" data-save="1">${shared ? "Save changes" : "Share with members"}</button><button type="button" class="ds-pill" data-save="0">${shared ? "Stop sharing" : "Save just for me"}</button></div>
+          <div class="ds-note" id="save-note" role="status"></div>
+        </div><div>${breakdownHTML(counts)}</div></div>`;
+      $("result").hidden = false;
+      $("result").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      $("result").querySelectorAll("[data-save]").forEach(button => button.addEventListener("click", () => save(button.dataset.save === "1")));
+    });
+
+    async function save(share) {
+      if (!clerk || !clerk.user) { if (clerk) clerk.openSignIn(); return; }
+      const buttons = $("result").querySelectorAll("[data-save]");
+      buttons.forEach(button => { button.disabled = true; });
+      $("save-note").textContent = "Saving...";
+      try {
+        const { id } = await call("/api/setlists", clerk, { method: "POST", body: { ...list, id: editId || undefined, shared: share } });
+        if (!editId) { try { localStorage.removeItem(DRAFT); } catch (error) {} }
+        location.href = `setlists.html?id=${id}`;
+      } catch (error) {
+        $("save-note").textContent = error.message;
+        buttons.forEach(button => { button.disabled = false; });
+      }
+    }
+
+    Community.start(async loaded => {
+      clerk = loaded;
+      let userId = null;
+      async function open() {
+        const now = clerk.user ? clerk.user.id : "";
+        if (now === userId) return;
+        userId = now;
+        try {
+          if (editId) {
+            const { setlist } = await call(`/api/setlists?id=${editId}`, clerk);
+            if (!setlist.mine) { location.replace(`setlists.html?id=${editId}`); return; }
+            list = { mode: setlist.mode, main: setlist.main, encore: setlist.encore, name: setlist.name, place: setlist.place };
+            shared = setlist.shared;
+          } else {
+            await call("/api/setlists?mine=1", clerk);   // is the game open to this person?
+            readDraft();
+          }
+          document.body.classList.remove("under-construction");
+          draw();
+        } catch (error) {
+          if (error.closed) { document.body.classList.add("under-construction"); return; }
+          document.body.classList.remove("under-construction");
+          $("cm-error").hidden = false;
+          $("cm-error").textContent = error.message;
+          draw();
+        }
+      }
+      await open();
+      clerk.addListener(open);
+    });
+  </script>
+</body>
+</html>

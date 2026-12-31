@@ -6,9 +6,10 @@
   <title>Member Profile | Muse Archive</title>
 
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="setlist.css?v=1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
   <!-- Clerk authentication -->
 <script
@@ -1258,6 +1259,11 @@
             <div id="cards-body"></div>
           </section>
 
+          <section class="profile-content" id="setlists-section" hidden>
+            <h2 class="profile-section-title">Dream Setlists</h2>
+            <div class="ds-grid" id="setlists-body"></div>
+          </section>
+
           <section class="profile-content" id="comments-section">
 
             <div id="comment-form-container"></div>
@@ -1352,6 +1358,23 @@
             cardsSection.hidden = false;
           } catch (cardsError) {
             console.error("Could not load cards:", cardsError);
+          }
+        })();
+
+        // DREAM SETLISTS (the ones this member shares; stays hidden when there are none, or while the game is not open)
+
+        (async () => {
+          try {
+            const { call, paperHTML } = await import("/setlist-songs.js?v=1");
+            const { setlists } = await call(`/api/setlists?username=${encodeURIComponent(profile.username)}`, window.Clerk);
+            if (!setlists.length) return;
+
+            document.getElementById("setlists-body").innerHTML = setlists.map(setlist => `
+              <article class="ds-item"><a href="setlists.html?id=${Number(setlist.id)}" aria-label="Open ${escapeHTML(setlist.name)}">${paperHTML(setlist, { short: 7 })}</a></article>
+            `).join("");
+            document.getElementById("setlists-section").hidden = false;
+          } catch (setlistsError) {
+            if (!setlistsError.closed) console.error("Could not load setlists:", setlistsError);
           }
         })();
 
