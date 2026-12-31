@@ -1,6 +1,6 @@
 import { RELEASES, SONGS as songs, art, esc, rankingHTML } from "/sorter-songs.js?v=1";
 import { Sorter, shuffle } from "/sorter-engine.js?v=1";
-import { playerFor, youtubeFor } from "/sorter-previews.js?v=1";
+import { appleMusicFor, clipFor, hasPreview, loadPreviews, youtubeFor } from "/sorter-previews.js?v=2";
 import { call } from "/setlist-songs.js?v=3";
 import { openShare, SHARE_OUT } from "/game-share.js?v=2";
 import { rankingShare } from "/sorter-share.js?v=2";
@@ -41,7 +41,7 @@ function load() {
 
 function show(next) {
   view = next;
-  if (view !== "rank") hear("");
+  if (view !== "rank") hush();
   for (const name of ["choose", "rank", "results"]) $(name).hidden = name !== view;
   ({ choose: drawChoose, rank: drawRound, results: drawResults })[view]();
   save();
@@ -111,14 +111,22 @@ $("go").addEventListener("click", () => {
 /* ---------- the rounds ---------- */
 
 function drawRound() {
-  hear("");
+  hush();
   const picks = game.log.length, left = game.left();
   $("round").textContent = `Round ${picks + 1}`;
   $("remaining").textContent = `About ${plural(Math.max(1, left), "pick")} left`;
   $("fill").style.width = `${Math.round(picks / Math.max(1, picks + left) * 100)}%`;
   const cards = game.round.map(node => songs.get(node.id));
   $("choices").className = `choices${cards.length === 2 ? " two" : ""}`;
-  $("choices").innerHTML = cards.map(song => `<div class="choice"><button type="button" class="pick" data-pick="${esc(song.id)}">${art(song.release)}<b>${esc(song.title)}</b><small>${esc(song.release.name)}</small></button><div class="choice-tools">${playerFor(song.id) ? `<button type="button" class="hear" data-hear="${esc(song.id)}" aria-pressed="false" aria-label="Preview ${esc(song.title)}">▶ Preview</button>` : `<a class="hear" href="${youtubeFor(song.title)}" target="_blank" rel="noopener noreferrer" aria-label="Find ${esc(song.title)} on YouTube">Find on YouTube</a>`}<button type="button" class="skip" data-skip="${esc(song.id)}" aria-label="I don't know ${esc(song.title)}">Don't know it</button></div></div>`).join("");
+  $("choices").innerHTML = cards.map(song => {
+    const id = esc(song.id), title = esc(song.title), clip = hasPreview(song.id);
+    return `<div class="choice"><div class="card">
+      ${clip ? `<button type="button" class="cover" data-hear="${id}">${art(song.release)}<span class="sign" aria-hidden="true"><svg class="go-sign" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg><svg class="stop-sign" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></span><i class="done"></i></button>` : `<div class="cover">${art(song.release)}</div>`}
+      <button type="button" class="pick" data-pick="${id}"><b>${title}</b><small>${esc(song.release.name)}</small><span class="choose">Pick this song</span></button></div>
+      <div class="choice-tools"><a class="hear" href="${clip ? appleMusicFor(song.id) : youtubeFor(song.title)}" target="_blank" rel="noopener noreferrer" aria-label="${title} on ${clip ? "Apple Music" : "YouTube"}">${clip ? "Apple Music" : "YouTube"} ↗</a><button type="button" class="skip" data-skip="${id}" aria-label="I don't know ${title}">Don't know it</button></div></div>`;
+  }).join("");
+  showPlaying();
+  loadPreviews(game.order);
   $("undo").disabled = !picks;
   $("stop").hidden = !game.ranked.length;
   $("stop").textContent = `Stop here with my top ${game.ranked.length}`;
@@ -126,17 +134,52 @@ function drawRound() {
   $("placed-list").innerHTML = game.ranked.map((id, i) => `<li><b>${i + 1}</b>${esc(songs.get(id).title)}</li>`).join("");
 }
 
-// Apple Music's own player, one song at a time; it goes away with the round
-function hear(id) {
-  $("player").hidden = !id;
-  $("player").innerHTML = id ? `<iframe title="Preview of ${esc(songs.get(id).title)}" src="${esc(playerFor(id))}" allow="autoplay *; encrypted-media *" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"></iframe><button type="button" id="quiet" aria-label="Close the preview">✕</button>` : "";
-  $("choices").querySelectorAll("[data-hear]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.hear === id)));
+/* a 15 second clip: tap a cover to play it, tap again to pause */
+const CLIP = 15;
+const player = new Audio();
+player.preload = "none";
+let playing = "";
+
+const covers = () => $("choices").querySelectorAll("[data-hear]");
+function showPlaying() {
+  covers().forEach(cover => {
+    const on = cover.dataset.hear === playing, going = on && !player.paused;
+    cover.classList.toggle("on", on);
+    cover.classList.toggle("going", going);
+    cover.setAttribute("aria-label", `${going ? "Pause" : "Play"} a clip of ${songs.get(cover.dataset.hear).title}`);
+    cover.querySelector(".done").style.width = on ? `${Math.min(100, player.currentTime / CLIP * 100)}%` : "0";
+  });
 }
+function hush() {
+  player.pause();
+  player.removeAttribute("src");
+  playing = "";
+  $("clip-note").textContent = "";
+}
+async function hear(id) {
+  $("clip-note").textContent = "";
+  if (playing === id && !player.paused) { player.pause(); return; }
+  if (playing !== id) {
+    if (!clipFor(id)) await loadPreviews([id]);
+    if (!game || !game.round.some(node => node.id === id)) return;   // the round moved on while it loaded
+    if (!clipFor(id)) { $("clip-note").textContent = "That clip isn't available right now."; return; }
+    player.src = clipFor(id);
+    playing = id;
+  }
+  if (player.currentTime >= CLIP) player.currentTime = 0;
+  try { await player.play(); }
+  catch (error) { if (error.name !== "AbortError") $("clip-note").textContent = "That clip couldn't play. Tap the cover to try again."; }
+}
+player.addEventListener("timeupdate", () => {
+  if (player.currentTime >= CLIP) { player.pause(); player.currentTime = 0; }
+  showPlaying();
+});
+for (const type of ["play", "pause", "ended"]) player.addEventListener(type, showPlaying);
 
 function step(move, button) {
   if (busy) return;
   busy = true;
-  if (button) button.classList.add("won");
+  if (button) button.closest(".card").classList.add("won");
   setTimeout(() => {
     busy = false;
     game.play(move);
@@ -145,11 +188,10 @@ function step(move, button) {
 }
 $("choices").addEventListener("click", event => {
   const pick = event.target.closest("[data-pick]"), skip = event.target.closest("[data-skip]"), play = event.target.closest("[data-hear]");
-  if (play) hear(play.getAttribute("aria-pressed") === "true" ? "" : play.dataset.hear);
+  if (play) hear(play.dataset.hear);
   if (pick) step({ pick: pick.dataset.pick }, pick);
   if (skip) step({ skip: skip.dataset.skip });
 });
-$("player").addEventListener("click", event => { if (event.target.id === "quiet") hear(""); });
 document.addEventListener("keydown", event => {
   if (view !== "rank" || event.ctrlKey || event.metaKey || event.altKey) return;
   const button = $("choices").querySelectorAll(".pick")[Number(event.key) - 1];
