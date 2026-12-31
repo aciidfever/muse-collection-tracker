@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="community.css?v=1">
 
   <link rel="stylesheet" href="game-feed.css?v=1">
-  <link rel="stylesheet" href="sorter.css?v=5">
+  <link rel="stylesheet" href="sorter.css?v=6">
   <style>html { scrollbar-color: var(--red-primary) #1a1a1a; }</style>
 
   <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
@@ -75,7 +75,9 @@
     <p>Muse Sorter is being worked on and will open soon. Check back later!</p>
   </section>
 
-  <main class="ms" aria-label="Muse Sorter">
+  <main class="ms">
+    <img class="ms-logo" id="logo" src="images/sorter/logo.png" alt="Muse Sorter" width="1080" height="201">
+
     <section id="choose">
       <p class="cm-error" id="cm-error" hidden></p>
       <p class="ms-lead">Choose the songs you want to rank. Each round, pick your favorite of three until your list is done.</p>
@@ -98,7 +100,7 @@
       <div class="status" style="margin-top:30px"><h2>Which do you prefer?</h2><span class="ms-note"><span id="round"></span> · <span id="remaining"></span></span></div>
       <div class="bar"><i id="fill"></i></div>
       <div id="choices"></div>
-      <p class="ms-note credit"><span id="clip-note" role="status"></span> Tap a cover to hear 15 seconds, or a song's name to pick it. Previews provided courtesy of iTunes.</p>
+      <p class="ms-note credit"><span id="clip-note" role="status"></span> Tap a cover to hear a preview.</p>
       <div class="ms-row mid tools"><button type="button" class="ms-pill" id="undo">Undo last round</button><button type="button" class="ms-pill" id="back">Change songs</button><button type="button" class="ms-go" id="stop" hidden></button></div>
       <div class="placed" id="placed" hidden><span class="ms-note">Your list so far</span><ol id="placed-list"></ol></div>
     </section>
@@ -120,6 +122,6 @@
 
   <script src="/community-common.js?v=2"></script>
   <script src="/frames.js" defer></script>
-  <script type="module" src="/sorter-page.js?v=8"></script>
+  <script type="module" src="/sorter-page.js?v=9"></script>
 </body>
 </html>

@@ -47,6 +47,7 @@ function show(next) {
   view = next;
   if (view !== "rank") hush();
   for (const name of ["choose", "rank", "results"]) $(name).hidden = name !== view;
+  $("logo").hidden = view === "results";
   ({ choose: drawChoose, rank: drawRound, results: drawResults })[view]();
   save();
 }
