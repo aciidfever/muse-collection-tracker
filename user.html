@@ -1365,7 +1365,7 @@
 
         (async () => {
           try {
-            const { call, paperHTML } = await import("/setlist-songs.js?v=2");
+            const { call, paperHTML } = await import("/setlist-songs.js?v=3");
             const { setlists } = await call(`/api/setlists?username=${encodeURIComponent(profile.username)}`, window.Clerk);
             if (!setlists.length) return;
 

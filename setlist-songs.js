@@ -82,15 +82,15 @@ export function verdict(main, encore) {
   const early = counts[0] + counts[1] + counts[2];
   const late = counts.slice(7, REST).reduce((a, b) => a + b, 0);
   const pick =
-    n < 5 ? ["The Secret Gig", "Short, sharp, and gone before anyone gets their phone out."] :
-    counts[REST] / n >= .3 ? ["The B-Side Hunter", `${counts[REST]} songs that never made an album. Half the crowd is crying, the other half is searching the lyrics.`] :
-    counts[top] / n >= .5 ? [`${ALBUMS[top].name} Loyalist`, `${counts[top]} of the ${n} songs come from one album, no apologies.`] :
-    albums === REST ? ["The Time Traveller", "Every album gets its moment, from Showbiz to The Wow! Signal."] :
-    singles / n >= .8 ? ["The Stadium Filler", `${singles} singles in ${n} songs. Nobody is going to the bar.`] :
-    singles / n <= .25 ? ["The Deep Diver", `${singles ? `Only ${singles} ${singles === 1 ? "single" : "singles"}` : "Not one single"} in ${n} songs. This one is for the front row.`] :
+    n < 5 ? ["The Secret Gig", "Short and to the point."] :
+    counts[REST] / n >= .3 ? ["The B-Side Hunter", `${counts[REST]} songs that never made it to an album. Half the crowd is losing their shit, the other half is convinced these are new songs.`] :
+    counts[top] / n >= .5 ? [`${ALBUMS[top].name} Loyalist`, `${counts[top]} of the ${n} songs come from one album, someone has a favorite.`] :
+    albums === REST ? ["The Time Traveller", "Every album gets its time to shine, from Showbiz to The Wow! Signal."] :
+    singles / n >= .8 ? ["The Stadium Filler", `${singles} singles in ${n} songs. The ones in the crowd who know would thank you.`] :
+    singles / n <= .25 ? ["The Deep Diver", `${singles ? `Only ${singles} ${singles === 1 ? "single" : "singles"}` : "Not one single"} in ${n} songs. This one is for the barricade fans.`] :
     early / n >= .6 ? ["The Early Days Purist", "Most of this set was out by 2003."] :
     late / n >= .6 ? ["The New Era Fan", "Most of this set is from 2018 onwards."] :
-    ["The Crowd Pleaser", `${singles} singles and ${n - singles} deeper picks. Something for everyone.`];
+    ["The Crowd Pleaser", `${singles} singles and ${n - singles} deeper picks. A little bit of something for everyone.`];
   return { title: pick[0], text: pick[1], counts };
 }
 
