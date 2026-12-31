@@ -25,6 +25,7 @@
   src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
 ></script>
 
+  <link rel="stylesheet" href="community.css?v=1">
   <style>
     html { scrollbar-color: var(--red-primary) #1a1a1a; }
     [hidden] { display: none !important; }
@@ -55,6 +56,7 @@
     .photo-info{display:flex;justify-content:space-between;gap:20px;padding:18px 2px 0;align-items:baseline}
     .photo-info h1{font-size:20px;font-weight:600;line-height:1.35}.photo-info p{color:var(--text-secondary);font-size:14px;margin-top:4px}.photo-info span{color:var(--text-secondary);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
     .photo-info .photo-by { margin-top: 2px; }
+    .photo-reactions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 32px; margin-top: 16px; }
     .photo-message { max-width: 700px; margin: 60px auto; padding: 0 20px; text-align: center; color: var(--text-secondary); }
     .photo-message .back-link { margin-top: 20px; }
 
@@ -87,7 +89,7 @@
     /* PHONES AND TABLETS: photo first, the album becomes a strip you swipe */
     @media(max-width:900px){.photo-page{display:flex;flex-direction:column;align-items:stretch;padding:14px 14px 60px;gap:20px}.album-side{display:contents}.album-head{order:0;padding:0;border:0}.album-head h2{font-size:18px}.photo-main{order:1;display:contents}
 .stage,.stage.tall{order:1;height:auto;min-height:200px;margin:0 -14px;border-radius:0}.stage>img{height:auto;max-height:78vh}.photo-info{order:2;padding:0;margin-top:-6px}
-.album-thumbs{order:3;display:flex;overflow-x:auto;padding:5px 5px 10px;gap:10px;margin:0 -5px}.album-thumbs button{flex:0 0 72px;width:72px}.comments-section{order:4;margin-top:0}}
+.photo-reactions{order:2;margin-top:-4px}.album-thumbs{order:3;display:flex;overflow-x:auto;padding:5px 5px 10px;gap:10px;margin:0 -5px}.album-thumbs button{flex:0 0 72px;width:72px}.comments-section{order:4;margin-top:0}}
 
     /* UNDER CONSTRUCTION: follows the switch at the bottom of this page (change it together with gallery.html) */
     .gallery-construction { display: none; }
@@ -163,6 +165,8 @@
         <span id="photoPosition"></span>
       </div>
 
+      <div class="photo-reactions" id="photoReactions"></div>
+
       <section class="comments-section">
         <h2 id="commentsTitle">Comments</h2>
         <div id="commentFormArea"></div>
@@ -185,6 +189,9 @@
       © 2026 Muse Archive
     </p>
   </footer>
+
+  <!-- the reactions work like the ones in the community -->
+  <script src="/community-common.js?v=2"></script>
 
   <!-- PHOTO PAGE -->
 
@@ -230,6 +237,7 @@
       const input = $("commentInput");
       if (input) { input.value = ""; input.dispatchEvent(new Event("input")); }
       loadComments();
+      loadReactions();
     }
 
     // scroll the album list to the photo that is showing
@@ -313,6 +321,44 @@
       if (event.key === "ArrowLeft") showPhoto(current - 1);
       if (event.key === "ArrowRight") showPhoto(current + 1);
     });
+
+    // REACTIONS
+
+    let reactionsRequest = 0;
+
+    function drawReactions(photoId, reactions, canSee) {
+      const area = $("photoReactions");
+      const box = document.createElement("div");
+      box.className = "cm-reactions";
+      area.replaceChildren(box);
+      const call = async (query, options = {}) => {
+        const response = await fetch("/api/photo-reactions" + query, { ...options, headers: { ...(options.headers || {}), ...(await authHeaders()) } });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+        return data;
+      };
+      Community.reactionBar(area, box, {
+        reactions,
+        can_see_reactors: canSee,
+        sendReaction: emoji => ++reactionsRequest && call("", {   // (an older answer must not undo this one)
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ photo_id: photoId, emoji }) }),
+        loadReactors: () => call(`?photo_id=${photoId}&reactors=1`)
+      });
+    }
+
+    async function loadReactions() {
+      if (!photos.length) return;
+      const request = ++reactionsRequest;
+      const photoId = Number(photos[current].id);
+      drawReactions(photoId, [], false);   // the heart is there straight away
+      try {
+        const response = await fetch(`/api/photo-reactions?photo_id=${photoId}`, { headers: await authHeaders() });
+        const data = await response.json();
+        if (response.ok && request === reactionsRequest) drawReactions(photoId, data.reactions, data.can_see_reactors);
+      } catch (error) {
+        console.error("Could not load reactions:", error);
+      }
+    }
 
     // COMMENTS
 
@@ -456,15 +502,17 @@
       if (window.Clerk && window.Clerk.loaded) {
         clearInterval(waitForLogin);
         clerk = window.Clerk;
+        Community.useClerk(clerk);
         let last = clerk.user ? clerk.user.id : "";
         drawCommentForm();
-        if (last) loadComments();
+        if (last) { loadComments(); loadReactions(); }
         clerk.addListener(() => {
           const now = clerk.user ? clerk.user.id : "";
           if (now === last) return;
           last = now;
           drawCommentForm();
           loadComments();
+          loadReactions();
         });
       } else if (++waited > 60) {
         clearInterval(waitForLogin);

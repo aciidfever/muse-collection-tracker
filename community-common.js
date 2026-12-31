@@ -98,7 +98,9 @@
   async function react(post, box, emoji) {
     if (!requireSignIn()) return;
     try {
-      const result = await api("", { method: "POST", body: { action: "react", post_id: post.id, emoji } });
+      const result = post.sendReaction
+        ? await post.sendReaction(emoji)
+        : await api("", { method: "POST", body: { action: "react", post_id: post.id, emoji } });
       post.reactions = result.reactions;
       box.innerHTML = reactionsHTML(post);
     } catch (error) {
@@ -331,7 +333,7 @@
 
     const list = modal.querySelector(".cm-reactors-list");
     try {
-      const result = await api(`?reactors=${post.id}`);
+      const result = post.loadReactors ? await post.loadReactors() : await api(`?reactors=${post.id}`);
       list.innerHTML = result.groups.length ? result.groups.map(group => `
         <div class="cm-reactor-group">
           <div class="cm-reactor-emoji">${esc(group.emoji)} <small>${group.users.length}</small></div>
@@ -344,6 +346,38 @@
     } catch (error) {
       list.innerHTML = `<p class="cm-empty">${esc(error.message)}</p>`;
     }
+  }
+
+  // makes the reaction buttons in "box" work. Also used by photo.html, whose photos bring their own sendReaction and loadReactors.
+  function reactionBar(el, box, post) {
+    box.innerHTML = reactionsHTML(post);
+    // "Who reacted" is for the person who wrote it (and admins); it appears or goes away as reactions change
+    const syncWho = () => {
+      let who = el.querySelector(".cm-who");
+      const want = post.can_see_reactors && post.reactions.length > 0;
+      if (want && !who) {
+        who = document.createElement("button");
+        who.type = "button";
+        who.className = "cm-who";
+        who.textContent = "Who reacted";
+        who.addEventListener("click", event => { event.stopPropagation(); showReactors(post); });
+        box.after(who);
+      } else if (!want && who) who.remove();
+    };
+    el.querySelectorAll(".cm-who").forEach(old => old.remove());
+    syncWho();
+
+    box.addEventListener("click", event => {
+      const chip = event.target.closest(".cm-chip");
+      if (!chip) return;
+      event.stopPropagation();
+      if (chip.dataset.add) {
+        if (!requireSignIn()) return;
+        openPicker(chip, emoji => react(post, box, emoji).then(syncWho));
+      } else {
+        react(post, box, chip.dataset.emoji).then(syncWho);
+      }
+    });
   }
 
   /* ---------- a post ---------- */
@@ -380,39 +414,12 @@
     `;
 
     const box = el.querySelector(".cm-reactions");
-    box.innerHTML = reactionsHTML(post);
 
     const slot = el.querySelector(".cm-card-slot");
     if (post.cards && post.cards.length) slot.replaceWith(cardsElement(post.cards)); else slot.remove();
     if (!post.body) el.querySelector(".cm-foot").style.marginTop = "6px";
 
-    // "Who reacted" is for the person who wrote it (and admins); it appears or goes away as reactions change
-    const syncWho = () => {
-      let who = el.querySelector(".cm-who");
-      const want = post.can_see_reactors && post.reactions.length > 0;
-      if (want && !who) {
-        who = document.createElement("button");
-        who.type = "button";
-        who.className = "cm-who";
-        who.textContent = "Who reacted";
-        who.addEventListener("click", event => { event.stopPropagation(); showReactors(post); });
-        box.after(who);
-      } else if (!want && who) who.remove();
-    };
-    el.querySelectorAll(".cm-who").forEach(old => old.remove());
-    syncWho();
-
-    box.addEventListener("click", event => {
-      const chip = event.target.closest(".cm-chip");
-      if (!chip) return;
-      event.stopPropagation();
-      if (chip.dataset.add) {
-        if (!requireSignIn()) return;
-        openPicker(chip, emoji => react(post, box, emoji).then(syncWho));
-      } else {
-        react(post, box, chip.dataset.emoji).then(syncWho);
-      }
-    });
+    reactionBar(el, box, post);
 
     const del = el.querySelector(".cm-delete");
     if (del) {
@@ -642,5 +649,5 @@
     }, 500);
   }
 
-  window.Community = { esc, api, toast, timeAgo, postElement, composer, requireSignIn, start, constructionGate, isSignedIn: () => Boolean(clerk && clerk.isSignedIn) };
+  window.Community = { reactionBar, useClerk: value => { clerk = value; }, esc, api, toast, timeAgo, postElement, composer, requireSignIn, start, constructionGate, isSignedIn: () => Boolean(clerk && clerk.isSignedIn) };
 })();
