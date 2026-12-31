@@ -1,20 +1,10 @@
 // Shared by the Dream Setlist api files.
-import { getUserId } from "./clerk.js";
 import { isOwner } from "./admins.js";
 
 // true: only the site owner can use the game (not the other admins). Set it to false to open it to everyone.
 export const OWNER_ONLY = false;
 
-export const fail = (message, status = 400) => Response.json({ error: message }, { status });
-export const answer = (data, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
-export const cleanId = value => { const id = Number(value); return Number.isSafeInteger(id) && id > 0 ? id : 0; };
 export const closed = userId => OWNER_ONLY && !isOwner(userId) ? Response.json({ error: "Dream Setlist is under construction.", closed: true }, { status: 403 }) : null;
-
-// the signed-in member, or null for a guest
-export async function viewer(request) {
-  if (!request.headers.get("Authorization")) return null;
-  try { return await getUserId(request); } catch { return null; }
-}
 
 let ready = false;
 export async function ensureTables(env) {
@@ -34,5 +24,4 @@ export async function ensureTables(env) {
   ready = true;
 }
 
-// a setlist this person may see: a shared one, or their own
-export const visible = (env, id, userId) => env.DB.prepare("SELECT id, user_id, is_shared FROM dream_setlists WHERE id = ? AND (is_shared = 1 OR user_id = ?)").bind(id, userId || "").first();
+export const SETLISTS = { word: "setlist", key: "setlist_id", items: "dream_setlists", reactions: "setlist_reactions", comments: "setlist_comments", closed, ensure: ensureTables };

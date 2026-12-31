@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Members' Rankings | Muse Archive</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <script
+    defer
+    crossorigin="anonymous"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+    type="text/javascript">
+  </script>
+
+  <script
+    defer
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+    type="text/javascript">
+  </script>
+
+  <link rel="stylesheet" href="admin-tools.css?v=1">
+  <link rel="stylesheet" href="community.css?v=1">
+
+  <link rel="stylesheet" href="setlist.css?v=1">
+  <link rel="stylesheet" href="game-feed.css?v=1">
+  <link rel="stylesheet" href="sorter.css?v=1">
+
+  <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#050505">
+  <link rel="apple-touch-icon" href="/images/app/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Muse Archive">
+  <script src="/push.js?v=6" defer></script>
+</head>
+
+<body class="under-construction">
+
+  <!-- NAVIGATION -->
+
+  <header class="site-header">
+    <nav class="navbar">
+
+      <a href="index.html" class="logo">
+        <img src="images/muse-archive-logo.png" alt="Muse Archive" class="nav-logo">
+      </a>
+
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="sitemap.html">Site Map</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+
+      <div class="nav-account">
+        <button type="button" class="login-button">Log in</button>
+        <button type="button" class="signup-button">Create account</button>
+      </div>
+
+    </nav>
+  </header>
+
+  <section class="cm-construction">
+    <h2>Under construction</h2>
+    <p>Muse Sorter is being worked on and will open soon. Check back later!</p>
+  </section>
+
+  <main class="ds-page">
+    <p class="cm-error" id="cm-error" hidden></p>
+    <div id="view"></div>
+  </main>
+
+  <footer>
+    <div class="logo">
+      MUSE<span>ARCHIVE</span>
+    </div>
+
+    <p class="footer-credit">A fan-made project created by <a href="user.html?username=dominichoward">acidfever</a></p>
+
+    <p class="copyright">
+      © 2026 Muse Archive
+    </p>
+  </footer>
+
+  <script src="/community-common.js?v=2"></script>
+  <script src="/frames.js" defer></script>
+  <script type="module">
+    import { SONGS, art, esc, rankingHTML } from "/sorter-songs.js?v=1";
+    import { startFeed } from "/game-feed.js?v=1";
+    import { rankingShare } from "/sorter-share.js?v=1";
+
+    const first = ranking => SONGS.get(ranking.songs[0]);
+    startFeed({
+      title: "Muse Sorter", word: "ranking", page: "rankings.html", api: "/api/rankings", play: "muse-sorter.html", make: "Rank your own",
+      heading: "Members' Rankings", lead: "The Muse songs Muse Archive members love most.",
+      name: ranking => `${first(ranking).title} at number one`,
+      card: ranking => `<div class="rank-card">${rankingHTML(ranking.songs, { short: 5 })}</div>`,
+      top: rows => `<h2>Members' top ${rows.length}</h2><p class="ds-note">From everyone's top 10. First place is worth 10 points and tenth is worth 1.</p><ol class="ranking">${rows.map((row, i) => { const song = SONGS.get(row.song); return `<li><i>${i + 1}</i>${art(song.release)}<span><b>${esc(song.title)}</b><small>${row.points} point${row.points === 1 ? "" : "s"}</small></span></li>`; }).join("")}</ol>`,
+      detail(ranking) {
+        const song = first(ranking);
+        return {
+          left: `<div class="rank-card open">${rankingHTML(ranking.songs)}</div>`,
+          right: `<div class="title"><p style="margin-bottom:4px">${ranking.songs.length > 1 ? `Top ${ranking.songs.length}, led by` : "Number one"}</p><h2>${esc(song.title)}</h2><p>${esc(song.release.name)}</p></div><div class="rank-cover">${art(song.release)}</div>`
+        };
+      },
+      body: ranking => ({ songs: ranking.songs }),
+      change: ranking => `<button type="button" class="ds-pill" id="publish">${ranking.shared ? "Stop sharing with members" : "Share with members"}</button>`,
+      share: ranking => rankingShare(ranking.songs)
+    });
+  </script>
+</body>
+</html>

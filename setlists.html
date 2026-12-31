@@ -31,33 +31,7 @@
   <link rel="stylesheet" href="community.css?v=1">
 
   <link rel="stylesheet" href="setlist.css?v=1">
-  <style>
-    html { scrollbar-color: var(--red-primary) #1a1a1a; }
-    .tabs { margin-top: 26px; }
-    .top-picks { list-style: none; counter-reset: pick; columns: 2; column-gap: 40px; margin-top: 14px; }
-    .top-picks li { counter-increment: pick; display: flex; gap: 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--border-color); break-inside: avoid; }
-    .top-picks li::before { content: counter(pick); color: var(--red-glow); font-weight: 700; width: 20px; }
-    .top-picks span { margin-left: auto; color: var(--text-secondary); font-size: 14px; white-space: nowrap; }
-    #most-picked { margin-top: 30px; }
-    #more { margin-top: 34px; }
-    .title h2 { font-size: clamp(28px, 4vw, 40px); margin-bottom: 8px; } .title p { color: var(--text-secondary); line-height: 1.5; margin-bottom: 14px; max-width: 52ch; }
-    .maker { margin: 0 0 22px; } .maker img { width: 40px; height: 40px; }
-    .reactions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 32px; margin: 24px 0; }
-    .owner-tools { margin-top: 20px; }
-    .comments { border-top: 1px solid var(--border-color); margin-top: 44px; padding-top: 28px; max-width: 850px; }
-    .comments h2 { margin-bottom: 16px; }
-    .comments textarea { width: 100%; min-height: 88px; padding: 13px; background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 8px; font: inherit; resize: vertical; }
-    .comments textarea:focus { outline: none; border-color: var(--red-primary); }
-    .form-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 24px; }
-    .comment { display: flex; gap: 13px; padding: 16px; margin-bottom: 16px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 9px; }
-    .comment > img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; background: var(--bg-card); flex: none; }
-    .comment > div { flex: 1; min-width: 0; }
-    .comment b { color: var(--red-glow); margin-right: 8px; } .comment time { color: var(--text-secondary); font-size: 12px; }
-    .comment p { margin-top: 8px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .comment button { margin-top: 10px; padding: 5px 10px; background: transparent; color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 5px; font-size: 12px; cursor: pointer; }
-    .comment button:hover { border-color: var(--red-primary); }
-    @media (max-width: 600px) { .top-picks { columns: 1; } }
-  </style>
+  <link rel="stylesheet" href="game-feed.css?v=1">
 
   <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -120,174 +94,28 @@
   <script src="/community-common.js?v=2"></script>
   <script src="/frames.js" defer></script>
   <script type="module">
-    import { MODES, verdict, breakdownHTML, paperHTML, esc, call } from "/setlist-songs.js?v=3";
+    import { MODES, verdict, breakdownHTML, paperHTML, esc } from "/setlist-songs.js?v=3";
+    import { startFeed } from "/game-feed.js?v=1";
+    import { setlistPicture } from "/game-share.js?v=1";
 
-    const $ = id => document.getElementById(id);
-    const query = new URLSearchParams(location.search);
-    const id = Math.floor(Number(query.get("id"))) || 0;
-    let clerk = null;
-
-    const picture = url => /^(https?:\/\/|\/)/i.test(url || "") ? url : "/images/muse-archive-icon.png";
-    const person = item => {
-      const inside = `<img src="${esc(picture(item.avatar_url))}" alt="" ${item.username ? `data-frame-user="${esc(item.username)}"` : ""}><strong>${esc(item.display_name || item.username || "Member")}</strong>`;
-      return item.username ? `<a class="ds-by" style="margin:0;min-width:0" href="user.html?username=${encodeURIComponent(item.username)}">${inside}</a>` : `<span class="ds-by" style="margin:0;min-width:0">${inside}</span>`;
-    };
-    const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-
-    function card(setlist, mine) {
-      const counts = `❤️ ${setlist.reactions} · 💬 ${setlist.comments}`;
-      return `<article class="ds-item">
-        <a href="setlists.html?id=${setlist.id}" aria-label="Open ${esc(setlist.name)}">${paperHTML(setlist, { short: 7 })}</a>
-        <div class="ds-by">${mine ? `<strong>${setlist.shared ? "Shared" : "Only you can see this"}</strong>` : person(setlist)}<span class="ds-count" aria-label="${plural(setlist.reactions, "reaction")}, ${plural(setlist.comments, "comment")}">${counts}</span></div>
-      </article>`;
-    }
-
-    /* ---------- everyone's setlists ---------- */
-
-    async function showList() {
-      const view = ["loved", "mine"].includes(query.get("view")) ? query.get("view") : "new";
-      const tabs = [["new", "Newest"], ["loved", "Most reactions"], ["mine", "My setlists"]];
-      const data = await call(view === "mine" ? "/api/setlists?mine=1" : `/api/setlists?sort=${view}`, clerk);
-      let page = 1;
-
-      $("view").innerHTML = `
-        <div class="ds-top"><div><h1>Members' Setlists</h1><p class="ds-lead" style="margin-bottom:0">The shows Muse Archive members would book.</p></div><a class="ds-go" href="dream-setlist.html">Make your own</a></div>
-        ${view !== "mine" && data.top && data.top.length ? `<section id="most-picked"><h2>Most picked songs</h2><ol class="top-picks">${data.top.map(row => `<li><b>${esc(row.song)}</b><span>${plural(row.members, "member")}</span></li>`).join("")}</ol></section>` : ""}
-        <nav class="ds-row tabs" aria-label="Setlists">${tabs.map(([key, name]) => `<a class="ds-pill" style="${key === view ? "background:var(--red-primary);border-color:var(--red-primary);color:#fff" : ""}" ${key === view ? 'aria-current="page"' : ""} href="setlists.html${key === "new" ? "" : `?view=${key}`}">${name}</a>`).join("")}</nav>
-        <div class="ds-grid" id="grid">${data.setlists.map(setlist => card(setlist, view === "mine")).join("")}</div>
-        ${data.setlists.length ? "" : `<p class="cm-empty">${view !== "mine" ? "Nobody has shared a setlist yet. Yours could be the first." : data.signed_in ? "You haven't saved a setlist yet." : "Log in to see your setlists."}</p>`}
-        <button type="button" class="ds-pill" id="more" ${data.more ? "" : "hidden"}>Show more</button>`;
-
-      $("more").addEventListener("click", async () => {
-        $("more").disabled = true;
-        try {
-          const next = await call(`/api/setlists?sort=${view}&page=${page + 1}`, clerk);
-          page++;
-          $("grid").insertAdjacentHTML("beforeend", next.setlists.map(setlist => card(setlist)).join(""));
-          $("more").hidden = !next.more;
-        } catch (error) { Community.toast(error.message, true); }
-        $("more").disabled = false;
-      });
-    }
-
-    /* ---------- one setlist ---------- */
-
-    async function showOne() {
-      const { setlist } = await call(`/api/setlists?id=${id}`, clerk);
-      const { title, text, counts } = verdict(setlist.main, setlist.encore);
-      document.title = `${setlist.name} | Dream Setlist | Muse Archive`;
-
-      $("view").innerHTML = `
-        <a class="ds-back" href="setlists.html${setlist.shared ? "" : "?view=mine"}">← Back to setlists</a>
-        <div class="ds-cols">
-          <div>${paperHTML(setlist)}</div>
-          <div>
-            <div class="maker">${person(setlist)}</div>
-            <div class="title"><h2>${esc(title)}</h2><p>${esc(text)}</p>${setlist.mode === "free" ? "" : `<p>Challenge: ${esc(MODES[setlist.mode]?.name || "")}</p>`}</div>
-            ${breakdownHTML(counts)}
-            ${setlist.shared ? `<div class="reactions" id="reactions"></div>` : `<p class="ds-note" style="margin-top:20px">Only you can see this one.</p>`}
-            <div class="ds-row owner-tools">
-              ${setlist.mine ? `<a class="ds-pill" href="dream-setlist.html?id=${id}">${setlist.shared ? "Change it" : "Change or share it"}</a>` : ""}
-              ${setlist.can_delete ? `<button type="button" class="ds-pill" id="delete">Delete</button>` : ""}
-            </div>
-          </div>
-        </div>
-        ${setlist.shared ? `<section class="comments"><h2 id="comments-title">Comments</h2><div id="comment-form"></div><p class="cm-error" id="comment-error" hidden></p><div id="comments"></div></section>` : ""}`;
-
-      const remove = $("delete");
-      if (remove) remove.addEventListener("click", async () => {
-        if (!confirm("Delete this setlist? This can't be undone.")) return;
-        remove.disabled = true;
-        try {
-          await call(`/api/setlists?id=${id}`, clerk, { method: "DELETE" });
-          location.href = `setlists.html${setlist.mine ? "?view=mine" : ""}`;
-        } catch (error) { remove.disabled = false; Community.toast(error.message, true); }
-      });
-
-      if (setlist.shared) { drawForm(); await Promise.all([loadReactions(), loadComments()]); }
-    }
-
-    async function loadReactions() {
-      const draw = (reactions, canSee) => {
-        const area = $("reactions"), box = document.createElement("div");
-        box.className = "cm-reactions";
-        area.replaceChildren(box);
-        Community.reactionBar(area, box, {
-          reactions, can_see_reactors: canSee,
-          sendReaction: emoji => call("/api/setlist-reactions", clerk, { method: "POST", body: { setlist_id: id, emoji } }),
-          loadReactors: () => call(`/api/setlist-reactions?setlist_id=${id}&reactors=1`, clerk)
-        });
-      };
-      draw([], false);
-      try {
-        const data = await call(`/api/setlist-reactions?setlist_id=${id}`, clerk);
-        draw(data.reactions, data.can_see_reactors);
-      } catch (error) { console.error("Could not load reactions:", error); }
-    }
-
-    function commentProblem(text) {
-      $("comment-error").textContent = text;
-      $("comment-error").hidden = !text;
-    }
-
-    function drawForm() {
-      const area = $("comment-form");
-      if (!clerk.user) {
-        area.innerHTML = `<p class="ds-note" style="margin-bottom:24px">Log in to leave a comment. <button type="button" class="ds-pill">Log in</button></p>`;
-        area.querySelector("button").addEventListener("click", () => clerk.openSignIn());
-        return;
+    startFeed({
+      title: "Dream Setlist", word: "setlist", page: "setlists.html", api: "/api/setlists", play: "dream-setlist.html", make: "Make your own",
+      heading: "Members' Setlists", lead: "The shows Muse Archive members would book.",
+      name: setlist => setlist.name,
+      card: setlist => paperHTML(setlist, { short: 7 }),
+      top: rows => `<h2>Most picked songs</h2><ol class="top-picks">${rows.map(row => `<li><b>${esc(row.song)}</b><span>${row.members} member${row.members === 1 ? "" : "s"}</span></li>`).join("")}</ol>`,
+      detail(setlist) {
+        const { title, text, counts } = verdict(setlist.main, setlist.encore);
+        return {
+          left: paperHTML(setlist),
+          right: `<div class="title"><h2>${esc(title)}</h2><p>${esc(text)}</p>${setlist.mode === "free" ? "" : `<p>Challenge: ${esc(MODES[setlist.mode]?.name || "")}</p>`}</div>${breakdownHTML(counts)}`
+        };
+      },
+      change: setlist => `<a class="ds-pill" href="dream-setlist.html?id=${setlist.id}">${setlist.shared ? "Change it" : "Change or share it"}</a>`,
+      share: setlist => {
+        const songs = [...setlist.main, ...setlist.encore];
+        return { text: `My dream Muse setlist opens with ${songs[0]} and closes with ${songs[songs.length - 1]}. What would yours be?`, path: "dream-setlist.html", file: "my-dream-muse-setlist.png", picture: () => setlistPicture(setlist) };
       }
-      area.innerHTML = `<form><textarea maxlength="500" placeholder="Write a comment about this setlist..." aria-label="Write a comment" required></textarea><div class="form-foot"><span class="ds-note">0 / 500</span><button class="ds-go" disabled>Post comment</button></div></form>`;
-      const form = area.querySelector("form"), input = form.querySelector("textarea"), button = form.querySelector("button"), count = form.querySelector("span");
-      const update = () => { count.textContent = `${input.value.length} / 500`; button.disabled = !input.value.trim(); };
-      input.addEventListener("input", update);
-      form.addEventListener("submit", async event => {
-        event.preventDefault();
-        button.disabled = true;
-        commentProblem("");
-        try {
-          await call("/api/setlist-comments", clerk, { method: "POST", body: { setlist_id: id, content: input.value } });
-          input.value = "";
-          await loadComments();
-        } catch (error) { commentProblem(error.message); }
-        update();
-      });
-    }
-
-    async function loadComments() {
-      try {
-        const { comments } = await call(`/api/setlist-comments?setlist_id=${id}`, clerk);
-        $("comments-title").textContent = comments.length ? `Comments (${comments.length})` : "Comments";
-        $("comments").innerHTML = comments.map(comment => {
-          const name = esc(comment.display_name || comment.username || "Member");
-          return `<article class="comment"><img src="${esc(picture(comment.avatar_url))}" alt="" ${comment.username ? `data-frame-user="${esc(comment.username)}"` : ""}><div>${comment.username ? `<a href="user.html?username=${encodeURIComponent(comment.username)}"><b>${name}</b></a>` : `<b>${name}</b>`}<time>${esc(Community.timeAgo(comment.created_at))}</time><p>${esc(comment.content)}</p>${comment.can_delete ? `<button type="button" data-delete="${comment.id}">Delete comment</button>` : ""}</div></article>`;
-        }).join("") || `<p class="ds-note">No comments yet. Be the first to leave one!</p>`;
-        $("comments").querySelectorAll("[data-delete]").forEach(button => button.addEventListener("click", async () => {
-          if (!confirm("Delete this comment?")) return;
-          button.disabled = true;
-          try { await call(`/api/setlist-comments?id=${button.dataset.delete}`, clerk, { method: "DELETE" }); await loadComments(); }
-          catch (error) { button.disabled = false; commentProblem(error.message); }
-        }));
-      } catch (error) { commentProblem(error.message); }
-    }
-
-    Community.start(async loaded => {
-      clerk = loaded;
-      let userId = null;
-      async function open() {
-        const now = clerk.user ? clerk.user.id : "";
-        if (now === userId) return;
-        userId = now;
-        try {
-          await (id ? showOne() : showList());
-          document.body.classList.remove("under-construction");
-        } catch (error) {
-          document.body.classList.toggle("under-construction", Boolean(error.closed));
-          $("view").innerHTML = `<p class="cm-empty">${esc(error.message)}<br><br><a href="setlists.html">Go to all setlists</a></p>`;
-        }
-      }
-      await open();
-      clerk.addListener(open);
     });
   </script>
 </body>

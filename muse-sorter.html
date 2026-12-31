@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Muse Sorter | Muse Archive</title>
+
+  <meta name="description" content="Pick your favorite of three Muse songs until your ranking is done.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Muse Archive">
+  <meta property="og:title" content="Muse Sorter: rank your favorite Muse songs">
+  <meta property="og:description" content="Pick your favorite of three Muse songs until your ranking is done.">
+  <meta property="og:url" content="https://muse-collection-tracker.pages.dev/muse-sorter">
+  <meta property="og:image" content="https://muse-collection-tracker.pages.dev/images/share/muse-sorter.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <script
+    defer
+    crossorigin="anonymous"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+    type="text/javascript">
+  </script>
+
+  <script
+    defer
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ"
+    src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+    type="text/javascript">
+  </script>
+
+  <link rel="stylesheet" href="admin-tools.css?v=1">
+  <link rel="stylesheet" href="community.css?v=1">
+
+  <link rel="stylesheet" href="game-feed.css?v=1">
+  <link rel="stylesheet" href="sorter.css?v=1">
+  <style>html { scrollbar-color: var(--red-primary) #1a1a1a; }</style>
+
+  <link rel="icon" type="image/png" href="/images/muse-archive-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#050505">
+  <link rel="apple-touch-icon" href="/images/app/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Muse Archive">
+  <script src="/push.js?v=6" defer></script>
+</head>
+
+<body class="under-construction">
+
+  <!-- NAVIGATION -->
+
+  <header class="site-header">
+    <nav class="navbar">
+
+      <a href="index.html" class="logo">
+        <img src="images/muse-archive-logo.png" alt="Muse Archive" class="nav-logo">
+      </a>
+
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="sitemap.html">Site Map</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+
+      <div class="nav-account">
+        <button type="button" class="login-button">Log in</button>
+        <button type="button" class="signup-button">Create account</button>
+      </div>
+
+    </nav>
+  </header>
+
+  <section class="cm-construction">
+    <h2>Under construction</h2>
+    <p>Muse Sorter is being worked on and will open soon. Check back later!</p>
+  </section>
+
+  <main class="ms">
+    <img class="ms-logo" src="images/sorter/logo.png" alt="Muse Sorter" width="1080" height="201">
+
+    <section id="choose">
+      <p class="cm-error" id="cm-error" hidden></p>
+      <p class="ms-lead">Choose the songs you want to rank. Each round, pick your favorite of three until your list is done.</p>
+      <div class="ms-row mid" style="margin-bottom:22px"><a class="ms-pill" href="rankings.html?view=mine">My rankings</a><a class="ms-pill" href="rankings.html">Members' rankings</a></div>
+      <input id="find" type="search" placeholder="Search for a song or album" aria-label="Search for a song or album">
+      <div class="ms-row">
+        <button type="button" class="ms-pill" data-all="1">Select all</button><button type="button" class="ms-pill" data-all="0">Deselect all</button>
+        <button type="button" class="ms-pill" id="with-live" data-kind="live">Live versions</button><button type="button" class="ms-pill" id="with-remix" data-kind="remix">Remixes and edits</button>
+      </div>
+      <div id="lists"></div>
+      <div class="start">
+        <div><b id="chosen"></b><div class="ms-note" id="guess"></div></div>
+        <div class="ms-row" role="group" aria-label="How long a list"><button type="button" class="ms-pill" data-length="10">Top 10</button><button type="button" class="ms-pill" data-length="25">Top 25</button><button type="button" class="ms-pill" data-length="9999">Everything</button></div>
+        <div class="ms-row" style="flex:0 1 auto"><button type="button" class="ms-pill" id="resume" hidden>Resume my game</button><button type="button" class="ms-go" id="go">Start ranking</button></div>
+      </div>
+    </section>
+
+    <section id="rank" hidden>
+      <div class="status" style="margin-top:30px"><h2>Which do you prefer?</h2><span class="ms-note"><span id="round"></span> · <span id="remaining"></span></span></div>
+      <div class="bar"><i id="fill"></i></div>
+      <div id="choices"></div>
+      <div class="ms-row mid tools"><button type="button" class="ms-pill" id="undo">Undo last round</button><button type="button" class="ms-pill" id="back">Change songs</button><button type="button" class="ms-go" id="stop" hidden></button></div>
+      <div class="placed" id="placed" hidden><span class="ms-note">Your list so far</span><ol id="placed-list"></ol></div>
+    </section>
+
+    <section id="results" style="margin-top:34px" hidden></section>
+  </main>
+
+  <footer>
+    <div class="logo">
+      MUSE<span>ARCHIVE</span>
+    </div>
+
+    <p class="footer-credit">A fan-made project created by <a href="user.html?username=dominichoward">acidfever</a></p>
+
+    <p class="copyright">
+      © 2026 Muse Archive
+    </p>
+  </footer>
+
+  <script src="/community-common.js?v=2"></script>
+  <script src="/frames.js" defer></script>
+  <script type="module" src="/sorter-page.js?v=1"></script>
+</body>
+</html>

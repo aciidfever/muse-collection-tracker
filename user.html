@@ -7,6 +7,7 @@
 
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="setlist.css?v=1">
+  <link rel="stylesheet" href="sorter.css?v=1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -1264,6 +1265,11 @@
             <div class="ds-grid" id="setlists-body"></div>
           </section>
 
+          <section class="profile-content" id="rankings-section" hidden>
+            <h2 class="profile-section-title">Song Rankings</h2>
+            <div class="ds-grid" id="rankings-body"></div>
+          </section>
+
           <section class="profile-content" id="comments-section">
 
             <div id="comment-form-container"></div>
@@ -1375,6 +1381,23 @@
             document.getElementById("setlists-section").hidden = false;
           } catch (setlistsError) {
             if (!setlistsError.closed) console.error("Could not load setlists:", setlistsError);
+          }
+        })();
+
+        // SONG RANKINGS from Muse Sorter (works like the setlists above)
+
+        (async () => {
+          try {
+            const [{ call }, { rankingHTML }] = await Promise.all([import("/setlist-songs.js?v=3"), import("/sorter-songs.js?v=1")]);
+            const { rankings } = await call(`/api/rankings?username=${encodeURIComponent(profile.username)}`, window.Clerk);
+            if (!rankings.length) return;
+
+            document.getElementById("rankings-body").innerHTML = rankings.map(ranking => `
+              <article class="ds-item"><a href="rankings.html?id=${Number(ranking.id)}" aria-label="Open this ranking"><div class="rank-card">${rankingHTML(ranking.songs, { short: 5 })}</div></a></article>
+            `).join("");
+            document.getElementById("rankings-section").hidden = false;
+          } catch (rankingsError) {
+            if (!rankingsError.closed) console.error("Could not load rankings:", rankingsError);
           }
         })();
 

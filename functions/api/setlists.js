@@ -9,12 +9,12 @@
 //
 // The tables are made the first time this runs, so there is no SQL to run.
 import { isAdmin } from "../lib/admins.js";
-import { answer, cleanId, closed, ensureTables, fail, viewer } from "../lib/setlists.js";
+import { answer, cleanId, cleanText as text, fail, hasProfile, viewer } from "../lib/game-social.js";
+import { closed, ensureTables } from "../lib/setlists.js";
 import { current, problem } from "../../setlist-songs.js";
 
 const PAGE = 18;
 const MAX_PER_MEMBER = 30;
-const text = (value, max) => [...String(value ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim()].slice(0, max).join("");
 
 // names are only shown for members with a public profile, like in the comments
 const COLUMNS = `
@@ -85,7 +85,7 @@ export async function onRequestPost({ request, env }) {
     await ensureTables(env);
 
     const shared = body.shared === true ? 1 : 0;
-    if (shared && !await env.DB.prepare("SELECT user_id FROM user_profiles WHERE user_id = ?").bind(userId).first()) {
+    if (shared && !await hasProfile(env, userId)) {
       return fail("Please set up your Muse Archive profile before sharing.", 403);
     }
     const values = [text(body.name, 40) || "Muse", text(body.place, 60), body.mode, JSON.stringify(body.main), JSON.stringify(body.encore), shared];
