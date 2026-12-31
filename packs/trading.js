@@ -80,14 +80,18 @@ const PMTrade = (() => {
     document.body.style.overflow = "hidden";
     show(html);
   }
+  // sideways and square cards keep their shape
+  function shapeCards(root) {
+    root.querySelectorAll(".tp-card > img:first-child").forEach(img => {
+      const check = () => { if (img.naturalWidth > img.naturalHeight * 1.05) img.closest(".tp-card").classList.add("wide"); else if (Math.abs(img.naturalWidth - img.naturalHeight) <= img.naturalHeight * 0.05) img.closest(".tp-card").classList.add("sq"); };
+      if (img.complete) check(); else img.addEventListener("load", check);
+    });
+  }
   function show(html) {
     const el = body();
     el.innerHTML = html;
     modal.scrollTop = 0;
-    el.querySelectorAll(".tp-card img").forEach(img => {
-      const check = () => { if (img.naturalWidth > img.naturalHeight * 1.05) img.closest(".tp-card").classList.add("wide"); else if (Math.abs(img.naturalWidth - img.naturalHeight) <= img.naturalHeight * 0.05) img.closest(".tp-card").classList.add("sq"); };
-      if (img.complete) check(); else img.addEventListener("load", check);
-    });
+    shapeCards(el);
     return el;
   }
 
@@ -96,8 +100,9 @@ const PMTrade = (() => {
     const p = packById(packId);
     if (!p) return `<span class="tp-card"></span>`;
     const { rel, back } = split(key);
-    const multi = PM.versionsOf(p, rel).length > 1;
-    return `<span class="tp-card r-${PM.rarityOf(rel)}${opts.big ? " big" : ""}">
+    const frame = PM.frameIn(key);   // framed copies show their frame, the others show which back they have
+    const multi = !frame && PM.versionsOf(p, rel).length > 1;
+    return `<span class="tp-card r-${PM.rarityOf(rel)}${opts.big ? " big" : ""}${PM.frameCls(frame)}">
       <img alt="" src="${esc(PM.fileUrl(p, rel))}">
       ${opts.badge ? `<span class="tp-badge">${esc(opts.badge)}</span>` : ""}
       ${multi && back ? `<img class="tp-back" alt="" src="${esc(PM.fileUrl(p, back))}">` : ""}
@@ -109,7 +114,7 @@ const PMTrade = (() => {
   };
   const labelBlock = (packId, key) => {
     const p = packById(packId);
-    return `<div class="tp-label"><b>${esc(cardLabel(packId, key))}</b><small>${esc(p ? p.title : "")}</small></div>`;
+    return `<div class="tp-label"><b>${esc(cardLabel(packId, key))}</b><small>${esc(p ? p.title : "")}</small>${PM.frameIn(key) ? `<small class="tp-frame">${esc(PM.frameName(PM.frameIn(key)))}</small>` : ""}</div>`;
   };
   const msgBox = (text, kind) => `<div class="tm-msg ${kind || ""}">${esc(text)}</div>`;
   const fmtTime = s => {
@@ -318,6 +323,7 @@ const PMTrade = (() => {
       arrows[0].disabled = at === 0;
       arrows[1].disabled = at === albums.length - 1;
       grid.innerHTML = a.list.map(d => `<button type="button" class="tp-pick" data-pack="${esc(d.packId)}" data-key="${esc(d.key)}" aria-label="${esc(cardLabel(d.packId, d.key))}">${thumb(d.packId, d.key, d.count ? { badge: "x" + d.count } : {})}</button>`).join("");
+      shapeCards(grid);
       grid.classList.remove("tm-fade"); void grid.offsetWidth; grid.classList.add("tm-fade");
     };
     tabs.forEach(b => b.addEventListener("click", () => { at = +b.dataset.i; draw(); }));
@@ -569,6 +575,11 @@ const PMTrade = (() => {
     .tp-card.big { width: min(190px, 48vw); }
     .tp-card.big.wide { width: min(270px, 70vw); }
     .tp-card > img:first-child { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 6px; }
+    .tp-card.framed:not(.sq)::before { z-index: 1; content: ""; position: absolute; inset: 0; border-radius: 6px; pointer-events: none; }
+    .tp-card.f-candy:not(.sq)::before { background: url(/images/card-frames/candy.gif) center / 100% 100% no-repeat; }
+    .tp-card.f-candy.wide::before { background-image: url(/images/card-frames/candy-wide.gif); }
+    .tp-label .tp-frame { display: block; color: #f5c542; }
+    .tp-badge { z-index: 3; }
     .tp-card.r-rare { border-color: #4a90e2; }
     .tp-card.r-legendary { border-color: #f5c542; box-shadow: 0 0 14px rgba(245,197,66,.35); }
     .tp-card.r-sticker { border-color: transparent; }

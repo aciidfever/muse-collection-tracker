@@ -334,19 +334,17 @@ const PM = (() => {
   // can a copy of this version be given away? Normally you keep one; a framed card can go even if it's your only one
   const PM_canSpare = (back, n) => n > (isFrame(back) ? 0 : 1);
   const canSpare = (back, n) => n > (isFrame(back) ? 0 : 1);
-  // chance that a pulled rare/legendary card is framed. For now only the admin can pull them (testing); set FRAME_CHANCE_PUBLIC (0.05 = 5%) to open it up to everyone.
-  const FRAME_CHANCE_ADMIN = 0.15, FRAME_CHANCE_PUBLIC = 0.05, FRAME_CHANCE_BOOST = 0.15, FRAME_BOOST_ENDS = Date.UTC(2026, 11, 24, 4, 45, 0),  /* 15% for everyone until Dec 23, 10:45 PM CST, then back to 5% */ FRAME_ADMIN_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
+  // chance that a pulled rare/legendary card comes out with the Christmas frame (0.05 = 5%)
+  const FRAME_CHANCE = 0.05;
   // limited edition: can only be pulled until Dec 31, 2026 at 12:59 PM CST (that is 18:59 UTC). Cards already pulled stay forever.
   const FRAME_ENDS = Date.UTC(2026, 11, 31, 18, 59, 0);
-  const frameChance = () => Date.now() >= FRAME_ENDS ? 0 : (window.Clerk && window.Clerk.user && window.Clerk.user.id === FRAME_ADMIN_ID) ? FRAME_CHANCE_ADMIN : (Date.now() < FRAME_BOOST_ENDS ? FRAME_CHANCE_BOOST : FRAME_CHANCE_PUBLIC);
-  // Wow! Signal frame: only from its own pack. For now only the admin can pull it (testing); set WOW_CHANCE_PUBLIC (0.05 = 5%) to open it up to everyone.
-  const WOW_CHANCE_ADMIN = 0.15, WOW_CHANCE_PUBLIC = 0;
-  // which frame, if any, a freshly pulled rare/legendary card comes out with
+  const frameChance = () => Date.now() >= FRAME_ENDS ? 0 : FRAME_CHANCE;
+  // Wow! Signal frame: only from its own pack, 5%, no end date
+  const WOW_CHANCE = 0.05;
+  // which frame, if any, a freshly pulled rare/legendary card comes out with: one roll, and each frame has its own share of it
   const rollFrame = p => {
-    if (Math.random() < frameChance()) return "frame:candy";
-    const admin = window.Clerk && window.Clerk.user && window.Clerk.user.id === FRAME_ADMIN_ID;
-    if (FRAMES["frame:wow"].packs.includes(p.id) && Math.random() < (admin ? WOW_CHANCE_ADMIN : WOW_CHANCE_PUBLIC)) return "frame:wow";
-    return "";
+    const roll = Math.random(), christmas = frameChance(), wow = FRAMES["frame:wow"].packs.includes(p.id) ? WOW_CHANCE : 0;
+    return roll < christmas ? "frame:candy" : roll < christmas + wow ? "frame:wow" : "";
   };
   const hasFramed = (p, rel) => frameOwned(counts[p.id] || {}, rel);
   // the framed version only shows in the list once you have pulled it
@@ -658,10 +656,11 @@ const PM = (() => {
     ${sel}.framed.f-wow.r-legendary${wide}:not(.sq)${after} { background: ${wowPics(part, true)}; }`).join("");
   const frameCss = `
     ${wowOn(".coll", "::before")}
+    ${wowOn(".tp-card", "::before")}
     ${wowOn(".cv-card", " .cv-front::after")}
     ${wowOn(".mini", "::after")}
-    .coll.framed.f-wow:not(.sq) > img { position: absolute; left: 4.667%; top: 10.476%; width: 90.667% !important; height: 89.524% !important; object-fit: cover; object-position: 50% 0; border-radius: 0 0 6px 6px; }
-    .coll.framed.f-wow.wide:not(.sq) > img { inset: auto; left: 3.333%; top: 15.333%; width: 93.333% !important; height: 84.667% !important; }
+    .coll.framed.f-wow:not(.sq) > img, .tp-card.framed.f-wow:not(.sq) > img:first-child { position: absolute; left: 4.667%; top: 10.476%; width: 90.667% !important; height: 89.524% !important; object-fit: cover; object-position: 50% 0; border-radius: 0 0 6px 6px; }
+    .coll.framed.f-wow.wide:not(.sq) > img, .tp-card.framed.f-wow.wide:not(.sq) > img:first-child { inset: auto; left: 3.333%; top: 15.333%; width: 93.333% !important; height: 84.667% !important; }
     .cv-card.framed.f-wow:not(.sq) .cv-front, .mini.framed.f-wow:not(.sq) { background-size: 90.667% auto; background-position: 50% 112.2%; background-repeat: no-repeat; background-color: #14060a; }
     .cv-card.framed.f-wow.wide:not(.sq) .cv-front, .mini.framed.f-wow.wide:not(.sq) { background-size: 93.333% auto; background-position: 50% 230%; }
     /* the pack opening card; a sideways card is laid out on its side first */
