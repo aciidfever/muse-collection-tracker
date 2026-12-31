@@ -8,7 +8,8 @@ const PM = (() => {
   // to add a frame: add it here (id -> name, and the packs it belongs to), add its pictures to frameCss below, and add it to rollFrame
   const FRAMES = {
     "frame:candy": { name: "Christmas 2026", cls: "f-candy" },
-    "frame:wow": { name: "Wow! Signal", cls: "f-wow", packs: ["The Wow! Signal"] }   // embers on legendary cards, plain on rares
+    "frame:wow": { name: "Wow! Signal", cls: "f-wow", packs: ["The Wow! Signal"] },   // embers on legendary cards, plain on rares
+    "frame:showbiz": { name: "Showbiz", cls: "f-showbiz", packs: ["Showbiz"] }
   };
   const FRAME_IDS = Object.keys(FRAMES);
   const isFrame = back => String(back || "").startsWith("frame:");
@@ -343,10 +344,18 @@ const PM = (() => {
   // Wow! Signal frame: only from its own pack, no end date. 15% for everyone until Jan 1, 2027 at 3:20 AM CST (09:20 UTC), then 5%
   const WOW_BOOST_ENDS = Date.UTC(2027, 0, 1, 9, 20, 0);
   const wowChance = () => Date.now() < WOW_BOOST_ENDS ? 0.15 : 0.05;
+  // Showbiz frame: only from its own pack, no end date. 15% for everyone until Jan 1, 2027 at 5:20 PM CST (23:20 UTC), then 5%
+  const SHOWBIZ_BOOST_ENDS = Date.UTC(2027, 0, 1, 23, 20, 0);
+  const showbizChance = () => Date.now() < SHOWBIZ_BOOST_ENDS ? 0.15 : 0.05;
   // which frame, if any, a freshly pulled rare/legendary card comes out with: one roll, and each frame has its own share of it
   const rollFrame = p => {
-    const roll = Math.random(), christmas = frameChance(), wow = FRAMES["frame:wow"].packs.includes(p.id) ? chanceOr(wowChance()) : 0;
-    return roll < christmas ? "frame:candy" : roll < christmas + wow ? "frame:wow" : "";
+    let roll = Math.random();
+    const own = (id, chance) => FRAMES[id].packs.includes(p.id) ? chanceOr(chance) : 0;
+    for (const [id, chance] of [["frame:candy", frameChance()], ["frame:wow", own("frame:wow", wowChance())], ["frame:showbiz", own("frame:showbiz", showbizChance())]]) {
+      if (roll < chance) return id;
+      roll -= chance;
+    }
+    return "";
   };
   const hasFramed = (p, rel) => frameOwned(counts[p.id] || {}, rel);
   // the framed version only shows in the list once you have pulled it
@@ -650,29 +659,38 @@ const PM = (() => {
   }
 
   /* ---------- styles for the pieces above ---------- */
-  // The Wow! Signal frame: the photo is made smaller so it only fills the open space inside the frame.
-  // Two pictures are stacked on top of it: the frame, and under it the embers (legendary cards only).
-  const wowPics = (part, embers) => `url(/images/card-frames/wow${part}.webp) center / 100% 100% no-repeat${embers ? `, url(/images/card-frames/wow-embers${part}.webp) center / 100% 100% no-repeat` : ""}`;
-  const wowOn = (sel, after) => [["", ""], [".wide", "-wide"]].map(([wide, part]) => `
-    ${sel}.framed.f-wow${wide}:not(.sq)${after} { background: ${wowPics(part, false)}; }
-    ${sel}.framed.f-wow.r-legendary${wide}:not(.sq)${after} { background: ${wowPics(part, true)}; }`).join("");
-  const frameCss = `
-    ${wowOn(".coll", "::before")}
-    ${wowOn(".tp-card", "::before")}
-    ${wowOn(".cv-card", " .cv-front::after")}
-    ${wowOn(".mini", "::after")}
-    .coll.framed.f-wow:not(.sq) > img, .tp-card.framed.f-wow:not(.sq) > img:first-child { position: absolute; left: 4.667%; top: 10.476%; width: 90.667% !important; height: 89.524% !important; object-fit: cover; object-position: 50% 0; border-radius: 0 0 6px 6px; }
-    .coll.framed.f-wow.wide:not(.sq) > img, .tp-card.framed.f-wow.wide:not(.sq) > img:first-child { inset: auto; left: 3.333%; top: 15.333%; width: 93.333% !important; height: 84.667% !important; }
-    .cv-card.framed.f-wow:not(.sq) .cv-front, .mini.framed.f-wow:not(.sq) { background-size: 90.667% auto; background-position: 50% 112.2%; background-repeat: no-repeat; background-color: #14060a; }
-    .cv-card.framed.f-wow.wide:not(.sq) .cv-front, .mini.framed.f-wow.wide:not(.sq) { background-size: 93.333% auto; background-position: 50% 230%; }
+  // Frames where the photo is made smaller so it only fills the open space inside the frame.
+  // Pictures: images/card-frames/<file>.webp (upright), -wide.webp (sideways cards) and -sideways.webp (the same, turned on its side, for the pack opening page).
+  // up / wide: where the photo goes, in % of the card: left, top, width, height, then how far down the photo sits when it is a background picture.
+  // embers: a second, moving picture under the frame, on legendary cards only.
+  const FITTED = [
+    { cls: "f-wow", file: "wow", v: 2, embers: true, color: "#14060a", up: [4.667, 10.476, 90.667, 89.524, 112.2], wide: [3.333, 15.333, 93.333, 84.667, 230] },
+    { cls: "f-showbiz", file: "showbiz", v: 1, color: "#03101f", up: [4.333, 6.905, 91.333, 91.333, 79.7], wide: [3.095, 9.667, 93.81, 90.333, 156] }
+  ];
+  const fittedCss = f => {
+    const layer = name => `url(/images/card-frames/${name}.webp?v=${f.v}) center / 100% 100% no-repeat`;
+    const pics = (part, embers) => layer(f.file + part) + (embers ? ", " + layer(f.file + "-embers" + part) : "");
+    const on = (sel, after) => [["", ""], [".wide", "-wide"]].map(([wide, part]) => `
+      ${sel}.framed.${f.cls}${wide}:not(.sq)${after} { background: ${pics(part)}; }
+      ${f.embers ? `${sel}.framed.${f.cls}.r-legendary${wide}:not(.sq)${after} { background: ${pics(part, true)}; }` : ""}`).join("");
+    const box = ([l, t, w, h], force) => `left: ${l}%; top: ${t}%; width: ${w}%${force}; height: ${h}%${force};`;
+    const c = "." + f.cls;
+    return `
+    ${on(".coll", "::before")}${on(".tp-card", "::before")}${on(".cv-card", " .cv-front::after")}${on(".mini", "::after")}
+    .coll.framed${c}:not(.sq) > img, .tp-card.framed${c}:not(.sq) > img:first-child { position: absolute; ${box(f.up, " !important")} object-fit: cover; object-position: 50% 0; border-radius: 0 0 6px 6px; }
+    .coll.framed${c}.wide:not(.sq) > img, .tp-card.framed${c}.wide:not(.sq) > img:first-child { inset: auto; ${box(f.wide, " !important")} }
+    .cv-card.framed${c}:not(.sq) .cv-front, .mini.framed${c}:not(.sq) { background-size: ${f.up[2]}% auto; background-position: 50% ${f.up[4]}%; background-repeat: no-repeat; background-color: ${f.color}; }
+    .cv-card.framed${c}.wide:not(.sq) .cv-front, .mini.framed${c}.wide:not(.sq) { background-size: ${f.wide[2]}% auto; background-position: 50% ${f.wide[4]}%; }
     /* the pack opening card; a sideways card is laid out on its side first */
-    .card-wrap.framed.f-wow .face.front::after { background: ${wowPics("", false)}; }
-    .card-wrap.framed.f-wow.r-legendary .face.front::after { background: ${wowPics("", true)}; }
-    .card-wrap.framed.f-wow .face.front.sw::after { background: ${wowPics("-sideways", false)}; }
-    .card-wrap.framed.f-wow.r-legendary .face.front.sw::after { background: ${wowPics("-sideways", true)}; }
-    .card-wrap.framed.f-wow .face.front .art { flex: none; position: absolute; left: 4.667%; top: 10.476%; width: 90.667%; height: 89.524%; background-position: 50% 0; }
-    .card-wrap.framed.f-wow .face.front.sw .art { left: 3.333%; top: 15.333%; width: 93.333%; height: 84.667%; }
+    .card-wrap.framed${c} .face.front::after { background: ${pics("")}; }
+    .card-wrap.framed${c} .face.front.sw::after { background: ${pics("-sideways")}; }
+    ${f.embers ? `.card-wrap.framed${c}.r-legendary .face.front::after { background: ${pics("", true)}; }
+    .card-wrap.framed${c}.r-legendary .face.front.sw::after { background: ${pics("-sideways", true)}; }` : ""}
+    .card-wrap.framed${c} .face.front .art { flex: none; position: absolute; ${box(f.up, "")} background-position: 50% 0; }
+    .card-wrap.framed${c} .face.front.sw .art { ${box(f.wide, "")} }
   `;
+  };
+  const frameCss = FITTED.map(fittedCss).join("");
   const css = document.createElement("style");
   css.textContent = `
     .nav-account button { padding: 9px 16px; border: 1px solid #873b49; border-radius: 20px; background: transparent; color: #873b49; font-family: "DM Sans", sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
