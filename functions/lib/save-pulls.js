@@ -75,7 +75,7 @@ export async function savePulls(env, url, userId, pack, cards) {
     }
     for (const [card, amount] of entries) {
       if ((parseInt(amount, 10) || 0) < 1 || !card || card.length > 300) continue;
-      const type = card.endsWith("||frame:candy") ? "framed" : card.startsWith("Stickers/") ? "sticker" : null;
+      const type = card.includes("||frame:") ? "framed" : card.startsWith("Stickers/") ? "sticker" : null;
       if (type) events.push({ type, card });
     }
     if (events.length) {

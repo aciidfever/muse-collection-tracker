@@ -5,9 +5,19 @@ const PM = (() => {
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   // a framed copy of a rare/legendary card is its own extra version; its back picture is the pack's first back
-  const FRAME = "frame:candy";
-  const FRAME_NAME = "Christmas 2026";   // what players see for the framed version
-  const fileUrl = (p, rel) => { if (rel === FRAME) rel = (p.backs && p.backs[0]) || rel; if (p.webp) rel = rel.replace(/\.gif$/i, ".webp"); return "/packs/" + [p.id, ...rel.split("/")].map(encodeURIComponent).join("/"); };
+  // to add a frame: add it here (id -> name, and the packs it belongs to), add its pictures to frameCss below, and add it to rollFrame
+  const FRAMES = {
+    "frame:candy": { name: "Christmas 2026", cls: "f-candy" },
+    "frame:wow": { name: "Wow! Signal frame", cls: "f-wow", packs: ["The Wow! Signal"] }   // embers on legendary cards, plain on rares
+  };
+  const FRAME_IDS = Object.keys(FRAMES);
+  const isFrame = back => String(back || "").startsWith("frame:");
+  const frameIn = key => { const back = String(key || "").split("||")[1]; return isFrame(back) ? back : ""; };   // the frame a card key is for, or ""
+  const frameName = id => (FRAMES[id] || { name: "framed" }).name;   // what players see for the framed version
+  const frameCls = id => FRAMES[id] ? " framed " + FRAMES[id].cls : "";
+  // the frame shown for a card when someone owns it framed (the newest one if they have more than one)
+  const frameOwned = (mine, rel) => framable(rel) ? FRAME_IDS.filter(id => (mine[keyOf(rel, id)] || 0) > 0).pop() || "" : "";
+  const fileUrl = (p, rel) => { if (isFrame(rel)) rel = (p.backs && p.backs[0]) || rel; if (p.webp) rel = rel.replace(/\.gif$/i, ".webp"); return "/packs/" + [p.id, ...rel.split("/")].map(encodeURIComponent).join("/"); };
   const cardName = (rel, p) => (p && p.names && p.names[rel]) || rel.split("/").pop().replace(/\.[^.]+$/, "").replace(/ front$/i, "");
   const rarityOf = rel => { const r = rel.split("/")[0].toLowerCase(); return r === "stickers" ? "sticker" : r; };
   const allCards = p => ["common", "rare", "legendary", "sticker", "lyrics"].flatMap(r => (p.cards[r] || []));
@@ -319,21 +329,32 @@ const PM = (() => {
   const baseVersionsOf = (p, rel) => (rarityOf(rel) === "sticker" || rarityOf(rel) === "lyrics") ? [(p.stickerBacks && p.stickerBacks[rel]) || null] : versions(p);
   const framable = rel => rarityOf(rel) === "rare" || rarityOf(rel) === "legendary";
   let startFramed = null;   // the next card opened should start on its framed version (tapped from someone's binder)
-  const preferFramed = (p, rel) => { startFramed = p.id + "|" + rel; };
+  const preferFramed = (p, rel, frame) => { startFramed = { card: p.id + "|" + rel, frame }; };
   const forcedFrame = new Set();   // framed versions we were asked to show (opened from someone else's list)
   // can a copy of this version be given away? Normally you keep one; a framed card can go even if it's your only one
-  const PM_canSpare = (back, n) => n > (back === FRAME ? 0 : 1);
-  const canSpare = (back, n) => n > (back === FRAME ? 0 : 1);
+  const PM_canSpare = (back, n) => n > (isFrame(back) ? 0 : 1);
+  const canSpare = (back, n) => n > (isFrame(back) ? 0 : 1);
   // chance that a pulled rare/legendary card is framed. For now only the admin can pull them (testing); set FRAME_CHANCE_PUBLIC (0.05 = 5%) to open it up to everyone.
   const FRAME_CHANCE_ADMIN = 0.15, FRAME_CHANCE_PUBLIC = 0.05, FRAME_CHANCE_BOOST = 0.15, FRAME_BOOST_ENDS = Date.UTC(2026, 11, 24, 4, 45, 0),  /* 15% for everyone until Dec 23, 10:45 PM CST, then back to 5% */ FRAME_ADMIN_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
   // limited edition: can only be pulled until Dec 31, 2026 at 12:59 PM CST (that is 18:59 UTC). Cards already pulled stay forever.
   const FRAME_ENDS = Date.UTC(2026, 11, 31, 18, 59, 0);
   const frameChance = () => Date.now() >= FRAME_ENDS ? 0 : (window.Clerk && window.Clerk.user && window.Clerk.user.id === FRAME_ADMIN_ID) ? FRAME_CHANCE_ADMIN : (Date.now() < FRAME_BOOST_ENDS ? FRAME_CHANCE_BOOST : FRAME_CHANCE_PUBLIC);
-  const hasFramed = (p, rel) => framable(rel) && (((counts[p.id] || {})[keyOf(rel, FRAME)] || 0) > 0);
+  // Wow! Signal frame: only from its own pack. For now only the admin can pull it (testing); set WOW_CHANCE_PUBLIC (0.05 = 5%) to open it up to everyone.
+  const WOW_CHANCE_ADMIN = 0.15, WOW_CHANCE_PUBLIC = 0;
+  // which frame, if any, a freshly pulled rare/legendary card comes out with
+  const rollFrame = p => {
+    if (Math.random() < frameChance()) return "frame:candy";
+    const admin = window.Clerk && window.Clerk.user && window.Clerk.user.id === FRAME_ADMIN_ID;
+    if (FRAMES["frame:wow"].packs.includes(p.id) && Math.random() < (admin ? WOW_CHANCE_ADMIN : WOW_CHANCE_PUBLIC)) return "frame:wow";
+    return "";
+  };
+  const hasFramed = (p, rel) => frameOwned(counts[p.id] || {}, rel);
   // the framed version only shows in the list once you have pulled it
   const versionsOf = (p, rel) => {
     const base = baseVersionsOf(p, rel);
-    return framable(rel) && (hasFramed(p, rel) || forcedFrame.has(p.id + "|" + rel)) ? [...base, FRAME] : base;
+    if (!framable(rel)) return base;
+    const mine = counts[p.id] || {};
+    return [...base, ...FRAME_IDS.filter(id => (mine[keyOf(rel, id)] || 0) > 0 || forcedFrame.has(p.id + "|" + rel + "|" + id))];
   };
   function versionCount(p, rel, i) {
     const mine = counts[p.id] || {};
@@ -360,7 +381,7 @@ const PM = (() => {
   function renderGrid(el, p) {
     el.innerHTML = allCards(p).map(rel => {
       const n = countOf(p, rel);
-      return `<button type="button" class="coll r-${richRarity(rel)}${n ? "" : " missing"}${hasFramed(p, rel) ? " framed" : ""}" data-pack="${esc(p.id)}" data-rel="${esc(rel)}" aria-label="${esc(cardName(rel, p))}">
+      return `<button type="button" class="coll r-${richRarity(rel)}${n ? "" : " missing"}${frameCls(hasFramed(p, rel))}" data-pack="${esc(p.id)}" data-rel="${esc(rel)}" aria-label="${esc(cardName(rel, p))}">
         <img loading="lazy" alt="" src="${esc(fileUrl(p, rel))}">
         ${n > 1 ? `<span class="coll-badge">x${n}</span>` : ""}
       </button>`;
@@ -448,8 +469,9 @@ const PM = (() => {
     const total = versionsOf(p, rel).length;
     const okCount = allowedVersions().length;
     viewer.querySelector("#cvNav").style.visibility = okCount > 1 && !vtrader ? "visible" : "hidden";
-    viewer.querySelector("#cvVer").textContent = back === FRAME ? FRAME_NAME : total > 1 ? `Version ${vi + 1} of ${total}` : "";
-    card.classList.toggle("framed", back === FRAME && !card.classList.contains("sq"));
+    viewer.querySelector("#cvVer").textContent = isFrame(back) ? frameName(back) : total > 1 ? `Version ${vi + 1} of ${total}` : "";
+    card.classList.remove("framed", ...FRAME_IDS.map(id => FRAMES[id].cls));
+    if (FRAMES[back] && !card.classList.contains("sq")) card.classList.add("framed", FRAMES[back].cls);
     const n = versionCount(p, rel, vi);
     viewer.querySelector(".cv-you").textContent = n ? (n > 1 ? `You own ${n} of this version` : "You own this version") : "You don't own this version yet";
     const actions = viewer.querySelector(".cv-actions");
@@ -600,11 +622,12 @@ const PM = (() => {
     });
     vp = p; vrel = rel; vi = 0;
     forcedFrame.clear();
-    if (startFramed === p.id + "|" + rel) { forcedFrame.add(startFramed); }
+    const started = startFramed && startFramed.card === p.id + "|" + rel ? startFramed.frame : "";
+    if (started) forcedFrame.add(p.id + "|" + rel + "|" + started);
     // if you own the framed version, it is the one shown first
-    if ((hasFramed(p, rel) || startFramed === p.id + "|" + rel) && !vtrader && !vwanter) vi = versionsOf(p, rel).length - 1;
+    if ((hasFramed(p, rel) || started) && !vtrader && !vwanter) vi = versionsOf(p, rel).indexOf(started || hasFramed(p, rel));
     startFramed = null;
-    if (vtrader && vtrader.key.endsWith("||" + FRAME)) forcedFrame.add(p.id + "|" + rel);
+    if (vtrader && frameIn(vtrader.key)) forcedFrame.add(p.id + "|" + rel + "|" + frameIn(vtrader.key));
     if (vtrader && vtrader.key.includes("||")) { const at = versionsOf(p, rel).indexOf(vtrader.key.split("||")[1]); if (at >= 0) vi = at; }
     if (vwanter && vwanter.m && vwanter.m.length) vi = allowedVersions()[0];
     card.className = "cv-card r-" + rarityOf(rel) + (wide ? " wide" : "") + (sq ? " sq" : "");
@@ -627,6 +650,28 @@ const PM = (() => {
   }
 
   /* ---------- styles for the pieces above ---------- */
+  // The Wow! Signal frame: the photo is made smaller so it only fills the open space inside the frame.
+  // Two pictures are stacked on top of it: the frame, and under it the embers (legendary cards only).
+  const wowPics = (part, embers) => `url(/images/card-frames/wow${part}.webp) center / 100% 100% no-repeat${embers ? `, url(/images/card-frames/wow-embers${part}.webp) center / 100% 100% no-repeat` : ""}`;
+  const wowOn = (sel, after) => [["", ""], [".wide", "-wide"]].map(([wide, part]) => `
+    ${sel}.framed.f-wow${wide}:not(.sq)${after} { background: ${wowPics(part, false)}; }
+    ${sel}.framed.f-wow.r-legendary${wide}:not(.sq)${after} { background: ${wowPics(part, true)}; }`).join("");
+  const frameCss = `
+    ${wowOn(".coll", "::before")}
+    ${wowOn(".cv-card", " .cv-front::after")}
+    ${wowOn(".mini", "::after")}
+    .coll.framed.f-wow:not(.sq) > img { position: absolute; left: 4.667%; top: 10.476%; width: 90.667% !important; height: 89.524% !important; object-fit: cover; object-position: 50% 0; border-radius: 0 0 6px 6px; }
+    .coll.framed.f-wow.wide:not(.sq) > img { inset: auto; left: 3.333%; top: 15.333%; width: 93.333% !important; height: 84.667% !important; }
+    .cv-card.framed.f-wow:not(.sq) .cv-front, .mini.framed.f-wow:not(.sq) { background-size: 90.667% auto; background-position: 50% 112.2%; background-repeat: no-repeat; background-color: #14060a; }
+    .cv-card.framed.f-wow.wide:not(.sq) .cv-front, .mini.framed.f-wow.wide:not(.sq) { background-size: 93.333% auto; background-position: 50% 230%; }
+    /* the pack opening card; a sideways card is laid out on its side first */
+    .card-wrap.framed.f-wow .face.front::after { background: ${wowPics("", false)}; }
+    .card-wrap.framed.f-wow.r-legendary .face.front::after { background: ${wowPics("", true)}; }
+    .card-wrap.framed.f-wow .face.front.sw::after { background: ${wowPics("-sideways", false)}; }
+    .card-wrap.framed.f-wow.r-legendary .face.front.sw::after { background: ${wowPics("-sideways", true)}; }
+    .card-wrap.framed.f-wow .face.front .art { flex: none; position: absolute; left: 4.667%; top: 10.476%; width: 90.667%; height: 89.524%; background-position: 50% 0; }
+    .card-wrap.framed.f-wow .face.front.sw .art { left: 3.333%; top: 15.333%; width: 93.333%; height: 84.667%; }
+  `;
   const css = document.createElement("style");
   css.textContent = `
     .nav-account button { padding: 9px 16px; border: 1px solid #873b49; border-radius: 20px; background: transparent; color: #873b49; font-family: "DM Sans", sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
@@ -740,7 +785,7 @@ const PM = (() => {
     .cv-owner:hover { color: #f5c542; }
     .cv-owner span, .cv-none { color: var(--text-secondary); font-weight: 500; }
     @media (max-width: 600px) { .cv-info { text-align: center; } .cv-owners { align-items: center; } }
-  `;
+  ` + frameCss;
   document.head.appendChild(css);
 
   ready();
@@ -788,7 +833,7 @@ const PM = (() => {
 
   const versionOwned = (p, rel, back) => { const i = versionsOf(p, rel).indexOf(back || null); return i >= 0 && versionCount(p, rel, i) > 0; };
 
-  return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, baseVersionsOf, hasFramed, FRAME, FRAME_NAME, preferFramed, frameChance, canSpare, versionCount, versionOwned, wishedRels, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard, hasExtra, addOpened, openedCount, paintHearts, isWished, toggleWish, loadWish, scrollTabTo, updateTabDot, navFrom };
+  return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, baseVersionsOf, hasFramed, FRAME_IDS, isFrame, frameIn, frameName, frameCls, frameOwned, rollFrame, preferFramed, canSpare, versionCount, versionOwned, wishedRels, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard, hasExtra, addOpened, openedCount, paintHearts, isWished, toggleWish, loadWish, scrollTabTo, updateTabDot, navFrom };
 })();
 
 /* shows member avatar frames */

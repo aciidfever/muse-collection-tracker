@@ -26,7 +26,6 @@ function shuffle(a) {
   return a;
 }
 const keyOf = (rel, back) => back ? rel + "||" + back : rel;
-const FRAME = "frame:candy";
 
 async function ensureTable(env) {
   await env.DB.prepare(`
@@ -58,7 +57,7 @@ function unownedPool(packs, counts, rarity) {
       const backs = rarity === "sticker"
         ? [(p.stickerBacks && p.stickerBacks[rel]) || null]
         : (p.backs && p.backs.length ? p.backs : [null]);
-      const owned = [...backs, FRAME].some(b => (mine[keyOf(rel, b)] || 0) > 0) || (mine[rel] || 0) > 0;
+      const owned = backs.some(b => (mine[keyOf(rel, b)] || 0) > 0) || Object.keys(mine).some(k => mine[k] > 0 && k.startsWith(rel + "||frame:")) || (mine[rel] || 0) > 0;
       if (owned) continue;
       out.push({ pack: p.id, rel, back: pick(backs), rarity });
     }

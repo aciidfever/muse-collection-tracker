@@ -391,7 +391,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=60"></script>
+<script src="/packs/packs-common.js?v=61"></script>
 <script>
 /* =====================================================
    SETTINGS
@@ -475,8 +475,7 @@ function pickCard(p, forceRarity, skip, fixedRel) {
   const back = backRel ? fileUrl(p, backRel) : null;
   const c = { backRel, rel, name: (p.names && p.names[rel]) || cardName(rel), image: fileUrl(p, rel), rarity, back };
   // a rare/legendary card has a small chance to come out framed (decided once we know it is a normal upright card)
-  if ((rarity === "rare" || rarity === "legendary") && PM.frameChance && Math.random() < PM.frameChance()) {
-    c.frameRoll = true;
+  if ((rarity === "rare" || rarity === "legendary") && (c.frameRoll = PM.rollFrame(p))) {
     c.frameBack = p.backs && p.backs[0] ? fileUrl(p, p.backs[0]) : null;
   }
   return c;
@@ -543,7 +542,7 @@ function cardHTML(card, sideways) {
   return `
     <div class="card-holder"><div class="new-tag" id="newTag">NEW</div>
     <div class="card-rot${card.sq ? " sq" : ""}" id="rot" data-sideways="${sideways ? 1 : 0}">
-      <div class="card-wrap enter r-${esc(card.rarity)}${card.framed ? " framed" : ""}" id="card" role="button" tabindex="0" aria-label="Card, tap to flip">
+      <div class="card-wrap enter r-${esc(card.rarity)}${card.framed ? PM.frameCls(card.frameRoll) : ""}" id="card" role="button" tabindex="0" aria-label="Card, tap to flip">
         <div class="card-inner">
           ${back}
           <div class="face front${sideways ? " sw" : ""}">${sideways ? `<div class="rotbox">${inner}</div>` : inner}
@@ -584,8 +583,8 @@ function showCard() {
     card.wide = wide; card.sq = sq;
     if (card.frameRoll && !sq && !card.framed) {
       // this pull is the framed version of the card: its own extra version
-      card.framed = true; card.backRel = PM.FRAME; card.back = card.frameBack;
-      card.isNew = !PM.versionOwned(current, card.rel, PM.FRAME);
+      card.framed = true; card.backRel = card.frameRoll; card.back = card.frameBack;
+      card.isNew = !PM.versionOwned(current, card.rel, card.frameRoll);
     }
     slot.innerHTML = cardHTML(card, wide);
     busy = false;
@@ -651,7 +650,7 @@ async function showSummary() {
   for (const c of pack) if (c.wide === undefined) c.wide = await isWide(c.image);
   for (const c of pack) if (c.sq === undefined) c.sq = await isSquare(c.image);
   $("summaryGrid").innerHTML = pack.map(c =>
-    `<div class="mini-wrap"><div class="new-tag${c.isNew ? " show" : ""}">NEW</div><div class="mini${c.wide ? " wide" : ""}${c.sq ? " sq" : ""}${c.framed ? " framed" : ""} r-${esc(c.rarity)}" style="background-image:url('${esc(c.image)}')"></div></div>`
+    `<div class="mini-wrap"><div class="new-tag${c.isNew ? " show" : ""}">NEW</div><div class="mini${c.wide ? " wide" : ""}${c.sq ? " sq" : ""}${c.framed ? PM.frameCls(c.frameRoll) : ""} r-${esc(c.rarity)}" style="background-image:url('${esc(c.image)}')"></div></div>`
   ).join("");
 }
 

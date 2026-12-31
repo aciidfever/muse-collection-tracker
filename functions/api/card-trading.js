@@ -89,7 +89,7 @@ const rarityOf = cardId => {
 };
 const keyOf = (rel, back) => back ? rel + "||" + back : rel;
 // a framed copy is its own extra version. It never counts as a spare for trade-ins, and even a single copy can be traded.
-const isFramed = cardId => String(cardId).endsWith("||frame:candy");
+const isFramed = cardId => String(cardId).includes("||frame:");
 const keepOf = cardId => isFramed(cardId) ? 0 : 1;
 // every owned "version" of a card: one per pack back (stickers have only their own back)
 function versionsOf(pack, rel) {

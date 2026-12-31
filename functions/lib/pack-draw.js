@@ -39,7 +39,7 @@ export function versionOwned(p, rel, back, counts) {
   // cards collected before backs were tracked count as the first back
   return back !== FRAME && versionsOf(p, rel)[0] === back && mine[rel] > 0;
 }
-export const ownsCard = (p, rel, counts) => [...versionsOf(p, rel), FRAME].some(b => versionOwned(p, rel, b, counts));
+export const ownsCard = (p, rel, counts) => versionsOf(p, rel).some(b => versionOwned(p, rel, b, counts)) || Object.keys(counts[p.id] || {}).some(k => counts[p.id][k] > 0 && k.startsWith(rel + "||frame:"));
 
 const pick = list => list[Math.floor(Math.random() * list.length)];
 function shuffle(a) {

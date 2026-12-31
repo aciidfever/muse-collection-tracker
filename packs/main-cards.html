@@ -60,8 +60,8 @@
 </div>
 <button type="button" id="mCancel" hidden></button>
 
-<script src="/packs/packs-common.js?v=60"></script>
-<script src="/packs/community-common.js?v=13"></script>
+<script src="/packs/packs-common.js?v=61"></script>
+<script src="/packs/community-common.js?v=14"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = CM.esc;
@@ -107,7 +107,7 @@ function drawPick() {
   const { kind, items, sel } = pick, pid = $("mPack").value;
   $("mGrid").innerHTML = items.filter(i => i.pack === pid).map(i => {
     const p = CM.packById(i.pack);
-    return `<button type="button" class="coll r-${esc(PM.rarityOf(i.rel))}${i.back === PM.FRAME ? " framed" : ""}${sel.has(selKey(kind, i)) ? " picked" : ""}" data-k="${esc(selKey(kind, i))}" title="${esc(PM.cardName(i.rel, p))}${i.back === PM.FRAME ? " (" + PM.FRAME_NAME + ")" : i.ver ? " (version " + i.ver + ")" : ""}"><img alt="" src="${esc(PM.fileUrl(p, i.rel))}">${i.back ? `<span class="coll-back"><img alt="" src="${esc(PM.fileUrl(p, i.back))}"></span>` : ""}</button>`;
+    return `<button type="button" class="coll r-${esc(PM.rarityOf(i.rel))}${PM.frameCls(i.back)}${sel.has(selKey(kind, i)) ? " picked" : ""}" data-k="${esc(selKey(kind, i))}" title="${esc(PM.cardName(i.rel, p))}${PM.isFrame(i.back) ? " (" + PM.frameName(i.back) + ")" : i.ver ? " (version " + i.ver + ")" : ""}"><img alt="" src="${esc(PM.fileUrl(p, i.rel))}">${i.back ? `<span class="coll-back"><img alt="" src="${esc(PM.fileUrl(p, i.back))}"></span>` : ""}</button>`;
   }).join("");
   $("mGrid").querySelectorAll(".coll").forEach(btn => {
     const img = btn.querySelector("img");

@@ -85,8 +85,8 @@
   </div>
 </main>
 
-<script src="/packs/packs-common.js?v=60"></script>
-<script src="/packs/community-common.js?v=13"></script>
+<script src="/packs/packs-common.js?v=61"></script>
+<script src="/packs/community-common.js?v=14"></script>
 <script src="/packs/trading.js?v=17"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -135,7 +135,7 @@ async function loadFeed() {
       let text;
       if (it.type === "master") text = `${who} completed the <span class="cm-tag-leg">master set</span> of <b>${pk}</b>`;
       else if (it.type === "set") text = `${who} completed the <span class="cm-tag-leg">set</span> of <b>${pk}</b>`;
-      else if (it.type === "framed") text = `${who} pulled a <span class="cm-tag-leg">${esc(PM.FRAME_NAME)}</span> card: ${card} <small>${pk}</small>`;
+      else if (it.type === "framed") text = `${who} pulled a <span class="cm-tag-leg">${esc(PM.frameName(PM.frameIn(it.card)))}</span> card: ${card} <small>${pk}</small>`;
       else if (it.type === "legendary") text = `${who} pulled a <span class="cm-tag-leg">Legendary</span>: ${card} <small>${pk}</small>`;
       else if (it.type === "sticker") text = `${who} pulled a <span class="cm-tag-stk">sticker</span>: ${card} <small>${pk}</small>`;
       else {
