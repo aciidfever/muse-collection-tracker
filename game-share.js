@@ -2,6 +2,9 @@
 // Websites can't post straight into Instagram, so there the picture goes through the phone's own share menu (or is saved) and the link is copied.
 import { esc } from "/setlist-songs.js?v=3";
 
+// false hides every "Share to other apps" button (both games). Set it to true to bring them back
+export const SHARE_OUT = false;
+
 const WIDTH = 1080, HEIGHT = 1350;
 const ICONS = {
   x: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.5z"/></svg>`,

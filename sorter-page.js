@@ -2,8 +2,8 @@ import { RELEASES, SONGS as songs, art, esc, rankingHTML } from "/sorter-songs.j
 import { Sorter, shuffle } from "/sorter-engine.js?v=1";
 import { playerFor, youtubeFor } from "/sorter-previews.js?v=1";
 import { call } from "/setlist-songs.js?v=3";
-import { openShare } from "/game-share.js?v=1";
-import { rankingShare } from "/sorter-share.js?v=1";
+import { openShare, SHARE_OUT } from "/game-share.js?v=2";
+import { rankingShare } from "/sorter-share.js?v=2";
 
 const $ = id => document.getElementById(id);
 const SAVE = "museSorter";
@@ -174,7 +174,7 @@ function drawResults() {
     <div class="winner">
       ${gif ? `<img class="show" src="/images/sorter/gifs/${gif}.webp" alt="">` : first.release.cover ? `<img class="show" src="/images/sorter/covers/${first.release.cover}.webp" alt="">` : art(first.release)}
       <div><p>Your favorite Muse song is</p><h1>${esc(first.title)}</h1><p>${esc(first.release.name)}</p>
-        <div class="ms-row"><button type="button" class="ms-go" id="share-members">Share with members</button><button type="button" class="ms-go" id="share-out">Share to other apps</button></div>
+        <div class="ms-row"><button type="button" class="ms-go" id="share-members">Share with members</button>${SHARE_OUT ? `<button type="button" class="ms-go" id="share-out">Share to other apps</button>` : ""}</div>
         <div class="ms-row small"><button type="button" class="ms-pill" id="keep">Save just for me</button>${next ? `<button type="button" class="ms-pill" id="more">${next === EVERYTHING ? "Keep going and rank them all" : `Keep going to a top ${next}`}</button>` : ""}<button type="button" class="ms-pill" id="redo">Undo last round</button><button type="button" class="ms-pill" id="again">Start over</button></div>
         <div class="ms-note" id="save-note" role="status"></div></div>
     </div>
@@ -183,7 +183,7 @@ function drawResults() {
   $("redo").addEventListener("click", undo);
   $("share-members").addEventListener("click", () => keepRanking(true));
   $("keep").addEventListener("click", () => keepRanking(false));
-  $("share-out").addEventListener("click", () => openShare(rankingShare(game.ranked)));
+  $("share-out")?.addEventListener("click", () => openShare(rankingShare(game.ranked)));
   if (next) $("more").addEventListener("click", () => { game = new Sorter(game.order, next, game.log); game.done ? finish() : show("rank"); scrollTo(0, 0); });
 }
 

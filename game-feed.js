@@ -1,7 +1,7 @@
 // The pages where members see each other's setlists (setlists.html) and song rankings (rankings.html):
 // the list, one on its own with reactions and comments, and the tab with your own. Each page passes what is different about its game.
 import { esc, call } from "/setlist-songs.js?v=3";
-import { openShare } from "/game-share.js?v=1";
+import { openShare, SHARE_OUT } from "/game-share.js?v=2";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -66,7 +66,7 @@ async function showOne() {
         ${right}
         ${item.shared ? `<div class="reactions" id="reactions"></div>` : `<p class="ds-note" style="margin-top:20px">Only you can see this one.</p>`}
         <div class="ds-row owner-tools">
-          ${item.mine ? `<button type="button" class="ds-go" id="share-out">Share to other apps</button>` : ""}
+          ${item.mine && SHARE_OUT ? `<button type="button" class="ds-go" id="share-out">Share to other apps</button>` : ""}
           ${item.mine ? game.change(item) : ""}
           ${item.can_delete ? `<button type="button" class="ds-pill" id="delete">Delete</button>` : ""}
         </div>
