@@ -335,15 +335,16 @@ const PM = (() => {
   const PM_canSpare = (back, n) => n > (isFrame(back) ? 0 : 1);
   const canSpare = (back, n) => n > (isFrame(back) ? 0 : 1);
   // chance that a pulled rare/legendary card comes out with the Christmas frame (0.05 = 5%)
-  const FRAME_CHANCE = 0.05;
+  const FRAME_CHANCE = 0.05, OWNER_CHANCE = 0.15, OWNER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";   // the site owner gets 15% for every frame
+  const chanceOr = chance => window.Clerk && window.Clerk.user && window.Clerk.user.id === OWNER_ID ? OWNER_CHANCE : chance;
   // limited edition: can only be pulled until Dec 31, 2026 at 12:59 PM CST (that is 18:59 UTC). Cards already pulled stay forever.
   const FRAME_ENDS = Date.UTC(2026, 11, 31, 18, 59, 0);
-  const frameChance = () => Date.now() >= FRAME_ENDS ? 0 : FRAME_CHANCE;
+  const frameChance = () => Date.now() >= FRAME_ENDS ? 0 : chanceOr(FRAME_CHANCE);
   // Wow! Signal frame: only from its own pack, 5%, no end date
   const WOW_CHANCE = 0.05;
   // which frame, if any, a freshly pulled rare/legendary card comes out with: one roll, and each frame has its own share of it
   const rollFrame = p => {
-    const roll = Math.random(), christmas = frameChance(), wow = FRAMES["frame:wow"].packs.includes(p.id) ? WOW_CHANCE : 0;
+    const roll = Math.random(), christmas = frameChance(), wow = FRAMES["frame:wow"].packs.includes(p.id) ? chanceOr(WOW_CHANCE) : 0;
     return roll < christmas ? "frame:candy" : roll < christmas + wow ? "frame:wow" : "";
   };
   const hasFramed = (p, rel) => frameOwned(counts[p.id] || {}, rel);
