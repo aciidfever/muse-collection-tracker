@@ -3,7 +3,7 @@ import { getUserId } from "./clerk.js";
 import { isOwner } from "./admins.js";
 
 // true: only the site owner can use the game (not the other admins). Set it to false to open it to everyone.
-export const OWNER_ONLY = true;
+export const OWNER_ONLY = false;
 
 export const fail = (message, status = 400) => Response.json({ error: message }, { status });
 export const answer = (data, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
