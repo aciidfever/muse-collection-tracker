@@ -1,5 +1,5 @@
 // what Muse Sorter shares to other apps
-import { SONGS } from "/sorter-songs.js?v=4";
+import { SONGS } from "/sorter-songs.js?v=5";
 import { rankingPicture } from "/game-share.js?v=2";
 
 export const rankingShare = ids => ({

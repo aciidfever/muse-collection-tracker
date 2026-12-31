@@ -1388,7 +1388,7 @@
 
         (async () => {
           try {
-            const [{ call }, { rankingHTML }] = await Promise.all([import("/setlist-songs.js?v=3"), import("/sorter-songs.js?v=4")]);
+            const [{ call }, { rankingHTML }] = await Promise.all([import("/setlist-songs.js?v=3"), import("/sorter-songs.js?v=5")]);
             const { rankings } = await call(`/api/rankings?username=${encodeURIComponent(profile.username)}`, window.Clerk);
             if (!rankings.length) return;
 

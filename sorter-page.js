@@ -1,9 +1,9 @@
-import { RELEASES, SONGS as songs, currentId, art, esc, rankingHTML } from "/sorter-songs.js?v=4";
+import { RELEASES, SONGS as songs, currentId, art, esc, rankingHTML } from "/sorter-songs.js?v=5";
 import { Sorter, shuffle } from "/sorter-engine.js?v=1";
 import { appleMusicFor, clipFor, hasPreview, loadPreviews, videoFor } from "/sorter-previews.js?v=4";
 import { call } from "/setlist-songs.js?v=3";
 import { openShare, SHARE_OUT } from "/game-share.js?v=2";
-import { rankingShare } from "/sorter-share.js?v=5";
+import { rankingShare } from "/sorter-share.js?v=6";
 
 const $ = id => document.getElementById(id);
 const SAVE = "museSorter";
