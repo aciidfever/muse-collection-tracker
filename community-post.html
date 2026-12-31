@@ -40,7 +40,7 @@
   <script src="/push.js?v=6" defer></script>
 </head>
 
-<body class="under-construction">
+<body>
 
   <!-- NAVIGATION -->
 
@@ -96,7 +96,7 @@
 
   <script src="/community-common.js?v=2"></script>
   <script>
-    const COMMUNITY_CONSTRUCTION_MODE = true;
+    const COMMUNITY_CONSTRUCTION_MODE = false;
     Community.constructionGate(COMMUNITY_CONSTRUCTION_MODE);
 
     const $ = id => document.getElementById(id);
@@ -106,7 +106,7 @@
     let backAddress = "community.html";
     try {
       const saved = sessionStorage.getItem("communityBack") || "";
-      if (/^\/?community\.html(\?[^#\s]*)?$/.test(saved)) backAddress = saved;
+      if (/^\/?community(\.html)?(\?[^#\s]*)?$/.test(saved)) backAddress = saved;
     } catch (error) {}
     $("cm-back").href = backAddress;
 
