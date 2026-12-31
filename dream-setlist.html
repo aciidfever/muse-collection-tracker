@@ -125,7 +125,7 @@
     <div class="ds-top">
       <div>
         <h1>Dream Setlist</h1>
-        <p class="ds-lead">You're running the show tonight. Pick up to 20 songs for the main set and 3 for the encore.</p>
+        <p class="ds-lead">This is your chance! If you got to pick the show's setlist, what would they play?</p>
       </div>
       <div class="ds-row"><a class="ds-pill" href="setlists.html?view=mine">My setlists</a><a class="ds-pill" href="setlists.html">Members' setlists</a></div>
     </div>
@@ -177,7 +177,7 @@
 
   <script src="/community-common.js?v=2"></script>
   <script type="module">
-    import { ALBUMS, SONGS, MODES, problem, verdict, breakdownHTML, esc, call } from "/setlist-songs.js?v=1";
+    import { current, ALBUMS, SONGS, MODES, problem, verdict, breakdownHTML, esc, call } from "/setlist-songs.js?v=2";
 
     const $ = id => document.getElementById(id);
     const LISTS = ["main", "encore"];
@@ -199,7 +199,7 @@
       try {
         const saved = JSON.parse(localStorage.getItem(DRAFT) || "null");
         if (!saved || !Object.hasOwn(MODES, saved.mode)) return;
-        const known = songs => (Array.isArray(songs) ? songs : []).filter(song => SONGS.has(song));
+        const known = songs => (Array.isArray(songs) ? songs : []).map(current).filter(song => SONGS.has(song));
         list = { mode: saved.mode, main: known(saved.main), encore: known(saved.encore), name: String(saved.name ?? "Muse"), place: String(saved.place ?? "") };
       } catch (error) {}
     }
@@ -235,7 +235,7 @@
       const search = $("q").value.trim().toLowerCase().replace(/’/g, "'");
 
       $("modes").innerHTML = Object.entries(MODES).map(([id, mode]) => `<button type="button" class="ds-pill" data-mode="${id}" aria-pressed="${id === list.mode}">${esc(mode.name)}</button>`).join("");
-      $("albums").innerHTML = ALBUMS.map((a, i) => `<button type="button" data-album="${i}" aria-pressed="${!search && i === album}" aria-label="${esc(a.name)}" title="${esc(a.name)}">${a.cover ? `<img src="${a.cover}" alt="">` : "B-<br>sides"}</button>`).join("");
+      $("albums").innerHTML = ALBUMS.map((a, i) => `<button type="button" data-album="${i}" aria-pressed="${!search && i === album}" aria-label="${esc(a.name)}" title="${esc(a.name)}">${a.cover ? `<img src="${a.cover}" alt="">` : "B-<br>Sides"}</button>`).join("");
 
       const songs = [...SONGS.values()].filter(song => search ? `${song.title} ${ALBUMS[song.album].name}`.toLowerCase().includes(search) : song.album === album);
       const count = `${songs.length} ${songs.length === 1 ? "song" : "songs"}`;

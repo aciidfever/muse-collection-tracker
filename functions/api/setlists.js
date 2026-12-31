@@ -10,7 +10,7 @@
 // The tables are made the first time this runs, so there is no SQL to run.
 import { isAdmin } from "../lib/admins.js";
 import { answer, cleanId, closed, ensureTables, fail, viewer } from "../lib/setlists.js";
-import { problem } from "../../setlist-songs.js";
+import { current, problem } from "../../setlist-songs.js";
 
 const PAGE = 18;
 const MAX_PER_MEMBER = 30;
@@ -25,7 +25,7 @@ const COLUMNS = `
   FROM dream_setlists s LEFT JOIN user_profiles up ON up.user_id = s.user_id`;
 
 const shape = (row, userId) => ({
-  id: row.id, name: row.name, place: row.place, mode: row.mode, main: JSON.parse(row.main_songs), encore: JSON.parse(row.encore_songs),
+  id: row.id, name: row.name, place: row.place, mode: row.mode, main: JSON.parse(row.main_songs).map(current), encore: JSON.parse(row.encore_songs).map(current),
   shared: Boolean(row.is_shared), shared_at: row.shared_at, updated_at: row.updated_at, reactions: row.reactions, comments: row.comments,
   username: row.username || "", display_name: row.display_name || row.username || "Member", avatar_url: row.avatar_url || "",
   mine: Boolean(userId) && row.user_id === userId, can_delete: Boolean(userId) && (row.user_id === userId || isAdmin(userId))
@@ -62,7 +62,8 @@ export async function onRequestGet({ request, env }) {
           SELECT s.user_id, j.value AS song FROM dream_setlists s, json_each(s.main_songs) j WHERE s.is_shared = 1
           UNION ALL SELECT s.user_id, j.value AS song FROM dream_setlists s, json_each(s.encore_songs) j WHERE s.is_shared = 1
         ) GROUP BY song ORDER BY members DESC, song LIMIT 10`).all();
-      data.top = top.results || [];
+      const seen = new Set();
+      data.top = (top.results || []).map(row => ({ ...row, song: current(row.song) })).filter(row => !seen.has(row.song) && seen.add(row.song));
     }
     return answer(data);
   } catch (error) {
