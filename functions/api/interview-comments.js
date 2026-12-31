@@ -1,10 +1,11 @@
 // Comments on interview.html. Works the same way as library-comments.js.
 import { getUserId } from "../lib/clerk.js";
 import { ensureInterviewTables, isAdmin } from "../lib/interviews.js";
+import { tellOwner } from "../lib/comment-alerts.js";
 
 const bad = (error, status = 400) => Response.json({ error }, { status });
 const signedIn = async request => { try { return await getUserId(request); } catch { return null; } };
-const exists = (env, id) => env.DB.prepare("SELECT id FROM interviews WHERE id = ?").bind(id).first();
+const exists = (env, id) => env.DB.prepare("SELECT id, title FROM interviews WHERE id = ?").bind(id).first();
 
 export async function onRequestGet({ request, env }) {
   try {
@@ -37,7 +38,7 @@ export async function onRequestGet({ request, env }) {
   }
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   try {
     const userId = await signedIn(request);
     if (!userId) return bad("Please sign in first.", 401);
@@ -50,13 +51,15 @@ export async function onRequestPost({ request, env }) {
     if (!content || content.length > 500) return bad("Comments must be between 1 and 500 characters.");
 
     await ensureInterviewTables(env);
-    if (!await exists(env, id)) return bad("Interview not found.", 404);
+    const interview = await exists(env, id);
+    if (!interview) return bad("Interview not found.", 404);
 
     const profile = await env.DB.prepare("SELECT user_id FROM user_profiles WHERE user_id = ?").bind(userId).first();
     if (!profile) return bad("Please set up your Muse Archive profile before commenting.", 403);
 
     await env.DB.prepare("INSERT INTO interview_comments (interview_id, user_id, content) VALUES (?, ?, ?)")
       .bind(id, userId, content).run();
+    waitUntil(tellOwner(env, userId, { kind: "interview", name: interview.title, text: content, url: `/interview.html?id=${id}` }));
     return Response.json({ success: true }, { status: 201 });
   } catch (error) {
     console.error("INTERVIEW COMMENTS POST ERROR:", error);

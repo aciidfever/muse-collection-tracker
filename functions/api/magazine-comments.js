@@ -1,6 +1,7 @@
 // Comments on magazine.html. Works the same way as interview-comments.js.
 import { getUserId } from "../lib/clerk.js";
 import { isAdmin } from "../lib/interviews.js";
+import { magazineName, tellOwner } from "../lib/comment-alerts.js";
 
 const bad = (error, status = 400) => Response.json({ error }, { status });
 const signedIn = async request => { try { return await getUserId(request); } catch { return null; } };
@@ -49,7 +50,7 @@ export async function onRequestGet({ request, env }) {
   }
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   try {
     const userId = await signedIn(request);
     if (!userId) return bad("Please sign in first.", 401);
@@ -69,6 +70,7 @@ export async function onRequestPost({ request, env }) {
 
     await env.DB.prepare("INSERT INTO magazine_comments (magazine_id, user_id, content) VALUES (?, ?, ?)")
       .bind(id, userId, content).run();
+    waitUntil(tellOwner(env, userId, { kind: "magazine", name: magazineName(id), text: content, url: `/magazine.html?id=${encodeURIComponent(id)}` }));
     return Response.json({ success: true }, { status: 201 });
   } catch (error) {
     console.error("MAGAZINE COMMENTS POST ERROR:", error);

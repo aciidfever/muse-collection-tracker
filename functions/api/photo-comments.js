@@ -1,5 +1,6 @@
 // Comments on photo.html (gallery photos). Works the same way as library-comments.js.
 import { isAdmin } from "../lib/admins.js";
+import { tellOwner } from "../lib/comment-alerts.js";
 
 
 const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
@@ -219,7 +220,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 // POST A COMMENT
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   try {
     const userId = await getUserId(request);
 
@@ -289,6 +290,13 @@ export async function onRequestPost({ request, env }) {
       userId,
       cleanContent
     ).run();
+
+    waitUntil((async () => {
+      const album = await env.DB.prepare(`
+        SELECT c.title FROM gallery_photos p JOIN gallery_collections c ON c.id = p.collection_id WHERE p.id = ?
+      `).bind(photoId).first().catch(() => null);
+      await tellOwner(env, userId, { kind: "photo", name: album?.title, text: cleanContent, url: `/photo.html?id=${photoId}` });
+    })());
 
     const comment = await env.DB.prepare(`
       SELECT
