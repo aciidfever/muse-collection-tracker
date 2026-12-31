@@ -1,18 +1,18 @@
-import { RELEASES, SONGS as songs, currentId, art, esc, rankingHTML } from "/sorter-songs.js?v=2";
+import { RELEASES, SONGS as songs, currentId, art, esc, rankingHTML } from "/sorter-songs.js?v=3";
 import { Sorter, shuffle } from "/sorter-engine.js?v=1";
-import { appleMusicFor, clipFor, hasPreview, loadPreviews, videoFor } from "/sorter-previews.js?v=3";
+import { appleMusicFor, clipFor, hasPreview, loadPreviews, videoFor } from "/sorter-previews.js?v=4";
 import { call } from "/setlist-songs.js?v=3";
 import { openShare, SHARE_OUT } from "/game-share.js?v=2";
-import { rankingShare } from "/sorter-share.js?v=3";
+import { rankingShare } from "/sorter-share.js?v=4";
 
 const $ = id => document.getElementById(id);
 const SAVE = "museSorter";
 const EVERYTHING = 9999;
 
 // GIFs for the number one song: first by song, then by release
-const SONG_GIFS = { "Panic Station": ["panic-station-1", "panic-station-2"], "Unintended": ["unintended-1"], "Starlight": ["starlight-1", "starlight-2"], "Plug in Baby": ["plug-in-1", "plug-in-2"], "Uprising": ["uprising-1"], "Bliss": ["bliss-1"], "Feeling Good": ["feeling-good-1", "feeling-good-2"], "Psycho": ["drones-1"] };
-const ERA_GIFS = { showbiz: ["showbiz-1", "showbiz-2", "showbiz-3"], origin: ["oos-1", "oos-2", "oos-3"], hullabaloo: ["hullabaloo-1", "hullabaloo-2", "hullabaloo-3"], resistance: ["the-resistance-1", "the-resistance-2"], wembley: ["wembley-1"], drones: ["drones-1", "drones-2"] };
-const ERAS = { "Showbiz": "showbiz", "Uno": "showbiz", "Cave": "showbiz", "Muscle Museum": "showbiz", "Sunburn": "showbiz", "Unintended": "showbiz", "Origin of Symmetry": "origin", "Plug in Baby": "origin", "New Born": "origin", "Bliss": "origin", "Feeling Good/Hyper Music": "origin", "Dead Star/In Your World": "origin", "Hullabaloo": "hullabaloo", "The Resistance": "resistance", "Uprising": "resistance", "Undisclosed Desires": "resistance", "Resistance": "resistance", "Collateral Damage": "resistance", "Live from Wembley Stadium": "wembley", "HAARP (Live from Wembley Stadium)": "wembley", "Drones": "drones" };
+const SONG_GIFS = { "Panic Station": ["panic-station-1", "panic-station-2"], "Unintended": ["unintended-1"], "Starlight": ["starlight-1", "starlight-2"], "Plug in Baby": ["plug-in-1", "plug-in-2"], "Uprising": ["uprising-1"], "Bliss": ["bliss-1"], "Feeling Good": ["feeling-good-1", "feeling-good-2"], "Psycho": ["drones-1"], "Something Human": ["something-human-1"] };
+const ERA_GIFS = { showbiz: ["showbiz-1", "showbiz-2", "showbiz-3", "showbiz-4"], origin: ["oos-1", "oos-2", "oos-3"], hullabaloo: ["hullabaloo-1", "hullabaloo-2", "hullabaloo-3"], resistance: ["the-resistance-1", "the-resistance-2", "the-resistance-3"], absolution: ["absolution-1", "absolution-2", "absolution-3", "absolution-4"], holes: ["black-holes-1", "black-holes-2"], law: ["the-2nd-law-1", "the-2nd-law-2"], wembley: ["wembley-1"], drones: ["drones-1", "drones-2"] };
+const ERAS = { "Showbiz": "showbiz", "Uno": "showbiz", "Cave": "showbiz", "Muscle Museum": "showbiz", "Sunburn": "showbiz", "Unintended": "showbiz", "Origin of Symmetry": "origin", "Plug in Baby": "origin", "New Born": "origin", "Bliss": "origin", "Feeling Good/Hyper Music": "origin", "Dead Star/In Your World": "origin", "Hullabaloo": "hullabaloo", "The Resistance": "resistance", "Uprising": "resistance", "Undisclosed Desires": "resistance", "Resistance": "resistance", "Collateral Damage": "resistance", "Live from Wembley Stadium": "wembley", "HAARP (Live from Wembley Stadium)": "wembley", "Drones": "drones", "Absolution": "absolution", "Time is Running Out": "absolution", "Hysteria": "absolution", "Sing for Absolution": "absolution", "Butterflies & Hurricanes": "absolution", "Black Holes and Revelations": "holes", "Knights of Cydonia": "holes", "Crying Shame": "holes", "Starlight": "holes", "Invincible": "holes", "Map of the Problematique": "holes", "The 2nd Law": "law" };
 
 const everyone = [...songs.values()];
 

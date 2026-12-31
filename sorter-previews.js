@@ -50,7 +50,8 @@ const YOUTUBE = {
   "Muscle Museum|Pink Ego Box": "QE5-AhPsKAI",
   "Uprising|Who Knows Who": "3PIH6FVFfE4",
   "Resistance|Popcorn": "b6oc9o8I6Hw",
-  "The Supermassive Selection|Man of Mystery": "8ivndOrxQ5E"
+  "The Supermassive Selection|Man of Mystery": "8ivndOrxQ5E",
+  "New Kind of Kick|New Kind of Kick": "GO81TnRw1Mc"
 };
 
 const numberOf = id => { const [release, title] = id.split("|"); return (APPLE[release] || {})[title] || 0; };
