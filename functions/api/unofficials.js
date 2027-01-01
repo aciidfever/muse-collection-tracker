@@ -5,7 +5,7 @@
 import { adminFlag } from "./admin-view.js";
 
 // set to false to open the page to everyone
-const ADMIN_ONLY = true;
+const ADMIN_ONLY = false;
 
 const IS_UNOFFICIAL = `(
   releases.category = 'Unofficials'

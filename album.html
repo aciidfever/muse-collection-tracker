@@ -769,8 +769,8 @@
       renderEditions();
     }
 
-    // what everyone sees until the server says this member may open the page
-    function coverUnofficials() {
+    // this page has no cover, and Back only shows inside one of the boxes
+    function setUpUnofficials() {
       document.title = "Unofficials | Muse Archive";
       $("album-art")?.remove();
       if (!shownKind) $("album-back")?.remove();
@@ -778,6 +778,13 @@
         $("album-back").href = "album.html?id=unofficials";
         $("album-back").textContent = "← Back to Unofficials";
       }
+      $("album-title").textContent = shownKind ? `Unofficial ${kindName(shownKind)}` : "Unofficials";
+      $("album-meta").textContent = "Loading...";
+    }
+
+    // what visitors see if the page is ever set back to admins only
+    function coverUnofficials() {
+      setUpUnofficials();
       allEditions = [];
       $("album-title").textContent = "Under construction";
       $("album-meta").textContent = "The Unofficials page is being worked on and will be back soon. Check back later!";
@@ -787,7 +794,6 @@
       $("album-note").textContent = "";
     }
 
-    // runs again whenever someone logs in or out
     async function loadUnofficials() {
       try {
         const token = await getAuthToken();
@@ -812,7 +818,10 @@
     }
 
     async function loadAlbum() {
-      if (isUnofficials) return coverUnofficials();
+      if (isUnofficials) {
+        setUpUnofficials();
+        return loadUnofficials();
+      }
 
       if (!albumId) {
         $("album-title").textContent = "Album not found";
@@ -1215,7 +1224,7 @@
         console.error("Account loading error:", error);
       }
 
-      if (isUnofficials) await loadUnofficials();
+      if (isUnofficials && !allEditions.length) await loadUnofficials();
       renderAll();
       loadRating();
     }
