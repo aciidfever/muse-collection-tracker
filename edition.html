@@ -117,12 +117,13 @@
     .ed-tracks li { display: flex; gap: 14px; padding: 9px 0; border-top: 1px solid var(--border-color); color: var(--text-secondary); font-size: 14px; line-height: 1.5; counter-increment: track; overflow-wrap: anywhere; }
     .ed-tracks li:first-child { border-top: 0; padding-top: 2px; }
     .ed-tracks li:last-child { padding-bottom: 0; }
-    .ed-tracks li::before { content: counter(track); flex: 0 0 18px; color: var(--red-glow); text-align: right; }
+    .ed-tracks li::before { content: counter(track); flex: 0 0 20px; white-space: nowrap; color: var(--red-glow); text-align: right; }
     .ed-details-edit { margin-top: 12px; }
     .ed-details-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
     .ed-details-fields .wide { grid-column: 1 / -1; }
     .ed-panel .ed-details-fields input { width: 100%; max-width: none; margin: 0; }
     .ed-panel .ed-details-fields label { margin-bottom: 6px; }
+    .ed-tracks.wide li::before { flex-basis: 26px; }
     .ed-track-name { flex: 1; min-width: 0; }
     .ed-track-time { flex: none; font-variant-numeric: tabular-nums; }
     .ed-tracks-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
@@ -1179,6 +1180,9 @@
       const panel = document.getElementById("ed-tracklist");
       if (!panel || panel.querySelector("form")) return;
 
+      // discs shared with other bands: only Muse's songs are listed, with the numbers they have on the disc
+      const firstNumber = Number(tracks[0]?.start) || 1;
+
       panel.hidden = !tracks.length && !canEdit;
       panel.innerHTML = `
         <div class="ed-tracks-head">
@@ -1186,7 +1190,7 @@
           ${canEdit ? `<button type="button" class="ed-count" id="ed-tracks-edit">${tracks.length ? "Edit" : "Add songs"}</button>` : ""}
         </div>
         ${tracks.length ? `
-          <ol class="ed-tracks">${tracks.map(track => `
+          <ol class="ed-tracks${firstNumber + tracks.length > 100 ? " wide" : ""}"${firstNumber > 1 ? ` start="${firstNumber}" style="counter-reset: track ${firstNumber - 1}"` : ""}>${tracks.map(track => `
             <li><span class="ed-track-name">${escapeHTML(track.title)}</span>${track.length ? `<span class="ed-track-time">${escapeHTML(track.length)}</span>` : ""}</li>
           `).join("")}</ol>
         ` : `<p>No songs yet. Only you can see this.</p>`}
@@ -1252,6 +1256,8 @@
         title: row.querySelector(".ed-track-title").value.trim(),
         length: row.querySelector(".ed-track-length").value.trim().replace(/[.;,]/g, ":")
       })).filter(track => track.title || track.length);
+
+      if (list.length && tracks[0]?.start) list[0].start = tracks[0].start;
 
       if (list.some(track => !track.title)) return show("Every time needs a song name next to it.", "error");
 

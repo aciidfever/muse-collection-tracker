@@ -7,7 +7,7 @@ import { cleanCredits } from "../lib/credits.js";
 const TIME = /^\d{1,3}:[0-5]\d(:[0-5]\d)?$/;
 
 function cleanTracks(list) {
-  if (!Array.isArray(list) || list.length > 100) return null;
+  if (!Array.isArray(list) || list.length > 150) return null;
 
   const tracks = [];
 
@@ -21,6 +21,10 @@ function cleanTracks(list) {
 
     tracks.push(length ? { title, length } : { title });
   }
+
+  // the number of the first song, when the list doesn't begin at 1
+  const start = Number(list[0]?.start);
+  if (tracks.length && Number.isInteger(start) && start > 1 && start < 1000) tracks[0].start = start;
 
   return tracks;
 }
