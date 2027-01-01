@@ -473,6 +473,19 @@
 
     </section>
 
+    <!-- MISC PHOTOS (hidden until a top-level collection titled "Misc Photos" exists) -->
+
+    <section class="gallery-section" id="miscSection" hidden>
+
+      <div class="gallery-section-heading">
+        <h2>Misc Photos</h2>
+        <p>More photos of the band, together and on their own.</p>
+      </div>
+
+      <div class="collection-grid" id="miscGrid"></div>
+
+    </section>
+
     <!-- PHOTOS WITHOUT A COLLECTION -->
 
     <section class="gallery-section" id="unassignedSection">
@@ -528,6 +541,9 @@
     const collectionPhotosSection = document.getElementById("collectionPhotosSection");
     const unassignedSection = document.getElementById("unassignedSection");
 
+    const miscSection = document.getElementById("miscSection");
+    const miscGrid = document.getElementById("miscGrid");
+
     const backButton = document.getElementById("backButton");
 
     const collectionHeading = document.getElementById("collectionHeading");
@@ -572,15 +588,18 @@
       });
     }
 
-    // a top-level collection titled "Photoshoots" is not shown as a box itself:
-    // the albums inside it make up the Photoshoots section
-    function isShootRoot(collection) {
+    // top-level collections titled "Photoshoots" and "Misc Photos" are not shown as boxes themselves:
+    // the albums inside them make up their own sections
+    function isRoot(collection, name) {
       return (collection.parent_id === null || collection.parent_id === undefined) &&
-        String(collection.title || "").trim().toLowerCase() === "photoshoots";
+        String(collection.title || "").trim().toLowerCase() === name;
     }
 
-    function shootAlbums() {
-      const root = allCollections.find(isShootRoot);
+    const isSectionRoot = collection =>
+      isRoot(collection, "photoshoots") || isRoot(collection, "misc photos");
+
+    function sectionAlbums(name) {
+      const root = allCollections.find(c => isRoot(c, name));
       return root ? getChildCollections(root.id) : [];
     }
 
@@ -708,7 +727,7 @@
       collectionGrid.innerHTML = "";
 
       const collections = getChildCollections(parentId)
-        .filter(collection => !isShootRoot(collection));
+        .filter(collection => !isSectionRoot(collection));
 
       if (!collections.length) {
         showMessage(
@@ -730,6 +749,7 @@
       collectionPhotosSection.hidden = true;
       collectionsSection.hidden = false;
       unassignedSection.hidden = true;
+      miscSection.hidden = true;
 
       backButton.hidden = false;
 
@@ -780,6 +800,7 @@
         renderCollections(null);
 
         unassignedSection.hidden = false;
+        miscSection.hidden = !miscGrid.children.length;
       } else {
         collectionHeading.textContent = currentCollection.title;
         collectionDescription.hidden = true;
@@ -941,7 +962,7 @@
           photo.collection_id === undefined
         );
 
-        const shoots = shootAlbums();
+        const shoots = sectionAlbums("photoshoots");
 
         if (shoots.length) {
           unassignedGrid.replaceChildren(
@@ -955,6 +976,11 @@
         if (!shoots.length && !unassignedPhotos.length) {
           unassignedSection.hidden = true;
         }
+
+        const misc = sectionAlbums("misc photos");
+
+        miscGrid.replaceChildren(...misc.map(createCollectionCard));
+        miscSection.hidden = !misc.length;
 
         // Deep link from the home page: gallery.html?collection=ID opens that album.
         const wantedId = Number(new URLSearchParams(location.search).get("collection"));
@@ -972,7 +998,7 @@
             );
           }
 
-          chain.filter(c => !isShootRoot(c)).forEach(openCollection);
+          chain.filter(c => !isSectionRoot(c)).forEach(openCollection);
         }
 
       } catch (error) {
