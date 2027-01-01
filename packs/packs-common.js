@@ -696,6 +696,7 @@ const PM = (() => {
     .coll.framed${c}:not(.sq), .tp-card.framed${c}:not(.sq) { ${clear} }
     .coll.framed${c}:not(.sq) > img, .tp-card.framed${c}:not(.sq) > img:first-child { border-radius: 0; }
     .cv-card.framed${c}:not(.sq) .cv-front, .mini.framed${c}:not(.sq) { ${clear} background-size: 0 0; border-radius: 0; }
+    .cv-card.framed${c}.wide:not(.sq) .cv-front, .mini.framed${c}.wide:not(.sq) { background-size: 0 0; }
     .cv-card.framed${c}:not(.sq) .cv-front::before, .mini.framed${c}:not(.sq)::before { content: ""; position: absolute; inset: auto; ${box(f.up, "")} background-image: inherit; background-size: cover; background-position: 50% 0; background-repeat: no-repeat; mix-blend-mode: normal; animation: none; }
     .cv-card.framed${c}.wide:not(.sq) .cv-front::before, .mini.framed${c}.wide:not(.sq)::before { ${box(f.wide, "")} }
     .card-wrap.framed${c} .face.front, .card-wrap.framed${c} .face.front.sw { ${clear} background: transparent; border-radius: 0; }
