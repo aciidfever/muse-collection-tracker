@@ -27,7 +27,11 @@ const FRAME_COST = { common: 25, rare: 15, legendary: 10 };
 const ALBUM_FRAMES = {
   "The Wow! Signal": ["frame:wow"],
   "Showbiz": ["frame:showbiz"],
-  "Muse with Animals": ["frame:dog", "frame:cat"]
+  "Muse with Animals": ["frame:dog", "frame:cat"],
+  "Hullabaloo": ["frame:hullabaloo"],
+  "Origin of Symmetry": ["frame:plug", "frame:forks"],
+  "Black Holes and Revelations": ["frame:horse", "frame:person", "frame:hands"],
+  "Drones": ["frame:drones"]
 };
 const MAX_PENDING_SENT = 10;                            // open trade offers per person
 const TRADE_EXPIRES = "-7 days";                        // unanswered offers disappear after a week

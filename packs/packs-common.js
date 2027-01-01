@@ -11,6 +11,13 @@ const PM = (() => {
     "frame:candy": { name: "Christmas 2026", cls: "f-candy" },
     "frame:wow": { name: "Wow! Signal", cls: "f-wow", packs: ["The Wow! Signal"] },   // embers on legendary cards, plain on rares
     "frame:showbiz": { name: "Showbiz", cls: "f-showbiz", packs: ["Showbiz"] },
+    "frame:plug": { name: "Plug In Baby", cls: "f-plug", packs: ["Origin of Symmetry"] },
+    "frame:forks": { name: "Tuning Forks", cls: "f-forks", packs: ["Origin of Symmetry"] },
+    "frame:horse": { name: "Horse", cls: "f-horse", packs: ["Black Holes and Revelations"] },
+    "frame:person": { name: "Knights of Cydonia", cls: "f-person", packs: ["Black Holes and Revelations"] },
+    "frame:hands": { name: "Invincible", cls: "f-hands", packs: ["Black Holes and Revelations"] },
+    "frame:drones": { name: "Drones", cls: "f-drones", packs: ["Drones"] },
+    "frame:hullabaloo": { name: "Hullabaloo", cls: "f-hullabaloo", packs: ["Hullabaloo"] },
     "frame:dog": { name: "Dog", cls: "f-dog", packs: ["Muse with Animals"] },
     "frame:cat": { name: "Cat", cls: "f-cat", packs: ["Muse with Animals"] }
   };
@@ -362,10 +369,17 @@ const PM = (() => {
   // Dog and Cat frames: only from Muse with Animals, no end date. 15% for everyone until Jan 1, 2027 at 8:20 PM CST (02:20 UTC on Jan 2), then 5%. The two share it evenly
   const ANIMALS_BOOST_ENDS = Date.UTC(2027, 0, 2, 2, 20, 0);
   const animalsChance = () => Date.now() < ANIMALS_BOOST_ENDS ? 0.15 : 0.05;
+  // Hullabaloo, Origin of Symmetry, Black Holes and Drones frames: no end date. 15% for everyone until Jan 2, 2027 at 4:30 PM CST (22:30 UTC), then 5%. Frames of the same album share it evenly
+  const JAN_BOOST_ENDS = Date.UTC(2027, 0, 2, 22, 30, 0);
+  const janChance = () => Date.now() < JAN_BOOST_ENDS ? 0.15 : 0.05;
   const ALBUM_FRAMES = [
     { ids: ["frame:wow"], chance: wowChance },
     { ids: ["frame:showbiz"], chance: showbizChance },
-    { ids: ["frame:dog", "frame:cat"], chance: animalsChance }
+    { ids: ["frame:dog", "frame:cat"], chance: animalsChance },
+    { ids: ["frame:hullabaloo"], chance: janChance },
+    { ids: ["frame:plug", "frame:forks"], chance: janChance },
+    { ids: ["frame:horse", "frame:person", "frame:hands"], chance: janChance },
+    { ids: ["frame:drones"], chance: janChance }
   ];
   const COMMON_FRAME_CHANCE = 0.01;   // common cards: 1% for everyone, album frames only
   // which frame, if any, a freshly pulled card comes out with: one roll, and each frame has its own share of it
@@ -688,8 +702,15 @@ const PM = (() => {
   const FITTED = [
     { cls: "f-wow", file: "wow", v: 2, embers: true, color: "#14060a", up: [4.667, 10.476, 90.667, 89.524, 112.2], wide: [3.333, 15.333, 93.333, 84.667, 230] },
     { cls: "f-showbiz", file: "showbiz", v: 1, color: "#03101f", up: [4.333, 6.905, 91.333, 91.333, 79.7], wide: [3.095, 9.667, 93.81, 90.333, 156] },
-    { cls: "f-dog", file: "dog", v: 1, over: true, up: [13.667, 12.619, 73, 74.762], wide: [8.214, 13, 83.571, 79.333] },
-    { cls: "f-cat", file: "cat", v: 1, over: true, up: [13.667, 12.619, 73, 74.762], wide: [8.214, 13, 83.571, 79.333] }
+    { cls: "f-plug", file: "plug", v: 1, over: true, up: [6.5, 4.643, 87, 90.714], wide: [4.643, 6.5, 90.714, 87] },
+    { cls: "f-forks", file: "forks", v: 1, over: true, up: [6.5, 4.643, 87, 90.238], wide: [4.643, 6.5, 90.714, 86.333] },
+    { cls: "f-horse", file: "horse", v: 1, over: true, up: [6.5, 4.643, 87, 90.714], wide: [4.643, 6.5, 90.714, 87] },
+    { cls: "f-person", file: "person", v: 1, over: true, up: [6.5, 4.643, 87, 90.714], wide: [4.643, 6.5, 90.714, 87] },
+    { cls: "f-hands", file: "hands", v: 1, over: true, up: [6.5, 4.643, 87, 90.714], wide: [4.643, 6.5, 90.714, 87] },
+    { cls: "f-drones", file: "drones", v: 1, over: true, up: [6.5, 9.643, 87, 85.714], wide: [4.643, 13.5, 90.714, 80] },
+    { cls: "f-hullabaloo", file: "hullabaloo", v: 1, over: true, up: [7.167, 10.357, 85.667, 84.524], wide: [7.024, 13.833, 85.952, 79.333] },
+    { cls: "f-dog", file: "dog", v: 2, over: true, up: [13.667, 12.619, 73, 74.762], wide: [8.214, 13, 83.571, 79.333] },
+    { cls: "f-cat", file: "cat", v: 2, over: true, up: [13.667, 12.619, 73, 74.762], wide: [8.214, 13, 83.571, 79.333] }
   ];
   const fittedCss = f => {
     const layer = name => `url(/images/card-frames/${name}.webp?v=${f.v}) center / 100% 100% no-repeat`;
