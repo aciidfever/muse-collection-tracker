@@ -391,7 +391,7 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=66"></script>
+<script src="/packs/packs-common.js?v=67"></script>
 <script>
 /* =====================================================
    SETTINGS
@@ -474,8 +474,8 @@ function pickCard(p, forceRarity, skip, fixedRel) {
     : (backs.length ? backs[Math.floor(Math.random() * backs.length)] : null);
   const back = backRel ? fileUrl(p, backRel) : null;
   const c = { backRel, rel, name: (p.names && p.names[rel]) || cardName(rel), image: fileUrl(p, rel), rarity, back };
-  // a rare/legendary card has a small chance to come out framed (decided once we know it is a normal upright card)
-  if ((rarity === "rare" || rarity === "legendary") && (c.frameRoll = PM.rollFrame(p))) {
+  // a card has a small chance to come out framed (decided once we know it is a normal upright card)
+  if ((c.frameRoll = PM.rollFrame(p, rarity))) {
     c.frameBack = p.backs && p.backs[0] ? fileUrl(p, p.backs[0]) : null;
   }
   return c;

@@ -56,7 +56,7 @@ const CM = (() => {
     return n;
   }
   // framed copies count as copies, but are never part of the master set
-  const framedOf = (pc, rel) => (PM.rarityOf(rel) === "rare" || PM.rarityOf(rel) === "legendary") ? PM.FRAME_IDS.reduce((n, id) => n + (pc[PM.keyOf(rel, id)] || 0), 0) : 0;
+  const framedOf = (pc, rel) => ["common", "rare", "legendary"].includes(PM.rarityOf(rel)) ? PM.FRAME_IDS.reduce((n, id) => n + (pc[PM.keyOf(rel, id)] || 0), 0) : 0;
   const copies = (pc, rel, p) => PM.baseVersionsOf(p, rel).reduce((n, b, i) => n + ownedVersion(pc, rel, b, i), 0) + framedOf(pc, rel);
 
   function statsFor(counts, extra) {

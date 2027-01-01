@@ -4,12 +4,14 @@ const PM = (() => {
   let clerk = null, signedIn = false, counts = {};
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  // a framed copy of a rare/legendary card is its own extra version; its back picture is the pack's first back
+  // a framed copy of a card is its own extra version; its back picture is the pack's first back
   // to add a frame: add it here (id -> name, and the packs it belongs to), add its pictures to frameCss below, and add it to rollFrame
   const FRAMES = {
     "frame:candy": { name: "Christmas 2026", cls: "f-candy" },
     "frame:wow": { name: "Wow! Signal", cls: "f-wow", packs: ["The Wow! Signal"] },   // embers on legendary cards, plain on rares
-    "frame:showbiz": { name: "Showbiz", cls: "f-showbiz", packs: ["Showbiz"] }
+    "frame:showbiz": { name: "Showbiz", cls: "f-showbiz", packs: ["Showbiz"] },
+    "frame:dog": { name: "Dog", cls: "f-dog", packs: ["Muse with Animals"] },
+    "frame:cat": { name: "Cat", cls: "f-cat", packs: ["Muse with Animals"] }
   };
   const FRAME_IDS = Object.keys(FRAMES);
   const isFrame = back => String(back || "").startsWith("frame:");
@@ -328,7 +330,7 @@ const PM = (() => {
   const versions = p => (p.backs && p.backs.length ? p.backs : [null]);
   // a sticker card has just one version: its own back. Every other card has one version per pack back.
   const baseVersionsOf = (p, rel) => (rarityOf(rel) === "sticker" || rarityOf(rel) === "lyrics") ? [(p.stickerBacks && p.stickerBacks[rel]) || null] : versions(p);
-  const framable = rel => rarityOf(rel) === "rare" || rarityOf(rel) === "legendary";
+  const framable = rel => ["common", "rare", "legendary"].includes(rarityOf(rel));
   let startFramed = null;   // the next card opened should start on its framed version (tapped from someone's binder)
   const preferFramed = (p, rel, frame) => { startFramed = { card: p.id + "|" + rel, frame }; };
   const forcedFrame = new Set();   // framed versions we were asked to show (opened from someone else's list)
@@ -347,14 +349,23 @@ const PM = (() => {
   // Showbiz frame: only from its own pack, no end date. 15% for everyone until Jan 1, 2027 at 5:20 PM CST (23:20 UTC), then 5%
   const SHOWBIZ_BOOST_ENDS = Date.UTC(2027, 0, 1, 23, 20, 0);
   const showbizChance = () => Date.now() < SHOWBIZ_BOOST_ENDS ? 0.15 : 0.05;
-  // which frame, if any, a freshly pulled rare/legendary card comes out with: one roll, and each frame has its own share of it
-  const rollFrame = p => {
+  // Dog and Cat frames: only from Muse with Animals, no end date. 15% for everyone until Jan 1, 2027 at 8:20 PM CST (02:20 UTC on Jan 2), then 5%. The two share it evenly
+  const ANIMALS_BOOST_ENDS = Date.UTC(2027, 0, 2, 2, 20, 0);
+  const animalsChance = () => Date.now() < ANIMALS_BOOST_ENDS ? 0.15 : 0.05;
+  const ALBUM_FRAMES = [
+    { ids: ["frame:wow"], chance: wowChance },
+    { ids: ["frame:showbiz"], chance: showbizChance },
+    { ids: ["frame:dog", "frame:cat"], chance: animalsChance }
+  ];
+  const COMMON_FRAME_CHANCE = 0.01;   // common cards: 1% for everyone, album frames only
+  // which frame, if any, a freshly pulled card comes out with: one roll, and each frame has its own share of it
+  const rollFrame = (p, rarity) => {
+    const common = rarity === "common";
+    if (!common && rarity !== "rare" && rarity !== "legendary") return "";
+    const shares = common ? [] : [["frame:candy", frameChance()]];
+    for (const a of ALBUM_FRAMES) for (const id of a.ids) if (FRAMES[id].packs.includes(p.id)) shares.push([id, (common ? COMMON_FRAME_CHANCE : chanceOr(a.chance())) / a.ids.length]);
     let roll = Math.random();
-    const own = (id, chance) => FRAMES[id].packs.includes(p.id) ? chanceOr(chance) : 0;
-    for (const [id, chance] of [["frame:candy", frameChance()], ["frame:wow", own("frame:wow", wowChance())], ["frame:showbiz", own("frame:showbiz", showbizChance())]]) {
-      if (roll < chance) return id;
-      roll -= chance;
-    }
+    for (const [id, chance] of shares) { if (roll < chance) return id; roll -= chance; }
     return "";
   };
   const hasFramed = (p, rel) => frameOwned(counts[p.id] || {}, rel);
@@ -662,10 +673,13 @@ const PM = (() => {
   // Frames where the photo is made smaller so it only fills the open space inside the frame.
   // Pictures: images/card-frames/<file>.webp (upright), -wide.webp (sideways cards) and -sideways.webp (the same, turned on its side, for the pack opening page).
   // up / wide: where the photo goes, in % of the card: left, top, width, height, then how far down the photo sits when it is a background picture.
+  // over: the frame has a see-through margin and parts that hang over the card's edge, so nothing else is drawn round it.
   // embers: a second, moving picture under the frame, on legendary cards only.
   const FITTED = [
     { cls: "f-wow", file: "wow", v: 2, embers: true, color: "#14060a", up: [4.667, 10.476, 90.667, 89.524, 112.2], wide: [3.333, 15.333, 93.333, 84.667, 230] },
-    { cls: "f-showbiz", file: "showbiz", v: 1, color: "#03101f", up: [4.333, 6.905, 91.333, 91.333, 79.7], wide: [3.095, 9.667, 93.81, 90.333, 156] }
+    { cls: "f-showbiz", file: "showbiz", v: 1, color: "#03101f", up: [4.333, 6.905, 91.333, 91.333, 79.7], wide: [3.095, 9.667, 93.81, 90.333, 156] },
+    { cls: "f-dog", file: "dog", v: 1, over: true, up: [13.667, 12.619, 73, 74.762], wide: [8.214, 13, 83.571, 79.333] },
+    { cls: "f-cat", file: "cat", v: 1, over: true, up: [13.667, 12.619, 73, 74.762], wide: [8.214, 13, 83.571, 79.333] }
   ];
   const fittedCss = f => {
     const layer = name => `url(/images/card-frames/${name}.webp?v=${f.v}) center / 100% 100% no-repeat`;
@@ -675,6 +689,17 @@ const PM = (() => {
       ${f.embers ? `${sel}.framed.${f.cls}.r-legendary${wide}:not(.sq)${after} { background: ${pics(part, true)}; }` : ""}`).join("");
     const box = ([l, t, w, h], force) => `left: ${l}%; top: ${t}%; width: ${w}%${force}; height: ${h}%${force};`;
     const c = "." + f.cls;
+    // a soft glow in the rarity's colour follows the shape of the frame, in place of the usual card border
+    const glow = (sel, px) => `${sel} { filter: none; } ${sel.replace(c, c + ".r-rare")} { filter: drop-shadow(0 0 ${px}px rgba(74,144,226,.75)); } ${sel.replace(c, c + ".r-legendary")} { filter: drop-shadow(0 0 ${px}px rgba(245,197,66,.85)); }`;
+    const clear = "border-color: transparent; background-color: transparent; box-shadow: none;";
+    const overCss = !f.over ? "" : `
+    .coll.framed${c}:not(.sq), .tp-card.framed${c}:not(.sq) { ${clear} }
+    .coll.framed${c}:not(.sq) > img, .tp-card.framed${c}:not(.sq) > img:first-child { border-radius: 0; }
+    .cv-card.framed${c}:not(.sq) .cv-front, .mini.framed${c}:not(.sq) { ${clear} background-size: 0 0; border-radius: 0; }
+    .cv-card.framed${c}:not(.sq) .cv-front::before, .mini.framed${c}:not(.sq)::before { content: ""; position: absolute; inset: auto; ${box(f.up, "")} background-image: inherit; background-size: cover; background-position: 50% 0; background-repeat: no-repeat; mix-blend-mode: normal; animation: none; }
+    .cv-card.framed${c}.wide:not(.sq) .cv-front::before, .mini.framed${c}.wide:not(.sq)::before { ${box(f.wide, "")} }
+    .card-wrap.framed${c} .face.front, .card-wrap.framed${c} .face.front.sw { ${clear} background: transparent; border-radius: 0; }
+    ${glow(".coll.framed" + c + ":not(.sq)", 3)} ${glow(".tp-card.framed" + c + ":not(.sq)", 3)} ${glow(".mini.framed" + c + ":not(.sq)", 5)} ${glow(".cv-card.framed" + c + ":not(.sq) .cv-front", 7)} ${glow(".card-wrap.framed" + c + " .face.front", 9)}`;
     return `
     ${on(".coll", "::before")}${on(".tp-card", "::before")}${on(".cv-card", " .cv-front::after")}${on(".mini", "::after")}
     .coll.framed${c}:not(.sq) > img, .tp-card.framed${c}:not(.sq) > img:first-child { position: absolute; ${box(f.up, " !important")} object-fit: cover; object-position: 50% 0; border-radius: 0 0 6px 6px; }
@@ -688,6 +713,7 @@ const PM = (() => {
     .card-wrap.framed${c}.r-legendary .face.front.sw::after { background: ${pics("-sideways", true)}; }` : ""}
     .card-wrap.framed${c} .face.front .art { flex: none; position: absolute; ${box(f.up, "")} background-position: 50% 0; }
     .card-wrap.framed${c} .face.front.sw .art { ${box(f.wide, "")} }
+    ${overCss}
   `;
   };
   const frameCss = FITTED.map(fittedCss).join("");
