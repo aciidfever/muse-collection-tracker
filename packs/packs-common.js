@@ -13,7 +13,7 @@ const PM = (() => {
     "frame:showbiz": { name: "Showbiz", cls: "f-showbiz", packs: ["Showbiz"] },
     "frame:plug": { name: "Plug In Baby", cls: "f-plug", packs: ["Origin of Symmetry"] },
     "frame:forks": { name: "Tuning Forks", cls: "f-forks", packs: ["Origin of Symmetry"] },
-    "frame:horse": { name: "Horse", cls: "f-horse", packs: ["Black Holes and Revelations"] },
+    "frame:horse": { name: "Knights of Cydonia", cls: "f-horse", packs: ["Black Holes and Revelations"] },
     "frame:person": { name: "Knights of Cydonia", cls: "f-person", packs: ["Black Holes and Revelations"] },
     "frame:hands": { name: "Invincible", cls: "f-hands", packs: ["Black Holes and Revelations"] },
     "frame:drones": { name: "Drones", cls: "f-drones", packs: ["Drones"] },

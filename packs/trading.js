@@ -225,7 +225,7 @@ const PMTrade = (() => {
     const list = RARITIES.flatMap(r => (p.cards[r] || []).map(rel => ({ rel, r, have: extrasOf(p, rel), cost: FRAME_COST[r], held: versionsHeld(p, rel), of: PM.baseVersionsOf(p, rel).length })))
       .filter(c => c.have > 0)
       .sort((a, b) => (isReady(b) - isReady(a)) || Math.min(1, b.have / b.cost) - Math.min(1, a.have / a.cost) || b.cost - a.cost);
-    const names = frames.map(f => PM.frameName(f)).join(" or ");
+    const names = [...new Set(frames.map(f => PM.frameName(f)))].join(", ").replace(/, ([^,]*)$/, " or $1");
     const items = list.map((c, i) => {
       const ok = isReady(c), got = frames.reduce((n, f) => n + backsHeld(p, c.rel, f), 0), all = frames.reduce((n, f) => n + PM.frameBacks(p, f).length, 0);
       return `<div class="fr-item r-${c.r}${ok ? " ready" : ""}"${i >= FRAME_SHOW ? " hidden" : ""}>
