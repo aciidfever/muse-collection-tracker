@@ -667,6 +667,29 @@
   </script>
 
 <script src="/site-admin.js?v=1"></script>
+<script src="/gallery-move.js?v=1"></script>
+<script>
+  /* MOVE THIS PHOTO (admins, on a computer) */
+  GalleryMove.whenAdmin(() => {
+    const start = GalleryMove.button("Move photo", "gm-admin");
+    start.style.marginTop = "12px";
+    $("photoCaption").parentElement.append(start);
+    start.addEventListener("click", async () => {
+      const photo = photos[current];
+      if (!photo) return;
+      start.disabled = true;
+      try {
+        const response = await fetch("/api/gallery?collection_id=0");   // just the list of albums
+        if (!response.ok) throw new Error();
+        const to = await GalleryMove.pick([Number(photo.id)], photo.collection_id, (await response.json()).collections || []);
+        if (to) location.reload();   // the page shows the photo in its new album
+      } catch (error) {
+        start.textContent = "Could not load the albums. Try again";
+      }
+      start.disabled = false;
+    });
+  });
+</script>
 <script>
   /* Lets the site owner and allowed members see the real gallery while it is under construction. */
   (function () {

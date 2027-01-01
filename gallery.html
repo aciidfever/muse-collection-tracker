@@ -851,6 +851,7 @@
     function createPhotoCard(photo) {
       const card = document.createElement("article");
       card.className = "gallery-photo";
+      card.dataset.id = photo.id;
       card.tabIndex = 0;
 
       const image = document.createElement("img");
@@ -1157,6 +1158,74 @@
   </script>
 
 <script src="/site-admin.js?v=1"></script>
+<script src="/gallery-move.js?v=1"></script>
+<script>
+  /* MOVE PHOTOS (admins, on a computer): pick photos in an album and send them to another one */
+  GalleryMove.whenAdmin(() => {
+    const { button, el, count } = GalleryMove;
+    const start = button("Move photos", "gm-admin"), bar = el("div", "gm-bar gm-admin"), text = el("span");
+    const go = button("Choose album", "main"), undo = button("Undo"), stop = button("Cancel");
+    const picked = new Set();
+    let picking = false, last = null;
+    bar.append(text, undo, go, stop);
+    bar.hidden = true;
+    bar.setAttribute("role", "status");
+    document.body.append(bar);
+    collectionPhotosSection.querySelector(".gallery-section-heading").append(start);
+
+    const draw = () => {
+      collectionPhotoGrid.classList.toggle("gm-picking", picking);
+      collectionPhotoGrid.querySelectorAll(".gallery-photo").forEach(card => card.classList.toggle("gm-on", picking && picked.has(Number(card.dataset.id))));
+      start.hidden = picking || !allPhotos.some(p => currentCollection && Number(p.collection_id) === Number(currentCollection.id));
+      bar.hidden = !picking && !last;
+      undo.hidden = picking; go.hidden = !picking;
+      go.disabled = !picked.size;
+      stop.textContent = picking ? "Cancel" : "Close";
+      text.textContent = picking ? (picked.size ? `${count(picked.size)} picked` : "Click the photos you want to move") : last ? `${count(last.ids.length)} moved to ${last.to.within ? last.to.within.split(" › ").pop() + " › " : ""}${last.to.title}` : "";
+    };
+    // keep the page up to date without loading everything again
+    const apply = (ids, from, to) => {
+      allPhotos.forEach(p => { if (ids.includes(Number(p.id))) p.collection_id = to; });
+      allCollections.forEach(c => {
+        if (Number(c.id) === from) c.photo_count = Number(c.photo_count) - ids.length;
+        if (Number(c.id) === to) c.photo_count = Number(c.photo_count) + ids.length;
+      });
+      randomCovers.clear();
+      if (currentCollection && !getChildCollections(currentCollection.id).length) {
+        renderPhotos(collectionPhotoGrid, allPhotos.filter(p => Number(p.collection_id) === Number(currentCollection.id)));
+      }
+    };
+
+    start.addEventListener("click", () => { picking = true; last = null; picked.clear(); draw(); });
+    stop.addEventListener("click", () => { picking = false; last = null; picked.clear(); draw(); });
+    for (const type of ["click", "keydown"]) collectionPhotoGrid.addEventListener(type, event => {
+      const card = event.target.closest(".gallery-photo");
+      if (!picking || !card || (type === "keydown" && event.key !== "Enter" && event.key !== " ")) return;
+      event.stopPropagation(); event.preventDefault();
+      const id = Number(card.dataset.id);
+      if (!picked.delete(id)) picked.add(id);
+      draw();
+    }, true);
+    go.addEventListener("click", async () => {
+      const ids = [...picked], from = Number(currentCollection.id);
+      const to = await GalleryMove.pick(ids, from, allCollections);
+      if (!to) return;
+      picking = false; picked.clear(); last = { ids, from, to };
+      apply(ids, from, to.id); draw();
+    });
+    undo.addEventListener("click", async () => {
+      const { ids, from, to } = last;
+      undo.disabled = true;
+      try { await GalleryMove.move(ids, from); last = null; apply(ids, to.id, from); draw(); }
+      catch (error) { text.textContent = error.message; }
+      undo.disabled = false;
+    });
+    // opening another album or going back stops picking
+    new MutationObserver(() => { picking = false; picked.clear(); draw(); }).observe(document.getElementById("selectedCollectionTitle"), { childList: true });
+    new MutationObserver(() => { if (collectionPhotosSection.hidden && picking) { picking = false; picked.clear(); draw(); } }).observe(collectionPhotosSection, { attributes: true, attributeFilter: ["hidden"] });
+    draw();
+  });
+</script>
 <script>
   /* Lets the site owner and allowed members see the real gallery while it is under construction. */
   (function () {
