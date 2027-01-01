@@ -4,7 +4,8 @@ const PM = (() => {
   let clerk = null, signedIn = false, counts = {};
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  // a framed copy of a card is its own extra version; its back picture is the pack's first back
+  // a framed copy of a card is its own extra version; its back picture is the pack's first back.
+  // The Frame Maker also gives the pack's other backs: "frame:showbiz:2" is the Showbiz frame with the album's 2nd back
   // to add a frame: add it here (id -> name, and the packs it belongs to), add its pictures to frameCss below, and add it to rollFrame
   const FRAMES = {
     "frame:candy": { name: "Christmas 2026", cls: "f-candy" },
@@ -13,14 +14,22 @@ const PM = (() => {
     "frame:dog": { name: "Dog", cls: "f-dog", packs: ["Muse with Animals"] },
     "frame:cat": { name: "Cat", cls: "f-cat", packs: ["Muse with Animals"] }
   };
-  const FRAME_IDS = Object.keys(FRAMES);
+  const BASE_FRAMES = Object.keys(FRAMES), FRAME_IDS = [];
+  for (const id of BASE_FRAMES) {
+    FRAME_IDS.push(id);
+    if (FRAMES[id].packs) for (let n = 2; n <= 9; n++) { FRAMES[id + ":" + n] = { ...FRAMES[id], back: n - 1 }; FRAME_IDS.push(id + ":" + n); }
+  }
+  const albumFrames = p => BASE_FRAMES.filter(id => FRAMES[id].packs && FRAMES[id].packs.includes(p.id));   // the frames that belong to one album
+  const frameBacks = (p, id) => ((p.backs && p.backs.length) ? p.backs : [null]).map((b, i) => i ? id + ":" + (i + 1) : id);   // one frame with each of the album's backs
+  // which of the album's backs a framed copy has ("" when there's only one, or the frame isn't an album frame)
+  const frameBackNo = (p, id) => FRAMES[id] && FRAMES[id].packs && p && p.backs && p.backs.length > 1 ? (FRAMES[id].back || 0) + 1 : "";
   const isFrame = back => String(back || "").startsWith("frame:");
   const frameIn = key => { const back = String(key || "").split("||")[1]; return isFrame(back) ? back : ""; };   // the frame a card key is for, or ""
   const frameName = id => (FRAMES[id] || { name: "framed" }).name;   // what players see for the framed version
   const frameCls = id => FRAMES[id] ? " framed " + FRAMES[id].cls : "";
   // the frame shown for a card when someone owns it framed (the newest one if they have more than one)
   const frameOwned = (mine, rel) => framable(rel) ? FRAME_IDS.filter(id => (mine[keyOf(rel, id)] || 0) > 0).pop() || "" : "";
-  const fileUrl = (p, rel) => { if (isFrame(rel)) rel = (p.backs && p.backs[0]) || rel; if (p.webp) rel = rel.replace(/\.gif$/i, ".webp"); return "/packs/" + [p.id, ...rel.split("/")].map(encodeURIComponent).join("/"); };
+  const fileUrl = (p, rel) => { if (isFrame(rel)) rel = (p.backs && (p.backs[(FRAMES[rel] || {}).back || 0] || p.backs[0])) || rel; if (p.webp) rel = rel.replace(/\.gif$/i, ".webp"); return "/packs/" + [p.id, ...rel.split("/")].map(encodeURIComponent).join("/"); };
   const cardName = (rel, p) => (p && p.names && p.names[rel]) || rel.split("/").pop().replace(/\.[^.]+$/, "").replace(/ front$/i, "");
   const rarityOf = rel => { const r = rel.split("/")[0].toLowerCase(); return r === "stickers" ? "sticker" : r; };
   const allCards = p => ["common", "rare", "legendary", "sticker", "lyrics"].flatMap(r => (p.cards[r] || []));
@@ -339,6 +348,7 @@ const PM = (() => {
   const canSpare = (back, n) => n > (isFrame(back) ? 0 : 1);
   // chance that a pulled rare/legendary card comes out with the Christmas frame (0.05 = 5%)
   const FRAME_CHANCE = 0.05, OWNER_CHANCE = 0.15, OWNER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";   // the site owner gets 15% for every frame
+  const isOwner = () => !!(window.Clerk && window.Clerk.user && window.Clerk.user.id === OWNER_ID);
   const chanceOr = chance => window.Clerk && window.Clerk.user && window.Clerk.user.id === OWNER_ID ? OWNER_CHANCE : chance;
   // limited edition: can only be pulled until Dec 31, 2026 at 12:59 PM CST (that is 18:59 UTC). Cards already pulled stay forever.
   const FRAME_ENDS = Date.UTC(2026, 11, 31, 18, 59, 0);
@@ -489,7 +499,7 @@ const PM = (() => {
     const total = versionsOf(p, rel).length;
     const okCount = allowedVersions().length;
     viewer.querySelector("#cvNav").style.visibility = okCount > 1 && !vtrader ? "visible" : "hidden";
-    viewer.querySelector("#cvVer").textContent = isFrame(back) ? frameName(back) : total > 1 ? `Version ${vi + 1} of ${total}` : "";
+    viewer.querySelector("#cvVer").textContent = isFrame(back) ? frameName(back) + (frameBackNo(p, back) ? ` · Back ${frameBackNo(p, back)}` : "") : total > 1 ? `Version ${vi + 1} of ${total}` : "";
     card.classList.remove("framed", ...FRAME_IDS.map(id => FRAMES[id].cls));
     if (FRAMES[back] && !card.classList.contains("sq")) card.classList.add("framed", FRAMES[back].cls);
     const n = versionCount(p, rel, vi);
@@ -879,7 +889,7 @@ const PM = (() => {
 
   const versionOwned = (p, rel, back) => { const i = versionsOf(p, rel).indexOf(back || null); return i >= 0 && versionCount(p, rel, i) > 0; };
 
-  return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, baseVersionsOf, hasFramed, FRAME_IDS, isFrame, frameIn, frameName, frameCls, frameOwned, rollFrame, preferFramed, canSpare, versionCount, versionOwned, wishedRels, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard, hasExtra, addOpened, openedCount, paintHearts, isWished, toggleWish, loadWish, scrollTabTo, updateTabDot, navFrom };
+  return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, baseVersionsOf, hasFramed, FRAME_IDS, isOwner, albumFrames, frameBacks, frameBackNo, isFrame, frameIn, frameName, frameCls, frameOwned, rollFrame, preferFramed, canSpare, versionCount, versionOwned, wishedRels, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard, hasExtra, addOpened, openedCount, paintHearts, isWished, toggleWish, loadWish, scrollTabTo, updateTabDot, navFrom };
 })();
 
 /* shows member avatar frames */

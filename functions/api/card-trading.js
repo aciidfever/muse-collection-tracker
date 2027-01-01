@@ -10,6 +10,9 @@ import { notifyUser } from "../lib/push.js";
 //  - Trade-in: 20 Common / 20 Rare / 5 Legendary duplicates -> 1 card you don't have (same pack).
 //    Once you own EVERY version of every Common in a pack, 30 Common duplicates -> 1 Rare you don't have.
 //    Once you own EVERY version of every Rare in a pack, 50 Rare duplicates -> 1 Legendary you don't have.
+//  - Frame Maker: once you own every version of a card, 25 (Common) / 15 (Rare) / 10 (Legendary) extra copies of that
+//    same card (all its versions together) -> 1 copy of it in the album's own frame,
+//    with a random card back they don't have it framed with yet. One of every version is always kept.
 
 const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
 const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
@@ -17,6 +20,15 @@ const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
 const GIFT_LIMIT = 5;                                   // per rolling 24 hours
 const TRADE_IN_COST = { common: 20, rare: 20, legendary: 5 };
 const UPGRADE = { common: { to: "rare", cost: 30 }, rare: { to: "legendary", cost: 50 } };
+const FRAME_MAKER_PUBLIC = false;                       // false = only the site owner can use the Frame Maker (also change it in /packs/trading.js)
+const OWNER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
+const FRAME_COST = { common: 25, rare: 15, legendary: 10 };
+// the frames that belong to an album (a copy of FRAMES in /packs/packs-common.js; the Christmas frame can't be made)
+const ALBUM_FRAMES = {
+  "The Wow! Signal": ["frame:wow"],
+  "Showbiz": ["frame:showbiz"],
+  "Muse with Animals": ["frame:dog", "frame:cat"]
+};
 const MAX_PENDING_SENT = 10;                            // open trade offers per person
 const TRADE_EXPIRES = "-7 days";                        // unanswered offers disappear after a week
 
@@ -289,6 +301,57 @@ async function doTradeIn(env, userId, body, manifest) {
   return { reward: { pack: pack.id, card: reward, rarity: rewardRarity }, spent: cost, rarity };
 }
 
+/* ---------- Frame Maker ---------- */
+// a framed copy comes with a random one of the album's backs, one they don't have framed yet while there are any left.
+// "frame:showbiz" has the album's first back, "frame:showbiz:2" the second, and so on (same as FRAMES in packs-common.js)
+async function pickFramed(env, userId, pack, rel, frame) {
+  const all = versionsOf(pack, rel).map((b, i) => keyOf(rel, i ? `${frame}:${i + 1}` : frame));
+  const fresh = [];
+  for (const key of all) if (!(await getCount(env, userId, pack.id, key))) fresh.push(key);
+  const pool = fresh.length ? fresh : all;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+async function doFrame(env, userId, body, manifest) {
+  if (!FRAME_MAKER_PUBLIC && userId !== OWNER_ID) throw new HttpError("The Frame Maker isn't open yet.", 403);
+  const pack = manifest.packs.find(p => p.id === body.pack);
+  if (!pack) throw new HttpError("Unknown pack.");
+  const frames = Object.hasOwn(ALBUM_FRAMES, pack.id) ? ALBUM_FRAMES[pack.id] : [];
+  if (!frames.length) throw new HttpError("This album doesn't have its own frame yet.");
+  const frame = String(body.frame || "");
+  if (!frames.includes(frame)) throw new HttpError("That frame can't be made in this album.");
+
+  const rel = String(body.card || ""), rarity = rarityOf(rel), cost = FRAME_COST[rarity];
+  if (!cost || !((pack.cards && pack.cards[rarity]) || []).includes(rel)) throw new HttpError("That card can't be framed.");
+
+  const versions = [];
+  for (const back of versionsOf(pack, rel)) {
+    const key = keyOf(rel, back);
+    versions.push({ key, count: await getCount(env, userId, pack.id, key) });
+  }
+  const held = versions.filter(v => v.count > 0).length;
+  if (held < versions.length) throw new HttpError(`You need every version of this card first (you have ${held} of ${versions.length}).`);
+  const extras = versions.reduce((n, v) => n + v.count - 1, 0);
+  if (extras < cost) throw new HttpError(`You need ${cost} extra copies of this card (you have ${extras}).`);
+
+  // take the extras, starting with the version you have the most of
+  const taken = [];
+  const undo = async () => { for (const [card, amount] of taken) await giveCard(env, userId, pack.id, card, amount); };
+  let need = cost;
+  for (const v of versions.sort((a, b) => b.count - a.count)) {
+    const n = Math.min(v.count - 1, need);
+    if (n <= 0) continue;
+    if (!(await takeDuplicate(env, userId, pack.id, v.key, n))) {
+      await undo();
+      throw new HttpError("Your collection changed while framing. Try again.", 409);
+    }
+    taken.push([v.key, n]);
+    need -= n;
+  }
+  const reward = await pickFramed(env, userId, pack, rel, frame);
+  try { await giveCard(env, userId, pack.id, reward); } catch (e) { await undo(); throw e; }
+  return { reward: { pack: pack.id, card: reward, rarity }, spent: cost };
+}
+
 /* ---------- trades ---------- */
 async function doPropose(env, userId, body, manifest) {
   const member = await findMember(env, body.to);
@@ -486,7 +549,7 @@ export async function onRequestGet({ request, env }) {
   }
 }
 
-// POST { action: "gift" | "tradein" | "propose" | "accept" | "decline" | "cancel", ... }
+// POST { action: "gift" | "tradein" | "frame" | "propose" | "accept" | "decline" | "cancel", ... }
 export async function onRequestPost({ request, env }) {
   try {
     const userId = await getUserId(request);
@@ -498,6 +561,7 @@ export async function onRequestPost({ request, env }) {
     switch (body.action) {
       case "gift":    result = await doGift(env, userId, body); break;
       case "tradein": result = await doTradeIn(env, userId, body, manifest); break;
+      case "frame":   result = await doFrame(env, userId, body, manifest); break;
       case "propose": result = await doPropose(env, userId, body, manifest); break;
       case "accept":  result = await doAccept(env, userId, body); break;
       case "decline": result = await doDecline(env, userId, body); break;

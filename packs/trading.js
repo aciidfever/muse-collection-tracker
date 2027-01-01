@@ -9,6 +9,9 @@ const PMTrade = (() => {
     return { cost: COST[r], to: r, up: false, full };
   };
   const RARITIES = ["common", "rare", "legendary"];
+  // Frame Maker: this many extra copies of one card put the album's frame on that card (you need every version of the card first)
+  const FRAME_MAKER_PUBLIC = false;   // false = only the site owner sees the Frame Maker (also change it in functions/api/card-trading.js)
+  const FRAME_COST = { common: 25, rare: 15, legendary: 10 };
   const esc = PM.esc;
   let packs = [], getActive = () => 0, modal = null;
 
@@ -101,11 +104,11 @@ const PMTrade = (() => {
     if (!p) return `<span class="tp-card"></span>`;
     const { rel, back } = split(key);
     const frame = PM.frameIn(key);   // framed copies show their frame, the others show which back they have
-    const multi = !frame && PM.versionsOf(p, rel).length > 1;
+    const multi = frame ? !!PM.frameBackNo(p, frame) : PM.versionsOf(p, rel).length > 1;
     return `<span class="tp-card r-${PM.rarityOf(rel)}${opts.big ? " big" : ""}${PM.frameCls(frame)}">
       <img alt="" src="${esc(PM.fileUrl(p, rel))}">
       ${opts.badge ? `<span class="tp-badge">${esc(opts.badge)}</span>` : ""}
-      ${multi && back ? `<img class="tp-back" alt="" src="${esc(PM.fileUrl(p, back))}">` : ""}
+      ${multi && back && !opts.noBack ? `<img class="tp-back" alt="" src="${esc(PM.fileUrl(p, back))}">` : ""}
     </span>`;
   }
   const cardLabel = (packId, key) => {
@@ -165,9 +168,10 @@ const PMTrade = (() => {
     }).join("");
     const el = show(`<h2 class="tm-title">Trade in dupes</h2>
       <p class="tm-sub">Swap extra copies for a card you don't have yet.<br>You'll always keep one of every card.</p>
-      ${note || ""}${rows}
+      ${note || ""}${rows}${frameRow(p)}
       <div class="tm-actions"><button type="button" class="tm-btn ghost" data-done>Close</button></div>`);
     el.querySelector("[data-done]").addEventListener("click", close);
+    wireFrameRow(el, p);
     el.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => tradeInConfirm(p, b.dataset.r)));
   }
 
@@ -189,6 +193,90 @@ const PMTrade = (() => {
           <div class="tp-reveal">${thumb(d.reward.pack, d.reward.card, { big: true })}</div>
           <div class="tp-label center"><b>${esc(rp ? PM.cardName(rel, rp) : "New card")}</b><small>${esc(rarityName(d.reward.rarity || rarity))} &middot; ${esc(rp ? rp.title : "")}</small></div>
           <div class="tm-actions"><button type="button" class="tm-btn" data-again>Trade in more</button><button type="button" class="tm-btn ghost" data-done>Done</button></div>`);
+        e2.querySelector("[data-again]").addEventListener("click", () => tradeInScreen());
+        e2.querySelector("[data-done]").addEventListener("click", close);
+      } catch (err) {
+        tradeInScreen(msgBox(err.message, "bad"));
+      }
+    });
+  }
+
+  /* ---------- Frame Maker ---------- */
+  // extra copies of one card, all its versions together (one of each version is always kept)
+  const extrasOf = (p, rel) => PM.baseVersionsOf(p, rel).reduce((n, back, i) => n + Math.max(0, PM.versionCount(p, rel, i) - 1), 0);
+  // how many of the card's versions you have
+  const versionsHeld = (p, rel) => PM.baseVersionsOf(p, rel).filter((back, i) => PM.versionCount(p, rel, i) > 0).length;
+  const ownFramed = (p, rel, frame) => {
+    const i = PM.versionsOf(p, rel).indexOf(frame);
+    return i >= 0 && PM.versionCount(p, rel, i) > 0;
+  };
+  const backsHeld = (p, rel, frame) => PM.frameBacks(p, frame).filter(f => ownFramed(p, rel, f)).length;   // how many backs you have this card framed with
+  const FRAME_SHOW = 4;   // how many cards show before "Show all"
+
+  function frameRow(p) {
+    if (!FRAME_MAKER_PUBLIC && !PM.isOwner()) return "";
+    const frames = PM.albumFrames(p);
+    const rates = RARITIES.filter(r => (p.cards[r] || []).length)
+      .map(r => `<span class="fr-rate r-${r}"><b>${FRAME_COST[r]}</b> ${rarityName(r)}</span>`).join("");
+    const head = text => `<div class="ti-row fr-row"><div class="ti-head"><b>Frame Maker</b></div><p class="fr-sub">${text}</p>`;
+    if (!frames.length) return head("This album doesn't have its own frame yet.") + `</div>`;
+
+    const isReady = c => c.have >= c.cost && c.held >= c.of;
+    const list = RARITIES.flatMap(r => (p.cards[r] || []).map(rel => ({ rel, r, have: extrasOf(p, rel), cost: FRAME_COST[r], held: versionsHeld(p, rel), of: PM.baseVersionsOf(p, rel).length })))
+      .filter(c => c.have > 0)
+      .sort((a, b) => (isReady(b) - isReady(a)) || Math.min(1, b.have / b.cost) - Math.min(1, a.have / a.cost) || b.cost - a.cost);
+    const names = frames.map(f => PM.frameName(f)).join(" or ");
+    const items = list.map((c, i) => {
+      const ok = isReady(c), got = frames.reduce((n, f) => n + backsHeld(p, c.rel, f), 0), all = frames.reduce((n, f) => n + PM.frameBacks(p, f).length, 0);
+      return `<div class="fr-item r-${c.r}${ok ? " ready" : ""}"${i >= FRAME_SHOW ? " hidden" : ""}>
+        <span class="fr-pic">${thumb(p.id, c.rel)}</span>
+        <div class="fr-info"><b>${esc(PM.cardName(c.rel, p))}</b>
+          <div class="ti-bar"><i style="width:${Math.min(100, Math.round(c.have / c.cost * 100))}%"></i></div>
+          <small>${c.have} / ${c.cost} extra copies${got ? ` &middot; framed${all > 1 ? ` ${got} / ${all}` : ""}` : ""}</small>
+          ${c.held < c.of ? `<small class="fr-need">Get every version first (${c.held} / ${c.of})</small>` : ""}</div>
+        <button type="button" class="tm-btn" data-frame="${esc(c.rel)}" ${ok ? "" : "disabled"}>Frame it</button>
+      </div>`;
+    }).join("");
+    return head(`Use up extra copies of the same card to put the ${esc(names)} frame on it.${(p.backs || []).length > 1 ? " You need every version of the card first, and you'll keep one of each." : " You'll always keep one."}`) + `
+      <div class="fr-rates">${rates}</div>
+      ${items || `<p class="fr-sub">You don't have any extra copies in this album yet.</p>`}
+      ${list.length > FRAME_SHOW ? `<button type="button" class="fr-more" data-more>Show all ${list.length} cards</button>` : ""}
+    </div>`;
+  }
+  function wireFrameRow(el, p) {
+    const more = el.querySelector("[data-more]");
+    if (more) more.addEventListener("click", () => { el.querySelectorAll(".fr-item[hidden]").forEach(i => { i.hidden = false; }); more.remove(); });
+    el.querySelectorAll("[data-frame]").forEach(b => b.addEventListener("click", () => frameConfirm(p, b.dataset.frame)));
+  }
+
+  function frameConfirm(p, rel, pick) {
+    const frames = PM.albumFrames(p), frame = pick || frames[0];
+    const r = PM.rarityOf(rel), cost = FRAME_COST[r];
+    const backs = PM.frameBacks(p, frame).length, got = backsHeld(p, rel, frame);
+    const which = backs < 2 ? (got ? "You already have this one framed. This will make another." : "")
+      : got >= backs ? "You already have this one framed with every card back, so you'll get a random one."
+      : got ? `You have this framed with ${got} of ${backs} card backs. You'll get one you don't have yet.`
+      : `It comes with a random card back. There are ${backs} to collect.`;
+    const el = show(`<h2 class="tm-title">Frame this card?</h2>
+      <p class="tm-sub">${cost} extra copies of <b>${esc(PM.cardName(rel, p))}</b> will be used up to make 1 framed copy.<br>You'll still keep ${PM.baseVersionsOf(p, rel).length > 1 ? "one of every version" : "one"}.</p>
+      ${frames.length > 1 ? `<div class="fr-pick">${frames.map(f => `<button type="button" class="tm-tab${f === frame ? " active" : ""}" data-f="${esc(f)}">${esc(PM.frameName(f))}</button>`).join("")}</div>` : ""}
+      <div class="tp-reveal">${thumb(p.id, keyOf(rel, frame), { big: true, noBack: true })}</div>
+      <div class="tp-label center"><b>${esc(PM.cardName(rel, p))}</b><small>${esc(p.title)}</small><small class="tp-frame">${esc(PM.frameName(frame))} frame</small></div>
+      ${which ? `<p class="tm-sub fr-which">${esc(which)}</p>` : ""}
+      <div class="tm-actions"><button type="button" class="tm-btn" data-go>Use ${cost} copies</button><button type="button" class="tm-btn ghost" data-back>Back</button></div>`);
+    el.querySelectorAll("[data-f]").forEach(b => b.addEventListener("click", () => frameConfirm(p, rel, b.dataset.f)));
+    el.querySelector("[data-back]").addEventListener("click", () => tradeInScreen());
+    const go = el.querySelector("[data-go]");
+    go.addEventListener("click", async () => {
+      go.disabled = true; go.textContent = "Framing...";
+      try {
+        const d = await api("POST", { action: "frame", pack: p.id, card: rel, frame });
+        await afterChange();
+        const backNo = PM.frameBackNo(p, split(d.reward.card).back);
+        const e2 = show(`<h2 class="tm-title">Your card is framed!</h2>
+          <div class="tp-reveal fr-reveal">${thumb(d.reward.pack, d.reward.card, { big: true, noBack: true })}${backNo ? `<span class="tp-card"><img alt="Card back" src="${esc(PM.fileUrl(p, split(d.reward.card).back))}"></span>` : ""}</div>
+          <div class="tp-label center"><b>${esc(PM.cardName(rel, p))}</b><small>${esc(p.title)}</small><small class="tp-frame">${esc(PM.frameName(frame))} frame${backNo ? ` &middot; Back ${backNo} of ${backs}` : ""}</small></div>
+          <div class="tm-actions"><button type="button" class="tm-btn" data-again>Frame another</button><button type="button" class="tm-btn ghost" data-done>Done</button></div>`);
         e2.querySelector("[data-again]").addEventListener("click", () => tradeInScreen());
         e2.querySelector("[data-done]").addEventListener("click", close);
       } catch (err) {
@@ -603,7 +691,30 @@ const PMTrade = (() => {
     .ti-row.r-rare .ti-bar i { background: #4a90e2; }
     .ti-row.r-legendary .ti-bar i { background: #f5c542; }
     .ti-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-size: .85rem; color: var(--text-secondary); }
-    .ti-foot .tm-btn { padding: 8px 18px; }
+    .ti-foot .tm-btn { padding: 8px 18px; white-space: nowrap; }
+    .fr-sub { color: var(--text-secondary); font-size: .82rem; line-height: 1.45; margin: 0 0 12px; }
+    .fr-row > .ti-head { margin-bottom: 4px; }
+    .fr-rates { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+    .fr-rate { border: 1px solid var(--border-color); border-radius: 999px; padding: 5px 12px; font-size: .78rem; color: var(--text-secondary); }
+    .fr-rate b { color: var(--text-primary); }
+    .fr-rate.r-rare { border-color: #4a90e2; } .fr-rate.r-legendary { border-color: #f5c542; }
+    .fr-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #1f1f1f; }
+    .fr-rates + .fr-item { border-top: none; }
+    .fr-item[hidden] { display: none; }
+    .fr-item .tp-card { width: 50px; flex: 0 0 auto; }
+    .fr-item .tp-card.wide { width: 66px; }
+    .fr-pic { flex: 0 0 66px; display: flex; justify-content: center; }
+    .fr-info { flex: 1 1 auto; min-width: 0; }
+    .fr-info b { display: block; font-size: .88rem; line-height: 1.3; margin-bottom: 7px; }
+    .fr-info small { display: block; margin-top: 6px; color: var(--text-secondary); font-size: .78rem; }
+    .fr-info small.fr-need { color: #f5c542; margin-top: 3px; }
+    .fr-item.r-rare .ti-bar i { background: #4a90e2; }
+    .fr-item.r-legendary .ti-bar i { background: #f5c542; }
+    .fr-item .tm-btn { padding: 8px 14px; font-size: .82rem; white-space: nowrap; }
+    .fr-more { display: block; margin: 8px auto 0; background: none; border: none; color: var(--text-secondary); text-decoration: underline; font: 600 .82rem "DM Sans", sans-serif; cursor: pointer; padding: 6px 10px; }
+    .fr-which { margin-top: 14px; margin-bottom: 0; }
+    .fr-reveal { align-items: center; flex-wrap: wrap; gap: 16px; }
+    .fr-pick { display: flex; justify-content: center; gap: 8px; margin-bottom: 6px; }
 
     .tr-item { border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #0c0c0c; }
     .tr-who { font-weight: 600; text-align: center; margin-bottom: 10px; }
