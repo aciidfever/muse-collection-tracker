@@ -20,7 +20,7 @@ const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
 const GIFT_LIMIT = 5;                                   // per rolling 24 hours
 const TRADE_IN_COST = { common: 20, rare: 20, legendary: 5 };
 const UPGRADE = { common: { to: "rare", cost: 30 }, rare: { to: "legendary", cost: 50 } };
-const FRAME_MAKER_PUBLIC = false;                       // false = only the site owner can use the Frame Maker (also change it in /packs/trading.js)
+const FRAME_MAKER_PUBLIC = true;                       // false = only the site owner can use the Frame Maker (also change it in /packs/trading.js)
 const OWNER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
 const FRAME_COST = { common: 25, rare: 15, legendary: 10 };
 // the frames that belong to an album (a copy of FRAMES in /packs/packs-common.js; the Christmas frame can't be made)

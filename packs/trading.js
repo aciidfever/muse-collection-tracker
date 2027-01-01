@@ -10,7 +10,7 @@ const PMTrade = (() => {
   };
   const RARITIES = ["common", "rare", "legendary"];
   // Frame Maker: this many extra copies of one card put the album's frame on that card (you need every version of the card first)
-  const FRAME_MAKER_PUBLIC = false;   // false = only the site owner sees the Frame Maker (also change it in functions/api/card-trading.js)
+  const FRAME_MAKER_PUBLIC = true;   // false = only the site owner sees the Frame Maker (also change it in functions/api/card-trading.js)
   const FRAME_COST = { common: 25, rare: 15, legendary: 10 };
   const esc = PM.esc;
   let packs = [], getActive = () => 0, modal = null;
