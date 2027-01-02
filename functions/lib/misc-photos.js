@@ -23,3 +23,13 @@ export async function uploadCredits(env, albumId) {
     return {};
   }
 }
+
+// ADMIN-ONLY ALBUMS: an album titled "Unsure" in Misc Photos (and anything inside it) is only ever sent to admins.
+// Gives the ids of those albums. If this can't be read the gallery fails to load, rather than showing them.
+export async function adminOnlyAlbums(env) {
+  const rows = await env.DB.prepare(`${MISC}, hidden(id) AS (
+    SELECT c.id FROM gallery_collections c JOIN misc ON misc.id = c.id WHERE LOWER(TRIM(c.title)) = 'unsure'
+    UNION SELECT c.id FROM gallery_collections c JOIN hidden ON c.parent_id = hidden.id
+  ) SELECT id FROM hidden`).all();
+  return new Set((rows.results || []).map(row => Number(row.id)));
+}

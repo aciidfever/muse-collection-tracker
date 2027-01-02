@@ -293,17 +293,21 @@
       $("messageBack").hidden = false;
     }
 
-    async function loadPhoto() {
+    let notFound = false;
+
+    async function loadPhoto(headers = {}) {
       const id = Number(new URLSearchParams(location.search).get("id"));
 
       try {
-        const response = await fetch(`/api/gallery?photo_id=${id}`);
+        const response = await fetch(`/api/gallery?photo_id=${id}`, { headers });
         const data = await response.json();
         if (!response.ok) {
+          notFound = response.status === 404;
           showMessage(response.status === 404 ? "That photo could not be found." : "The photo could not be loaded. Please try again.");
           return;
         }
 
+        notFound = false;
         photos = data.photos;
         inMisc = data.misc === true;
         const album = data.collection;
@@ -529,7 +533,7 @@
       }
     }, 250);
 
-    loadPhoto();
+    const firstLoad = loadPhoto();
   </script>
 
   <!-- CLERK ACCOUNT NAVIGATION -->
@@ -677,10 +681,12 @@
   </script>
 
 <script src="/site-admin.js?v=1"></script>
-<script src="/gallery-move.js?v=2"></script>
+<script src="/gallery-move.js?v=3"></script>
 <script>
   /* MOVE THIS PHOTO, OR SAY WHO UPLOADED IT (admins, on a computer) */
-  GalleryMove.whenAdmin(() => {
+  GalleryMove.whenAdmin(async () => {
+    await firstLoad;
+    if (notFound) await loadPhoto({ Authorization: `Bearer ${await window.Clerk.session.getToken()}` });   // it may be in an album only admins see
     const start = GalleryMove.button("Move photo", "gm-admin");
     start.style.marginTop = "12px";
     const who = GalleryMove.button("Upload credit", "gm-admin");
@@ -699,9 +705,7 @@
       if (!photo) return;
       start.disabled = true;
       try {
-        const response = await fetch("/api/gallery?collection_id=0");   // just the list of albums
-        if (!response.ok) throw new Error();
-        const to = await GalleryMove.pick([Number(photo.id)], photo.collection_id, (await response.json()).collections || []);
+        const to = await GalleryMove.pick([Number(photo.id)], photo.collection_id, (await GalleryMove.load("/api/gallery?collection_id=0")).collections || []);
         if (to) location.reload();   // the page shows the photo in its new album
       } catch (error) {
         start.textContent = "Could not load the albums. Try again";

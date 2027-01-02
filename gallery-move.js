@@ -69,6 +69,14 @@ const GalleryMove = (() => {
     return data;
   }
 
+  // the same as fetch, but as the signed-in member: admins also get the albums nobody else sees
+  async function load(url) {
+    const token = await window.Clerk?.session?.getToken();
+    const response = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    if (!response.ok) throw new Error("The gallery could not be loaded.");
+    return response.json();
+  }
+
   const move = (ids, albumId) => send({ photo_ids: ids, collection_id: albumId });
 
   // every album photos can go in, with the albums it sits in
@@ -154,5 +162,5 @@ const GalleryMove = (() => {
     });
   }
 
-  return { whenAdmin, pick, credit, move, button, el, count };
+  return { load, whenAdmin, pick, credit, move, button, el, count };
 })();

@@ -1,3 +1,4 @@
+import { adminOnlyAlbums } from "../lib/misc-photos.js";
 // Public data for the home page: newest members, newest merch and today's gallery pictures.
 
 function seededRandom(seed) {
@@ -49,7 +50,8 @@ export async function onRequestGet({ env }) {
     // Same pictures all day (UTC), a new selection every day.
     const today = new Date().toISOString().slice(0, 10);
     const random = seededRandom(today);
-    const photos = (photoResult.results || []).slice();
+    const hidden = await adminOnlyAlbums(env);
+    const photos = (photoResult.results || []).filter(photo => !hidden.has(Number(photo.collection_id)));
 
     for (let i = photos.length - 1; i > 0; i--) {
       const j = Math.floor(random() * (i + 1));

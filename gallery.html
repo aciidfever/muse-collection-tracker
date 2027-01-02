@@ -680,7 +680,7 @@
 
       const tag = document.createElement("span");
       tag.className = "collection-tag";
-      tag.textContent = yearOf(collection) || "PHOTOS";
+      tag.textContent = collection.admin_only ? "ADMINS ONLY" : yearOf(collection) || "PHOTOS";
 
       const arrow = document.createElement("span");
       arrow.className = "collection-arrow";
@@ -983,7 +983,21 @@
         miscGrid.replaceChildren(...misc.map(createCollectionCard));
         miscSection.hidden = !misc.length;
 
-        // Deep link from the home page: gallery.html?collection=ID opens that album.
+        openLinkedAlbum();
+
+      } catch (error) {
+        console.error("Could not load gallery:", error);
+
+        showMessage(collectionGrid, "The gallery collections could not be loaded.");
+        showMessage(unassignedGrid, "The gallery photos could not be loaded.");
+      }
+    }
+
+    // Deep link from the home page: gallery.html?collection=ID opens that album.
+    let linkOpened = false;
+
+    function openLinkedAlbum() {
+      if (linkOpened) return;
         const wantedId = Number(new URLSearchParams(location.search).get("collection"));
 
         if (wantedId) {
@@ -999,18 +1013,26 @@
             );
           }
 
+          linkOpened = chain.length > 0;
           chain.filter(c => !isSectionRoot(c)).forEach(openCollection);
         }
+    }
 
-      } catch (error) {
-        console.error("Could not load gallery:", error);
-
-        showMessage(collectionGrid, "The gallery collections could not be loaded.");
-        showMessage(unassignedGrid, "The gallery photos could not be loaded.");
+    // admins also get the albums nobody else sees; whatever is open stays open
+    function addAdminAlbums(data) {
+      if (!(data.collections || []).some(c => c.admin_only)) return;
+      allCollections = data.collections;
+      allPhotos = data.photos || [];
+      randomCovers.clear();
+      if (currentCollection === null) {
+        miscGrid.replaceChildren(...sectionAlbums("misc photos").map(createCollectionCard));
+        openLinkedAlbum();   // the link may be to one of those albums
+      } else if (getChildCollections(currentCollection.id).length) {
+        renderCollections(currentCollection.id);
       }
     }
 
-    loadGallery();
+    const firstLoad = loadGallery();
   </script>
 
   <!-- CLERK ACCOUNT NAVIGATION -->
@@ -1162,11 +1184,13 @@
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 </script>
 <script src="/magazine-credits.js?v=1"></script>
-<script src="/gallery-move.js?v=2"></script>
+<script src="/gallery-move.js?v=3"></script>
 <script>
   /* MOVE PHOTOS (admins, on a computer): pick photos in an album and send them to another one.
      In Misc Photos, UPLOAD CREDIT works the same way: pick photos and say who uploaded them. */
-  GalleryMove.whenAdmin(() => {
+  GalleryMove.whenAdmin(async () => {
+    await firstLoad;
+    try { addAdminAlbums(await GalleryMove.load("/api/gallery")); } catch (error) { console.error("Could not load the admin albums:", error); }
     const { button, el, count } = GalleryMove;
     const start = button("Move photos", "gm-admin"), who = button("Upload credit", "gm-admin"), bar = el("div", "gm-bar gm-admin"), text = el("span");
     const go = button("Choose album", "main"), undo = button("Undo"), every = button("Pick all"), stop = button("Cancel");
