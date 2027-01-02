@@ -8,6 +8,7 @@
 .coll.picked { outline: 3px solid #f5c542; outline-offset: 3px; }
 
 @media (min-width: 1100px) and (hover: hover) {
+  html { overflow-y: scroll; }   /* the scroll bar never comes and goes, which would nudge everything sideways */
   .packs-page { padding: 26px 24px 50px; }
   /* --w = the width of one card pocket. It shrinks to fit narrow or short windows */
   .binder-layout { --w: clamp(96px, min(calc((100vw - 470px) / 6.9), calc((100vh - 190px) / 4.62)), 190px); --h: calc(var(--w) * 1.4); --gap: calc(var(--w) * .085); --pad: calc(var(--w) * .2);
@@ -29,23 +30,26 @@
   .binder-tab.fav { margin-bottom: 8px; }
 
   /* ---------- covers ---------- */
-  .leather { --cv: #55131d; --ink: #f0d9b0; background: radial-gradient(120% 90% at 50% 0, rgba(255,255,255,.14), transparent 60%), repeating-linear-gradient(37deg, rgba(0,0,0,.10) 0 2px, transparent 2px 5px), repeating-linear-gradient(-53deg, rgba(255,255,255,.03) 0 1px, transparent 1px 4px), var(--cv); }
-  .leather[data-c="black"] { --cv: #1a1a1d; }
-  .leather[data-c="white"] { --cv: #dcd9d2; --ink: #4a4238; }
-  .leather[data-c="color"], .leather[data-c="art"] { --cv: var(--album); --ink: #fff; }
-  .leather[data-c="gold"] { --ink: #3b2a05; background: repeating-linear-gradient(37deg, rgba(0,0,0,.05) 0 2px, transparent 2px 5px), linear-gradient(125deg, #8a6412, #f3d67a 24%, #b98a1e 42%, #fff1b8 56%, #b07f17 74%, #e9c55c); }
-  .leather[data-c="holo"] { --ink: #24183c; background: repeating-linear-gradient(37deg, rgba(255,255,255,.10) 0 2px, transparent 2px 6px), linear-gradient(115deg, #ff9fd0, #ffe58a 18%, #9dffc9 34%, #8ad4ff 50%, #c5a2ff 66%, #ff9fd0 82%, #ffe58a); background-size: auto, 260% 100%; animation: holo 9s linear infinite alternate; }
-  @keyframes holo { to { background-position: 0 0, 100% 0; } }
+  .cover { --cv: #c4122b; --ink: #000; background: var(--cv); }
+  .cover[data-c="black"] { --cv: #17171a; --ink: #fff; }
+  .cover[data-c="white"] { --cv: #f1efea; }
+  .cover[data-c="color"], .cover[data-c="art"] { --cv: var(--album); --ink: #fff; }
+  .cover[data-c="gold"] { background: linear-gradient(125deg, #8a6412, #f3d67a 24%, #b98a1e 42%, #fff1b8 56%, #b07f17 74%, #e9c55c); }
+  .cover[data-c="holo"] { background: linear-gradient(115deg, #ff9fd0, #ffe58a 18%, #9dffc9 34%, #8ad4ff 50%, #c5a2ff 66%, #ff9fd0 82%, #ffe58a) 0 0 / 260% 100%; animation: holo 9s linear infinite alternate; }
+  @keyframes holo { to { background-position: 100% 0; } }
 
   /* ---------- the binder ---------- */
-  .book { display: block; position: relative; width: var(--bw); height: calc(var(--pageh) + 32px); perspective: 2600px; }
-  .bk { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .book { display: block; position: relative; width: var(--bw); height: calc(var(--pageh) + 32px); }
+  /* flat on purpose: in a shared 3D space the cover and the pages would flicker through each other */
+  .bk { position: absolute; inset: 0; }
   .bk.closed { transform: translateX(-25%); }
-  .bk.closed :is(.board.l, .half, .stack.l, .dividers, .edge, .crease) { visibility: hidden; }
+  .bk.closed :is(.board.l, .half, .stack.l, .edge) { visibility: hidden; }
+  .dividers, .crease { transition: opacity .25s; }
+  .bk.closed :is(.dividers, .crease) { opacity: 0; pointer-events: none; }
   /* closed, the binder slides left: nothing but the cover may catch clicks, or it would block the album list */
   .bk.closed, .bk.closed :is(.spread, .spread *) { pointer-events: none; }
   .bk.closed .lid { pointer-events: auto; }
-  .board { position: absolute; top: 0; bottom: 0; width: 50%; box-shadow: 0 -3px 6px rgba(0,0,0,.5) inset, 0 34px 60px rgba(0,0,0,.75), 0 8px 16px rgba(0,0,0,.6); }
+  .board { position: absolute; top: 0; bottom: 0; width: 50%; }
   .board.l { left: 0; border-radius: 16px 0 0 16px; } .board.r { left: 50%; border-radius: 0 16px 16px 0; }
   .spread { position: absolute; left: 20px; top: 16px; width: calc(var(--pagew) * 2); height: var(--pageh); perspective: 2600px; }
   .half { position: absolute; top: 0; width: 50%; height: 100%; }
@@ -67,15 +71,18 @@
   .pocket:hover { z-index: 20; }
   .pocket:hover::after { opacity: 0; }
   .pocket .spot { padding: 0 8px; color: #66666f; font-size: .68rem; font-weight: 600; line-height: 1.35; text-align: center; }
-  .pocket .coll { width: calc(100% - 6px); transition: transform .25s, box-shadow .25s; }
-  .pocket .coll:hover, .pocket .coll:focus-visible { transform: translateY(-6px) scale(1.06); }
+  .pocket .coll { width: calc(100% - 6px); }
+  .pocket .coll.still { opacity: 0; }                         /* picture not here yet: stay hidden instead of swinging round when it arrives */
+  .bk:not(.turning) .pocket .coll { transition: transform .25s, box-shadow .25s; }
+  .bk:not(.turning) .pocket .coll:is(:hover, :focus-visible) { transform: translateY(-6px) scale(1.06); }
   /* sideways cards sit on their side in the pocket, and turn to face you when you point at them */
   .pocket .coll.wide { flex: none; width: calc(var(--ph) - 8px); transform: rotate(-90deg); }
-  .pocket .coll.wide:hover, .pocket .coll.wide:focus-visible { transform: rotate(0) scale(1.06); }
-  .pocket .coll.wide .coll-badge { left: -7px; right: auto; transform: rotate(90deg); transition: transform .25s; }
-  .pocket .coll.wide .coll-heart { top: auto; bottom: -7px; transform: rotate(90deg); transition: transform .25s; }
-  .pocket .coll.wide .coll-star { top: -7px; left: auto; right: -7px; transform: rotate(90deg); transition: transform .25s; }
-  .pocket .coll.wide:hover :is(.coll-badge, .coll-heart, .coll-star) { transform: none; }
+  .bk:not(.turning) .pocket .coll.wide:is(:hover, :focus-visible) { transform: rotate(0) scale(1.06); }
+  .pocket .coll.wide .coll-badge { left: -7px; right: auto; transform: rotate(90deg); }
+  .pocket .coll.wide .coll-heart { top: auto; bottom: -7px; transform: rotate(90deg); }
+  .pocket .coll.wide .coll-star { top: -7px; left: auto; right: -7px; transform: rotate(90deg); }
+  .bk:not(.turning) .pocket .coll.wide :is(.coll-badge, .coll-heart, .coll-star) { transition: transform .25s; }
+  .bk:not(.turning) .pocket .coll.wide:is(:hover, :focus-visible) :is(.coll-badge, .coll-heart, .coll-star) { transform: none; }
   .sheet-foot { flex: 1; display: flex; align-items: flex-end; justify-content: space-between; height: 20px; color: #8d8d96; font-size: .72rem; font-weight: 600; letter-spacing: .04em; }
   .sheet.left .sheet-foot { flex-direction: row-reverse; }
 
@@ -86,8 +93,11 @@
   .title h2 { margin: 0; font-family: "Playfair Display", serif; font-size: calc(var(--w) * .22); line-height: 1.15; }
   .title p { margin: 0; max-width: 84%; color: var(--text-secondary); font-weight: 600; line-height: 1.7; font-size: .95rem; }
   .title p b { color: #f5c542; }
-  .meter { width: 62%; height: 6px; border-radius: 3px; background: #2c2c31; overflow: hidden; }
-  .meter i { display: block; height: 100%; background: #f5c542; border-radius: 3px; }
+  .meters { width: 66%; display: grid; gap: calc(var(--w) * .1); color: var(--text-secondary); font-weight: 600; font-size: .9rem; }
+  .meters span { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .meters b { color: #f5c542; }
+  .meter { height: 7px; border-radius: 4px; background: #2c2c31; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: #f5c542; border-radius: 4px; }
 
   /* the page being turned */
   .leaf { position: absolute; top: 0; left: 50%; width: 50%; height: 100%; transform-style: preserve-3d; transform-origin: 0 50%; z-index: 15; pointer-events: none; }
@@ -107,14 +117,14 @@
   .edge:disabled { cursor: default; }
 
   /* ---------- the front cover ---------- */
-  .lid { position: absolute; top: 0; bottom: 0; left: 50%; width: 50%; display: none; transform-style: preserve-3d; transform-origin: 0 50%; z-index: 40; }
+  .lid { position: absolute; top: 0; bottom: 0; left: 50%; width: 50%; display: none; transform-style: preserve-3d; transform-origin: 0 50%; z-index: 40; }   /* setClosed() swings it */
   .bk.closed .lid, .bk.moving .lid { display: block; }
   .lid > div { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 4px 16px 16px 4px; }
-  .lid-out { overflow: hidden; container-type: inline-size; box-shadow: 18px 0 24px -16px rgba(0,0,0,.55) inset, 0 2px 0 rgba(255,255,255,.2) inset, 0 8px 18px rgba(0,0,0,.6); touch-action: none; user-select: none; }
-  .lid-out::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 9%; background: linear-gradient(90deg, rgba(0,0,0,.28), rgba(0,0,0,.06) 70%, rgba(0,0,0,.4) 92%, rgba(255,255,255,.14)); pointer-events: none; z-index: 1; }
+  .lid-out { overflow: hidden; container-type: inline-size; touch-action: none; user-select: none; }
+  .lid-out::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 9%; box-sizing: border-box; border-right: 2px solid rgba(0,0,0,.3); pointer-events: none; z-index: 1; }
   .lid-art { position: absolute; inset: 0 0 0 9%; background: center / cover; }
-  .lid-name { position: absolute; left: 14%; right: 6%; top: 7%; margin: 0; color: var(--ink); font-family: "Playfair Display", serif; font-weight: 700; font-size: 8cqw; line-height: 1.1; text-align: center; text-shadow: 0 1px 0 rgba(255,255,255,.18), 0 -1px 1px rgba(0,0,0,.35); }
-  .lid-star { position: absolute; left: 9%; right: 0; top: 34%; text-align: center; color: var(--ink); font-size: 34cqw; line-height: 1; opacity: .9; text-shadow: 0 -1px 1px rgba(0,0,0,.35); }
+  .lid-name { position: absolute; left: 14%; right: 6%; top: 7%; margin: 0; color: var(--ink); font-family: "Playfair Display", serif; font-weight: 700; font-size: 8cqw; line-height: 1.1; text-align: center; }
+  .lid-star { position: absolute; left: 9%; right: 0; top: 34%; text-align: center; color: var(--ink); font-size: 34cqw; line-height: 1; }
   .lid > .lid-in { transform: rotateY(180deg); border-radius: 16px 4px 4px 16px; }
   .lid-in > div { position: absolute; right: 0; top: 16px; width: var(--pagew); height: var(--pageh); }
 
@@ -138,6 +148,7 @@
   .turn.gap { margin-left: 18px; }
   .drawer { margin: 16px auto 0; max-width: 880px; padding: 16px 18px; border: 1px solid var(--border-color); border-radius: 16px; background: #111; text-align: left; }
   .drawer[hidden] { display: none; }
+  .drawer.gone { display: block; visibility: hidden; }        /* keeps its room so the page underneath you does not jump */
   .drawer h3 { margin: 0 0 4px; font-size: 1rem; }
   .drawer p { margin: 0 0 12px; color: var(--text-secondary); font-size: .87rem; line-height: 1.5; }
   .drawer .bad { color: #ff8b94; }
@@ -165,4 +176,4 @@
 }
 .coll-star { position: absolute; top: -7px; left: -7px; z-index: 3; width: 22px; height: 22px; border-radius: 50%; background: #f5c542; color: #111; font: 800 .8rem/22px "DM Sans", sans-serif; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
 @media (min-width: 1100px) and (hover: hover) and (max-width: 1240px) { .binder-layout { column-gap: 26px; } }
-@media (prefers-reduced-motion: reduce) { .leather { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .cover { animation: none !important; } }

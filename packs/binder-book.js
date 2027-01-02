@@ -23,13 +23,16 @@ const Book = (() => {
   /* ---------- one card in a pocket ---------- */
   const baseCount = (p, rel) => PM.versionsOf(p, rel).reduce((n, b, i) => n + (PM.isFrame(b) ? 0 : PM.versionCount(p, rel, i)), 0);
   const heldKeys = (p, rel, ids) => { const v = PM.versionsOf(p, rel); return ids.map(f => [f, v.indexOf(f)]).filter(([, i]) => i >= 0 && PM.versionCount(p, rel, i) > 0); };
+  const shapes = new Map();
   function card(p, rel, o) {
     const b = el(`coll r-${PM.rarityOf(rel)}${o.n ? "" : " missing"}${PM.frameCls(o.frame)}`, `<img loading="lazy" alt="" src="${PM.esc(PM.fileUrl(p, rel))}">${o.n > 1 ? `<span class="coll-badge">x${o.n}</span>` : ""}${o.star ? '<span class="coll-star" aria-hidden="true">&#9733;</span>' : ""}`, "button");
     b.type = "button"; b.dataset.pack = p.id; b.dataset.rel = rel; b.dataset.key = o.key || rel;
     b.setAttribute("aria-label", PM.cardName(rel, p) + (o.frame ? `, ${PM.frameName(o.frame)} frame` : ""));
     const img = b.firstChild;
-    const check = () => { if (img.naturalWidth > img.naturalHeight * 1.05) b.classList.add("wide"); else if (Math.abs(img.naturalWidth - img.naturalHeight) <= img.naturalHeight * .05) b.classList.add("sq"); };
-    if (img.complete && img.naturalWidth) check(); else img.addEventListener("load", check);
+    // which way round the picture is gets remembered, so a card never has to turn after you've reached its page
+    const src = img.getAttribute("src"), fit = () => { const s = shapes.get(src); if (s) b.classList.add(s); };
+    const check = () => { shapes.set(src, img.naturalWidth > img.naturalHeight * 1.05 ? "wide" : Math.abs(img.naturalWidth - img.naturalHeight) <= img.naturalHeight * .05 ? "sq" : ""); fit(); b.classList.remove("still"); };
+    if (shapes.has(src)) fit(); else { b.classList.add("still"); img.addEventListener("load", check); img.addEventListener("error", () => b.classList.remove("still")); }
     return b;
   }
   // a favorite, in the exact version that was picked
@@ -56,10 +59,10 @@ const Book = (() => {
   const pocketOf = child => { const q = el("pocket"); if (child) q.append(child); return q; };
   const add = (p, rel, b) => { const i = items.length; items.push({ p, rel, key: b.dataset.key }); b.addEventListener("click", () => { if (!busy) PM.viewCard(p, rel, { items, i }); }); return b; };
 
+  const bar = (label, n, of) => `<div><span>${label}<span style="margin:0"><b>${n}</b>&nbsp;/ ${of}</span></span><div class="meter"><i style="width:${of ? n / of * 100 : 0}%"></i></div></div>`;
   function albumPages(p) {
     const have = PM.ownedCount(p), all = PM.totalCards(p), art = artOf(p), frames = PM.albumFrames(p);
-    const first = el("sheet title", `${art ? '<div class="title-art"></div>' : ""}<h2>${PM.esc(p.title)}</h2><div class="meter"><i style="width:${all ? have / all * 100 : 0}%"></i></div>
-      <p><b>${have}</b> / ${all} collected<br><b>${PM.masterOwned(p)}</b> / ${PM.masterTotal(p)} master set${frames.length ? `<br><b>${PM.ultimateOwned(p)}</b> / ${PM.ultimateTotal(p)} ultimate` : ""}</p>`);
+    const first = el("sheet title", `${art ? '<div class="title-art"></div>' : ""}<h2>${PM.esc(p.title)}</h2><div class="meters">${bar("Collected", have, all)}${bar("Master set", PM.masterOwned(p), PM.masterTotal(p))}${frames.length ? bar("Ultimate", PM.ultimateOwned(p), PM.ultimateTotal(p)) : ""}</div>`);
     if (art) first.querySelector(".title-art").style.backgroundImage = `url("${art}")`;
     pages = [first]; marks = []; items = [];
     const starred = (rel, keys) => keys.some(k => PM.isFav(p.id, k));
@@ -74,7 +77,7 @@ const Book = (() => {
         if (!framed) continue;
         for (const f of frames) {
           const ids = PM.frameBacks(p, f), got = heldKeys(p, rel, ids);
-          if (!got.length) { const q = pocketOf(el("spot", PM.esc(PM.frameName(f)))); q.title = `Space for ${PM.cardName(rel, p)} in the ${PM.frameName(f)} frame`; pockets.push(q); continue; }
+          if (!got.length) { const q = pocketOf(el("spot", PM.esc(PM.frameName(f)) + " Frame")); q.title = `Space for ${PM.cardName(rel, p)} in the ${PM.frameName(f)} frame`; pockets.push(q); continue; }
           const n = got.reduce((t, [, i]) => t + PM.versionCount(p, rel, i), 0);
           pockets.push(pocketOf(add(p, rel, card(p, rel, { n, frame: f, key: PM.keyOf(rel, got[0][0]), star: starred(rel, got.map(([x]) => PM.keyOf(rel, x))) }))));
         }
@@ -118,10 +121,10 @@ const Book = (() => {
   function coversFor() {
     const share = p => PM.ownedCount(p) / (PM.totalCards(p) || 1), pct = p => Math.floor(share(p) * 100);
     const master = p => PM.masterOwned(p) >= PM.masterTotal(p), ult = p => PM.albumFrames(p).length && PM.ultimateOwned(p) >= PM.ultimateTotal(p);
-    const out = [{ id: "red", name: "Red leather", ok: true }, { id: "black", name: "Black leather", ok: true }];
+    const out = [{ id: "red", name: "Red", ok: true }, { id: "black", name: "Black", ok: true }];
     if (pack) {
       const p = pack;
-      out.push({ id: "color", name: "Album color", ok: share(p) >= .25, how: `Collect 25% (${pct(p)}% so far)` }, { id: "white", name: "White leather", ok: share(p) >= .5, how: `Collect 50% (${pct(p)}% so far)` });
+      out.push({ id: "color", name: "Album color", ok: share(p) >= .25, how: `Collect 25% (${pct(p)}% so far)` }, { id: "white", name: "White", ok: share(p) >= .5, how: `Collect 50% (${pct(p)}% so far)` });
       if (artOf(p)) out.push({ id: "art", name: "Album art", ok: share(p) >= 1, how: "Collect every card" });
       out.push({ id: "gold", name: "Gold", ok: master(p), how: "Finish the master set" });
       if (PM.albumFrames(p).length) out.push({ id: "holo", name: "Holographic", ok: ult(p), how: "Finish the ultimate set" });
@@ -129,7 +132,7 @@ const Book = (() => {
     }
     // the Favorites binder can wear anything you've unlocked in any album
     const real = packs.filter(p => !p.virtual);
-    out.push({ id: "white", name: "White leather", ok: real.some(p => share(p) >= .5), how: "Collect 50% of any album" });
+    out.push({ id: "white", name: "White", ok: real.some(p => share(p) >= .5), how: "Collect 50% of any album" });
     for (const p of real) if (share(p) >= .25) out.push({ id: "color:" + p.id, name: p.title, ok: true });
     for (const p of real) if (share(p) >= 1 && artOf(p)) out.push({ id: "art:" + p.id, name: p.title + " art", ok: true });
     out.push({ id: "gold", name: "Gold", ok: real.some(master), how: "Finish any master set" }, { id: "holo", name: "Holographic", ok: real.some(ult), how: "Finish any ultimate set" });
@@ -223,12 +226,15 @@ const Book = (() => {
   /* ---------- the drawer under the binder: stickers, or covers ---------- */
   function drawDrawer() {
     const d = $("bookDrawer");
-    d.hidden = !drawer;
+    // if you've scrolled down to the box, its room stays when it goes, or the whole page would jump
+    const keep = !drawer && !d.hidden && scrollY + innerHeight > document.documentElement.scrollHeight - d.offsetHeight;
+    d.classList.toggle("gone", keep);
+    d.hidden = !drawer && !keep;
     if (!drawer) return;
     if (drawer === "covers") {
       d.innerHTML = `<h3>${pack ? "Binder cover" : "Favorites cover"}</h3><p>${pack ? "Collect more of this album to unlock more covers. Each album has its own." : "Anything you unlock in an album can go on your Favorites binder."}</p><div class="covers"></div><p id="bookMsg"></p>`;
       d.querySelector(".covers").append(...coversFor().map(c => {
-        const b = el(now.cover === c.id ? "on" : "", `<i class="leather"></i>${PM.esc(c.name)}${c.ok ? "" : `<small>&#128274; ${PM.esc(c.how)}</small>`}`, "button");
+        const b = el(now.cover === c.id ? "on" : "", `<i class="cover"></i>${PM.esc(c.name)}${c.ok ? "" : `<small>&#128274; ${PM.esc(c.how)}</small>`}`, "button");
         b.type = "button"; b.disabled = !c.ok;
         dress(b.firstChild, c.id);
         b.addEventListener("click", () => { now.cover = c.id; drawLid(); drawDrawer(); save(now, true); });
@@ -273,6 +279,12 @@ const Book = (() => {
     b.querySelectorAll(".divider").forEach((d, i) => d.classList.toggle("on", marks[i] === on));
   }
 
+  // while a page turns, and until the mouse is moved again, cards hold still even if the mouse ends up on top of one
+  function holdStill() { $("book").querySelector(".bk").classList.add("turning"); }
+  addEventListener("pointermove", e => { const bk = document.querySelector(".bk.turning"); if (bk && !busy && (e.movementX || e.movementY)) bk.classList.remove("turning"); });
+  // load the pictures of the pages either side, so they're ready before you turn to them
+  function getReady() { const s = at[id]; for (let n = s * 2 - 2; n < s * 2 + 4; n++) if (pages[n]) pages[n].querySelectorAll("img").forEach(im => { im.loading = "eager"; }); }
+
   const EASE = "cubic-bezier(.45,.05,.3,1)";
   async function go(to) {
     const from = at[id];
@@ -280,7 +292,8 @@ const Book = (() => {
     if (busy || closed || to === from) return;
     const b = $("book"), L = b.querySelector(".half.l"), R = b.querySelector(".half.r"), fwd = to > from;
     at[id] = to;
-    controls();
+    holdStill();
+    controls(); getReady();
     if (calm()) { put(L, to * 2); put(R, to * 2 + 1); return; }
     busy = true;
     const leaf = el("leaf"), front = el("side front"), back = el("side back");
@@ -301,21 +314,23 @@ const Book = (() => {
   async function setClosed(shut) {
     if (busy || shut === closed) return;
     const bk = $("book").querySelector(".bk"), lid = bk.querySelector(".lid"), inside = lid.querySelector(".lid-in > div");
-    chosen = -1; drawer = shut ? "stickers" : "";
+    chosen = -1;
+    holdStill();
     drawLid();
     const done = () => {
-      closed = shut;
       bk.classList.remove("moving"); bk.classList.toggle("closed", shut);
       put(bk.querySelector(".half.l"), at[id] * 2);
-      controls(); drawDrawer();
     };
+    // the buttons and the box underneath change straight away, not with a jump at the end
+    closed = shut; drawer = shut ? "stickers" : "";
+    controls(); drawDrawer();
     if (calm()) return done();
     busy = true;
     inside.replaceChildren(side(at[id] * 2, "left"));           // the left page swings round with the cover
     bk.classList.add("closed", "moving");
     const right = bk.querySelector(".half.r"); right.style.visibility = "visible";
     const time = { duration: 950, easing: EASE, fill: "both" }, way = a => shut ? a : a.reverse();
-    const a = lid.animate(way([{ transform: "rotateY(-180deg)" }, { transform: "rotateY(0)" }]), time), c = bk.animate(way([{ transform: "translateX(0)" }, { transform: "translateX(-25%)" }]), time);
+    const a = lid.animate(way([{ transform: "perspective(4200px) rotateY(-180deg)" }, { transform: "perspective(4200px) rotateY(0deg)" }]), time), c = bk.animate(way([{ transform: "translateX(0)" }, { transform: "translateX(-25%)" }]), time);
     try { await Promise.all([a.finished, c.finished]); } catch (e) {}
     right.style.visibility = "";
     done(); a.cancel(); c.cancel();
@@ -363,10 +378,10 @@ const Book = (() => {
   /* ---------- putting it together ---------- */
   function build() {
     const b = $("book");
-    b.innerHTML = `<div class="bk"><div class="board l leather"></div><div class="board r leather"></div><div class="dividers"></div>
+    b.innerHTML = `<div class="bk"><div class="board l cover"></div><div class="board r cover"></div><div class="dividers"></div>
       <div class="spread"><div class="stack l"></div><div class="stack r"></div><div class="half l"></div><div class="half r"></div><div class="crease"></div>
         <button type="button" class="edge p" data-d="-1" aria-label="Previous page" tabindex="-1"></button><button type="button" class="edge n" data-d="1" aria-label="Next page" tabindex="-1"></button></div>
-      <div class="lid"><div class="lid-in leather"><div></div></div><div class="lid-out leather"></div></div></div>`;
+      <div class="lid"><div class="lid-in cover"><div></div></div><div class="lid-out cover"></div></div></div>`;
     b.querySelectorAll(".edge").forEach(x => x.addEventListener("click", () => { const d = +x.dataset.d; if (d < 0 && at[id] === 0) setClosed(true); else go(at[id] + d); }));
     b.querySelector(".lid-out").addEventListener("pointerdown", lidPointer);
     b.querySelector(".lid-out").addEventListener("dblclick", e => { if (!e.target.closest(".stk")) setClosed(false); });
@@ -407,7 +422,7 @@ const Book = (() => {
     b.querySelector(".dividers").replaceChildren(...marks.map(m => { const t = el("divider", m.label, "button"); t.type = "button"; t.style.setProperty("--c", m.color); t.addEventListener("click", () => go(Math.floor(m.page / 2))); return t; }));
     put(b.querySelector(".half.l"), at[id] * 2);
     put(b.querySelector(".half.r"), at[id] * 2 + 1);
-    drawLid(); drawDrawer(); controls();
+    drawLid(); drawDrawer(); controls(); getReady();
     PM.paintHearts(b);
   }
   // the page got too small for the binder: put it away
