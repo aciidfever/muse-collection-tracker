@@ -123,8 +123,9 @@
   :is(.pocket .coll, .coll.flying).framed.f-cat.wide:not(.sq)::before { inset: auto; left: -1.47%; top: -0.68%; width: 102.82%; height: 101.35%; }
   :is(.pocket .coll, .coll.flying).framed.f-cat.wide:not(.sq) > img { left: 6.98%; top: 12.5%; width: 85.92% !important; height: 80.41% !important; }
   /* frames: end */
-  .sheet-foot { flex: 1; display: flex; align-items: flex-end; justify-content: space-between; height: 20px; color: #8d8d96; font-size: .72rem; font-weight: 600; letter-spacing: .04em; }
-  .sheet.left .sheet-foot { flex-direction: row-reverse; }
+  /* the page number sits in the outside bottom corner, the kind of card on the inside */
+  .sheet-foot { position: absolute; left: calc(var(--pad) + 18px); right: 12px; bottom: 9px; display: flex; align-items: flex-end; justify-content: space-between; color: #8d8d96; font-size: .72rem; line-height: 1; font-weight: 600; letter-spacing: .04em; }
+  .sheet.left .sheet-foot { left: 12px; right: calc(var(--pad) + 18px); flex-direction: row-reverse; }
 
   /* inside front cover */
   .sheet.title { background: linear-gradient(160deg, #1b1b1e, #0f0f11); align-items: center; justify-content: center; text-align: center; gap: calc(var(--w) * .12); }
