@@ -1,4 +1,6 @@
 
+import { isMiscAlbum, uploadCredits } from "../lib/misc-photos.js";
+
 export async function onRequestGet({ request, env }) {
   try {
     const url = new URL(request.url);
@@ -29,7 +31,16 @@ export async function onRequestGet({ request, env }) {
         "SELECT * FROM gallery_photos WHERE collection_id = ? ORDER BY photo_date ASC, sort_order ASC, id ASC"
       ).bind(photo.collection_id).all();
 
-      return Response.json({ collection, photos: album.results || [] });
+      const photos = album.results || [];
+
+      // photos in the Misc Photos section also say who uploaded them
+      const misc = await isMiscAlbum(env, photo.collection_id);
+      if (misc) {
+        const credits = await uploadCredits(env, photo.collection_id);
+        photos.forEach(item => { item.upload_credit = credits[item.id] || []; });
+      }
+
+      return Response.json({ collection, photos, misc });
     }
 
     // Load all collections, including their parent IDs

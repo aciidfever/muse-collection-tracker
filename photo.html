@@ -56,6 +56,8 @@
     .photo-info{display:flex;justify-content:space-between;gap:20px;padding:18px 2px 0;align-items:baseline}
     .photo-info h1{font-size:20px;font-weight:600;line-height:1.35}.photo-info p{color:var(--text-secondary);font-size:14px;margin-top:4px}.photo-info span{color:var(--text-secondary);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
     .photo-info .photo-by { margin-top: 2px; }
+    .photo-info .photo-by .credit { margin: 0; }
+    .photo-info .photo-by a { color: var(--red-glow); }
     .photo-reactions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 32px; margin-top: 16px; }
     .photo-message { max-width: 700px; margin: 60px auto; padding: 0 20px; text-align: center; color: var(--text-secondary); }
     .photo-message .back-link { margin-top: 20px; }
@@ -161,6 +163,7 @@
           <h1 id="photoCaption"></h1>
           <p id="photoLocation"></p>
           <p class="photo-by" id="photoBy"></p>
+          <div class="photo-by" id="photoUpload"></div>
         </div>
         <span id="photoPosition"></span>
       </div>
@@ -192,12 +195,17 @@
 
   <!-- the reactions work like the ones in the community -->
   <script src="/community-common.js?v=2"></script>
+<script>
+  const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+</script>
+<script src="/magazine-credits.js?v=1"></script>
 
   <!-- PHOTO PAGE -->
 
   <script>
     const $ = id => document.getElementById(id);
     let photos = [];
+    let inMisc = false;   // is this album in the Misc Photos section?
     let current = 0;
     let clerk = null;
     let commentsRequest = 0;
@@ -219,6 +227,7 @@
       setLine($("photoCaption"), caption);
       setLine($("photoLocation"), clean(photo.location));
       setLine($("photoBy"), clean(photo.photographer) ? `Photographer: ${clean(photo.photographer)}` : "");
+      $("photoUpload").innerHTML = creditLine("Uploaded by", photo.upload_credit);   // only photos in Misc Photos have one
       $("photoPosition").textContent = `${current + 1} of ${photos.length}`;
       document.title = `${caption || $("albumTitle").textContent || "Photo"} | Muse Archive`;
 
@@ -296,6 +305,7 @@
         }
 
         photos = data.photos;
+        inMisc = data.misc === true;
         const album = data.collection;
         $("albumTitle").textContent = album ? album.title : "Muse photo";
         $("albumCount").textContent = photos.length + (photos.length === 1 ? " photo" : " photos");
@@ -667,13 +677,23 @@
   </script>
 
 <script src="/site-admin.js?v=1"></script>
-<script src="/gallery-move.js?v=1"></script>
+<script src="/gallery-move.js?v=2"></script>
 <script>
-  /* MOVE THIS PHOTO (admins, on a computer) */
+  /* MOVE THIS PHOTO, OR SAY WHO UPLOADED IT (admins, on a computer) */
   GalleryMove.whenAdmin(() => {
     const start = GalleryMove.button("Move photo", "gm-admin");
     start.style.marginTop = "12px";
-    $("photoCaption").parentElement.append(start);
+    const who = GalleryMove.button("Upload credit", "gm-admin");
+    who.style.margin = "12px 0 0 10px";
+    who.hidden = !inMisc;
+    $("photoCaption").parentElement.append(start, who);
+    who.addEventListener("click", async () => {
+      const photo = photos[current];
+      const saved = photo && await GalleryMove.credit([Number(photo.id)], photo.upload_credit);
+      if (!saved) return;
+      photo.upload_credit = saved;
+      if (photos[current] === photo) $("photoUpload").innerHTML = creditLine("Uploaded by", saved);
+    });
     start.addEventListener("click", async () => {
       const photo = photos[current];
       if (!photo) return;

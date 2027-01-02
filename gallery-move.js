@@ -1,5 +1,5 @@
-/* Lets admins move gallery photos to another album, on a computer only (gallery.html and photo.html).
-   The server checks every move itself (functions/api/admin-gallery.js). Needs site-admin.js. */
+/* Lets admins move gallery photos to another album, and say who uploaded the ones in Misc Photos, on a computer only (gallery.html and photo.html).
+   The server checks every move itself (functions/api/admin-gallery.js). Needs site-admin.js and magazine-credits.js. */
 const GalleryMove = (() => {
   const css = `
     .gm-admin { display: none; }
@@ -28,6 +28,14 @@ const GalleryMove = (() => {
     .gm-note.bad { color: #ff8b94; }
     .gm-row { display: flex; justify-content: flex-end; gap: 10px; }
     .gm-row .gm-btn { display: inline-flex; }
+    .gm-in .credits { display: grid; gap: 14px; overflow-y: auto; }
+    .gm-in .credit-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 46px; align-items: end; gap: 10px 12px; }
+    .gm-in .credit-row label { display: grid; gap: 6px; min-width: 0; margin: 0; color: #a5a5a5; font-size: 13px; }
+    .gm-in .credit-row label[hidden] { display: none; }
+    .gm-in .credit-url { grid-column: 1 / -1; }
+    .gm-in .credit-row input, .gm-in .credit-row select { width: 100%; height: 46px; margin: 0; padding: 0 12px; box-sizing: border-box; border: 1px solid rgba(255,255,255,.2); border-radius: 10px; background: #1c1c1c; color: #fff; font: 400 15px/1.3 "DM Sans", sans-serif; }
+    .gm-in .credit-remove { height: 46px; border: 1px solid rgba(255,255,255,.2); border-radius: 10px; background: none; color: #a5a5a5; font-size: 22px; line-height: 1; cursor: pointer; }
+    .gm-in .credit-add { justify-self: start; padding: 7px 16px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; background: none; color: #fff; font: 600 13px "DM Sans", sans-serif; cursor: pointer; }
     .gm-btn[hidden] { display: none !important; }`;
   const style = document.createElement("style");
   style.textContent = css;
@@ -49,17 +57,19 @@ const GalleryMove = (() => {
     }, 500);
   }
 
-  async function move(ids, albumId) {
+  async function send(body) {
     const token = await window.Clerk?.session?.getToken();
     const response = await fetch("/api/admin-gallery", {
       method: "PUT",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ photo_ids: ids, collection_id: albumId })
+      body: JSON.stringify(body)
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "The photos could not be moved. Please try again.");
+    if (!response.ok) throw new Error(data.error || "That could not be saved. Please try again.");
     return data;
   }
+
+  const move = (ids, albumId) => send({ photo_ids: ids, collection_id: albumId });
 
   // every album photos can go in, with the albums it sits in
   function places(collections) {
@@ -119,5 +129,30 @@ const GalleryMove = (() => {
     });
   }
 
-  return { whenAdmin, pick, move, button, el, count };
+  // asks who uploaded the photos; gives the saved credits, or null when closed
+  function credit(ids, saved) {
+    return new Promise(resolve => {
+      const dialog = el("dialog", "gm-dialog"), box = el("div", "gm-in"), fields = el("div"), note = el("p", "gm-note");
+      const row = el("div", "gm-row"), cancel = button("Cancel"), go = button("Save", "main");
+      let done = null;
+      fields.innerHTML = creditFields("upload_credit", "Uploaded by", saved);
+      fields.querySelector(".credit-add").textContent = "+ Add another person";
+      note.textContent = ids.length > 1 ? "This replaces the credit on every photo you picked." : "";
+      cancel.addEventListener("click", () => dialog.close());
+      go.addEventListener("click", async () => {
+        go.disabled = true; go.textContent = "Saving...";
+        try { done = (await send({ photo_ids: ids, ...readCredits(box) })).upload_credit; dialog.close(); }
+        catch (error) { note.className = "gm-note bad"; note.textContent = error.message; go.disabled = false; go.textContent = "Save"; }
+      });
+      dialog.addEventListener("close", () => { dialog.remove(); resolve(done); });
+      row.append(cancel, go);
+      box.append(el("h2", "", `Upload credit for ${count(ids.length)}`), fields, note, row);
+      dialog.append(box);
+      document.body.append(dialog);
+      dialog.showModal();
+      fields.querySelector("input").focus();
+    });
+  }
+
+  return { whenAdmin, pick, credit, move, button, el, count };
 })();

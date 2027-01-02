@@ -1158,30 +1158,44 @@
   </script>
 
 <script src="/site-admin.js?v=1"></script>
-<script src="/gallery-move.js?v=1"></script>
 <script>
-  /* MOVE PHOTOS (admins, on a computer): pick photos in an album and send them to another one */
+  const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+</script>
+<script src="/magazine-credits.js?v=1"></script>
+<script src="/gallery-move.js?v=2"></script>
+<script>
+  /* MOVE PHOTOS (admins, on a computer): pick photos in an album and send them to another one.
+     In Misc Photos, UPLOAD CREDIT works the same way: pick photos and say who uploaded them. */
   GalleryMove.whenAdmin(() => {
     const { button, el, count } = GalleryMove;
-    const start = button("Move photos", "gm-admin"), bar = el("div", "gm-bar gm-admin"), text = el("span");
-    const go = button("Choose album", "main"), undo = button("Undo"), stop = button("Cancel");
+    const start = button("Move photos", "gm-admin"), who = button("Upload credit", "gm-admin"), bar = el("div", "gm-bar gm-admin"), text = el("span");
+    const go = button("Choose album", "main"), undo = button("Undo"), every = button("Pick all"), stop = button("Cancel");
     const picked = new Set();
-    let picking = false, last = null;
-    bar.append(text, undo, go, stop);
+    let picking = false, crediting = false, last = null;
+    bar.append(text, undo, every, go, stop);
+    who.style.marginLeft = "10px";
     bar.hidden = true;
     bar.setAttribute("role", "status");
     document.body.append(bar);
-    collectionPhotosSection.querySelector(".gallery-section-heading").append(start);
+    collectionPhotosSection.querySelector(".gallery-section-heading").append(start, who);
+
+    const inMisc = () => {
+      let node = currentCollection, guard = 0;
+      while (node && node.parent_id != null && guard++ < 10) { const up = Number(node.parent_id); node = allCollections.find(c => Number(c.id) === up); }
+      return Boolean(node) && isRoot(node, "misc photos");
+    };
 
     const draw = () => {
       collectionPhotoGrid.classList.toggle("gm-picking", picking);
       collectionPhotoGrid.querySelectorAll(".gallery-photo").forEach(card => card.classList.toggle("gm-on", picking && picked.has(Number(card.dataset.id))));
       start.hidden = picking || !allPhotos.some(p => currentCollection && Number(p.collection_id) === Number(currentCollection.id));
+      who.hidden = start.hidden || !inMisc();
       bar.hidden = !picking && !last;
-      undo.hidden = picking; go.hidden = !picking;
+      undo.hidden = picking || !last?.to; go.hidden = every.hidden = !picking;
+      go.textContent = crediting ? "Set credit" : "Choose album";
       go.disabled = !picked.size;
       stop.textContent = picking ? "Cancel" : "Close";
-      text.textContent = picking ? (picked.size ? `${count(picked.size)} picked` : "Click the photos you want to move") : last ? `${count(last.ids.length)} moved to ${last.to.within ? last.to.within.split(" › ").pop() + " › " : ""}${last.to.title}` : "";
+      text.textContent = picking ? (picked.size ? `${count(picked.size)} picked` : "Click the photos you want to " + (crediting ? "credit" : "move")) : last?.credited ? `Upload credit saved for ${count(last.credited)}` : last ? `${count(last.ids.length)} moved to ${last.to.within ? last.to.within.split(" › ").pop() + " › " : ""}${last.to.title}` : "";
     };
     // keep the page up to date without loading everything again
     const apply = (ids, from, to) => {
@@ -1196,7 +1210,8 @@
       }
     };
 
-    start.addEventListener("click", () => { picking = true; last = null; picked.clear(); draw(); });
+    for (const b of [start, who]) b.addEventListener("click", () => { picking = true; crediting = b === who; last = null; picked.clear(); draw(); });
+    every.addEventListener("click", () => { collectionPhotoGrid.querySelectorAll(".gallery-photo").forEach(card => picked.add(Number(card.dataset.id))); draw(); });
     stop.addEventListener("click", () => { picking = false; last = null; picked.clear(); draw(); });
     for (const type of ["click", "keydown"]) collectionPhotoGrid.addEventListener(type, event => {
       const card = event.target.closest(".gallery-photo");
@@ -1208,6 +1223,10 @@
     }, true);
     go.addEventListener("click", async () => {
       const ids = [...picked], from = Number(currentCollection.id);
+      if (crediting) {
+        if (await GalleryMove.credit(ids)) { picking = false; picked.clear(); last = { credited: ids.length }; draw(); }
+        return;
+      }
       const to = await GalleryMove.pick(ids, from, allCollections);
       if (!to) return;
       picking = false; picked.clear(); last = { ids, from, to };
