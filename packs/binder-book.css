@@ -59,17 +59,14 @@
   .stack.l { left: 0; transform: translateX(calc(var(--n) * -1px)); } .stack.r { left: 50%; transform: translateX(calc(var(--n) * 1px)); }
   .crease { position: absolute; z-index: 14; left: 50%; top: 0; bottom: 0; width: 70px; margin-left: -35px; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(0,0,0,.34) 38%, rgba(0,0,0,.72) 50%, rgba(0,0,0,.34) 62%, transparent); }
 
-  .sheet { position: absolute; inset: 0; box-sizing: border-box; padding: var(--pad); display: flex; flex-direction: column; background: linear-gradient(160deg, #2b2b30, #1d1d21 55%, #242429); }
+  .sheet { position: absolute; inset: 0; box-sizing: border-box; padding: var(--pad); display: flex; flex-direction: column; background: #232327; }
   .sheet.right { padding-left: calc(var(--pad) + 18px); border-radius: 0 7px 7px 0; }
   .sheet.left { padding-right: calc(var(--pad) + 18px); border-radius: 7px 0 0 7px; }
   .pockets { --pw: var(--w); --g: var(--gap); --ph: calc(var(--pw) * 1.4); display: grid; grid-template-columns: repeat(3, var(--pw)); grid-auto-rows: var(--ph); gap: var(--g); }
   /* albums with 1 or 3 frames: 16 smaller pockets, so a card and its framed versions always share a row */
   .pockets.sixteen { --g: calc(var(--gap) * .8); --pw: calc((var(--w) * 3 + var(--gap) * 2 - var(--g) * 3) / 4); grid-template-columns: repeat(4, var(--pw)); }
   .pocket { position: relative; border-radius: 9px; background: rgba(0,0,0,.34); box-shadow: 0 0 0 1px rgba(255,255,255,.10), 0 2px 5px rgba(0,0,0,.5) inset; display: flex; align-items: center; justify-content: center; }
-  /* clear plastic over the card */
-  .pocket::after { content: ""; position: absolute; inset: -1px; border-radius: 9px; pointer-events: none; z-index: 5; background: linear-gradient(118deg, rgba(255,255,255,.16) 0, rgba(255,255,255,.05) 24%, transparent 25%, transparent 62%, rgba(255,255,255,.06) 63%, transparent 82%); border-top: 1px solid rgba(255,255,255,.22); }
   .pocket:hover { z-index: 20; }
-  .pocket:hover::after { opacity: 0; }
   .pocket .spot { padding: 0 8px; color: #66666f; font-size: .68rem; font-weight: 600; line-height: 1.35; text-align: center; }
   .pocket .coll { width: calc(100% - 6px); }
   .pocket .coll.still { opacity: 0; }                         /* picture not here yet: stay hidden instead of swinging round when it arrives */
@@ -128,7 +125,7 @@
   .sheet.left .sheet-foot { left: 12px; right: calc(var(--pad) + 18px); flex-direction: row-reverse; }
 
   /* inside front cover */
-  .sheet.title { background: linear-gradient(160deg, #1b1b1e, #0f0f11); align-items: center; justify-content: center; text-align: center; gap: calc(var(--w) * .12); }
+  .sheet.title { background: #151517; align-items: center; justify-content: center; text-align: center; gap: calc(var(--w) * .12); }
   .title-art { width: calc(var(--w) * 1.5); aspect-ratio: 5 / 7; border-radius: 12px; background: #1a0b0d center / cover; box-shadow: 0 14px 34px rgba(0,0,0,.7); }
   .title-star { font-size: calc(var(--w) * .8); line-height: 1; color: #f5c542; }
   .title h2 { margin: 0; font-family: "Playfair Display", serif; font-size: calc(var(--w) * .22); line-height: 1.15; }
