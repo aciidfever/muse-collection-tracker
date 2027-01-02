@@ -84,8 +84,8 @@
   .bk:not(.turning) .pocket .coll.wide :is(.coll-badge, .coll-heart, .coll-star) { transition: transform .25s; }
   .bk:not(.turning) .pocket .coll.wide:is(:hover, :focus-visible) :is(.coll-badge, .coll-heart, .coll-star) { transform: none; }
   /* frames: start */
-  /* frame pictures have a see-through margin. In a pocket they are made bigger, so the frame itself is exactly as big as a card without one
-     (measured from the pictures; parts like ears and logos may hang over the edge) */
+  /* frame pictures have a see-through margin. In a pocket they are made bigger, so the whole frame, ears and logos included, is exactly
+     as tall and wide as a card without one and nothing hangs out of the pocket (measured from the pictures) */
   :is(.pocket .coll, .coll.flying).framed.f-plug:not(.wide):not(.sq)::before { inset: auto; left: -3.19%; top: -2.24%; width: 106.38%; height: 104.48%; }
   :is(.pocket .coll, .coll.flying).framed.f-plug:not(.wide):not(.sq) > img { left: 3.72%; top: 2.61%; width: 92.55% !important; height: 94.78% !important; }
   :is(.pocket .coll, .coll.flying).framed.f-plug.wide:not(.sq)::before { inset: auto; left: -2.24%; top: -3.19%; width: 104.48%; height: 106.38%; }
@@ -94,10 +94,10 @@
   :is(.pocket .coll, .coll.flying).framed.f-forks:not(.wide):not(.sq) > img { left: 3.72%; top: 2.61%; width: 92.55% !important; height: 94.28% !important; }
   :is(.pocket .coll, .coll.flying).framed.f-forks.wide:not(.sq)::before { inset: auto; left: -2.24%; top: -3.19%; width: 104.48%; height: 106.38%; }
   :is(.pocket .coll, .coll.flying).framed.f-forks.wide:not(.sq) > img { left: 2.61%; top: 3.72%; width: 94.78% !important; height: 91.84% !important; }
-  :is(.pocket .coll, .coll.flying).framed.f-horse:not(.wide):not(.sq)::before { inset: auto; left: -3.19%; top: -2.24%; width: 106.38%; height: 104.48%; }
-  :is(.pocket .coll, .coll.flying).framed.f-horse:not(.wide):not(.sq) > img { left: 3.72%; top: 2.61%; width: 92.55% !important; height: 94.78% !important; }
-  :is(.pocket .coll, .coll.flying).framed.f-horse.wide:not(.sq)::before { inset: auto; left: -2.24%; top: -3.19%; width: 104.48%; height: 106.38%; }
-  :is(.pocket .coll, .coll.flying).framed.f-horse.wide:not(.sq) > img { left: 2.61%; top: 3.72%; width: 94.78% !important; height: 92.55% !important; }
+  :is(.pocket .coll, .coll.flying).framed.f-horse:not(.wide):not(.sq)::before { inset: auto; left: -2.83%; top: -2.23%; width: 106.01%; height: 104.22%; }
+  :is(.pocket .coll, .coll.flying).framed.f-horse:not(.wide):not(.sq) > img { left: 4.06%; top: 2.61%; width: 92.23% !important; height: 94.54% !important; }
+  :is(.pocket .coll, .coll.flying).framed.f-horse.wide:not(.sq)::before { inset: auto; left: -1.73%; top: -3.18%; width: 103.96%; height: 106.01%; }
+  :is(.pocket .coll, .coll.flying).framed.f-horse.wide:not(.sq) > img { left: 3.09%; top: 3.71%; width: 94.31% !important; height: 92.23% !important; }
   :is(.pocket .coll, .coll.flying).framed.f-person:not(.wide):not(.sq)::before { inset: auto; left: -3.19%; top: -2.24%; width: 106.38%; height: 104.48%; }
   :is(.pocket .coll, .coll.flying).framed.f-person:not(.wide):not(.sq) > img { left: 3.72%; top: 2.61%; width: 92.55% !important; height: 94.78% !important; }
   :is(.pocket .coll, .coll.flying).framed.f-person.wide:not(.sq)::before { inset: auto; left: -2.24%; top: -3.19%; width: 104.48%; height: 106.38%; }
@@ -110,18 +110,18 @@
   :is(.pocket .coll, .coll.flying).framed.f-drones:not(.wide):not(.sq) > img { left: 3.72%; top: 7.84%; width: 92.55% !important; height: 89.55% !important; }
   :is(.pocket .coll, .coll.flying).framed.f-drones.wide:not(.sq)::before { inset: auto; left: -2.24%; top: -3.19%; width: 104.48%; height: 106.38%; }
   :is(.pocket .coll, .coll.flying).framed.f-drones.wide:not(.sq) > img { left: 2.61%; top: 11.17%; width: 94.78% !important; height: 85.11% !important; }
-  :is(.pocket .coll, .coll.flying).framed.f-hullabaloo:not(.wide):not(.sq)::before { inset: auto; left: -3.96%; top: -8.8%; width: 107.91%; height: 111.73%; }
-  :is(.pocket .coll, .coll.flying).framed.f-hullabaloo:not(.wide):not(.sq) > img { left: 3.78%; top: 2.77%; width: 92.45% !important; height: 94.44% !important; }
-  :is(.pocket .coll, .coll.flying).framed.f-hullabaloo.wide:not(.sq)::before { inset: auto; left: -4.97%; top: -11.97%; width: 109.95%; height: 115.83%; }
-  :is(.pocket .coll, .coll.flying).framed.f-hullabaloo.wide:not(.sq) > img { left: 2.75%; top: 4.05%; width: 94.5% !important; height: 91.89% !important; }
-  :is(.pocket .coll, .coll.flying).framed.f-dog:not(.wide):not(.sq)::before { inset: auto; left: -13.03%; top: -13.06%; width: 126.05%; height: 126.13%; }
-  :is(.pocket .coll, .coll.flying).framed.f-dog:not(.wide):not(.sq) > img { left: 4.2%; top: 2.85%; width: 92.02% !important; height: 94.29% !important; }
-  :is(.pocket .coll, .coll.flying).framed.f-dog.wide:not(.sq)::before { inset: auto; left: -7.22%; top: -12.2%; width: 114.44%; height: 118.11%; }
-  :is(.pocket .coll, .coll.flying).framed.f-dog.wide:not(.sq) > img { left: 2.18%; top: 3.15%; width: 95.64% !important; height: 93.7% !important; }
-  :is(.pocket .coll, .coll.flying).framed.f-cat:not(.wide):not(.sq)::before { inset: auto; left: -12.5%; top: -12.69%; width: 125%; height: 125.37%; }
-  :is(.pocket .coll, .coll.flying).framed.f-cat:not(.wide):not(.sq) > img { left: 4.58%; top: 3.13%; width: 91.25% !important; height: 93.73% !important; }
-  :is(.pocket .coll, .coll.flying).framed.f-cat.wide:not(.sq)::before { inset: auto; left: -6.91%; top: -11.72%; width: 113.82%; height: 117.19%; }
-  :is(.pocket .coll, .coll.flying).framed.f-cat.wide:not(.sq) > img { left: 2.44%; top: 3.52%; width: 95.12% !important; height: 92.97% !important; }
+  :is(.pocket .coll, .coll.flying).framed.f-hullabaloo:not(.wide):not(.sq)::before { inset: auto; left: -3.58%; top: -3.15%; width: 107.53%; height: 105.93%; }
+  :is(.pocket .coll, .coll.flying).framed.f-hullabaloo:not(.wide):not(.sq) > img { left: 4.12%; top: 7.82%; width: 92.12% !important; height: 89.53% !important; }
+  :is(.pocket .coll, .coll.flying).framed.f-hullabaloo.wide:not(.sq)::before { inset: auto; left: -4.56%; top: -4.13%; width: 109.52%; height: 107.72%; }
+  :is(.pocket .coll, .coll.flying).framed.f-hullabaloo.wide:not(.sq) > img { left: 3.13%; top: 10.77%; width: 94.13% !important; height: 85.46% !important; }
+  :is(.pocket .coll, .coll.flying).framed.f-dog:not(.wide):not(.sq)::before { inset: auto; left: -5.95%; top: -6.85%; width: 111.52%; height: 117.48%; }
+  :is(.pocket .coll, .coll.flying).framed.f-dog:not(.wide):not(.sq) > img { left: 9.29%; top: 7.97%; width: 81.41% !important; height: 87.83% !important; }
+  :is(.pocket .coll, .coll.flying).framed.f-dog.wide:not(.sq)::before { inset: auto; left: -3.43%; top: -5.45%; width: 106.73%; height: 109.09%; }
+  :is(.pocket .coll, .coll.flying).framed.f-dog.wide:not(.sq) > img { left: 5.34%; top: 8.73%; width: 89.2% !important; height: 86.55% !important; }
+  :is(.pocket .coll, .coll.flying).framed.f-cat:not(.wide):not(.sq)::before { inset: auto; left: -2.45%; top: -2.49%; width: 104.9%; height: 109.95%; }
+  :is(.pocket .coll, .coll.flying).framed.f-cat:not(.wide):not(.sq) > img { left: 11.89%; top: 11.39%; width: 76.57% !important; height: 82.2% !important; }
+  :is(.pocket .coll, .coll.flying).framed.f-cat.wide:not(.sq)::before { inset: auto; left: -1.47%; top: -0.68%; width: 102.82%; height: 101.35%; }
+  :is(.pocket .coll, .coll.flying).framed.f-cat.wide:not(.sq) > img { left: 6.98%; top: 12.5%; width: 85.92% !important; height: 80.41% !important; }
   /* frames: end */
   .sheet-foot { flex: 1; display: flex; align-items: flex-end; justify-content: space-between; height: 20px; color: #8d8d96; font-size: .72rem; font-weight: 600; letter-spacing: .04em; }
   .sheet.left .sheet-foot { flex-direction: row-reverse; }
