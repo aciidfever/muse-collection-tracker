@@ -7,8 +7,10 @@ const Book = (() => {
   const $ = id => document.getElementById(id);
   const KINDS = [["common", "Common", "#c9ccd2"], ["rare", "Rare", "#6aa9ee"], ["legendary", "Legendary", "#f5c542"], ["sticker", "Stickers", "#b57bff"], ["lyrics", "Lyrics", "#4cc3ff"]];
   // the "album colour" cover of each album
-  const COLORS = { "Origin of Muse": "#a3245a", "Showbiz": "#1b5f92", "Origin of Symmetry": "#c0720f", "Hullabaloo": "#14754c", "Absolution": "#566c84", "Black Holes and Revelations": "#a3401b", "The Resistance": "#64399a", "The 2nd Law": "#18778a", "Drones": "#6f736c", "Simulation Theory": "#9a2579", "The One": "#213f9c", "Will of the People": "#b04d27", "The Wow! Signal": "#7a2410", "Dom Howard": "#414a95", "Matt Bellamy": "#3b7591", "Chris Wolstenholme": "#143c9a", "Belldom": "#6b6a69", "Muse with Animals": "#4c7747", "Matt Being Sexual w Gear": "#5d5878" };
+  const COLORS = { "Origin of Muse": "#a52d51", "Showbiz": "#43aad7", "Origin of Symmetry": "#f38d05", "Hullabaloo": "#2f8755", "Absolution": "#3e5976", "Black Holes and Revelations": "#9b1d07", "The Resistance": "#f2ad10", "The 2nd Law": "#536da8", "Drones": "#505245", "Simulation Theory": "#e236c3", "The One": "#915ab1", "Will of the People": "#d54210", "The Wow! Signal": "#2c0209", "Dom Howard": "#3d2e45", "Matt Bellamy": "#4f7498", "Chris Wolstenholme": "#052872", "Belldom": "#6e6e6e", "Muse with Animals": "#edfef7", "Matt Being Sexual w Gear": "#b2b4b4" };
   const colorOf = id => COLORS[id] || "#4a4a55";
+  // white writing on dark colours, black on light ones
+  const inkOn = hex => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= .04 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b > .3 ? "#000" : "#fff"; };
   const PER_SHEET = 9, FAV_SHEETS = 60, MAX_STICKERS = 40;
 
   const at = {};                     // which spread each binder was left open on
@@ -143,6 +145,7 @@ const Book = (() => {
     const i = cover.indexOf(":"), kind = i < 0 ? cover : cover.slice(0, i), p = i < 0 ? pack : packOf(cover.slice(i + 1));
     node.dataset.c = kind;
     node.style.setProperty("--album", colorOf(p && p.id));
+    node.style.setProperty("--album-ink", inkOn(colorOf(p && p.id)));
     node.style.setProperty("--art", p && artOf(p) ? `url("${artOf(p)}")` : "none");
     return { kind, p };
   }

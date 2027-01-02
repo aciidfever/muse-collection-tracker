@@ -334,7 +334,7 @@
 
 <script src="/packs/packs-common.js?v=72"></script>
 <script src="/packs/trading.js?v=22"></script>
-<script src="/packs/binder-book.js?v=2"></script>
+<script src="/packs/binder-book.js?v=3"></script>
 <script>
 const $ = id => document.getElementById(id);
 let on = false;                                 // the new binder: only switched on for the site owner for now (see BINDER_PUBLIC in packs-common.js)
@@ -424,7 +424,7 @@ async function switchOn() {
   const yes = PM.binderOn();
   try { if (yes) localStorage.setItem("pm-binder", "1"); else localStorage.removeItem("pm-binder"); } catch (e) {}
   if (!yes) return;
-  await new Promise(done => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/packs/binder-book.css?v=4"; l.onload = l.onerror = done; document.head.append(l); });
+  await new Promise(done => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/packs/binder-book.css?v=5"; l.onload = l.onerror = done; document.head.append(l); });
   on = true;
 }
 

@@ -33,7 +33,7 @@
   .cover { --cv: #c4122b; --ink: #000; background: var(--cv); }
   .cover[data-c="black"] { --cv: #17171a; --ink: #fff; }
   .cover[data-c="white"] { --cv: #f1efea; }
-  .cover[data-c="color"], .cover[data-c="art"] { --cv: var(--album); --ink: #fff; }
+  .cover[data-c="color"], .cover[data-c="art"] { --cv: var(--album); --ink: var(--album-ink); }
   .cover[data-c="gold"] { background: linear-gradient(125deg, #8a6412, #f3d67a 24%, #b98a1e 42%, #fff1b8 56%, #b07f17 74%, #e9c55c); }
   .cover[data-c="holo"] { background: linear-gradient(115deg, #ff9fd0, #ffe58a 18%, #9dffc9 34%, #8ad4ff 50%, #c5a2ff 66%, #ff9fd0 82%, #ffe58a) 0 0 / 260% 100%; animation: holo 9s linear infinite alternate; }
   @keyframes holo { to { background-position: 100% 0; } }
