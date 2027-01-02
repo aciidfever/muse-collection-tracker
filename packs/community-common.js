@@ -77,7 +77,9 @@ const CM = (() => {
       }
       out.unique += owned; out.uniqueTotal += cards.length;
       out.master += mOwned; out.masterTotal += mTotal;
-      out.albums.push({ pack: p, owned, total: cards.length, mOwned, mTotal, complete: cards.length > 0 && owned === cards.length, masterDone: mTotal > 0 && mOwned === mTotal, opened: pc["~opened"] || 0 });
+      // "ultimate": every version of every card, and every version in every one of the album's frames
+      const uTotal = PM.ultimateTotal(p), uOwned = mOwned + PM.framedHeld(p, pc);
+      out.albums.push({ pack: p, owned, total: cards.length, mOwned, mTotal, uTotal, uOwned, ultimateDone: uTotal > mTotal && uOwned === uTotal, complete: cards.length > 0 && owned === cards.length, masterDone: mTotal > 0 && mOwned === mTotal, opened: pc["~opened"] || 0 });
     }
     return out;
   }
@@ -130,6 +132,7 @@ const CM = (() => {
       if (L.max && t > 0 && v >= t) b.push({ glyph: L.max.glyph, title: L.max.title, desc: L.max.desc(t), tier: "legend" });
     }
     for (const a of st.albums) {
+      if (a.ultimateDone && PM.binderOn()) b.push({ glyph: "✦", title: a.pack.title + " Ultimate", desc: "Every card in every version and every frame", tier: "legend" });
       if (a.masterDone) b.push({ glyph: "✪", title: a.pack.title + " Master Set", desc: "Every card in every version", tier: "legend" });
       else if (a.complete) b.push({ glyph: "✔", title: a.pack.title + " Complete", desc: "Every card collected", tier: "gold" });
     }

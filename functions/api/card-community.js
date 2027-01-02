@@ -1,3 +1,4 @@
+import { ensureBinderTables, favoriteKeys } from "../lib/card-favorites.js";
 const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
 const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
 
@@ -471,6 +472,8 @@ async function saveList(env, userId, kind, rawItems) {
   if (!["showcase", "want", "trade", "main_up", "main_side"].includes(kind)) throw new HttpError("Unknown list.");
   const max = kind === "main_side" ? 4 : (kind === "showcase" || kind === "main_up") ? MAX_SHOWCASE : MAX_LIST;
   const seen = new Set(), items = [], owned = new Map();
+  let favs = new Set();
+  if (kind === "trade") { await ensureBinderTables(env); favs = await favoriteKeys(env, userId); }
   for (const it of (Array.isArray(rawItems) ? rawItems : []).slice(0, max * 2)) {
     const pack = clean(it && it.pack, 200), card = clean(it && it.card);
     const key = pack + "\u0000" + card;
@@ -478,6 +481,7 @@ async function saveList(env, userId, kind, rawItems) {
     seen.add(key);
     if ((kind === "showcase" || kind.startsWith("main_")) && !(await ownsCard(env, userId, pack, card, 1, owned))) throw new HttpError("You can only show cards you own.");
     if (kind === "trade" && !(await ownsCard(env, userId, pack, card, card.includes("||frame:") ? 1 : 2, owned))) throw new HttpError("Only cards you have a spare copy of can go on your trade list.");
+    if (favs.has(pack + "|" + card)) throw new HttpError("Cards in your Favorites are locked, so they can't go on your trade list.");
     items.push({ pack, card });
     if (items.length >= max) break;
   }

@@ -270,8 +270,6 @@
     .binder-count { color: var(--text-secondary); font-weight: 600; margin-bottom: 18px; }
     .binder-count b { color: #f5c542; }
     .binder-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; padding-bottom: 20px; }
-    .binder-opened { color: var(--text-secondary); font-weight: 600; margin-top: 10px; }
-    .binder-opened b { color: #f5c542; }
     .tabs-row { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 760px; }
     .tabs-row .binder-tabs { flex: 1 1 auto; min-width: 0; }
     .tab-arrow { display: none; flex: 0 0 auto; background: #151515; color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 999px; width: 40px; height: 40px; cursor: pointer; font-size: 1rem; margin-bottom: 8px; }
@@ -279,6 +277,10 @@
     .tab-arrow:disabled { opacity: .3; cursor: default; }
     @media (min-width: 900px) { .tab-arrow { display: block; } }
     .binder-swipe { color: var(--text-secondary); font-size: .75rem; margin-bottom: 10px; }
+    .binder-opened { color: var(--text-secondary); font-weight: 600; margin-top: 10px; }
+    .binder-opened b { color: #f5c542; }
+    .binder-layout { width: 100%; display: flex; flex-direction: column; align-items: center; }
+    .book { display: none; }
   </style>
   <script defer crossorigin="anonymous" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
   <script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_cmFyZS1mbGFtaW5nby03NDkxLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://rare-flamingo-7491.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
@@ -315,45 +317,92 @@
   <div id="packTabs" data-active="binder"></div>
 
   <div id="authNote"></div>
+  <div class="binder-layout">
   <div id="tradeBar"></div>
   <div class="tabs-row"><button type="button" class="tab-arrow" id="tabPrev" aria-label="Previous album">&#9664;</button><div class="binder-tabs" id="tabs"></div><button type="button" class="tab-arrow" id="tabNext" aria-label="Next album">&#9654;</button></div>
 
   <section class="binder-page" id="page" hidden>
+    <div class="book" id="book"></div>
     <div class="binder-count" id="bCount"></div>
+    <div class="fav-tools" id="favTools" hidden><button type="button" class="tb-btn" id="favSwap">Rearrange</button></div>
     <div class="binder-grid" id="bGrid"></div>
-    <div class="binder-opened" id="bOpened"></div>
+    <div class="binder-opened" id="bOpened" hidden></div>
   </section>
+  </div>
   <p class="pack-msg" id="bMsg">Loading your binder...</p>
 </main>
 
-<script src="/packs/packs-common.js?v=71"></script>
-<script src="/packs/trading.js?v=21"></script>
+<script src="/packs/packs-common.js?v=72"></script>
+<script src="/packs/trading.js?v=22"></script>
+<script src="/packs/binder-book.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id);
-let packs = [], active = 0;
+let on = false;                                 // the new binder: only switched on for the site owner for now (see BINDER_PUBLIC in packs-common.js)
+let packs = [], active = 0, lastAlbum = 0;      // active = -1 is the Favorites binder
+const BIG = matchMedia("(min-width: 1100px) and (hover: hover)");   // big screens get the real binder (binder-book.js), phones and tablets the grid
+BIG.addEventListener("change", () => { if (packs.length) show(active); });
+
+const counts = p => `<b>${PM.ownedCount(p)}</b> / ${PM.totalCards(p)} collected<br><b>${PM.masterOwned(p)}</b> / ${PM.masterTotal(p)} master set` +
+  (on && PM.ultimateTotal(p) > PM.masterTotal(p) ? `<br><b>${PM.ultimateOwned(p)}</b> / ${PM.ultimateTotal(p)} ultimate` : "");
 
 function show(i) {
-  active = Math.max(0, Math.min(packs.length - 1, i));
-  const p = packs[active];
-  document.querySelectorAll(".binder-tab").forEach((t, n) => {
-    t.classList.toggle("active", n === active);
-    if (n === active) PM.scrollTabTo($("tabs"), t, true);
+  active = Math.max(on ? -1 : 0, Math.min(packs.length - 1, i));
+  if (active >= 0) lastAlbum = active;
+  const p = packs[active] || null;
+  document.querySelectorAll(".binder-tab").forEach(t => {
+    const n = +t.dataset.i, here = n === active;
+    t.classList.toggle("active", here);
+    if (here && !(on && BIG.matches)) PM.scrollTabTo($("tabs"), t, true);
+    if (on) t.querySelector("small").textContent = n < 0 ? PM.favorites().length || "" : `${PM.ownedCount(packs[n])}/${PM.totalCards(packs[n])}`;
   });
-  $("bCount").innerHTML = `<b>${PM.ownedCount(p)}</b> / ${PM.totalCards(p)} collected<br><b>${PM.masterOwned(p)}</b> / ${PM.masterTotal(p)} master set`;
-  PM.renderGrid($("bGrid"), p);
-  const n = PM.openedCount(p);
-  $("bOpened").innerHTML = `You've opened <b>${n}</b> ${n === 1 ? "pack" : "packs"} of ${PM.esc(p.title)}`;
-  $("tabPrev").disabled = active === 0;
+  $("favTools").hidden = true;
+  $("bOpened").hidden = on;
+  if (!on) { const n = PM.openedCount(p); $("bOpened").innerHTML = `You've opened <b>${n}</b> ${n === 1 ? "pack" : "packs"} of ${PM.esc(p.title)}`; }
+  if (on && BIG.matches) { $("bGrid").replaceChildren(); Book.open(p, packs); }
+  else {
+    if (on) Book.leave();
+    if (p) { $("bCount").innerHTML = counts(p); PM.renderGrid($("bGrid"), p); }
+    else showFavorites();
+  }
+  $("tabPrev").disabled = active === (on ? -1 : 0);
   $("tabNext").disabled = active === packs.length - 1;
 }
 $("tabPrev").addEventListener("click", () => show(active - 1));
 $("tabNext").addEventListener("click", () => show(active + 1));
 
+/* ---------- Favorites on phones: a grid, with a tap-to-swap way of moving cards ---------- */
+let swapping = false, held = null;
+function showFavorites() {
+  const list = PM.favorites(), grid = $("bGrid");
+  $("bCount").innerHTML = !PM.isSignedIn() ? "Sign in to start your Favorites binder."
+    : list.length ? `<b>${list.length}</b> ${list.length === 1 ? "favorite" : "favorites"}<br>${swapping ? (held ? "Now tap the card to swap it with" : "Tap a card to move it") : "Favorites are locked, so they can't be traded away"}`
+    : "No favorites yet. Open a card you own and tap <b>Add to favorites</b>.";
+  $("favTools").hidden = list.length < 2;
+  $("favSwap").textContent = swapping ? "Done" : "Rearrange";
+  grid.replaceChildren(...list.map(f => {
+    const t = Book.tile(packs, f.pack, f.key);
+    if (!t) return "";
+    if (held && held.pack === f.pack && held.key === f.key) t.classList.add("picked");
+    t.addEventListener("click", async () => {
+      if (!swapping) return Book.view(packs, list, f);
+      if (!held) { held = f; return showFavorites(); }
+      const a = held; held = null;
+      if (a.key === f.key && a.pack === f.pack) return showFavorites();
+      const saving = PM.arrangeFavs([[a.pack, a.key, f.slot], [f.pack, f.key, a.slot]]);
+      showFavorites();
+      try { await saving; } catch (e) { $("bCount").textContent = e.message; }
+    });
+    return t;
+  }).filter(Boolean));
+}
+$("favSwap").addEventListener("click", () => { swapping = !swapping; held = null; showFavorites(); });
+
 function build() {
   if (!packs.length) { $("bMsg").textContent = "No packs yet."; return; }
   $("bMsg").hidden = true;
   $("page").hidden = false;
-  $("tabs").innerHTML = packs.map((p, i) => `<button type="button" class="binder-tab" data-i="${i}">${PM.esc(p.title)}</button>`).join("");
+  $("tabs").innerHTML = (on ? `<button type="button" class="binder-tab fav" data-i="-1"><span>&#9733; Favorites</span><small></small></button>` : "") +
+    packs.map((p, i) => `<button type="button" class="binder-tab" data-i="${i}">${on ? `<span>${PM.esc(p.title)}</span><small></small>` : PM.esc(p.title)}</button>`).join("");
   $("tabs").querySelectorAll(".binder-tab").forEach(b => b.addEventListener("click", () => show(+b.dataset.i)));
   show(active);
 }
@@ -368,13 +417,26 @@ $("page").addEventListener("touchend", e => {
   if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) show(active + (dx < 0 ? 1 : -1));
 }, { passive: true });
 
+// whoever has the new binder skips straight to it next time, instead of seeing the old one first
+let waitForNew = false;
+try { waitForNew = localStorage.getItem("pm-binder") === "1"; } catch (e) {}
+async function switchOn() {
+  const yes = PM.binderOn();
+  try { if (yes) localStorage.setItem("pm-binder", "1"); else localStorage.removeItem("pm-binder"); } catch (e) {}
+  if (!yes) return;
+  await new Promise(done => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/packs/binder-book.css?v=1"; l.onload = l.onerror = done; document.head.append(l); });
+  on = true;
+}
+
 fetch("/packs/packs.json", { cache: "no-cache" })
   .then(r => r.json())
-  .then(d => { packs = (d.packs || []).filter(p => !p.soon && PM.totalCards(p)); build(); return PM.ready(); })
-  .then(() => {
+  .then(d => { packs = (d.packs || []).filter(p => !p.soon && PM.totalCards(p)); if (!waitForNew) build(); return PM.ready(); })
+  .then(async () => {
+    await switchOn();
+    if (waitForNew || on) build();
     PM.renderAuthNote($("authNote"));
     PM.onUpdate(() => show(active));
-    PMTrade.mount($("tradeBar"), { packs, getActive: () => active });
+    PMTrade.mount($("tradeBar"), { packs, getActive: () => active < 0 ? lastAlbum : active });
     if (packs.length) show(active);
   })
   .catch(() => { $("bMsg").hidden = false; $("bMsg").textContent = "Couldn't load your binder. Try refreshing."; });

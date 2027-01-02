@@ -59,9 +59,9 @@
   </div>
 </div>
 
-<script src="/packs/packs-common.js?v=71"></script>
-<script src="/packs/community-common.js?v=15"></script>
-<script src="/packs/trading.js?v=21"></script>
+<script src="/packs/packs-common.js?v=72"></script>
+<script src="/packs/community-common.js?v=16"></script>
+<script src="/packs/trading.js?v=22"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = CM.esc;
@@ -101,7 +101,7 @@ function render() {
       <div class="pf-tile"><b>${st.cards}</b><span>Cards</span></div>
       <div class="pf-tile"><b>${st.unique}</b><span>Different</span></div>
       <div class="pf-tile"><b>${pct}%</b><span>Master set</span></div>
-      <div class="pf-tile"><b>${st.opened}</b><span>Packs opened</span></div>
+      ${PM.binderOn() ? "" : `<div class="pf-tile"><b>${st.opened}</b><span>Packs opened</span></div>`}
       <div class="pf-tile"><b>${st.byRarity.legendary}</b><span>Legendary</span></div>
       <div class="pf-tile"><b>${st.trades}</b><span>Trades</span></div>
     </div>
@@ -117,7 +117,7 @@ function render() {
     <div class="pf-h pf-collapse" id="progH" role="button" tabindex="0" aria-expanded="true">Album progress <span class="pf-caret">&#9662;</span></div>
     <div class="pf-prog" id="progBody">${albums.map(a => {
       const p = a.total ? Math.round(a.owned / a.total * 100) : 0;
-      return `<div class="pf-row${a.complete ? " done" : ""}"><div class="top"><div>${esc(a.pack.title)}${a.masterDone ? ` <span class="pf-mark">${CM.icon("✪", 14)}</span>` : a.complete ? ` <span class="pf-mark">${CM.icon("✔", 14)}</span>` : ""}</div><span>${a.owned} / ${a.total} cards &middot; ${a.mOwned} / ${a.mTotal} master</span></div><div class="pf-bar"><i style="width:${p}%"></i></div></div>`;
+      return `<div class="pf-row${a.complete ? " done" : ""}"><div class="top"><div>${esc(a.pack.title)}${a.masterDone ? ` <span class="pf-mark">${CM.icon("✪", 14)}</span>` : a.complete ? ` <span class="pf-mark">${CM.icon("✔", 14)}</span>` : ""}</div><span>${a.owned} / ${a.total} cards &middot; ${a.mOwned} / ${a.mTotal} master${a.uTotal > a.mTotal && PM.binderOn() ? ` &middot; ${a.uOwned} / ${a.uTotal} ultimate` : ""}</span></div><div class="pf-bar"><i style="width:${p}%"></i></div></div>`;
     }).join("")}</div>
 
     <div class="cm-tabs" id="ptabs" style="margin-top:30px">
@@ -160,7 +160,7 @@ function drawTab() {
       $("pPrev").disabled = binderPack === 0;
       $("pNext").disabled = binderPack === packs.length - 1;
       const p = packs[binderPack], pc = data.counts[p.id] || {}, a = st.albums.find(x => x.pack.id === p.id);
-      $("bc").innerHTML = `<b>${a.owned}</b> / ${a.total} collected &middot; <b>${a.mOwned}</b> / ${a.mTotal} master set`;
+      $("bc").innerHTML = `<b>${a.owned}</b> / ${a.total} collected &middot; <b>${a.mOwned}</b> / ${a.mTotal} master set${a.uTotal > a.mTotal && PM.binderOn() ? ` &middot; <b>${a.uOwned}</b> / ${a.uTotal} ultimate` : ""}`;
       $("bg").innerHTML = PM.allCards(p).map(rel => {
         const n = CM.copies(pc, rel, p);
         return CM.cardTile(p.id, rel, { cls: n ? "" : "missing", badge: n > 1 ? "x" + n : "", framed: PM.frameOwned(pc, rel) });
@@ -215,7 +215,7 @@ function candidates(kind) {
         const key = PM.keyOf(rel, b);
         const n = CM.ownedVersion(pc, rel, b, i);
         if (kind === "showcase" || kind.startsWith("main_")) { if (n > 0 && !out.some(o => o.pack === p.id && o.rel === rel)) out.push({ pack: p.id, id: (pc[key] ? key : (i === 0 && pc[rel] ? rel : key)), rel }); }
-        else if (PM.canSpare(b, n)) out.push({ pack: p.id, id: (pc[key] ? key : rel), rel, ver: vs.length > 1 ? i + 1 : 0, back: vs.length > 1 ? b : null });
+        else if (PM.canGive(p, rel, b, n)) out.push({ pack: p.id, id: (pc[key] ? key : rel), rel, ver: vs.length > 1 ? i + 1 : 0, back: vs.length > 1 ? b : null });
       });
     }
   }

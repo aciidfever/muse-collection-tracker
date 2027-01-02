@@ -175,6 +175,50 @@ const PM = (() => {
     }
   }
 
+  /* ---------- favorites and binder looks ---------- */
+  // a favorite is one exact version of a card. Favorites are locked: the server won't let them be traded, gifted or used up
+  const FAV_BINDER = "~favorites";
+  let favs = new Map(), looks = {};          // "pack|card key" -> pocket number, and pack -> { cover, stickers }
+  const favKey = (packId, key) => packId + "|" + key;
+  const isFav = (packId, key) => favs.has(favKey(packId, key));
+  const favorites = () => [...favs].map(([k, slot]) => { const i = k.indexOf("|"); return { pack: k.slice(0, i), key: k.slice(i + 1), slot }; }).sort((a, b) => a.slot - b.slot);
+  const lookOf = id => looks[id] || { cover: "red", stickers: [] };
+  async function binderApi(method, body) {
+    const t = await token();
+    if (!t) throw new Error("Please sign in first.");
+    const r = await fetch("/api/card-binder", { method, keepalive: true, headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: body ? JSON.stringify(body) : undefined });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.success) throw new Error(d.error || "That couldn't be saved. Please try again.");
+    return d;
+  }
+  // the new binder (Favorites, covers, stickers, ultimate). false = only the site owner sees it (also flip BINDER_PUBLIC in functions/api/card-binder.js)
+  const BINDER_PUBLIC = false;
+  const binderOn = () => BINDER_PUBLIC || isOwner();
+  async function loadBinder() {
+    if (!signedIn || !binderOn()) return;
+    try {
+      const d = await binderApi("GET");
+      favs = new Map((d.favorites || []).map(f => [favKey(f.pack, f.card), f.slot]));
+      looks = d.looks || {};
+    } catch (e) { console.error("Couldn't load your favorites:", e); }
+  }
+  const tell = () => listeners.forEach(fn => { try { fn(); } catch (e) {} });
+  async function toggleFav(packId, key) {
+    const on = !isFav(packId, key);
+    const d = await binderApi("POST", { action: "favorite", pack: packId, card: key, on });
+    if (d.on) favs.set(favKey(packId, key), d.slot); else favs.delete(favKey(packId, key));
+    tell();
+    return d.on;
+  }
+  // move favorites around: [[pack, key, pocket], ...]
+  async function arrangeFavs(moves) {
+    const before = new Map(favs);
+    moves.forEach(([p, k, slot]) => favs.set(favKey(p, k), slot));
+    try { await binderApi("POST", { action: "arrange", slots: moves.map(([pack, card, slot]) => ({ pack, card, slot })) }); }
+    catch (e) { favs = before; tell(); throw e; }
+  }
+  function saveLook(id, look) { looks[id] = look; return binderApi("POST", { action: "look", pack: id, ...look }); }
+
   const listeners = [];
   const onUpdate = fn => listeners.push(fn);
   let myUsername = null;
@@ -203,7 +247,7 @@ const PM = (() => {
       }
     } catch (e) { console.error("Sign-in failed to load:", e); signedIn = false; }
     if (signedIn) { loadOutbox(); freshToken(); await flush(); }
-    await loadCounts();
+    await Promise.all([loadCounts(), loadBinder()]);
     document.documentElement.classList.toggle("pm-out", !signedIn);
     loadWish();
     updateTabDot();
@@ -336,7 +380,7 @@ const PM = (() => {
     }
   }
 
-  // how many packs have been opened (stored as a hidden entry next to the cards)
+  // how many packs have been opened (not shown with the new binder; stored as a hidden entry next to the cards)
   const OPENED = "~opened";
   function addOpened(packId) { addPull(packId, OPENED); }
   const openedCount = p => (counts[p.id] || {})[OPENED] || 0;
@@ -351,8 +395,9 @@ const PM = (() => {
   const preferFramed = (p, rel, frame) => { startFramed = { card: p.id + "|" + rel, frame }; };
   const forcedFrame = new Set();   // framed versions we were asked to show (opened from someone else's list)
   // can a copy of this version be given away? Normally you keep one; a framed card can go even if it's your only one
-  const PM_canSpare = (back, n) => n > (isFrame(back) ? 0 : 1);
   const canSpare = (back, n) => n > (isFrame(back) ? 0 : 1);
+  // can this copy leave your collection? Not if it's your last one, and never if it's a favorite
+  const canGive = (p, rel, back, n) => canSpare(back, n) && !isFav(p.id, keyOf(rel, back));
   // chance that a pulled rare/legendary card comes out with the Christmas frame (0.05 = 5%)
   const FRAME_CHANCE = 0.05, OWNER_CHANCE = 0.15, OWNER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";   // the site owner gets 15% for every frame
   const isOwner = () => !!(window.Clerk && window.Clerk.user && window.Clerk.user.id === OWNER_ID);
@@ -408,12 +453,18 @@ const PM = (() => {
     return n;
   }
   // true when you hold 2 or more of any single version of the card
-  const hasExtra = (p, rel) => versionsOf(p, rel).some((b, i) => versionCount(p, rel, i) > 1);
+  const hasExtra = (p, rel) => versionsOf(p, rel).some((b, i) => versionCount(p, rel, i) > 1 && !isFav(p.id, keyOf(rel, b)));
   const countOf = (p, rel) => versionsOf(p, rel).reduce((n, b, i) => n + versionCount(p, rel, i), 0);
   const ownedCount = p => allCards(p).filter(rel => countOf(p, rel) > 0).length;
   // master set = every card in every version (back)
   const masterTotal = p => allCards(p).reduce((n, rel) => n + baseVersionsOf(p, rel).length, 0);
   const masterOwned = p => allCards(p).reduce((n, rel) => n + baseVersionsOf(p, rel).filter((b, i) => versionCount(p, rel, i) > 0).length, 0);
+
+  // ultimate = the master set, plus every card in every version in every one of the album's own frames
+  const framedKeys = (p, rel) => framable(rel) ? albumFrames(p).flatMap(id => frameBacks(p, id)) : [];
+  const ultimateTotal = p => masterTotal(p) + allCards(p).reduce((n, rel) => n + framedKeys(p, rel).length, 0);
+  const framedHeld = (p, mine) => allCards(p).reduce((n, rel) => n + framedKeys(p, rel).filter(id => (mine[keyOf(rel, id)] || 0) > 0).length, 0);
+  const ultimateOwned = p => masterOwned(p) + framedHeld(p, counts[p.id] || {});
 
   function renderAuthNote(el) {
     if (signedIn || !clerk) { el.innerHTML = ""; return; }
@@ -524,7 +575,7 @@ const PM = (() => {
       // opened from someone's "Looking For" list: offer to gift them this card from your own collection
       const g = document.createElement("button");
       g.type = "button"; g.className = "cv-act";
-      if (window.PMTrade && PM_canSpare(back, n)) {
+      if (window.PMTrade && canGive(p, rel, back, n)) {
         g.textContent = "Gift to " + vwanter.n;
         g.addEventListener("click", () => PMTrade.gift(p, rel, back, vwanter.u));
       } else {
@@ -544,13 +595,13 @@ const PM = (() => {
         hint.className = "cv-none";
         hint.textContent = vwanter.n + " is looking for this card. Use the arrows to check each version you own.";
         actions.appendChild(hint);
-      } else if (!PM_canSpare(back, n)) {
+      } else if (!canGive(p, rel, back, n)) {
         const hint = document.createElement("div");
         hint.className = "cv-none";
         hint.textContent = vwanter.n + " is looking for this card. You'll need 2 or more copies to gift one.";
         actions.appendChild(hint);
       }
-    } else if (signedIn && window.PMTrade && PM_canSpare(back, n)) {
+    } else if (signedIn && window.PMTrade && canGive(p, rel, back, n)) {
       const g = document.createElement("button");
       g.type = "button"; g.className = "cv-act"; g.textContent = "Gift a copy";
       g.addEventListener("click", () => PMTrade.gift(p, rel, back));
@@ -562,6 +613,18 @@ const PM = (() => {
       o.textContent = "Offer Trade";
       o.addEventListener("click", () => PMTrade.propose(p, rel, back, vtrader.u, vtrader.n));
       actions.appendChild(o);
+    }
+    if (signedIn && binderOn() && !vwanter && !vtrader && n) {
+      const f = document.createElement("button"), on = isFav(p.id, keyOf(rel, back));
+      f.type = "button"; f.className = "cv-act cv-fav" + (on ? " on" : "");
+      f.title = on ? "Favorites are locked, so this version can't be traded or gifted. Click to take it out of your Favorites." : "Favorites go in their own binder and can't be traded away";
+      f.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l2.8 6 6.5.8-4.8 4.5 1.3 6.5L12 17.4l-5.8 3.2 1.3-6.5L2.7 9.6l6.5-.8z"/></svg> ${on ? "In your favorites" : "Add to favorites"}`;
+      f.addEventListener("click", async () => {
+        f.disabled = true;
+        try { await toggleFav(p.id, keyOf(rel, back)); if (my === vtoken) showVersion(); }
+        catch (e) { f.textContent = e.message; setTimeout(() => { if (my === vtoken) showVersion(); }, 2800); }
+      });
+      actions.appendChild(f);
     }
     if (signedIn && !vwanter && !vtrader) {
       const w = document.createElement("button");
@@ -588,8 +651,8 @@ const PM = (() => {
       const PER = 6;
       let page = 0;
       const row = (o, k) => {
-        const canTrade = signedIn && window.PMTrade && o.count > 1 && o.username !== myUsername;
-        return `<div class="cv-ownrow"><a class="cv-owner" href="/user.html?username=${encodeURIComponent(o.username)}">${esc(o.display_name || o.username)}${o.count > 1 ? ` <span>x${o.count}</span>` : ""}</a>${canTrade ? `<button type="button" class="cv-trade" data-k="${k}">Offer trade</button>` : ""}</div>`;
+        const canTrade = signedIn && window.PMTrade && o.count > 1 && !o.favorite && o.username !== myUsername;
+        return `<div class="cv-ownrow"><a class="cv-owner" href="/user.html?username=${encodeURIComponent(o.username)}">${esc(o.display_name || o.username)}${o.count > 1 ? ` <span>x${o.count}</span>` : ""}${o.favorite && binderOn() ? ` <span class="cv-locked" title="One of their favorites, so it can't be traded">&#9733;</span>` : ""}</a>${canTrade ? `<button type="button" class="cv-trade" data-k="${k}">Offer trade</button>` : ""}</div>`;
       };
       const wire = () => {
         owners.querySelectorAll(".cv-trade").forEach(btn => btn.addEventListener("click", () => {
@@ -671,6 +734,7 @@ const PM = (() => {
     // if you own the framed version, it is the one shown first
     if ((hasFramed(p, rel) || started) && !vtrader && !vwanter) vi = versionsOf(p, rel).indexOf(started || hasFramed(p, rel));
     startFramed = null;
+    if (cur && cur.key) { const at = versionsOf(p, rel).indexOf(cur.key.split("||")[1] || null); if (at >= 0) vi = at; }   // opened on one exact version
     if (vtrader && frameIn(vtrader.key)) forcedFrame.add(p.id + "|" + rel + "|" + frameIn(vtrader.key));
     if (vtrader && vtrader.key.includes("||")) { const at = versionsOf(p, rel).indexOf(vtrader.key.split("||")[1]); if (at >= 0) vi = at; }
     if (vwanter && vwanter.m && vwanter.m.length) vi = allowedVersions()[0];
@@ -790,6 +854,9 @@ const PM = (() => {
     @media (max-width: 600px) { .cv-actions { justify-content: center; } }
     .cv-wish { display: inline-flex; align-items: center; gap: 6px; }
     .coll-heart svg { display: block; }
+    .cv-fav { display: inline-flex; align-items: center; gap: 6px; }
+    .cv-fav.on { background: #f5c542; border-color: #f5c542; color: #111; }
+    .cv-owner span.cv-locked { color: #f5c542; }
     .cv-wish.on { background: #e0245e; border-color: #e0245e; color: #fff; }
     .coll-badge { position: absolute; right: -7px; bottom: -7px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: #fff; color: #111; font: 800 .75rem "DM Sans", sans-serif; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.6); }
 
@@ -910,7 +977,7 @@ const PM = (() => {
 
   const versionOwned = (p, rel, back) => { const i = versionsOf(p, rel).indexOf(back || null); return i >= 0 && versionCount(p, rel, i) > 0; };
 
-  return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, baseVersionsOf, hasFramed, FRAME_IDS, isOwner, albumFrames, frameBacks, frameBackNo, isFrame, frameIn, frameName, frameCls, frameOwned, rollFrame, preferFramed, canSpare, versionCount, versionOwned, wishedRels, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard, hasExtra, addOpened, openedCount, paintHearts, isWished, toggleWish, loadWish, scrollTabTo, updateTabDot, navFrom };
+  return { onUpdate, refresh, isSignedIn: () => signedIn, token, me: () => myUsername, versionsOf, baseVersionsOf, hasFramed, FRAME_IDS, isOwner, albumFrames, frameBacks, frameBackNo, isFrame, frameIn, frameName, frameCls, frameOwned, rollFrame, preferFramed, canSpare, versionCount, versionOwned, wishedRels, keyOf, esc, fileUrl, cardName, rarityOf, allCards, totalCards, ready, addPull, countOf, ownedCount, masterTotal, masterOwned, renderAuthNote, renderGrid, viewCard, hasExtra, addOpened, openedCount, binderOn, paintHearts, isWished, toggleWish, loadWish, scrollTabTo, updateTabDot, navFrom, FAV_BINDER, isFav, favorites, toggleFav, arrangeFavs, lookOf, saveLook, canGive, framable, ultimateTotal, ultimateOwned, framedHeld };
 })();
 
 /* shows member avatar frames */

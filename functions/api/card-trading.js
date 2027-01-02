@@ -1,10 +1,12 @@
 import { notifyUser } from "../lib/push.js";
+import { ensureBinderTables, favoriteKeys, isFavorite, NOT_FAVORITE } from "../lib/card-favorites.js";
 
 // Gifting, trading and trade-ins for the Muse card packs.
 // Works on the same user_pack_cards table as card-packs.js.
 //
 // Rules
 //  - Only DUPLICATES can leave your collection (you always keep at least one copy).
+//  - Favorites are locked: no copy of a favorited version can leave your collection or be asked for (see card-favorites.js).
 //  - Gifts: up to 5 per rolling 24 hours.
 //  - Trades: 1 card for 1 card, both sides must have a duplicate to give.
 //  - Trade-in: 20 Common / 20 Rare / 5 Legendary duplicates -> 1 card you don't have (same pack).
@@ -131,7 +133,7 @@ async function takeDuplicate(env, userId, pack, card, n = 1) {
   const res = await env.DB.prepare(`
     UPDATE user_pack_cards
     SET count = count - ?, updated_at = CURRENT_TIMESTAMP
-    WHERE user_id = ? AND pack_id = ? AND card_id = ? AND count >= ? + ?
+    WHERE user_id = ? AND pack_id = ? AND card_id = ? AND count >= ? + ? AND ${NOT_FAVORITE}
   `).bind(n, userId, pack, card, n, keepOf(card)).run();
   return (res.meta?.changes || 0) > 0;
 }
@@ -204,6 +206,7 @@ async function doGift(env, userId, body) {
   const card = cleanId(body.card);
   const member = await findMember(env, body.to);
   if (member.user_id === userId) throw new HttpError("You can't gift a card to yourself.");
+  if (await isFavorite(env, userId, pack, card)) throw new HttpError("That card is in your Favorites, so it's locked. Take it out of your Favorites to gift it.");
 
   // reserve a gift slot first so two quick taps can't go over the limit
   const slot = await env.DB.prepare(`
@@ -275,8 +278,9 @@ async function doTradeIn(env, userId, body, manifest) {
     rewardRarity = up.to;
   }
 
+  const favs = await favoriteKeys(env, userId);   // favorites are locked, so they are never used up
   const spare = rows
-    .filter(r => rarityOf(r.card_id) === rarity && r.count > 1 && !isFramed(r.card_id))
+    .filter(r => rarityOf(r.card_id) === rarity && r.count > 1 && !isFramed(r.card_id) && !favs.has(pack.id + "|" + r.card_id))
     .sort((a, b) => b.count - a.count);
   const spareTotal = spare.reduce((n, r) => n + r.count - 1, 0);
   if (spareTotal < cost) {
@@ -327,14 +331,15 @@ async function doFrame(env, userId, body, manifest) {
   const rel = String(body.card || ""), rarity = rarityOf(rel), cost = FRAME_COST[rarity];
   if (!cost || !((pack.cards && pack.cards[rarity]) || []).includes(rel)) throw new HttpError("That card can't be framed.");
 
+  const favs = await favoriteKeys(env, userId);
   const versions = [];
   for (const back of versionsOf(pack, rel)) {
     const key = keyOf(rel, back);
-    versions.push({ key, count: await getCount(env, userId, pack.id, key) });
+    versions.push({ key, count: await getCount(env, userId, pack.id, key), locked: favs.has(pack.id + "|" + key) });
   }
   const held = versions.filter(v => v.count > 0).length;
   if (held < versions.length) throw new HttpError(`You need every version of this card first (you have ${held} of ${versions.length}).`);
-  const extras = versions.reduce((n, v) => n + v.count - 1, 0);
+  const extras = versions.reduce((n, v) => n + (v.locked ? 0 : v.count - 1), 0);
   if (extras < cost) throw new HttpError(`You need ${cost} extra copies of this card (you have ${extras}).`);
 
   // take the extras, starting with the version you have the most of
@@ -342,7 +347,7 @@ async function doFrame(env, userId, body, manifest) {
   const undo = async () => { for (const [card, amount] of taken) await giveCard(env, userId, pack.id, card, amount); };
   let need = cost;
   for (const v of versions.sort((a, b) => b.count - a.count)) {
-    const n = Math.min(v.count - 1, need);
+    const n = v.locked ? 0 : Math.min(v.count - 1, need);
     if (n <= 0) continue;
     if (!(await takeDuplicate(env, userId, pack.id, v.key, n))) {
       await undo();
@@ -364,6 +369,8 @@ async function doPropose(env, userId, body, manifest) {
   const givePack = cleanId(body.givePack, 200), giveCard_ = cleanId(body.giveCard);
   const wantPack = cleanId(body.wantPack, 200), wantCard = cleanId(body.wantCard);
 
+  if (await isFavorite(env, userId, givePack, giveCard_)) throw new HttpError("That card is in your Favorites, so it's locked. Take it out of your Favorites to trade it.");
+  if (await isFavorite(env, member.user_id, wantPack, wantCard)) throw new HttpError(`That card is one of ${member.display_name || member.username}'s favorites, so it can't be traded.`);
   if ((await getCount(env, userId, givePack, giveCard_)) < 1 + keepOf(giveCard_)) {
     throw new HttpError("You can only offer extra copies. You always keep one of each card.");
   }
@@ -413,6 +420,9 @@ async function doAccept(env, userId, body) {
     await setStatus(env, trade.id, "pending", "expired");
     throw new HttpError("That offer has expired.");
   }
+
+  if (await isFavorite(env, userId, trade.want_pack, trade.want_card)) throw new HttpError("They want a card that's in your Favorites. Take it out of your Favorites first if you'd like to trade it.");
+  if (await isFavorite(env, trade.from_user, trade.give_pack, trade.give_card)) throw new HttpError("They've added the card they offered to their Favorites, so it can't be traded right now.");
 
   // claim it so it can only be accepted once
   const claim = await setStatus(env, trade.id, "pending", "accepted");
@@ -476,6 +486,7 @@ function fail(error) {
 export async function onRequestGet({ request, env }) {
   try {
     const userId = await getUserId(request);
+    await ensureBinderTables(env);
 
     // ?has=username -> which cards that member owns (used to show only cards they are missing)
     const has = new URL(request.url).searchParams.get("has");
@@ -484,10 +495,10 @@ export async function onRequestGet({ request, env }) {
       const rows = (await env.DB.prepare(`
         SELECT pack_id, card_id, count FROM user_pack_cards WHERE user_id = ? AND count > 0 AND card_id != '~opened'
       `).bind(member.user_id).all()).results || [];
-      const owned = {}, spares = {};
+      const owned = {}, spares = {}, favs = await favoriteKeys(env, member.user_id);
       for (const r of rows) {
         (owned[r.pack_id] = owned[r.pack_id] || []).push(r.card_id);
-        if (r.count > keepOf(r.card_id)) (spares[r.pack_id] = spares[r.pack_id] || []).push(r.card_id);
+        if (r.count > keepOf(r.card_id) && !favs.has(r.pack_id + "|" + r.card_id)) (spares[r.pack_id] = spares[r.pack_id] || []).push(r.card_id);
       }
       return Response.json({ success: true, owned, spares });
     }
@@ -558,6 +569,7 @@ export async function onRequestPost({ request, env }) {
   try {
     const userId = await getUserId(request);
     const body = await request.json();
+    await ensureBinderTables(env);
     const manifest = await loadManifest(request);
     await normalize(env, userId, manifest);
 

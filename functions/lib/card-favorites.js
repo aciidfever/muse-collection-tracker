@@ -1,0 +1,30 @@
+// FAVORITES AND BINDER LOOKS for the card game. The tables are made the first time they are needed.
+//  card_favorites: cards (one exact version each) a member has put in their Favorites binder, and the pocket each one sits in.
+//    A favorite is LOCKED: no copy of that version can be traded, gifted, traded in or used in the Frame Maker until it is unfavorited.
+//  card_binders: how each of a member's binders looks: { cover, stickers: [{ pack, card, x, y, s, r }] }
+let made = false;
+export async function ensureBinderTables(env) {
+  if (made) return;
+  await env.DB.batch([
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS card_favorites (
+      user_id TEXT NOT NULL, pack_id TEXT NOT NULL, card_id TEXT NOT NULL, slot INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (user_id, pack_id, card_id))`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS card_binders (
+      user_id TEXT NOT NULL, pack_id TEXT NOT NULL, look TEXT NOT NULL,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (user_id, pack_id))`)
+  ]);
+  made = true;
+}
+
+// add to a WHERE on user_pack_cards to leave favorites alone
+export const NOT_FAVORITE = `NOT EXISTS (SELECT 1 FROM card_favorites f
+  WHERE f.user_id = user_pack_cards.user_id AND f.pack_id = user_pack_cards.pack_id AND f.card_id = user_pack_cards.card_id)`;
+
+export const isFavorite = async (env, userId, pack, card) =>
+  Boolean(await env.DB.prepare("SELECT 1 AS yes FROM card_favorites WHERE user_id = ? AND pack_id = ? AND card_id = ?").bind(userId, pack, card).first());
+
+// every favorite someone has, as a set of "pack|card"
+export async function favoriteKeys(env, userId) {
+  const rows = (await env.DB.prepare("SELECT pack_id, card_id FROM card_favorites WHERE user_id = ?").bind(userId).all()).results || [];
+  return new Set(rows.map(r => r.pack_id + "|" + r.card_id));
+}

@@ -85,9 +85,9 @@
   </div>
 </main>
 
-<script src="/packs/packs-common.js?v=71"></script>
-<script src="/packs/community-common.js?v=15"></script>
-<script src="/packs/trading.js?v=21"></script>
+<script src="/packs/packs-common.js?v=72"></script>
+<script src="/packs/community-common.js?v=16"></script>
+<script src="/packs/trading.js?v=22"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = CM.esc;
@@ -111,7 +111,7 @@ async function loadPeople(more) {
       <a class="cm-person" href="/packs/profile.html?u=${encodeURIComponent(c.username)}">
         ${CM.avatar(c.avatar, c.name, "", c.username)}
         <div class="cm-pbody"><b>${esc(c.name)}</b><small>@${esc(c.username)}</small>
-          <div class="cm-pstats"><span><b>${c.total}</b> cards</span><span><b>${c.opened}</b> packs</span><span><b>${c.legendary}</b> legendary</span></div>
+          <div class="cm-pstats"><span><b>${c.total}</b> cards</span>${PM.binderOn() ? "" : `<span><b>${c.opened}</b> packs</span>`}<span><b>${c.legendary}</b> legendary</span></div>
         </div>
       </a>`).join("");
     if (!more) $("people").innerHTML = html || '<p class="cm-msg">No collectors found yet. Make your profile public in your account settings to show up here!</p>';

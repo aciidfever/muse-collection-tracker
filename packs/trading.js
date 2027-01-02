@@ -42,14 +42,14 @@ const PMTrade = (() => {
       for (const rel of PM.allCards(p)) {
         PM.versionsOf(p, rel).forEach((back, i) => {
           const n = PM.versionCount(p, rel, i);
-          if (PM.canSpare(back, n)) out.push({ packId: p.id, key: keyOf(rel, back), count: n });
+          if (PM.canGive(p, rel, back, n)) out.push({ packId: p.id, key: keyOf(rel, back), count: n });
         });
       }
     }
     return out;
   }
   const spareCount = (p, rarity) => (p.cards[rarity] || []).reduce((total, rel) =>
-    total + PM.baseVersionsOf(p, rel).reduce((n, back, i) => n + Math.max(0, PM.versionCount(p, rel, i) - 1), 0), 0);
+    total + PM.baseVersionsOf(p, rel).reduce((n, back, i) => PM.isFav(p.id, keyOf(rel, back)) ? n : n + Math.max(0, PM.versionCount(p, rel, i) - 1), 0), 0);
   const ownsEverything = (p, rarity) => (p.cards[rarity] || []).every(rel =>
     PM.baseVersionsOf(p, rel).every((back, i) => PM.versionCount(p, rel, i) > 0));
 
@@ -167,7 +167,7 @@ const PMTrade = (() => {
       </div>`;
     }).join("");
     const el = show(`<h2 class="tm-title">Trade in dupes</h2>
-      <p class="tm-sub">Swap extra copies for a card you don't have yet.<br>You'll always keep one of every card.</p>
+      <p class="tm-sub">Swap extra copies for a card you don't have yet.<br>You'll always keep one of every card${PM.binderOn() ? ", and your favorites are never used" : ""}.</p>
       ${note || ""}${rows}${frameRow(p)}
       <div class="tm-actions"><button type="button" class="tm-btn ghost" data-done>Close</button></div>`);
     el.querySelector("[data-done]").addEventListener("click", close);
@@ -203,7 +203,7 @@ const PMTrade = (() => {
 
   /* ---------- Frame Maker ---------- */
   // extra copies of one card, all its versions together (one of each version is always kept)
-  const extrasOf = (p, rel) => PM.baseVersionsOf(p, rel).reduce((n, back, i) => n + Math.max(0, PM.versionCount(p, rel, i) - 1), 0);
+  const extrasOf = (p, rel) => PM.baseVersionsOf(p, rel).reduce((n, back, i) => PM.isFav(p.id, keyOf(rel, back)) ? n : n + Math.max(0, PM.versionCount(p, rel, i) - 1), 0);
   // how many of the card's versions you have
   const versionsHeld = (p, rel) => PM.baseVersionsOf(p, rel).filter((back, i) => PM.versionCount(p, rel, i) > 0).length;
   const ownFramed = (p, rel, frame) => {
@@ -454,7 +454,7 @@ const PMTrade = (() => {
     let giveKey = null;
     PM.versionsOf(packObj, rel).forEach((back, i) => {
       const k = keyOf(rel, back);
-      if (!giveKey && PM.canSpare(back, PM.versionCount(packObj, rel, i)) && !their.has(k)) giveKey = k;
+      if (!giveKey && PM.canGive(packObj, rel, back, PM.versionCount(packObj, rel, i)) && !their.has(k)) giveKey = k;
     });
     if (!giveKey) { fail(`You don't have an extra copy of ${esc(cardLabel(packObj.id, rel))} in a version ${esc(name)} is missing.`); return; }
     const rarity = PM.rarityOf(rel);

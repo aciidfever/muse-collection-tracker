@@ -1,4 +1,5 @@
 import { savePulls } from "../lib/save-pulls.js";
+import { ensureBinderTables } from "../lib/card-favorites.js";
 
 const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
 const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
@@ -74,8 +75,10 @@ export async function onRequestGet({ request, env }) {
     const card = url.searchParams.get("card");
 
     if (pack && card) {
+      await ensureBinderTables(env);
       const owners = await env.DB.prepare(`
-        SELECT up.username, up.display_name, up.avatar_url, c.count
+        SELECT up.username, up.display_name, up.avatar_url, c.count,
+          EXISTS (SELECT 1 FROM card_favorites f WHERE f.user_id = c.user_id AND f.pack_id = c.pack_id AND f.card_id = c.card_id) AS favorite
         FROM user_pack_cards c
         JOIN user_profiles up ON up.user_id = c.user_id
         WHERE c.pack_id = ? AND c.card_id = ? AND c.count > 0
