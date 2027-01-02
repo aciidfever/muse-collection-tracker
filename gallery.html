@@ -1184,7 +1184,7 @@
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 </script>
 <script src="/magazine-credits.js?v=1"></script>
-<script src="/gallery-move.js?v=3"></script>
+<script src="/gallery-move.js?v=4"></script>
 <script>
   /* MOVE PHOTOS (admins, on a computer): pick photos in an album and send them to another one.
      In Misc Photos, UPLOAD CREDIT works the same way: pick photos and say who uploaded them. */
@@ -1192,7 +1192,7 @@
     await firstLoad;
     try { addAdminAlbums(await GalleryMove.load("/api/gallery")); } catch (error) { console.error("Could not load the admin albums:", error); }
     const { button, el, count } = GalleryMove;
-    const start = button("Move photos", "gm-admin"), who = button("Upload credit", "gm-admin"), bar = el("div", "gm-bar gm-admin"), text = el("span");
+    const start = button("Move photos", "gm-admin gm-move"), who = button("Upload credit", "gm-admin"), bar = el("div", "gm-bar gm-admin gm-move"), text = el("span");
     const go = button("Choose album", "main"), undo = button("Undo"), every = button("Pick all"), stop = button("Cancel");
     const picked = new Set();
     let picking = false, crediting = false, last = null;

@@ -681,13 +681,13 @@
   </script>
 
 <script src="/site-admin.js?v=1"></script>
-<script src="/gallery-move.js?v=3"></script>
+<script src="/gallery-move.js?v=4"></script>
 <script>
   /* MOVE THIS PHOTO, OR SAY WHO UPLOADED IT (admins, on a computer) */
   GalleryMove.whenAdmin(async () => {
     await firstLoad;
     if (notFound) await loadPhoto({ Authorization: `Bearer ${await window.Clerk.session.getToken()}` });   // it may be in an album only admins see
-    const start = GalleryMove.button("Move photo", "gm-admin");
+    const start = GalleryMove.button("Move photo", "gm-admin gm-move");
     start.style.marginTop = "12px";
     const who = GalleryMove.button("Upload credit", "gm-admin");
     who.style.margin = "12px 0 0 10px";

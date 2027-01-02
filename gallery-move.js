@@ -1,9 +1,22 @@
 /* Lets admins move gallery photos to another album, and say who uploaded the ones in Misc Photos, on a computer only (gallery.html and photo.html).
+   The site owner can also move photos on a phone or tablet.
    The server checks every move itself (functions/api/admin-gallery.js). Needs site-admin.js and magazine-credits.js. */
 const GalleryMove = (() => {
+  const OWNER_ID = "user_3MzsFe86YaSXpB6clbILTEBWz7l";
   const css = `
     .gm-admin { display: none; }
     @media (min-width: 901px) and (hover: hover) and (pointer: fine) { .gm-admin { display: inline-flex; } .gm-bar.gm-admin { display: flex; } .gm-bar[hidden], .gm-admin[hidden] { display: none; } }
+    html.gm-owner .gm-move { display: inline-flex; }
+    html.gm-owner .gm-bar.gm-move { display: flex; }
+    html.gm-owner .gm-move[hidden] { display: none; }
+    @media (max-width: 900px), (hover: none), (pointer: coarse) {
+      html.gm-owner .gm-bar { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); transform: none; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 14px; border-radius: 20px; }
+      .gm-bar > span { flex: 1 0 100%; text-align: center; }
+      .gm-bar .gm-btn { flex: 1 1 auto; justify-content: center; min-height: 44px; }
+      .gm-in { padding: 18px; }
+      .gm-list button { padding: 13px 12px; }
+      .gm-row .gm-btn { flex: 1; justify-content: center; min-height: 46px; }
+    }
     .gm-btn { align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: transparent; color: #fff; font: 600 14px/1.2 "DM Sans", sans-serif; cursor: pointer; }
     .gm-btn:hover { border-color: #e63946; }
     .gm-btn.main { background: #e63946; border-color: #e63946; }
@@ -53,7 +66,9 @@ const GalleryMove = (() => {
       if (++tries > 60) return clearInterval(timer);
       if (!clerk?.loaded || !clerk.user) return;
       clearInterval(timer);
-      if (await checkAdmin(clerk)) ready();
+      if (!await checkAdmin(clerk)) return;
+      if (clerk.user.id === OWNER_ID) document.documentElement.classList.add("gm-owner");
+      ready();
     }, 500);
   }
 
