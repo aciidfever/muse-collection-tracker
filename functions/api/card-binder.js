@@ -1,9 +1,5 @@
 import { getUserId } from "../lib/clerk.js";
-import { ensureBinderTables } from "../lib/card-favorites.js";
-import { isOwner } from "../lib/admins.js";
-
-// false = only the site owner can use it (also flip BINDER_PUBLIC in packs/packs-common.js)
-const BINDER_PUBLIC = false;
+import { ensureBinderTables, canUseBinder } from "../lib/card-favorites.js";
 
 // The signed-in member's Favorites binder and how their binders look.
 // GET  -> { favorites: [{ pack, card, slot }], looks: { packId: { cover, stickers } } }
@@ -26,10 +22,10 @@ const num = (value, min, max) => {
   return Math.round(Math.min(max, Math.max(min, n)) * 100) / 100;
 };
 
-async function member(request) {
+async function member(env, request) {
   let id;
   try { id = await getUserId(request); } catch { throw new HttpError("Please sign in first.", 401); }
-  if (!BINDER_PUBLIC && !isOwner(id)) throw new HttpError("This isn't available yet.", 403);
+  if (!(await canUseBinder(env, id))) throw new HttpError("This isn't available yet.", 403);
   return id;
 }
 
@@ -110,7 +106,7 @@ const fail = error => {
 
 export async function onRequestGet({ request, env }) {
   try {
-    const userId = await member(request);
+    const userId = await member(env, request);
     await ensureBinderTables(env);
     const favorites = (await env.DB.prepare("SELECT pack_id AS pack, card_id AS card, slot FROM card_favorites WHERE user_id = ? ORDER BY slot").bind(userId).all()).results || [];
     const looks = {};
@@ -123,7 +119,7 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost({ request, env }) {
   try {
-    const userId = await member(request);
+    const userId = await member(env, request);
     const body = await request.json().catch(() => ({}));
     await ensureBinderTables(env);
     const act = { favorite, arrange, look }[body.action];

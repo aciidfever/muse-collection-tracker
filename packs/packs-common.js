@@ -63,6 +63,7 @@ const PM = (() => {
     if (!r.ok) throw new Error("save failed");
   }
 
+  let binderTester = false;   // the server says if this account may try the new binder
   async function loadCounts() {
     if (signedIn) {
       try {
@@ -76,7 +77,7 @@ const PM = (() => {
         const t = await token();
         const r = await fetch("/api/card-packs", { headers: { Authorization: "Bearer " + t } });
         const data = await r.json();
-        if (data.success) { counts = withUnsaved(data.counts); return; }
+        if (data.success) { counts = withUnsaved(data.counts); binderTester = !!data.binder; return; }
       } catch (e) { /* fall through to local */ }
       signedIn = false;
     }
@@ -191,9 +192,9 @@ const PM = (() => {
     if (!r.ok || !d.success) throw new Error(d.error || "That couldn't be saved. Please try again.");
     return d;
   }
-  // the new binder (Favorites, covers, stickers, ultimate). false = only the site owner sees it (also flip BINDER_PUBLIC in functions/api/card-binder.js)
+  // the new binder (Favorites, covers, stickers, ultimate). false = only the site owner and the testers see it (also flip BINDER_PUBLIC in functions/lib/card-favorites.js)
   const BINDER_PUBLIC = false;
-  const binderOn = () => BINDER_PUBLIC || isOwner();
+  const binderOn = () => BINDER_PUBLIC || isOwner() || binderTester;
   async function loadBinder() {
     if (!signedIn || !binderOn()) return;
     try {
@@ -247,7 +248,8 @@ const PM = (() => {
       }
     } catch (e) { console.error("Sign-in failed to load:", e); signedIn = false; }
     if (signedIn) { loadOutbox(); freshToken(); await flush(); }
-    await Promise.all([loadCounts(), loadBinder()]);
+    await loadCounts();
+    await loadBinder();
     document.documentElement.classList.toggle("pm-out", !signedIn);
     loadWish();
     updateTabDot();

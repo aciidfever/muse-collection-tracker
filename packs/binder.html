@@ -332,12 +332,12 @@
   <p class="pack-msg" id="bMsg">Loading your binder...</p>
 </main>
 
-<script src="/packs/packs-common.js?v=72"></script>
+<script src="/packs/packs-common.js?v=73"></script>
 <script src="/packs/trading.js?v=22"></script>
 <script src="/packs/binder-book.js?v=3"></script>
 <script>
 const $ = id => document.getElementById(id);
-let on = false;                                 // the new binder: only switched on for the site owner for now (see BINDER_PUBLIC in packs-common.js)
+let on = false;                                 // the new binder: only switched on for the site owner and testers for now (see BINDER_PUBLIC in packs-common.js)
 let packs = [], active = 0, lastAlbum = 0;      // active = -1 is the Favorites binder
 const BIG = matchMedia("(min-width: 1100px) and (hover: hover)");   // big screens get the real binder (binder-book.js), phones and tablets the grid
 BIG.addEventListener("change", () => { if (packs.length) show(active); });

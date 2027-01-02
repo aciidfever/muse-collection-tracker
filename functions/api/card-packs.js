@@ -1,5 +1,5 @@
 import { savePulls } from "../lib/save-pulls.js";
-import { ensureBinderTables } from "../lib/card-favorites.js";
+import { ensureBinderTables, canUseBinder } from "../lib/card-favorites.js";
 
 const CLERK_ISSUER = "https://rare-flamingo-7491.clerk.accounts.dev";
 const JWKS_URL = `${CLERK_ISSUER}/.well-known/jwks.json`;
@@ -102,7 +102,7 @@ export async function onRequestGet({ request, env }) {
       (counts[row.pack_id] = counts[row.pack_id] || {})[row.card_id] = row.count;
     }
 
-    return Response.json({ success: true, counts });
+    return Response.json({ success: true, counts, binder: await canUseBinder(env, userId) });
   } catch (error) {
     return Response.json(
       { success: false, error: error.message },
