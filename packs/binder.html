@@ -424,7 +424,7 @@ async function switchOn() {
   const yes = PM.binderOn();
   try { if (yes) localStorage.setItem("pm-binder", "1"); else localStorage.removeItem("pm-binder"); } catch (e) {}
   if (!yes) return;
-  await new Promise(done => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/packs/binder-book.css?v=2"; l.onload = l.onerror = done; document.head.append(l); });
+  await new Promise(done => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/packs/binder-book.css?v=3"; l.onload = l.onerror = done; document.head.append(l); });
   on = true;
 }
 
